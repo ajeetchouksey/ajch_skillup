@@ -1,6 +1,6 @@
 # D4: Lifecycle Management & Responsible AI
 
-> **Exam weight**: part of the official Deploy domain (20–25%, skills measured as of November 16, 2026) — the objective "Design responsible AI, security, governance, risk management, and compliance"
+> **Exam weight**: part of the official Deploy domain (20–25%, skills measured as of January 11, 2027) — the objective "Design responsible AI, security, governance, risk management, and compliance"
 
 ## Overview
 

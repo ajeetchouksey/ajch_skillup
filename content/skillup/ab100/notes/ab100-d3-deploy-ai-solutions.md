@@ -1,6 +1,6 @@
 # D3: Deploy AI-Powered Business Solutions
 
-> **Exam weight**: 20–25% (skills measured as of November 16, 2026; 40–45% before that date) · this note covers the whole official Deploy domain, which the platform splits into D3 (monitor, test, ALM) and D4 (responsible AI)
+> **Exam weight**: 20–25% (skills measured as of January 11, 2027; weights unchanged since November 16, 2026) · this note covers the whole official Deploy domain, which the platform splits into D3 (monitor, test, ALM) and D4 (responsible AI)
 
 ## Overview
 
