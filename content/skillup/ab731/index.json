@@ -1,7 +1,7 @@
 {
   "schemaVersion": "1.0",
-  "contentVersion": "1.7.0",
-  "contentUpdatedAt": "2026-10-30",
+  "contentVersion": "1.8.0",
+  "contentUpdatedAt": "2026-12-31",
   "provider": "Microsoft",
   "palette": {
     "color": "#60a5fa",
@@ -88,6 +88,12 @@
       "date": "2026-10-30",
       "type": "minor",
       "summary": "Converted to the SkillUp lessons format. The blueprint now has one lesson per official skills-measured bullet (study guide as of July 22, 2026): 15 in D1, 14 in D2, 10 in D3, replacing 17 paraphrased tasks. Rewrote all three domain notes as 39 lessons (Key Concept with claim and diagram, Real use, How it works, Choose when, How to do it, Exam Trap, Go deeper with verified Microsoft Learn links) plus Deep Dives and Cheat Sheets; facts carried over from 1.6.0. 24 new lesson diagrams (scripts/diagrams/ab731.py); 15 existing diagrams reused; 5 retired (bias chain, agent workflow, strategy alignment, unified data estate, the Mermaid onboarding flow). Added 26 questions (ab731-d1-026..038, d2-021..031, d3-023..024) so every lesson has at least 2; every question maps to exactly one lesson. Tagged the 3 case studies with the lessons they cover."
+    },
+    {
+      "version": "1.8.0",
+      "date": "2026-12-31",
+      "type": "minor",
+      "summary": "Added practice exam 1: 40 new questions that aren't in the lessons, covering all 39 skills. Every question has a source on Microsoft Learn and a note for each option. No question has been checked by a person yet."
     }
   ],
   "id": "ab731",
@@ -159,6 +165,14 @@
     "content/skillup/ab731/questions/ab731-domain1.json",
     "content/skillup/ab731/questions/ab731-domain2.json",
     "content/skillup/ab731/questions/ab731-domain3.json"
+  ],
+  "practiceExams": [
+    {
+      "id": "ab731-exam1",
+      "title": "Practice exam 1",
+      "file": "content/skillup/ab731/questions/ab731-exam1.json",
+      "minutes": 45
+    }
   ],
   "scenarioFiles": [
     "content/skillup/ab731/scenarios/ab731-ai-steering-committee.json",
