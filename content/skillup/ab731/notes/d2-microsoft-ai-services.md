@@ -4,9 +4,9 @@
 
 ## Overview
 
-This domain asks one question over and over: which Microsoft product meets this business need with the least custom work? It covers the Copilot family (Microsoft Copilot, Copilot Chat, Microsoft 365 Copilot, Researcher and Analyst), Microsoft Graph and permissions, Copilot Studio and the extensibility framework, and Microsoft Foundry with Foundry Tools, plus model choice and the build, buy or extend decision.
+This domain asks one question over and over: which Microsoft product meets this business need with the least custom work? It covers the Copilot family (Copilot Chat, Microsoft 365 Copilot, Researcher and Analyst), Microsoft Graph and permissions, Copilot Studio and the extensibility framework, and Microsoft Foundry with Foundry Tools, plus model choice and the build, buy or extend decision.
 
-<div class="note-scribble"><strong>Naming note.</strong> Azure AI Foundry was renamed <strong>Microsoft Foundry</strong> at Microsoft Ignite in November 2025, and Azure AI services became <strong>Foundry Tools</strong>. The study guide uses the new names; older material and some answer options still say "Azure AI Foundry". Both mean the same platform.</div>
+<div class="note-scribble"><strong>Naming note.</strong> Azure AI Foundry was renamed <strong>Microsoft Foundry</strong> at Microsoft Ignite in November 2025, and Azure AI services became <strong>Foundry Tools</strong>. The study guide uses the new names; older material and some answer options still say "Azure AI Foundry". Both mean the same platform. Microsoft now also calls the product <strong>Microsoft Copilot</strong> instead of Microsoft 365 Copilot. The old name stays for the licence, and you may meet either name in the exam and in these lessons.</div>
 
 > 💡 **Human Angle**: Reaching for Microsoft Foundry when Copilot Studio already does the job is like hiring a construction crew to hang a picture frame: real capability, wrong tool for the job.
 
@@ -64,94 +64,95 @@ A retail operations director with 200 staff asks where Copilot pays back first. 
 
 ### Key Concept
 
-**The Copilot versions differ above all in how much of your organisation's data they can reason over.**
+**The Copilot versions differ above all in how much of your organisation's data they reach on their own.**
 
-**Microsoft Copilot** is the consumer assistant for personal accounts. **Copilot Chat** is included for eligible Microsoft 365 work and school users, with enterprise data protection, and is mainly web-grounded. **Microsoft 365 Copilot** is the paid per-user add-on that grounds answers in Microsoft Graph (your email, meetings, chats and files) and works inside Word, Excel, PowerPoint, Outlook and Teams.
+At work, people have one of three licences. **Copilot Chat (Basic)** is included with eligible Microsoft 365 subscriptions and answers from the web. **Microsoft 365 Copilot (Basic)** also has no paid add-on, but adds Copilot in Word, Excel, PowerPoint and OneNote. **Microsoft 365 Copilot (Premium)** is the paid add-on: it finds your emails, meetings, chats and files by itself, through Microsoft Graph and Work IQ. All three have enterprise data protection.
 
-**Think of three keys to one building**: the lobby, the lobby with security watching, and the offices you're cleared for.
+**Think of three keys to one building**: the reception, the reception with a desk to work at, and the offices you're cleared for.
 
-![Three Copilot versions compared: Microsoft Copilot for personal accounts grounded on the web, Copilot Chat included for work accounts with enterprise data protection, and licensed Microsoft 365 Copilot grounded in Microsoft Graph inside the apps.](/content/skillup/ab731/images/ab731-2-2-copilot-versions.svg)
+![Three Copilot versions for work compared: Copilot Chat (Basic) answers from the web, Microsoft 365 Copilot (Basic) adds Copilot in the Office apps, and Microsoft 365 Copilot (Premium) also finds work data by itself through Microsoft Graph and Work IQ. All three have enterprise data protection.](/content/skillup/ab731/images/ab731-2-2-copilot-versions.svg)
 
 ### Real use
 
-A company tells all staff "you have Copilot". Most only have Copilot Chat, and tickets pile up from people who expected it to find their SharePoint files. Clear communication of who has which version, and why, would have prevented it.
+A company tells all staff "you have Copilot". Most have a Basic licence, and tickets pile up from people who expected it to find their SharePoint files. Clear communication of who has which version, and why, would have prevented it.
 
 ### How it works
 
-- **Microsoft Copilot**: web-grounded, no enterprise data protection, free; for personal tasks.
-- **Copilot Chat**: web-grounded plus uploaded files and agents; enterprise data protection; included at no extra cost.
-- **Microsoft 365 Copilot**: web plus Graph and the semantic index; Copilot in the apps; Researcher and Analyst. Paid add-on, list price about US$30 per user per month on annual terms (check current pricing).
-- Eligible base plans are broad: Microsoft 365 E3/E5, Business Basic/Standard/Premium, Office 365 E1/E3/E5, F1/F3 and others.
+- **Copilot Chat (Basic)**: web answers. It uses company content only when you upload it, paste it, have it open in Outlook or Teams, or use a pay-as-you-go agent that can reach it.
+- **Microsoft 365 Copilot (Basic)**: the same data rules, plus Copilot in Word, Excel, PowerPoint and OneNote.
+- **Microsoft 365 Copilot (Premium)**: web and work data automatically, the full in-app experience, and SharePoint Advanced Management for admins. People can turn Work IQ off for an answer without work data.
+- **Personal accounts** get a consumer Copilot without enterprise data protection, so signing in with the work account matters.
+- GitHub Copilot, Security Copilot and Copilot Studio are separate products with their own licences.
 
 ### Choose when
 
 | Option | Choose it when | Trade-off |
 |---|---|---|
-| Copilot Chat | Staff need secure AI chat over web content and their uploads | No broad org-data grounding |
-| Microsoft 365 Copilot | Daily work needs AI over own email, meetings and files, in the apps | Per-user cost |
-| Agent in Copilot Chat (pay-as-you-go) | One narrow task needs org data | Metered billing to manage |
+| A Basic version | Staff need secure AI chat over the web and content they add | It doesn't find work data by itself |
+| Microsoft 365 Copilot (Premium) | Daily work needs AI over the person's own email, meetings and files | Per-user cost |
+| Pay-as-you-go agent | One narrow task needs company data | Metered billing to manage |
 
 ### How to do it
 
-1. Segment users by whether their work needs answers from their own Microsoft 365 data.
-2. Give everyone Copilot Chat; license Microsoft 365 Copilot for the segment that needs Graph.
-3. Tell each group exactly what their version can and can't reach.
+1. Group users by whether their work needs answers from their own Microsoft 365 data.
+2. Keep the included version for most people, and buy Premium for the group that needs work data.
+3. Tell each group what their version can and can't reach.
 
 ### Exam Trap ⚠️
 
-<div class="note-trap">"Microsoft Copilot" and "Microsoft 365 Copilot" are different products, and Copilot Chat is a third. Any answer saying the consumer Copilot or unlicensed Copilot Chat summarises your organisation's SharePoint content is wrong. Newer Microsoft docs sometimes shorten the licensed product's name, but the exam keeps "Microsoft 365 Copilot".</div>
+<div class="note-trap">Watch who can reach what. An answer is wrong if a Basic version searches SharePoint by itself, or if only the paid licence has enterprise data protection. Names are changing too: Microsoft now says "Microsoft Copilot" for the product and keeps "Microsoft 365 Copilot" for the licence, and exam questions may use either.</div>
 
 ### Go deeper
 
-- [Microsoft 365 Copilot licensing](https://learn.microsoft.com/en-us/copilot/microsoft-365/microsoft-365-copilot-licensing)
+- [Microsoft Copilot overview: compare the licences](https://learn.microsoft.com/en-us/copilot/overview)
 
 ---
 
-## 2.3 Understand capabilities of Microsoft 365 Copilot Chat web and mobile experiences
+## 2.3 Understand capabilities of Microsoft Copilot Chat web and mobile experiences
 
 ### Key Concept
 
-**Copilot Chat is the included, enterprise-protected chat for work accounts, on web and mobile; it's web-grounded unless the user is licensed.**
+**Copilot Chat is the included, protected AI chat for work accounts, on web, desktop and mobile. Without the paid licence, it answers from the web and from what you give it.**
 
-Work users reach Copilot Chat at m365copilot.com, in the Microsoft 365 Copilot app on web and mobile, in Teams and Outlook, and in the Edge side pane. (copilot.microsoft.com is the consumer Microsoft Copilot.) Everyone gets web-grounded answers with enterprise data protection, file upload, image creation and agents. Licensed users can also switch the scope to Work, grounding the same chat in Microsoft Graph.
+People open it at copilot.cloud.microsoft, in the Microsoft Copilot app, in Edge, and in Outlook and Teams. Everyone gets enterprise data protection, file upload, image creation and agents. With Microsoft 365 Copilot (Premium), the same chat also draws on work data, and a **Work IQ** switch turns that on or off.
 
-**Think of one front desk with two levels of clearance**: everyone gets help; only cleared staff can ask about the back-office files.
+**Think of one front desk with two levels of clearance**: everyone gets help, but only cleared staff can ask about the back-office files.
 
-![Copilot Chat's Work toggle searches Microsoft Graph org data while the Web toggle searches Bing.](/content/skillup/ab731/images/ab731-d2-copilot-chat-work-web-toggle.svg)
+![With Work IQ on, a Premium user's chat searches work data in Microsoft Graph and the web. With Work IQ off, or without the Premium licence, it uses the web and the content the user adds.](/content/skillup/ab731/images/ab731-d2-copilot-chat-work-web-toggle.svg)
 
 ### Real use
 
-A field team uses Copilot Chat on their phones to rewrite customer emails and summarise PDFs they upload, all under enterprise data protection. Their manager, who holds the licence, switches to Work to ask "what did my team decide about the Leeds store last week?".
+A field team uses Copilot Chat on their phones to rewrite customer emails and summarise PDFs they upload, all under enterprise data protection. Their manager, who has the Premium licence, can also ask "what did my team decide about the Leeds store last week?".
 
 ### How it works
 
-- **Included** for eligible Microsoft 365 work and school users, with enterprise data protection.
-- **Web grounding** for everyone; **Work (Graph) grounding** for Microsoft 365 Copilot licence holders.
-- **File upload**, **image creation**, and **agents**.
-- Agents used by unlicensed users are billed **pay-as-you-go** through an Azure subscription.
-- Admins can turn web grounding off or restrict access for regulated groups.
+- **Included** with eligible Microsoft 365 subscriptions, for people who sign in with a work or school account.
+- **Web answers** for everyone. **Work data** automatically only with the Premium licence.
+- **Your own content**: upload or select a file, paste text, or use the message you have open in Outlook or Teams.
+- **Agents** that use only instructions and public websites are included. Agents that use work data are **pay-as-you-go** without the Premium licence.
+- Admins can pin the chat, switch web search off, manage agents or remove access.
 
 ### Choose when
 
 | Option | Choose it when | Trade-off |
 |---|---|---|
-| Copilot Chat (web scope) | Secure general assistant, drafting, uploaded files | Doesn't search org data |
-| Work scope | Licensed user needs answers from own work data | Needs the licence |
-| Web grounding off | Regulated group can't use web results | Less general knowledge |
+| Copilot Chat, included | Drafting, general questions, files the user adds | Doesn't find work data by itself |
+| Copilot Chat with Premium | Answers must draw on the user's own emails, meetings and files | Needs the paid licence |
+| Web search off | A regulated group can't use web results | Less current general knowledge |
 
 ### How to do it
 
-1. Pin Copilot Chat for all eligible users and explain what it reaches.
-2. Teach licensed users the Work/Web scope switch.
-3. Set a pay-as-you-go billing policy if unlicensed users will use agents.
+1. Pin Copilot Chat for eligible users and explain what it reaches.
+2. Show people how to check that they're signed in with their work account.
+3. Set up a pay-as-you-go billing policy if people without Premium will use agents with work data.
 
 ### Exam Trap ⚠️
 
-<div class="note-trap">"Copilot Chat requires a Microsoft 365 Copilot licence" is wrong: it's included. "Copilot Chat searches all your work files for free" is also wrong: broad Graph grounding comes with the licence. And copilot.microsoft.com is the consumer product, not the work experience.</div>
+<div class="note-trap">"Copilot Chat needs the paid licence" is wrong: it's included. "Copilot Chat finds all your work files" is also wrong without that licence. But it isn't cut off from company content either: users can upload a file or work with an open email.</div>
 
 ### Go deeper
 
-- [Microsoft 365 Copilot Chat overview](https://learn.microsoft.com/en-us/copilot/overview)
+- [Microsoft Copilot overview](https://learn.microsoft.com/en-us/copilot/overview)
 
 ---
 
@@ -178,6 +179,7 @@ An executive missed a 90-minute board meeting in Teams. Instead of reading the t
 - **PowerPoint**: build a deck from a prompt or a Word document; add slides.
 - **Outlook**: summarise threads, draft replies, coach on tone.
 - **Teams**: meeting recap, action items, chat summaries.
+- **OneNote**: draft plans, ideas and lists.
 - **Copilot Pages**: a persistent, multi-user canvas populated from Copilot chat.
 
 ### Choose when
@@ -185,7 +187,7 @@ An executive missed a 90-minute board meeting in Teams. Instead of reading the t
 | Option | Choose it when | Trade-off |
 |---|---|---|
 | Copilot in the source app | The task's content lives in one app | Limited to that app's content |
-| Copilot Chat (Work) | The task spans emails, files and meetings | Less in-app formatting help |
+| Copilot Chat with work data (Premium) | The task spans emails, files and meetings | Less in-app formatting help |
 | Copilot Pages | Several people build on AI output over days | Not a formal document workflow |
 
 ### How to do it
@@ -444,7 +446,7 @@ A product team needs a competitive landscape combining news, analyst papers and 
 
 ---
 
-## 2.10 Identify when to build, buy, or extend, including the Microsoft 365 Copilot extensibility framework
+## 2.10 Identify when to build, buy, or extend, including the Microsoft Copilot extensibility framework
 
 ### Key Concept
 
@@ -704,7 +706,7 @@ Governance rides along, and it matters most at the top. Graph's oversharing prob
 
 ### 4. Exam strategy for this domain
 
-The traps are look-alike terms: Microsoft Copilot vs Copilot Chat vs Microsoft 365 Copilot, Researcher vs Analyst, Build vs Extend, Foundry vs Foundry Tools, Azure AI Foundry vs Microsoft Foundry. The exam rewards the minimum layer or tool that meets the requirement and punishes jumping to a custom build when Copilot or an extension already covers it.
+The traps are look-alike terms: Copilot Chat (Basic) vs Microsoft 365 Copilot (Basic) vs Microsoft 365 Copilot (Premium), Researcher vs Analyst, Build vs Extend, Foundry vs Foundry Tools, Azure AI Foundry vs Microsoft Foundry. The exam rewards the minimum layer or tool that meets the requirement and punishes jumping to a custom build when Copilot or an extension already covers it.
 
 ---
 
@@ -713,8 +715,10 @@ The traps are look-alike terms: Microsoft Copilot vs Copilot Chat vs Microsoft 3
 | Scenario says… | Answer |
 |---|---|
 | Fastest Copilot ROI | Automatable and augmentable tasks first |
-| Free/consumer Copilot summarising company SharePoint | Wrong: only Microsoft 365 Copilot grounds in Graph |
-| Is Copilot Chat paid? | No: included; agents for unlicensed users bill pay-as-you-go |
+| Finds SharePoint content by itself | Only Microsoft 365 Copilot (Premium) |
+| Work file, no paid licence | Upload it to Copilot Chat |
+| Who has enterprise data protection? | Every version, with a work account |
+| Is Copilot Chat paid? | No, it's included. Without Premium, agents that use work data are pay-as-you-go |
 | Missed Teams meeting | Copilot recap in Teams |
 | Shared AI-populated working document | Copilot Pages |
 | Knowledge + actions + channel, low-code | Copilot Studio |

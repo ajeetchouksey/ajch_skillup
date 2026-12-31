@@ -79,18 +79,18 @@ def register(api):
         return D
 
     def toggle(f):
-        D = Diagram(f, 300, "Copilot Chat: Work vs Web Toggle",
-                    "The toggle decides whether Copilot searches your org data or the public web.",
-                    "A user asks Copilot Chat. With the Work toggle, Copilot Chat searches Microsoft Graph: emails, "
-                    "docs, Teams and calendar. With the Web toggle, it searches Bing, the public internet.")
+        D = Diagram(f, 300, "Copilot Chat: What It Can Reach",
+                    "The licence and the Work IQ switch decide whether Copilot finds your work data.",
+                    "With Work IQ on, a Premium user's chat searches work data in Microsoft Graph and the web. With "
+                    "Work IQ off, or without the Premium licence, it uses the web and the content the user adds.")
         mid = 186
         u = D.box(72, mid, 96, "User", kind="start", h=52)
         c = D.box(220, mid, 140, "Copilot Chat", kind="focus", h=60)
         D.edge([(u["r"], mid), (c["l"], mid)])
-        wk = D.box(546, 130, 220, "Microsoft Graph", "Emails · Docs · Teams · Calendar", kind="data", h=66)
-        wb = D.box(546, 242, 220, "Bing", "Public internet", kind="data", h=66)
-        D.edge([(c["r"], mid), (310, mid), (310, 130), (wk["l"], 130)], label="Work toggle", at=(330, 121), anchor="start")
-        D.edge([(c["r"], mid), (310, mid), (310, 242), (wb["l"], 242)], label="Web toggle", at=(330, 233), anchor="start")
+        wk = D.box(546, 130, 220, "Work data and web", "Emails · Files · Meetings · Chats", kind="data", h=66)
+        wb = D.box(546, 242, 220, "Web and your uploads", "Public web · Files you add", kind="data", h=66)
+        D.edge([(c["r"], mid), (310, mid), (310, 130), (wk["l"], 130)], label="Premium", at=(330, 121), anchor="start")
+        D.edge([(c["r"], mid), (310, mid), (310, 242), (wb["l"], 242)], label="Basic", at=(330, 233), anchor="start")
         return D
 
     def mapping(f):

@@ -320,18 +320,19 @@ def register(api):
     # ================================================================== D2
     def d2_2(f):
         D, y = new(f, "Three Copilots, Three Reaches",
-                   "They differ most in how much of your organisation's data they can use.",
-                   "Three Copilot versions compared: Microsoft Copilot for personal accounts grounded on the web, Copilot "
-                   "Chat included for work accounts with enterprise data protection, and licensed Microsoft 365 Copilot "
-                   "grounded in Microsoft Graph inside the apps.")
-        y = table(D, y, [("Compare", None, "start"), ("Microsoft Copilot", "Consumer"), ("Copilot Chat", "Work, included", "data"),
-                         ("Microsoft 365 Copilot", "Work, licensed", "focus")], [
-            [("Grounding",), ("Web",), ("Web + uploads + agents",), ("Web + Microsoft Graph", None, "good")],
-            [("Enterprise data protection",), ("No", None, "risk"), ("Yes", None, "good"), ("Yes", None, "good")],
-            [("In Word, Excel, Teams with org data",), ("No",), ("No",), ("Yes", None, "good")],
-            [("Cost",), ("Free",), ("No extra cost",), ("Per user per month", None, "warn")],
+                   "They differ most in how much of your organisation's data they reach.",
+                   "Three Copilot versions for work compared: Copilot Chat (Basic) answers from the web, Microsoft 365 "
+                   "Copilot (Basic) adds Copilot in the Office apps, and Microsoft 365 Copilot (Premium) also finds work "
+                   "data by itself through Microsoft Graph and Work IQ. All three have enterprise data protection.")
+        y = table(D, y, [("Compare", None, "start"), ("Copilot Chat", "Basic", "data"), ("M365 Copilot", "Basic", "data"),
+                         ("M365 Copilot", "Premium", "focus")], [
+            [("Web answers",), ("Yes", None, "good"), ("Yes", None, "good"), ("Yes", None, "good")],
+            [("Enterprise data protection",), ("Yes", None, "good"), ("Yes", None, "good"), ("Yes", None, "good")],
+            [("Word, Excel, PowerPoint",), ("No",), ("Yes", None, "good"), ("Yes", None, "good")],
+            [("Work data",), ("Only what you add",), ("Only what you add",), ("Found automatically", None, "good")],
+            [("Cost",), ("Included",), ("No add-on",), ("Paid per user", None, "warn")],
         ], first_w=150)
-        return finish(D, y, [("data", "everyone at work"), ("focus", "full org data"), ("good", "yes"), ("risk", "no")])
+        return finish(D, y, [("data", "no paid add-on"), ("focus", "paid add-on"), ("good", "yes")])
 
     def d2_4(f):
         D, y = new(f, "Copilot Where the Content Lives",
@@ -458,16 +459,16 @@ def register(api):
         return finish(D, y, [("data", "assessment"), ("warn", "follows scope"), ("focus", "decision")])
 
     def d3_9(f):
-        D, y = new(f, "Three Copilot Licence Models",
+        D, y = new(f, "Three Copilot Licensing Options",
                    "Segment users by need, then match each segment to a model.",
-                   "Three Copilot licence models: Copilot Chat included with Microsoft 365 for everyone, the monthly "
-                   "per-user Microsoft 365 Copilot licence for daily in-app users, and pay-as-you-go for occasional "
-                   "agent use billed through Azure.")
+                   "Three Copilot licensing options: Copilot Chat included with Microsoft 365 for everyone, a paid "
+                   "per-user Microsoft 365 Copilot subscription for daily users of work data, and pay-as-you-go for "
+                   "occasional use of agents, billed through Azure.")
         y = pairs(D, y, [
-            (("Everyone", "Secure general assistant", "data"), ("Included: Copilot Chat", "No extra cost; web-grounded", "good"), None),
-            (("Daily users of own data in apps", "Word, Excel, Teams", "data"), ("Monthly per-user licence", "Microsoft 365 Copilot", "focus"), None),
+            (("Everyone", "Secure general assistant", "data"), ("Included: Copilot Chat", "Web answers and files you add", "good"), None),
+            (("Daily users of their work data", "Emails, meetings, files", "data"), ("Paid subscription per user", "Microsoft 365 Copilot", "focus"), None),
             (("Occasional agent users", "Unpredictable demand", "data"), ("Pay-as-you-go", "Metered via Azure; agents only", "warn"), None),
-        ], heads=("User segment", "Licence model"))
+        ], heads=("User segment", "Licensing option"))
         return finish(D, y, [("data", "segment"), ("good", "included"), ("focus", "licensed"), ("warn", "metered")])
 
     def d3_10(f):
