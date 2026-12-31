@@ -322,16 +322,16 @@
   {
     "domain": 2,
     "id": "ab100-d2-021",
-    "scenario": "A sales operations team wants to configure Microsoft 365 Copilot for Sales to help their Dynamics 365 Sales users. They want Copilot to surface deal summaries, competitor intelligence from their custom knowledge base, and next-step recommendations in Outlook and Teams.",
+    "scenario": "A sales operations team wants to configure the Sales agent in Microsoft Copilot to help their Dynamics 365 Sales users. They want Copilot to surface deal summaries, competitor intelligence from their custom knowledge base, and next-step recommendations in Outlook and Teams.",
     "question": "How should the architect design the connector and extensibility for this scenario?",
     "options": [
-      "Build a custom Microsoft Foundry agent and replace Copilot for Sales entirely",
+      "Build a custom Microsoft Foundry agent and replace the Sales agent entirely",
       "Use Power Automate to push deal summaries into Outlook as HTML emails",
       "Extend SharePoint with a custom web part that displays Dynamics 365 data in a Teams tab",
-      "Configure a Copilot for Sales connector to Dynamics 365 (built-in), add a custom connector to the internal knowledge base for competitor intelligence, and configure opportunity summary and next-steps cards in the Copilot for Sales admin settings"
+      "Configure the Sales agent connection to Dynamics 365 (built-in), add a custom connector to the internal knowledge base for competitor intelligence, and configure opportunity summary and next-steps cards in the Sales agent admin settings"
     ],
     "correct": 3,
-    "explanation": "D is correct: Copilot for Sales connects to Dynamics 365 out of the box to surface deal data, its extensibility model lets you add connectors to other sources such as the competitor knowledge base, and admin settings control which insights (opportunity summaries, next steps) appear in Outlook and Teams. A is wrong because replacing Copilot for Sales with a custom Foundry agent throws away its native Microsoft 365 and Dynamics 365 integration and adds build effort. B is wrong because pushing HTML emails with Power Automate is a static notification, not an AI assistant in the flow of work. C is wrong because a SharePoint web part in a Teams tab displays data but does not use Copilot for Sales or deliver AI insights.",
+    "explanation": "D is correct: the Sales agent connects to Dynamics 365 out of the box to surface deal data, its extensibility model lets you add connectors to other sources such as the competitor knowledge base, and admin settings control which insights (opportunity summaries, next steps) appear in Outlook and Teams. A is wrong because replacing the Sales agent with a custom Foundry agent throws away its native Microsoft 365 and Dynamics 365 integration and adds build effort. B is wrong because pushing HTML emails with Power Automate is a static notification, not an AI assistant in the flow of work. C is wrong because a SharePoint web part in a Teams tab displays data but does not use the Sales agent or deliver AI insights.",
     "difficulty": "medium",
     "tags": ["Copilot-for-Sales", "D365", "M365-Copilot", "connector-design"]
   },
@@ -386,16 +386,16 @@
   {
     "domain": 2,
     "id": "ab100-d2-025",
-    "scenario": "An enterprise wants to extend Microsoft 365 Copilot for their employees. They want Copilot to be able to access their internal project management data (stored in a custom SQL database) and trigger project status update actions directly from Teams chats and Outlook.",
-    "question": "What is the correct extensibility approach for Microsoft 365 Copilot?",
+    "scenario": "An enterprise wants to extend Microsoft Copilot for their employees. They want Copilot to be able to access their internal project management data (stored in a custom SQL database) and trigger project status update actions directly from Teams chats and Outlook.",
+    "question": "What is the correct extensibility approach for Microsoft Copilot?",
     "options": [
-      "Ask Microsoft to add a custom SQL database connector to M365 Copilot's standard capabilities",
-      "Build a declarative agent in Microsoft 365 Copilot with: a custom API plugin connected to the SQL database (for data access) and an action defined to trigger status updates, deployed and managed by admins in the Microsoft 365 admin center",
-      "Build a Copilot Studio bot and embed it as a Teams app tab — it will appear alongside M365 Copilot",
+      "Ask Microsoft to add a custom SQL database connector to Microsoft Copilot's standard capabilities",
+      "Build a declarative agent in Microsoft Copilot with: a custom API plugin connected to the SQL database (for data access) and an action defined to trigger status updates, deployed and managed by admins in the Microsoft 365 admin center",
+      "Build a Copilot Studio bot and embed it as a Teams app tab — it will appear alongside Microsoft Copilot",
       "Use SharePoint as an intermediary — sync SQL data to SharePoint lists and configure SharePoint as a Copilot knowledge source"
     ],
     "correct": 1,
-    "explanation": "B is correct: a declarative agent extends Microsoft 365 Copilot with custom knowledge and actions; an API plugin described by an OpenAPI spec reaches the SQL-backed project data and triggers status updates, and admins deploy and manage the agent in the Microsoft 365 admin center so it appears in Teams and Outlook. A is wrong because Microsoft does not add customer-specific database connectors to Microsoft 365 Copilot; extensibility is the customer's job through agents, plugins and connectors. C is wrong because a Copilot Studio bot in a Teams tab is a separate experience, not an extension of Microsoft 365 Copilot. D is wrong because syncing SQL data to SharePoint lists adds delay and duplication and still cannot trigger status-update actions.",
+    "explanation": "B is correct: a declarative agent extends Microsoft Copilot with custom knowledge and actions; an API plugin described by an OpenAPI spec reaches the SQL-backed project data and triggers status updates, and admins deploy and manage the agent in the Microsoft 365 admin center so it appears in Teams and Outlook. A is wrong because Microsoft does not add customer-specific database connectors to Microsoft Copilot; extensibility is the customer's job through agents, plugins and connectors. C is wrong because a Copilot Studio bot in a Teams tab is a separate experience, not an extension of Microsoft Copilot. D is wrong because syncing SQL data to SharePoint lists adds delay and duplication and still cannot trigger status-update actions.",
     "difficulty": "medium",
     "tags": ["M365-Copilot", "declarative-agent", "API-plugin", "Teams-extensibility"]
   },
@@ -407,11 +407,11 @@
     "options": [
       "Build a Foundry agent with a custom SharePoint connector and deploy it as a Teams app",
       "Export all SharePoint content to Azure Blob Storage nightly and build a custom RAG pipeline",
-      "Build an agent for Microsoft 365 Copilot grounded on the relevant SharePoint sites and Microsoft 365 content, so it runs in Teams and respects each user's existing permissions",
+      "Build an agent for Microsoft Copilot grounded on the relevant SharePoint sites and Microsoft 365 content, so it runs in Teams and respects each user's existing permissions",
       "Use Microsoft Viva Topics to organize the knowledge manually, with no agent"
     ],
     "correct": 2,
-    "explanation": "C is correct: an agent built for Microsoft 365 Copilot, for example in Copilot Studio, can be grounded on SharePoint and other Microsoft 365 content through Microsoft Graph, which already indexes that content and enforces each user's permissions, and it appears where the team works, in Teams and Microsoft 365 Copilot. A is wrong because a custom connector rebuilds retrieval and permission trimming that Microsoft 365 already provides. B is wrong because nightly copies go stale and lose the source permissions, which creates oversharing risk. D is wrong because Viva Topics has been retired, and manual curation can't answer questions during a call.",
+    "explanation": "C is correct: an agent built for Microsoft Copilot, for example in Copilot Studio, can be grounded on SharePoint and other Microsoft 365 content through Microsoft Graph, which already indexes that content and enforces each user's permissions, and it appears where the team works, in Teams and Microsoft Copilot. A is wrong because a custom connector rebuilds retrieval and permission trimming that Microsoft 365 already provides. B is wrong because nightly copies go stale and lose the source permissions, which creates oversharing risk. D is wrong because Viva Topics has been retired, and manual curation can't answer questions during a call.",
     "difficulty": "hard",
     "tags": ["m365-copilot", "sharepoint", "teams", "architecture"]
   },
@@ -514,16 +514,16 @@
   {
     "domain": 2,
     "id": "ab100-d2-033",
-    "scenario": "A global manufacturing conglomerate uses Microsoft 365 Copilot for general productivity. They also have a specialized Copilot Studio agent for compliance queries and a D365 Supply Chain Management agent for logistics. Business users want to ask logistics questions from within M365 Copilot and receive answers that draw from both the SCM agent's live data and the compliance agent's policy knowledge — without switching applications.",
-    "question": "Which architectural pattern enables M365 Copilot to leverage these specialized agents as federated knowledge sources?",
+    "scenario": "A global manufacturing conglomerate uses Microsoft Copilot for general productivity. They also have a specialized Copilot Studio agent for compliance queries and a D365 Supply Chain Management agent for logistics. Business users want to ask logistics questions from within Microsoft Copilot and receive answers that draw from both the SCM agent's live data and the compliance agent's policy knowledge — without switching applications.",
+    "question": "Which architectural pattern enables Microsoft Copilot to leverage these specialized agents as federated knowledge sources?",
     "options": [
-      "Duplicate the SCM and compliance agents' knowledge bases into M365 Copilot's SharePoint knowledge configuration",
+      "Duplicate the SCM and compliance agents' knowledge bases into Microsoft Copilot's SharePoint knowledge configuration",
       "Build a Power Automate flow that aggregates responses from all three agents into a single email digest",
-      "Configure the SCM and compliance agents as HTTP connector actions within M365 Copilot's admin settings",
-      "Propose the specialized Copilot Studio agents as Microsoft 365 agents — once configured and published to the Microsoft 365 Copilot ecosystem, M365 Copilot can invoke them as agent tools to answer domain-specific queries, enabling agent-to-agent orchestration across the M365 and Copilot Studio boundary"
+      "Configure the SCM and compliance agents as HTTP connector actions within Microsoft Copilot's admin settings",
+      "Propose the specialized Copilot Studio agents as Microsoft 365 agents — once configured and published to the Microsoft Copilot ecosystem, Microsoft Copilot can invoke them as agent tools to answer domain-specific queries, enabling agent-to-agent orchestration across the M365 and Copilot Studio boundary"
     ],
     "correct": 3,
-    "explanation": "D is correct: publishing the specialized Copilot Studio agents to Microsoft 365 Copilot makes them available there, so Microsoft 365 Copilot can call them for domain-specific questions and combine the SCM agent's live data with the compliance agent's policy knowledge without users switching apps or duplicating data. A is wrong because copying the agents' knowledge into SharePoint creates stale duplicates and loses the SCM agent's live data access. B is wrong because a Power Automate email digest is asynchronous and not a conversational answer inside Microsoft 365 Copilot. C is wrong because Microsoft 365 Copilot does not orchestrate agents through HTTP connector actions in admin settings; agents are made available through the Copilot extensibility model.",
+    "explanation": "D is correct: publishing the specialized Copilot Studio agents to Microsoft Copilot makes them available there, so Microsoft Copilot can call them for domain-specific questions and combine the SCM agent's live data with the compliance agent's policy knowledge without users switching apps or duplicating data. A is wrong because copying the agents' knowledge into SharePoint creates stale duplicates and loses the SCM agent's live data access. B is wrong because a Power Automate email digest is asynchronous and not a conversational answer inside Microsoft Copilot. C is wrong because Microsoft Copilot does not orchestrate agents through HTTP connector actions in admin settings; agents are made available through the Copilot extensibility model.",
     "difficulty": "hard",
     "tags": ["A2A-interoperability", "M365-Copilot", "agent-orchestration", "Copilot-Studio", "agent-federation"]
   },
@@ -622,5 +622,53 @@
     "explanation": "C is correct: Foundry Agent Service lets you publish an agent to a stable endpoint and share published agents through Microsoft Copilot and Teams, as well as the Entra Agent Registry. A is wrong because no rebuild is needed; Foundry supports Microsoft 365 publishing directly. B is wrong because sharing keys is a security failure and gives users no usable interface. D is wrong because the playground is a development tool, not a production channel, and it requires access to the Foundry project.",
     "difficulty": "easy",
     "tags": ["foundry-agent-service", "publishing", "teams", "recall"]
+  },
+  {
+    "domain": 2,
+    "id": "ab100-d2-040",
+    "scenario": "An insurer wants to automate expense approvals in Copilot Studio. Every claim must follow the same route: read the receipt, check the policy, get a manager's approval, then update payroll. Only the receipt and policy steps need AI. Auditors want each run to be traceable.",
+    "question": "Which design fits best?",
+    "options": [
+      "An autonomous agent that decides the order of the steps for each claim",
+      "A prompt-and-response agent that managers ask about each new claim",
+      "A topic with a fallback that collects the claim details in a chat",
+      "A workflow with AI nodes for two steps and a human approval step"
+    ],
+    "correct": 3,
+    "explanation": "D is correct: the path is known in advance, so a workflow fixes the route, uses AI only at the two steps that need judgment, includes a human approval and leaves a traceable run. A is wrong because an autonomous agent chooses its next action at runtime, which works against a fixed, auditable route. B is wrong because answering questions about a claim does not run the approval process. C is wrong because a topic handles a conversation; it does not carry a claim through approval to payroll.",
+    "difficulty": "medium",
+    "tags": ["copilot-studio", "workflows", "human-in-the-loop", "agent-design"]
+  },
+  {
+    "domain": 2,
+    "id": "ab100-d2-041",
+    "scenario": "An IT access agent in Copilot Studio talks to employees and works out what access they need. When a request involves sensitive data, a fixed process must open a security ticket and wait for approval. The agent itself should keep handling the open-ended conversation.",
+    "question": "How should the architect combine the parts?",
+    "options": [
+      "Move the conversation into a workflow so that every step is fixed in advance",
+      "Let the agent call a workflow as a tool for the sensitive-data process",
+      "Add the approval rules to the agent's instructions and rely on its reasoning",
+      "Give the approval process to a second agent that plans its own steps"
+    ],
+    "correct": 1,
+    "explanation": "B is correct: agents and workflows can call each other, so the agent keeps the open-ended part and calls a workflow as a tool where approval and control are required. A is wrong because the conversation can't be laid out in advance; its next step depends on what the employee says. C is wrong because instructions guide a model but do not guarantee that an approval step always runs. D is wrong because a second agent that plans its own steps still leaves the required process open to variation.",
+    "difficulty": "medium",
+    "tags": ["copilot-studio", "workflows", "agent-design", "governance"]
+  },
+  {
+    "domain": 2,
+    "id": "ab100-d2-042",
+    "scenario": "A company has a Power Automate cloud flow that copies approved orders to its ERP every night. It works, needs no AI, and nobody has asked for changes. A colleague proposes rebuilding it as a Copilot Studio workflow because workflows are newer.",
+    "question": "What should the architect recommend?",
+    "options": [
+      "Keep the cloud flow, because a workflow would add nothing this process needs",
+      "Convert the cloud flow to a workflow with the built-in conversion option",
+      "Rebuild it as an autonomous agent, so that it can react to unusual orders",
+      "Convert it to an agent flow first, then convert that agent flow to a workflow"
+    ],
+    "correct": 0,
+    "explanation": "A is correct: Microsoft's guidance is that moving to workflows isn't a requirement, and a cloud flow that meets the need can stay; a workflow is worth it when its AI nodes, inline agents or review steps add value. B is wrong because Microsoft documents no conversion from a cloud flow to a workflow. C is wrong because a fixed nightly copy needs no reasoning, and an agent makes the result less predictable. D is wrong because a cloud flow can become an agent flow, but an agent flow can't be converted to a workflow.",
+    "difficulty": "hard",
+    "tags": ["copilot-studio", "workflows", "power-automate", "architecture"]
   }
 ]

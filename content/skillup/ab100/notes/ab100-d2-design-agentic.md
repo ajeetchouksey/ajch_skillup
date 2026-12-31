@@ -1,6 +1,6 @@
 # D2: Design Agentic AI Solutions
 
-> **Exam weight**: 30–35% (skills measured as of November 16, 2026; 25–30% before that date)
+> **Exam weight**: 30–35% (skills measured as of January 11, 2027; weights unchanged since November 16, 2026)
 
 ## Overview
 
@@ -115,6 +115,43 @@ Under classic orchestration the agent picks the topic whose trigger phrases best
 
 <div class="note-trap">
 In Copilot Studio, **generative answers** (the fallback AI response) and **topics** (explicit flow) are DIFFERENT. Generative answers search knowledge sources. Topics override generative answers when a phrase is matched (that's classic orchestration; under generative orchestration the agent chooses topics by their descriptions and can search knowledge proactively). The exam tests whether you know which one activates for a given input.
+</div>
+
+---
+
+## Workflows in Copilot Studio
+
+### Key Concept
+
+**A workflow fixes the process path in advance and uses AI only at the steps that need judgment.**
+
+The skills list from January 11, 2027 says "Design agents and workflows with Copilot Studio"; the previous version said "agent flows". A workflow has a trigger (a schedule, a connector event, an HTTP request, a manual start or a call from an agent) and one or more actions, such as conditions, loops, connectors, AI nodes, inline agents and human approvals. It runs on the Microsoft Copilot harness, one of the runtimes Copilot Studio offers.
+
+An agent works the other way round: it reasons about the next step while it runs. The two can call each other, so an agent can hand a controlled step to a workflow, and a workflow can call an agent for one judgment. **A workflow is a train on a laid track, and an agent is a driver choosing the route.**
+
+| Option | Runs in | Choose it when |
+| --- | --- | --- |
+| Cloud flow | Power Automate | You connect apps and services, and an existing flow already does the job |
+| Agent flow | Copilot Studio, standard harness | An agent on the standard harness needs a fixed sequence of actions as a tool |
+| Workflow | Copilot Studio, Microsoft Copilot harness | The path is known, and some steps need AI reasoning, approval or human review |
+| Agent | Copilot Studio | The next step depends on what is found along the way |
+
+Agent flows are still available. Microsoft documents no way to convert an agent flow or a Power Automate cloud flow into a workflow; a cloud flow can become an agent flow, and that change can't be undone.
+
+Sources: [Design AI-powered automations](https://learn.microsoft.com/microsoft-copilot-studio/guidance/ai-powered-automation), [Workflows FAQ](https://learn.microsoft.com/microsoft-copilot-studio/workflows-experience/faq-workflows).
+
+### In Practice
+
+**What breaks without this**: A team gives an autonomous agent the whole expense approval process. Similar claims take different routes, and the auditors can't see why.
+
+**Decision trigger**: Ask: can you draw the process path before it starts? If yes, design a workflow and add AI at the steps that need it.
+
+**When you'd choose differently**: When the next step can't be known until information is gathered, use an agent, and let it call a workflow for any step that needs approval or strict control.
+
+### Exam Trap ⚠️
+
+<div class="note-trap">
+"Uses AI" doesn't mean "needs an autonomous agent". If the scenario stresses a predictable path, approval gates or consistent execution, the workflow is the better answer, even when several steps use AI.
 </div>
 
 ---
@@ -498,7 +535,7 @@ Experience optimisation is a Power Platform pillar; the Azure Well-Architected F
 
 ---
 
-## D365 Copilot for Sales and Copilot for Service
+## Sales Agent and Service Agent in Microsoft Copilot
 
 ### Key Concept
 
@@ -508,16 +545,17 @@ This section covers the sales and service experiences. The seller experience in 
 
 For contact centres, Copilot Studio is the AI front end and unified routing hands conversations, with context, to human agents. Most standard scenarios are configured in admin settings, not built. **Think of these Copilots as factory-fitted options: you choose and tune them, you don't weld them on yourself.**
 
-#### Copilot for Sales
+#### Sales agent
 - Surfaces in Outlook and Teams
 - **Built-in capabilities**: email summarization, reply drafting grounded in CRM data, meeting preparation, opportunity insights
 - **Extensibility**: custom connectors add non-Dynamics data sources; configuration controls which insights surface
-- **Sales agent**: a conversational agent in Microsoft 365 Copilot that lets sellers query connected CRM data in natural language; CRM results respect each seller's security access
+- **Agent chat**: a conversational agent in Microsoft Copilot that lets sellers query connected CRM data in natural language; CRM results respect each seller's security access
 
-#### Copilot for Service
+#### Copilot in Customer Service and Service agent
 - Surfaces in D365 Customer Service agent desktop
 - **Built-in capabilities**: case summarization, email draft with knowledge base grounding, conversation summary, next-step suggestions
 - **Customization**: business terms (tone, prohibited topics), summarization field configuration, additional knowledge sources
+- **Service agent**: an agent in Microsoft Copilot, also reachable from Copilot Service workspace, that retrieves, summarises and updates Dynamics 365 Customer Service cases; an administrator installs the Service app and adds Microsoft Copilot to the Customer Service environment
 - **Key design decision**: configure in D365 admin center — no custom code required for standard scenarios
 
 #### D365 Contact Center Integration
@@ -537,7 +575,7 @@ For contact centres, Copilot Studio is the AI front end and unified routing hand
 ### Exam Trap ⚠️
 
 <div class="note-trap">
-Names change often: the Outlook and Teams seller app has been called Viva Sales, Sales Copilot, Microsoft 365 Copilot for Sales and now Sales agent. Questions test capability and where it is configured, so focus on "configure in the admin settings, no custom code for standard scenarios".
+Names change often: Microsoft 365 Copilot is now named Microsoft Copilot, and the Outlook and Teams seller app has been called Viva Sales, Sales Copilot, Microsoft 365 Copilot for Sales and now Sales agent. Questions test capability and where it is configured, so focus on "configure in the admin settings, no custom code for standard scenarios".
 </div>
 
 ---
@@ -550,7 +588,7 @@ Names change often: the Outlook and Teams seller app has been called Viva Sales,
 
 The Copilot chat and generative help and guidance in Dynamics 365 Finance and Supply Chain Management are delivered by an agent named **Copilot for finance and operations apps**, which lives in the Dataverse environment linked to the F&O environment. Help and guidance answers through that agent's out-of-box *conversational boosting* topic, which uses generative answers over its knowledge sources; by default that knowledge is limited to Microsoft's published product documentation.
 
-To add your own knowledge, open Copilot Studio in the linked Dataverse environment, open the agent, and on the **Knowledge** tab upload files (such as PDF, Word or RTF); wait for the status to show *Ready*, test, then publish. Other source types, such as SharePoint, need **your own topic** in that agent. Finance and operations data itself can be added as a knowledge source through virtual entities or Dataverse tables (preview), and the same data can feed custom agents or a declarative agent in Microsoft 365 Copilot. **It's a franchise kitchen: the menu comes from head office, but you add local dishes in the same kitchen, not by painting them on the shop window.**
+To add your own knowledge, open Copilot Studio in the linked Dataverse environment, open the agent, and on the **Knowledge** tab upload files (such as PDF, Word or RTF); wait for the status to show *Ready*, test, then publish. Other source types, such as SharePoint, need **your own topic** in that agent. Finance and operations data itself can be added as a knowledge source through virtual entities or Dataverse tables (preview), and the same data can feed custom agents or a declarative agent in Microsoft Copilot. **It's a franchise kitchen: the menu comes from head office, but you add local dishes in the same kitchen, not by painting them on the shop window.**
 
 ### In Practice
 
@@ -558,7 +596,7 @@ To add your own knowledge, open Copilot Studio in the linked Dataverse environme
 
 **Decision trigger**: Ask: is the content uploadable files (add on the Knowledge tab) or a live source such as SharePoint (add your own topic)? And is it about using the product? The boosting topic assumes added knowledge relates to product use, so unrelated content can produce misleading answers.
 
-**When you'd choose differently**: If users want ERP answers from inside Microsoft 365 Copilot rather than inside the F&O app, build a declarative agent with F&O data as knowledge and publish it to Copilot.
+**When you'd choose differently**: If users want ERP answers from inside Microsoft Copilot rather than inside the F&O app, build a declarative agent with F&O data as knowledge and publish it to Copilot.
 
 ### Exam Trap ⚠️
 
@@ -574,7 +612,7 @@ Answers that configure F&O knowledge "in the Dynamics 365 Finance admin settings
 
 Domain 2 asks you to turn a strategy into a buildable design, and nearly every question is really asking "which layer should own this?". The bottom layer is grounding: data processing, chunking, hybrid search and knowledge sources decide what the agent can know. The middle layer is the agent itself: a Copilot Studio agent with topics and generative orchestration, a Foundry prompt agent, or a hosted agent running your own code. The top layer is orchestration: how several agents divide the work, using Copilot Studio connected agents, A2A, or one of Agent Framework's five patterns.
 
-Extensibility runs across all three layers. MCP and connectors give agents tools; computer use is the fallback when only a UI exists; toolboxes share tools across Foundry agents; voice agents and Teams or Microsoft 365 Copilot publishing decide where people meet the agent. The prebuilt layer — Copilot in Dynamics 365 apps, Copilot for Sales and Service, Power Platform AI hub — sits beside all of this, and the exam keeps checking that you extend what Microsoft ships before building something parallel.
+Extensibility runs across all three layers. MCP and connectors give agents tools; computer use is the fallback when only a UI exists; toolboxes share tools across Foundry agents; voice agents and Teams or Microsoft Copilot publishing decide where people meet the agent. The prebuilt layer — Copilot in Dynamics 365 apps, the Sales and Service agents, Power Platform AI hub — sits beside all of this, and the exam keeps checking that you extend what Microsoft ships before building something parallel.
 
 The constant trade-off is control against effort. Every step from Copilot Studio to Foundry prompt agents to hosted agents, or from generative answers to custom code, buys control with more ownership. A good D2 answer gives each component the least powerful mechanism that meets its requirement, and keeps generative orchestration on wherever you need MCP, computer use or real-time voice.
 
@@ -600,7 +638,7 @@ The constant trade-off is control against effort. Every step from Copilot Studio
 - **G**rounding: which knowledge source or retrieval design gives the right data?
 - **T**ools: connector, MCP, computer use or code — the least powerful one that works
 - **O**rchestration: Copilot Studio generative orchestration, connected agents/A2A, or an Agent Framework pattern
-- **E**xperience: where users meet it — Teams, Microsoft 365 Copilot, voice, Dynamics 365 app
+- **E**xperience: where users meet it — Teams, Microsoft Copilot, voice, Dynamics 365 app
 
 ### 4. Exam strategy for this domain
 
@@ -611,7 +649,7 @@ The constant trade-off is control against effort. Every step from Copilot Studio
 
 ---
 
-## Updated Exam Quick Reference (Domain 2 — November 2026 Syllabus)
+## Updated Exam Quick Reference (Domain 2 — January 2027 Syllabus)
 
 | Topic | Key Decision / Rule |
 |-------|-------------------|
@@ -623,10 +661,11 @@ The constant trade-off is control against effort. Every step from Copilot Studio
 | Reasoning mode | CoT processing — use for complex multi-step analysis |
 | Voice agents | Basic (classic orchestration) or real-time (generative, speech-to-speech); ACS phone number + D365 Contact Center |
 | Agent Framework patterns | Sequential, concurrent, handoff, group chat, Magentic |
+| Copilot Studio workflow | Known path, AI only where needed, approvals built in |
 | Prompt flow | Retires April 20, 2027 — migrate to Agent Framework workflows |
 | F&O Copilot knowledge | Copilot Studio → 'Copilot for finance and operations apps' agent; files direct, SharePoint via your own topic |
 | Power Platform WAF | 5 pillars: reliability, security, opex, performance, experience |
-| Copilot for Sales | M365 Copilot + Outlook/Teams — custom connectors for non-D365 data |
-| Copilot for Service | D365 admin config — no code for standard scenarios |
+| Sales agent | Microsoft Copilot + Outlook/Teams — custom connectors for non-D365 data |
+| Service agent and Customer Service Copilot | D365 admin config — no code for standard scenarios |
 | D365 Contact Center | Copilot Studio = unified AI layer across voice/chat/social |
 | MCP vs connector | MCP: standardized discovery; connector: Microsoft-certified ecosystem |

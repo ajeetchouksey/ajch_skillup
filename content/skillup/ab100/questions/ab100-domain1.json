@@ -322,16 +322,16 @@
   {
     "domain": 1,
     "id": "ab100-d1-021",
-    "scenario": "A supply chain company needs an AI agent to handle vendor invoice processing. Their shortlist includes: building a custom agent from scratch on Microsoft Foundry, buying a pre-built invoice processing SaaS solution, or extending Microsoft 365 Copilot with a custom connector to their ERP. The team has 3 Azure developers but limited AI expertise.",
+    "scenario": "A supply chain company needs an AI agent to handle vendor invoice processing. Their shortlist includes: building a custom agent from scratch on Microsoft Foundry, buying a pre-built invoice processing SaaS solution, or extending Microsoft Copilot with a custom connector to their ERP. The team has 3 Azure developers but limited AI expertise.",
     "question": "Which framework correctly guides the build-buy-extend decision?",
     "options": [
       "Always build custom — proprietary solutions provide competitive advantage",
       "Always buy SaaS — it's faster and cheaper than building",
-      "Extend M365 Copilot for all use cases — it provides the fastest time-to-value",
+      "Extend Microsoft Copilot for all use cases — it provides the fastest time-to-value",
       "Evaluate: differentiation (does this capability differentiate the business?), time-to-value, TCO, and integration complexity. Buy or extend if the process is standard; build only when differentiation justifies the investment"
     ],
     "correct": 3,
-    "explanation": "D is correct: the build-buy-extend decision weighs differentiation, time-to-value, TCO and integration complexity; generic invoice processing doesn't differentiate the business, so buying or extending usually wins, and building is justified only for a true differentiator or when existing solutions can't meet the requirements. A is wrong because always building wastes investment on commodity processes and carries higher ongoing maintenance. B is wrong because always buying ignores integration complexity and data-sovereignty constraints. C is wrong because always extending Microsoft 365 Copilot ignores processes that have no Microsoft 365 touchpoint.",
+    "explanation": "D is correct: the build-buy-extend decision weighs differentiation, time-to-value, TCO and integration complexity; generic invoice processing doesn't differentiate the business, so buying or extending usually wins, and building is justified only for a true differentiator or when existing solutions can't meet the requirements. A is wrong because always building wastes investment on commodity processes and carries higher ongoing maintenance. B is wrong because always buying ignores integration complexity and data-sovereignty constraints. C is wrong because always extending Microsoft Copilot ignores processes that have no Microsoft 365 touchpoint.",
     "difficulty": "medium",
     "tags": ["build-buy-extend", "make-vs-buy", "decision-framework", "TCO"]
   },
@@ -370,16 +370,16 @@
   {
     "domain": 1,
     "id": "ab100-d1-024",
-    "scenario": "A company already has Microsoft 365 E3 licenses for all employees and wants to deploy AI agents for sales workflow automation. The CTO is debating between extending Microsoft 365 Copilot with custom connectors vs building a new custom agent in Foundry Agent Service.",
-    "question": "When should you extend Microsoft 365 Copilot rather than build a custom agent in Microsoft Foundry?",
+    "scenario": "A company already has Microsoft 365 E3 licenses for all employees and wants to deploy AI agents for sales workflow automation. The CTO is debating between extending Microsoft Copilot with custom connectors vs building a new custom agent in Foundry Agent Service.",
+    "question": "When should you extend Microsoft Copilot rather than build a custom agent in Microsoft Foundry?",
     "options": [
-      "Extend M365 Copilot when the workflow lives in M365 surfaces (Teams, Outlook, SharePoint), the data is in Microsoft Graph, and the required capabilities are available via connectors and topics — without needing custom code orchestration",
-      "Always choose M365 Copilot extension — it's included in the E3 license",
+      "Extend Microsoft Copilot when the workflow lives in M365 surfaces (Teams, Outlook, SharePoint), the data is in Microsoft Graph, and the required capabilities are available via connectors and topics — without needing custom code orchestration",
+      "Always choose Microsoft Copilot extension — it's included in the E3 license",
       "Build in Microsoft Foundry when the company has any Azure developers",
-      "Extend M365 Copilot only for external customer-facing scenarios"
+      "Extend Microsoft Copilot only for external customer-facing scenarios"
     ],
     "correct": 0,
-    "explanation": "A is correct: extend Microsoft 365 Copilot when the work happens in Microsoft 365 surfaces (Teams, Outlook, SharePoint), the data is in Microsoft Graph or Dataverse, and connectors and Copilot Studio topics can supply the needed actions and conversation flow without custom orchestration code, giving the fastest time-to-value in familiar tools. B is wrong because Microsoft 365 E3 does not include Microsoft 365 Copilot; Copilot is a separately licensed add-on, so the extension is not free with E3 and still has to fit the use case. C is wrong because Microsoft Foundry is chosen when the workflow spans non-Microsoft systems or needs complex custom orchestration, not simply because Azure developers exist. D is wrong because Microsoft 365 Copilot serves internal users; external customer-facing scenarios typically use standalone Copilot Studio agents.",
+    "explanation": "A is correct: extend Microsoft Copilot when the work happens in Microsoft 365 surfaces (Teams, Outlook, SharePoint), the data is in Microsoft Graph or Dataverse, and connectors and Copilot Studio topics can supply the needed actions and conversation flow without custom orchestration code, giving the fastest time-to-value in familiar tools. B is wrong because Microsoft 365 E3 does not include Microsoft Copilot; it is licensed separately, so the extension is not free with E3 and still has to fit the use case. C is wrong because Microsoft Foundry is chosen when the workflow spans non-Microsoft systems or needs complex custom orchestration, not simply because Azure developers exist. D is wrong because Microsoft Copilot serves internal users; external customer-facing scenarios typically use standalone Copilot Studio agents.",
     "difficulty": "medium",
     "tags": ["M365-Copilot", "extend-vs-build", "Copilot-Studio", "architecture-decision"]
   },
@@ -392,7 +392,7 @@
       "Build the Triage and Knowledge agents in Copilot Studio, build the Escalation Agent in Foundry, and connect it to the Copilot Studio triage agent as a connected agent",
       "Build all three agents in Foundry Agent Service so that orchestration is consistent",
       "Build all three agents in Copilot Studio to keep everything in one licensing model",
-      "Use Microsoft 365 Copilot for triage, Copilot Studio for knowledge, and Foundry for escalation, with no connection between them"
+      "Use Microsoft Copilot for triage, Copilot Studio for knowledge, and Foundry for escalation, with no connection between them"
     ],
     "correct": 0,
     "explanation": "A is correct: each platform does the part it's best at. Copilot Studio gives the business team low-code conversation design and knowledge sources for triage and documentation search, and a Copilot Studio agent can call other agents, including a Foundry agent or any agent that speaks the Agent2Agent (A2A) protocol, so the code-heavy escalation logic lives in Foundry while triage stays in charge of the conversation. B is wrong because it pushes simple conversational work onto the scarce pro-code team. C is wrong because complex, code-heavy routing is exactly what Foundry handles better. D is wrong because three unconnected agents on three platforms give customers no coordinated journey.",
@@ -453,13 +453,13 @@
     "scenario": "A company's CFO asks for a Total Cost of Ownership (TCO) analysis for their planned AI agent platform over 3 years. The platform will use Microsoft Foundry with PTU deployments, Copilot Studio, and Azure AI Search.",
     "question": "Which cost categories must be included in a complete TCO for an AI-powered business solution?",
     "options": [
-      "Azure infrastructure (compute, storage, networking), AI service costs (OpenAI tokens/PTU, AI Search, Content Safety), licensing (Copilot Studio, M365 Copilot), implementation (development, integration), training and change management, ongoing operations (monitoring, maintenance, model updates), and opportunity cost of human tasks replaced",
+      "Azure infrastructure (compute, storage, networking), AI service costs (OpenAI tokens/PTU, AI Search, Content Safety), licensing (Copilot Studio, Microsoft Copilot), implementation (development, integration), training and change management, ongoing operations (monitoring, maintenance, model updates), and opportunity cost of human tasks replaced",
       "Only Azure service costs — Azure OpenAI, AI Search, and Storage",
       "Azure service costs plus development time only",
       "Azure service costs and licensing only — implementation is a sunk cost not included in TCO"
     ],
     "correct": 0,
-    "explanation": "A is correct: a complete TCO covers infrastructure (compute, storage, networking), AI services (tokens or PTU, AI Search, Content Safety), licensing (Copilot Studio, Microsoft 365 Copilot), implementation (development, integration, testing), training and change management, ongoing operations (monitoring, evaluation, prompt tuning, knowledge refreshes) and optionally the opportunity cost of the work replaced. B is wrong because counting only Azure service costs dramatically understates the real cost. C is wrong because adding development time still omits licensing, training and operations, a common cause of budget overruns. D is wrong because implementation is a real cost that belongs in TCO regardless of how it is accounted for.",
+    "explanation": "A is correct: a complete TCO covers infrastructure (compute, storage, networking), AI services (tokens or PTU, AI Search, Content Safety), licensing (Copilot Studio, Microsoft Copilot), implementation (development, integration, testing), training and change management, ongoing operations (monitoring, evaluation, prompt tuning, knowledge refreshes) and optionally the opportunity cost of the work replaced. B is wrong because counting only Azure service costs dramatically understates the real cost. C is wrong because adding development time still omits licensing, training and operations, a common cause of budget overruns. D is wrong because implementation is a real cost that belongs in TCO regardless of how it is accounted for.",
     "difficulty": "easy",
     "tags": ["TCO", "cost-planning", "AI-investment", "business-case"]
   },
@@ -472,10 +472,10 @@
       "Processing insurance claims using proprietary adjudication rules specific to the company",
       "Building a multi-language customer service agent that integrates with a proprietary ticketing system",
       "Analyzing satellite imagery for agricultural yield prediction",
-      "Summarizing emails, drafting meeting follow-ups, and retrieving CRM data within Outlook — served by Microsoft 365 Copilot for Sales"
+      "Summarizing emails, drafting meeting follow-ups, and retrieving CRM data within Outlook — served by the Sales agent in Microsoft Copilot"
     ],
     "correct": 3,
-    "explanation": "D is correct: Microsoft 365 Copilot for Sales is a prebuilt agent that works in Outlook and Teams to summarize emails, draft follow-ups grounded in CRM data and prepare for meetings, and it needs configuration (connecting Dynamics 365 Sales or Salesforce), not custom development. A is wrong because proprietary adjudication rules require custom logic that no prebuilt agent provides. B is wrong because integrating with a proprietary ticketing system requires custom connectors and conversation design. C is wrong because satellite imagery yield prediction needs custom computer vision models that no prebuilt Microsoft agent covers.",
+    "explanation": "D is correct: the Sales agent in Microsoft Copilot is a prebuilt agent that works in Outlook and Teams to summarize emails, draft follow-ups grounded in CRM data and prepare for meetings, and it needs configuration (connecting Dynamics 365 Sales or Salesforce), not custom development. A is wrong because proprietary adjudication rules require custom logic that no prebuilt agent provides. B is wrong because integrating with a proprietary ticketing system requires custom connectors and conversation design. C is wrong because satellite imagery yield prediction needs custom computer vision models that no prebuilt Microsoft agent covers.",
     "difficulty": "easy",
     "tags": ["prebuilt-agents", "M365-Copilot-for-Sales", "time-to-value", "build-vs-buy"]
   },

@@ -1,6 +1,8 @@
 # D1: Plan AI-Powered Business Solutions
 
-> **Exam weight**: 35–40% (skills measured as of November 16, 2026; 25–30% before that date) · the largest domain on the exam
+> **Exam weight**: 35–40% (skills measured as of January 11, 2027; weights unchanged since November 16, 2026) · the largest domain on the exam
+>
+> **Name change**: Microsoft 365 Copilot is now named Microsoft Copilot, and the exam uses the new name.
 
 ## Overview
 
@@ -313,7 +315,7 @@ CAF's AI guidance starts with an **AI strategy** and then walks through the adop
 | **AI ready** | Fit AI workloads into your Azure landing zone and decide whether architecture or governance must change |
 | **Govern, secure, manage AI** | Establish standards for governing, securing and managing AI workloads |
 
-The CAF AI decision tree maps needs to products: individual productivity → Microsoft 365 Copilot and in-product or role-based Copilots; low-code business automation → Copilot Studio; custom apps and agents on a managed platform → Microsoft Foundry; your own models → Azure Machine Learning or Microsoft Fabric; full runtime control → Azure infrastructure (never the default).
+The CAF AI decision tree maps needs to products: individual productivity → Microsoft Copilot and in-product or role-based Copilots; low-code business automation → Copilot Studio; custom apps and agents on a managed platform → Microsoft Foundry; your own models → Azure Machine Learning or Microsoft Fabric; full runtime control → Azure infrastructure (never the default).
 
 ### In Practice
 
@@ -461,7 +463,7 @@ Total Investment = Implementation + Platform + Training + Operations (3-year)
 |----------|---------|
 | **Azure infrastructure** | Compute, storage, networking, Key Vault |
 | **AI service costs** | OpenAI tokens/PTU, AI Search query units, Content Safety |
-| **Licensing** | Copilot Studio per-session, M365 Copilot per-user, D365 |
+| **Licensing** | Copilot Studio per-session, Microsoft Copilot per-user, D365 |
 | **Implementation** | Development, integration, testing (often the largest initial cost) |
 | **Training & change management** | User training, documentation, adoption programs |
 | **Ongoing operations** | Monitoring, knowledge base refreshes, model updates, evaluation |
@@ -506,7 +508,7 @@ The decision rule is about where your value comes from, not about what is techni
 
 ### In Practice
 
-**What breaks without this**: A team builds a custom meeting-summary agent that Microsoft 365 Copilot already provides, then spends its budget maintaining it instead of on the process that differentiates the business.
+**What breaks without this**: A team builds a custom meeting-summary agent that Microsoft Copilot already provides, then spends its budget maintaining it instead of on the process that differentiates the business.
 
 **Decision trigger**: Ask: would a competitor gain an edge from this capability, and does an existing product already cover most of it?
 
@@ -656,7 +658,7 @@ You can also skip the agent resource entirely and call the **Responses API** fro
 
 Domain 1 is about decisions you make before anyone builds anything, and they chain together. You start from the business problem and ask whether an agent is even the right tool: rules-based work suits automation, prediction suits a trained model, and agents earn their place when a task needs language understanding, multi-step reasoning and tool use. Then you check the data, because an agent grounded on stale or dirty data fails confidently. Accuracy, relevance, timeliness, cleanliness and availability decide whether grounding can work at all.
 
-Next comes the platform choice, and CAF gives the rule that settles most arguments: pick the option that meets the requirement with the **least operational responsibility**. Extending Microsoft 365 Copilot or using a prebuilt agent beats building; Copilot Studio beats Foundry when low-code is enough; Foundry beats raw infrastructure. Inside Foundry the same logic repeats: prompt agent before hosted agent, Global Standard before anything more specialised, model router before a hand-built classifier.
+Next comes the platform choice, and CAF gives the rule that settles most arguments: pick the option that meets the requirement with the **least operational responsibility**. Extending Microsoft Copilot or using a prebuilt agent beats building; Copilot Studio beats Foundry when low-code is enough; Foundry beats raw infrastructure. Inside Foundry the same logic repeats: prompt agent before hosted agent, Global Standard before anything more specialised, model router before a hand-built classifier.
 
 Finally, the money and the rules. ROI needs a full TCO — licensing and consumption (Copilot Credits, tokens, PTUs), implementation, change management and operations — and constraints such as data residency, RBAC scope and responsible AI requirements can overturn a choice that looked cheapest. A good D1 answer is the cheapest option that still satisfies every stated constraint.
 
@@ -705,6 +707,6 @@ Finally, the money and the rules. ROI needs a full TCO — licensing and consump
 | Build-Buy-Extend | Commodity process → Buy or Extend; Differentiator → Build |
 | SLMs | Prefer when: narrow domain + training data + latency/cost/sovereignty constraints |
 | Prompt library | Centralized, versioned, CoE-owned collection of proven templates |
-| Multi-agent platforms | M365 Copilot (extend) → Copilot Studio (low-code) → Microsoft Foundry (pro-code) |
+| Multi-agent platforms | Microsoft Copilot (extend) → Copilot Studio (low-code) → Microsoft Foundry (pro-code) |
 | Deployment types | Global = any region; Data Zone = within EU/US/APAC zone; Standard = within geography; Batch = 50% off, 24-hour target |
 | Foundry agent types | Prompt agent = configuration only; hosted agent = your code/framework in a Foundry-run container |
