@@ -6,12 +6,12 @@
     "question": "Which implementation best enforces this constraint?",
     "options": [
       "A system prompt rule: 'Never issue refunds over $500 without human approval'",
-      "Setting tool_choice to 'auto' so Claude weighs each refund amount before acting",
+      "A PreToolUse hook that checks the amount and blocks refunds above $500",
       "Few-shot examples that show the agent declining large refunds and escalating them",
-      "A PreToolUse hook that checks the amount and blocks refunds above $500"
+      "Setting tool_choice to 'auto' so Claude weighs each refund amount before acting"
     ],
-    "correct": 3,
-    "explanation": "Hooks are code-enforced guarantees that run before tool execution regardless of what Claude decides. A PreToolUse hook is the only option here that CANNOT be overridden by user input or a clever prompt. System prompt instructions (A) and few-shot examples (C) are probabilistic — a sufficiently persistent user might override them. tool_choice: auto (B) gives Claude discretion, which is exactly what you're trying to remove. Core principle: 'When something MUST happen, use code. When something SHOULD happen, use prompts.'",
+    "correct": 1,
+    "explanation": "Hooks are code-enforced guarantees that run before tool execution regardless of what Claude decides. A PreToolUse hook is the only option here that CANNOT be overridden by user input or a clever prompt. System prompt instructions (A) and few-shot examples (C) are probabilistic — a sufficiently persistent user might override them. tool_choice: auto (D) gives Claude discretion, which is exactly what you're trying to remove. Core principle: 'When something MUST happen, use code. When something SHOULD happen, use prompts.'",
     "tags": [
       "hooks",
       "PreToolUse",
@@ -49,11 +49,11 @@
     "options": [
       "Parallel execution: submit all three tool calls in one turn to cut total latency",
       "Fire-and-forget: start all three tasks together and collect results as they finish",
-      "Single-turn execution: list all steps in one system prompt and let Claude order them",
-      "Sequential execution: run each step in its own turn and pass its output to the next"
+      "Sequential execution: run each step in its own turn and pass its output to the next",
+      "Single-turn execution: list all steps in one system prompt and let Claude order them"
     ],
-    "correct": 3,
-    "explanation": "This workflow has hard data dependencies: you cannot analyze until you have search results; you cannot write a report until analysis is done. Parallel execution (A, B) is only appropriate for independent operations. Single-turn (C) works for simple chains but loses explicit state control and makes error recovery nearly impossible. Sequential multi-turn execution gives you checkpoints, allows injecting intermediate validation, and makes the agentic loop inspectable.",
+    "correct": 2,
+    "explanation": "This workflow has hard data dependencies: you cannot analyze until you have search results; you cannot write a report until analysis is done. Parallel execution (A, B) is only appropriate for independent operations. Single-turn (D) works for simple chains but loses explicit state control and makes error recovery nearly impossible. Sequential multi-turn execution gives you checkpoints, allows injecting intermediate validation, and makes the agentic loop inspectable.",
     "tags": [
       "sequential-execution",
       "workflow-patterns",
@@ -88,13 +88,13 @@
     "scenario": "You are designing a long-running code review agent that processes hundreds of pull requests. Sessions can last hours. The agent must be resumable if interrupted.",
     "question": "What is the most important architectural requirement for this agent?",
     "options": [
-      "Stream every response so that reviewers see progress and latency stays low",
+      "Save the agent's progress to external storage after each significant action",
       "Set a high max_tokens value so that long review comments are not cut off",
       "Use one very long context window that holds all the pull requests at once",
-      "Save the agent's progress to external storage after each significant action"
+      "Stream every response so that reviewers see progress and latency stays low"
     ],
-    "correct": 3,
-    "explanation": "Long-running agents must be designed for resumability. Persisting state externally after each significant action means if the process is interrupted (network failure, timeout, crash), you can restart from the last checkpoint rather than from scratch. A single massive context window (C) hits the 'lost in the middle' problem and will exhaust the context limit for hundreds of PRs. Streaming (A) and max_tokens (B) are performance/output concerns, not resumability concerns.",
+    "correct": 0,
+    "explanation": "Long-running agents must be designed for resumability. Persisting state externally after each significant action means if the process is interrupted (network failure, timeout, crash), you can restart from the last checkpoint rather than from scratch. A single massive context window (C) hits the 'lost in the middle' problem and will exhaust the context limit for hundreds of PRs. Streaming (D) and max_tokens (B) are performance/output concerns, not resumability concerns.",
     "tags": [
       "long-running-tasks",
       "state-persistence",
@@ -130,12 +130,12 @@
     "question": "Where should the human-in-the-loop gate be implemented?",
     "options": [
       "In the system prompt: 'Ask the user to confirm every destructive operation'",
-      "In deployment config: leave delete_records out of the production tool list",
+      "In a PreToolUse hook that holds delete_records calls until someone confirms",
       "In the tool description: 'This tool deletes records, so use it with caution'",
-      "In a PreToolUse hook that holds delete_records calls until someone confirms"
+      "In deployment config: leave delete_records out of the production tool list"
     ],
-    "correct": 3,
-    "explanation": "A PreToolUse hook is code-enforced and cannot be bypassed by prompt manipulation. The system prompt instruction (A) is probabilistic — a convincing user could override it. The tool description (C) is guidance for Claude, not a hard gate. Removing the tool entirely (B) may be the right choice in some contexts but doesn't allow for supervised use. For irreversible actions (deletions, sends, charges), use hooks as hard gates, not prompts as soft suggestions.",
+    "correct": 1,
+    "explanation": "A PreToolUse hook is code-enforced and cannot be bypassed by prompt manipulation. The system prompt instruction (A) is probabilistic — a convincing user could override it. The tool description (C) is guidance for Claude, not a hard gate. Removing the tool entirely (D) may be the right choice in some contexts but doesn't allow for supervised use. For irreversible actions (deletions, sends, charges), use hooks as hard gates, not prompts as soft suggestions.",
     "tags": [
       "human-in-the-loop",
       "hooks",
@@ -152,11 +152,11 @@
     "options": [
       "Add print statements to each subagent and read the console output after a run",
       "Compare the final output with each subagent's role and infer which one caused it",
-      "Ask the coordinator to explain its reasoning and sources in the final response",
-      "Log every tool call under one trace_id that is passed through all the subagents"
+      "Log every tool call under one trace_id that is passed through all the subagents",
+      "Ask the coordinator to explain its reasoning and sources in the final response"
     ],
-    "correct": 3,
-    "explanation": "Structured tracing with a propagated trace_id is the only approach that gives you a complete causal chain. A single trace_id lets you correlate all events (tool calls, errors, responses) across every subagent in the tree. Print statements (A) don't correlate across agents. Asking the coordinator to explain (C) is retrospective and unreliable — Claude may not accurately report its reasoning. Inferring from output (B) is unscalable and error-prone in complex systems.",
+    "correct": 2,
+    "explanation": "Structured tracing with a propagated trace_id is the only approach that gives you a complete causal chain. A single trace_id lets you correlate all events (tool calls, errors, responses) across every subagent in the tree. Print statements (A) don't correlate across agents. Asking the coordinator to explain (D) is retrospective and unreliable — Claude may not accurately report its reasoning. Inferring from output (B) is unscalable and error-prone in complex systems.",
     "tags": [
       "observability",
       "tracing",
@@ -193,12 +193,12 @@
     "question": "What is the primary architectural benefit of this coordinator-subagent pattern over a single agent with all 36 tools?",
     "options": [
       "Lower API costs, because splitting the tools reduces the total tokens that are sent",
-      "Simpler code, because one system prompt can be written once and shared by all agents",
+      "Better tool selection, because each subagent chooses from a small, focused tool set",
       "Faster responses, because subagents run in parallel by default whatever the task is",
-      "Better tool selection, because each subagent chooses from a small, focused tool set"
+      "Simpler code, because one system prompt can be written once and shared by all agents"
     ],
-    "correct": 3,
-    "explanation": "D is correct: the exam guide's principle is that giving one agent too many tools (its example is 18 instead of 4-5) degrades selection reliability by increasing decision complexity, and agents misuse tools outside their specialization. Splitting 36 tools across three role-scoped subagents keeps each decision small. There is no documented hard cut-off; the effect grows with tool count and overlap. A is wrong because total token spend can rise, since each subagent carries its own prompt and context. C is wrong because subagents run concurrently only when the coordinator spawns them together for independent work. B is wrong because a multi-agent design adds prompts and orchestration code rather than removing them.",
+    "correct": 1,
+    "explanation": "B is correct: the exam guide's principle is that giving one agent too many tools (its example is 18 instead of 4-5) degrades selection reliability by increasing decision complexity, and agents misuse tools outside their specialization. Splitting 36 tools across three role-scoped subagents keeps each decision small. There is no documented hard cut-off; the effect grows with tool count and overlap. A is wrong because total token spend can rise, since each subagent carries its own prompt and context. C is wrong because subagents run concurrently only when the coordinator spawns them together for independent work. D is wrong because a multi-agent design adds prompts and orchestration code rather than removing them.",
     "tags": [
       "coordinator-subagent",
       "tool-distribution",
@@ -234,12 +234,12 @@
     "scenario": "Your multi-step agent processes a 50-step workflow. At step 35, the API returns a rate limit error. The agent needs to resume from where it left off without re-executing completed steps.",
     "question": "What architecture pattern enables efficient recovery from mid-workflow failures?",
     "options": [
-      "Restart the workflow from step 1, with exponential backoff applied to every call",
+      "Save each completed step's result, so that the agent resumes from a checkpoint",
       "Run all 50 steps in parallel, so that one failure cannot hold up the other steps",
       "Cache every API response in process memory, so that it survives network problems",
-      "Save each completed step's result, so that the agent resumes from a checkpoint"
+      "Restart the workflow from step 1, with exponential backoff applied to every call"
     ],
-    "correct": 3,
+    "correct": 0,
     "explanation": "Checkpointing persists intermediate state to external storage so agents can resume from the last successful step after failures. Restarting wastes all completed work. In-memory caching is lost on process crashes or restarts. Parallel execution of dependent steps produces incorrect results and doesn't solve rate limiting.",
     "tags": [
       "checkpointing",
@@ -319,12 +319,12 @@
     "question": "What is the most likely root cause?",
     "options": [
       "The synthesis agent has no instructions for identifying coverage gaps in the findings it receives from the others",
-      "The document analysis agent's relevance criteria are too strict and filter out sources on non-visual industries",
+      "The coordinator split the topic too narrowly, so no subagent was assigned music, writing or film",
       "The web search agent's queries are not broad enough and should be expanded to cover more creative sectors",
-      "The coordinator split the topic too narrowly, so no subagent was assigned music, writing or film"
+      "The document analysis agent's relevance criteria are too strict and filter out sources on non-visual industries"
     ],
-    "correct": 3,
-    "explanation": "The coordinator's logs reveal the root cause directly: it decomposed 'creative industries' into only visual arts subtasks, completely omitting music, writing, and film. The subagents executed their assigned tasks correctly — the problem is what they were assigned. Options A, C, and B incorrectly blame downstream agents that are working correctly within their assigned scope. The coordinator is responsible for ensuring broad, complete topic coverage during task decomposition.",
+    "correct": 1,
+    "explanation": "The coordinator's logs reveal the root cause directly: it decomposed 'creative industries' into only visual arts subtasks, completely omitting music, writing, and film. The subagents executed their assigned tasks correctly — the problem is what they were assigned. Options A, C, and D incorrectly blame downstream agents that are working correctly within their assigned scope. The coordinator is responsible for ensuring broad, complete topic coverage during task decomposition.",
     "tags": [
       "task-decomposition",
       "coordinator",
@@ -403,12 +403,12 @@
     "question": "What improvement best follows good orchestration design?",
     "options": [
       "Merge the subagents into one agent that holds every tool, to reduce overhead",
-      "Remove the coordinator and let the subagents hand work to each other directly",
+      "Let the coordinator judge the query and invoke only the subagents that it needs",
       "Run all of the subagents in parallel on every query, so the chain finishes sooner",
-      "Let the coordinator judge the query and invoke only the subagents that it needs"
+      "Remove the coordinator and let the subagents hand work to each other directly"
     ],
-    "correct": 3,
-    "explanation": "A well-designed coordinator assesses query requirements and selectively invokes subagents rather than forcing every query through the full chain. Merging into one agent (A) loses separation of concerns. Blind parallelism (C) ignores real dependencies. Removing the coordinator (B) destroys the observability and routing benefits of hub-and-spoke.",
+    "correct": 1,
+    "explanation": "A well-designed coordinator assesses query requirements and selectively invokes subagents rather than forcing every query through the full chain. Merging into one agent (A) loses separation of concerns. Blind parallelism (C) ignores real dependencies. Removing the coordinator (D) destroys the observability and routing benefits of hub-and-spoke.",
     "tags": [
       "multi-agent",
       "coordinator",
@@ -445,12 +445,12 @@
     "question": "Which orchestration pattern addresses this?",
     "options": [
       "Accept the gap and list it as a limitation, because another run costs too much",
-      "Raise the synthesis agent's max_tokens and run the same synthesis prompt again",
+      "Loop: delegate targeted research on the gap, then run synthesis again and recheck",
       "Ask the user to rephrase the request so that the missing subtopic is more explicit",
-      "Loop: delegate targeted research on the gap, then run synthesis again and recheck"
+      "Raise the synthesis agent's max_tokens and run the same synthesis prompt again"
     ],
-    "correct": 3,
-    "explanation": "Iterative refinement lets the coordinator evaluate synthesis output for gaps, dispatch targeted follow-up queries to search/analysis subagents, and re-run synthesis until coverage criteria are met. Accepting the gap (A) fails the task. Rephrasing (C) shifts burden to the user. Raising max_tokens (B) does not fix missing information that was never gathered.",
+    "correct": 1,
+    "explanation": "Iterative refinement lets the coordinator evaluate synthesis output for gaps, dispatch targeted follow-up queries to search/analysis subagents, and re-run synthesis until coverage criteria are met. Accepting the gap (A) fails the task. Rephrasing (C) shifts burden to the user. Raising max_tokens (D) does not fix missing information that was never gathered.",
     "tags": [
       "multi-agent",
       "iterative-refinement",
@@ -571,12 +571,12 @@
     "question": "What is the recommended decomposition approach?",
     "options": [
       "Handle the first issue now and ask the customer to send the others separately",
-      "Merge the three issues into a single tool call, so that one result covers them all",
+      "Split the message into three issues, investigate each, then send one joint reply",
       "Escalate at once, because a ticket with several issues needs a human agent",
-      "Split the message into three issues, investigate each, then send one joint reply"
+      "Merge the three issues into a single tool call, so that one result covers them all"
     ],
-    "correct": 3,
-    "explanation": "Multi-concern requests should be decomposed into discrete items, each investigated (in parallel when independent) against shared context, then synthesized into a single coherent response. Handling one (A) frustrates the customer. Immediate escalation (C) defeats autonomous resolution. A single merged tool call (B) cannot address heterogeneous concerns correctly.",
+    "correct": 1,
+    "explanation": "Multi-concern requests should be decomposed into discrete items, each investigated (in parallel when independent) against shared context, then synthesized into a single coherent response. Handling one (A) frustrates the customer. Immediate escalation (C) defeats autonomous resolution. A single merged tool call (D) cannot address heterogeneous concerns correctly.",
     "tags": [
       "task-decomposition",
       "multi-concern",
@@ -781,12 +781,12 @@
     "question": "Which design reduces round-trips while respecting least privilege?",
     "options": [
       "Give synthesis the full web-search toolset, so that it doesn't need the coordinator",
-      "Have the web search agent pre-cache every fact that synthesis might need later",
+      "Give synthesis a scoped verify_fact tool and route the complex checks elsewhere",
       "Collect all verifications until the end of the pass and send them in one batch",
-      "Give synthesis a scoped verify_fact tool and route the complex checks elsewhere"
+      "Have the web search agent pre-cache every fact that synthesis might need later"
     ],
-    "correct": 3,
-    "explanation": "A scoped cross-role tool (verify_fact) handles the 85% common case in-place while complex cases still route through the coordinator - minimizing round-trips without over-provisioning. Full web tools (A) violate separation of concerns. End-of-pass batching (C) creates blocking dependencies. Speculative caching (B) can't reliably predict needs.",
+    "correct": 1,
+    "explanation": "A scoped cross-role tool (verify_fact) handles the 85% common case in-place while complex cases still route through the coordinator - minimizing round-trips without over-provisioning. Full web tools (A) violate separation of concerns. End-of-pass batching (C) creates blocking dependencies. Speculative caching (D) can't reliably predict needs.",
     "tags": [
       "multi-agent",
       "scoped-tools",
@@ -844,12 +844,12 @@
     "question": "What is the key architectural requirement for resumability?",
     "options": [
       "Hold every pull request in one very large context window for the whole run",
-      "Raise max_tokens, so that no review is truncated before the agent saves it",
+      "Write the agent's state to external storage after each significant action",
       "Stream the responses, so that latency stays low across the long session",
-      "Write the agent's state to external storage after each significant action"
+      "Raise max_tokens, so that no review is truncated before the agent saves it"
     ],
-    "correct": 3,
-    "explanation": "Resumable long-running agents checkpoint state externally after each significant action so an interruption resumes from the last checkpoint. A single huge context (A) hits limits and lost-in-the-middle problems. Streaming (C) and max_tokens (B) are output/latency concerns, not resumability.",
+    "correct": 1,
+    "explanation": "Resumable long-running agents checkpoint state externally after each significant action so an interruption resumes from the last checkpoint. A single huge context (A) hits limits and lost-in-the-middle problems. Streaming (C) and max_tokens (D) are output/latency concerns, not resumability.",
     "tags": [
       "long-running-tasks",
       "state-persistence",
@@ -1012,12 +1012,12 @@
     "question": "What coordinator behavior prevents this?",
     "options": [
       "Spawn all four subagents on every query, so that the results are consistent",
-      "Spawn no subagents, and let the coordinator handle every query by itself",
+      "Spawn only the subagents whose capabilities the current query requires",
       "Spawn a random selection of subagents, so that the load is balanced",
-      "Spawn only the subagents whose capabilities the current query requires"
+      "Spawn no subagents, and let the coordinator handle every query by itself"
     ],
-    "correct": 3,
-    "explanation": "The coordinator should match subagent invocation to actual query requirements, invoking only what's needed. Always-max (A) wastes resources, randomness (C) is unprincipled, and doing everything in the coordinator (B) forfeits specialization when it is genuinely needed.",
+    "correct": 1,
+    "explanation": "The coordinator should match subagent invocation to actual query requirements, invoking only what's needed. Always-max (A) wastes resources, randomness (C) is unprincipled, and doing everything in the coordinator (D) forfeits specialization when it is genuinely needed.",
     "tags": [
       "multi-agent",
       "dynamic-routing",
@@ -1075,12 +1075,12 @@
     "question": "What distinction was missed?",
     "options": [
       "An empty result is always a sign of an error, even if the status says success",
-      "A subagent should raise an exception whenever its query finds no matches",
+      "A successful query without matches is different from a failure to get access",
       "A retry is always safe to repeat, so the coordinator's behaviour is acceptable",
-      "A successful query without matches is different from a failure to get access"
+      "A subagent should raise an exception whenever its query finds no matches"
     ],
-    "correct": 3,
-    "explanation": "A valid empty result means the query succeeded but found nothing - not an error. Conflating it with an access failure triggers pointless retries. Structured results should distinguish 'no matches' from 'could not access,' so the coordinator only retries genuine access failures. Retries aren't always harmless (C), and exceptions (B) would misrepresent a successful query.",
+    "correct": 1,
+    "explanation": "A valid empty result means the query succeeded but found nothing - not an error. Conflating it with an access failure triggers pointless retries. Structured results should distinguish 'no matches' from 'could not access,' so the coordinator only retries genuine access failures. Retries aren't always harmless (C), and exceptions (D) would misrepresent a successful query.",
     "tags": [
       "error-handling",
       "empty-results",
@@ -1243,12 +1243,12 @@
     "question": "When is starting fresh with an injected summary more reliable?",
     "options": [
       "When most of the earlier context is valid and a single file has changed",
-      "When nobody on the team can remember the name of the earlier session",
+      "When most earlier tool results are stale and would mislead the agent",
       "In no situation, because resuming always keeps more useful information",
-      "When most earlier tool results are stale and would mislead the agent"
+      "When nobody on the team can remember the name of the earlier session"
     ],
-    "correct": 3,
-    "explanation": "When prior tool results are largely stale, a fresh session seeded with an accurate structured summary is more reliable than resuming with misleading cached results. If prior context is mostly valid (A), targeted resumption is fine. Resuming isn't always better (C), and this decision is about staleness, not forgotten names (B).",
+    "correct": 1,
+    "explanation": "When prior tool results are largely stale, a fresh session seeded with an accurate structured summary is more reliable than resuming with misleading cached results. If prior context is mostly valid (A), targeted resumption is fine. Resuming isn't always better (C), and this decision is about staleness, not forgotten names (D).",
     "tags": [
       "session-management",
       "fresh-start",

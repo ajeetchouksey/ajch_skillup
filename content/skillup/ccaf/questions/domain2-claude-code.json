@@ -6,12 +6,12 @@
     "question": "Which approach meets both goals?",
     "options": [
       "One CLAUDE.md at the project root that lists the rules for all three directories",
-      "A separate CLAUDE.md in each subdirectory that holds only that area's own rules",
       "Rule files in .claude/rules/, each with a paths glob for the directory it covers",
+      "A separate CLAUDE.md in each subdirectory that holds only that area's own rules",
       "A --rules flag that passes the right rules file when Claude Code is started"
     ],
-    "correct": 2,
-    "explanation": "C is correct: .claude/rules/ files with a paths frontmatter field load only when Claude reads or edits files matching their globs, and all of them live in one directory. A is wrong because one root file loads every area's rules into every session, adding noise and risking contradictions. B is wrong for this requirement: subdirectory CLAUDE.md files do work (they load on demand when Claude touches files in that directory), but they scatter the configuration across the tree instead of managing it centrally. D is wrong because Claude Code has no --rules flag. Note that rules don't 'override' CLAUDE.md: everything that loads is concatenated into context.",
+    "correct": 1,
+    "explanation": "B is correct: .claude/rules/ files with a paths frontmatter field load only when Claude reads or edits files matching their globs, and all of them live in one directory. A is wrong because one root file loads every area's rules into every session, adding noise and risking contradictions. C is wrong for this requirement: subdirectory CLAUDE.md files do work (they load on demand when Claude touches files in that directory), but they scatter the configuration across the tree instead of managing it centrally. D is wrong because Claude Code has no --rules flag. Note that rules don't 'override' CLAUDE.md: everything that loads is concatenated into context.",
     "tags": [
       "CLAUDE.md",
       "scoped-rules",
@@ -110,12 +110,12 @@
     "scenario": "Your CLAUDE.md describes the project architecture and coding conventions. A colleague asks: 'Should we put the database schema as a skill file or as a tool?'",
     "question": "What is the correct answer?",
     "options": [
-      "A skill, because the schema is reference knowledge that guides Claude's decisions",
       "A tool, because the schema has to be queried at runtime before each decision",
+      "A skill, because the schema is reference knowledge that guides Claude's decisions",
       "Neither, because database schemas belong in the system prompt of each session",
       "Both, because a copy in a skill file and a tool gives useful redundancy"
     ],
-    "correct": 0,
+    "correct": 1,
     "explanation": "Skills are instructional context files that inform Claude's decisions (what tables exist, what the relationships are, what naming conventions to follow). Tools are for runtime execution (actually running queries, inserting records). A schema description is read once to give Claude context — that's exactly what a skill file is for. If you need Claude to query the live schema dynamically, that's a tool. The distinction: skills = knowledge that shapes behavior, tools = actions that affect state.",
     "tags": [
       "skills-vs-tools",
@@ -192,13 +192,13 @@
     "scenario": "You want Claude Code to have read-only access to your project's files but not be able to write, execute commands, or make network requests by default.",
     "question": "How do you configure these permissions in Claude Code?",
     "options": [
-      "Add deny rules for Edit, Write, Bash and WebFetch to .claude/settings.json",
       "Add to CLAUDE.md: 'You are in read-only mode. Do not write any files.'",
+      "Add deny rules for Edit, Write, Bash and WebFetch to .claude/settings.json",
       "Start every Claude Code session in the project with the --read-only flag",
       "Remove the write and execute tools from the project's MCP server configuration"
     ],
-    "correct": 0,
-    "explanation": "A is correct: Claude Code enforces permissions from allow, ask, and deny rules in its settings files (.claude/settings.json for the project). Rules are evaluated deny first, then ask, then allow, and a bare tool name in deny removes that tool; reads inside the working directory need no approval, so Claude can still read the project. B is wrong because the permissions docs are explicit that CLAUDE.md shapes what Claude tries but doesn't change what Claude Code allows. C is wrong because there is no --read-only flag. D is wrong because MCP configuration only governs MCP tools, not the built-in file, shell, and web tools.",
+    "correct": 1,
+    "explanation": "B is correct: Claude Code enforces permissions from allow, ask, and deny rules in its settings files (.claude/settings.json for the project). Rules are evaluated deny first, then ask, then allow, and a bare tool name in deny removes that tool; reads inside the working directory need no approval, so Claude can still read the project. A is wrong because the permissions docs are explicit that CLAUDE.md shapes what Claude tries but doesn't change what Claude Code allows. C is wrong because there is no --read-only flag. D is wrong because MCP configuration only governs MCP tools, not the built-in file, shell, and web tools.",
     "tags": [
       "permissions",
       "settings.json",
@@ -297,13 +297,13 @@
     "scenario": "You've been assigned to restructure a monolithic application into microservices. This will involve changes across dozens of files and requires decisions about service boundaries and module dependencies.",
     "question": "Which approach should you take?",
     "options": [
-      "Enter plan mode to explore the codebase and its dependencies, and design the approach before changing files",
       "Start with direct execution and change files step by step, so that the natural service boundaries appear",
+      "Enter plan mode to explore the codebase and its dependencies, and design the approach before changing files",
       "Use direct execution with detailed upfront instructions on how each of the services should be structured",
       "Begin with direct execution and switch to plan mode only if the implementation becomes unexpectedly complex"
     ],
-    "correct": 0,
-    "explanation": "Plan mode is designed for complex tasks involving large-scale changes, multiple valid approaches, and architectural decisions — exactly what monolith-to-microservices restructuring requires. It enables safe codebase exploration and design before committing to changes. Option B risks costly rework when dependencies are discovered late. Option C assumes you already know the right structure without exploring the code. Option D ignores that the complexity is already stated in the requirements, not something that might emerge later.",
+    "correct": 1,
+    "explanation": "Plan mode is designed for complex tasks involving large-scale changes, multiple valid approaches, and architectural decisions — exactly what monolith-to-microservices restructuring requires. It enables safe codebase exploration and design before committing to changes. Option A risks costly rework when dependencies are discovered late. Option C assumes you already know the right structure without exploring the code. Option D ignores that the complexity is already stated in the requirements, not something that might emerge later.",
     "tags": [
       "plan-mode",
       "direct-execution",
@@ -318,13 +318,13 @@
     "scenario": "Your codebase has distinct areas with different conventions: React components use functional style with hooks, API handlers use async/await with specific error handling, and database models follow a repository pattern. Test files are spread throughout the codebase alongside the code they test (e.g., Button.test.tsx next to Button.tsx), and you want all tests to follow the same conventions regardless of location.",
     "question": "What's the most maintainable way to ensure Claude automatically applies the correct conventions when generating code?",
     "options": [
-      "Create rule files in .claude/rules/ whose paths globs match the files that each convention covers",
+      "Place a CLAUDE.md file in each subdirectory with the conventions that apply to that particular area",
       "Put all conventions in the root CLAUDE.md under a header for each area, so that Claude infers the section",
       "Create a skill in .claude/skills/ for each code type, with the conventions in its SKILL.md file",
-      "Place a CLAUDE.md file in each subdirectory with the conventions that apply to that particular area"
+      "Create rule files in .claude/rules/ whose paths globs match the files that each convention covers"
     ],
-    "correct": 0,
-    "explanation": "Option A is correct because .claude/rules/ with glob patterns (e.g., **/*.test.tsx) allows conventions to be automatically applied based on file paths regardless of directory location — essential for test files spread throughout the codebase. Option B relies on inference rather than explicit matching, making it unreliable. Option C requires manual skill invocation rather than automatic path-based triggering. Option D can't easily handle files spread across many directories since CLAUDE.md files are directory-bound.",
+    "correct": 3,
+    "explanation": "Option D is correct because .claude/rules/ with glob patterns (e.g., **/*.test.tsx) allows conventions to be automatically applied based on file paths regardless of directory location — essential for test files spread throughout the codebase. Option B relies on inference rather than explicit matching, making it unreliable. Option C requires manual skill invocation rather than automatic path-based triggering. Option A can't easily handle files spread across many directories since CLAUDE.md files are directory-bound.",
     "tags": [
       ".claude/rules/",
       "glob-patterns",
@@ -360,13 +360,13 @@
     "scenario": "You want a slash command available to the whole team through version control.",
     "question": "Where should it live?",
     "options": [
-      "In .claude/commands/ inside the repository",
       "In ~/.claude/commands/ on each machine",
+      "In .claude/commands/ inside the repository",
       "In a shared gist that the README links to",
       "In CLAUDE.md, as a section of prose"
     ],
-    "correct": 0,
-    "explanation": "Project-scoped commands in .claude/commands/ are shared team-wide via version control. User-scoped ~/.claude/commands/ (B) is personal only. A gist (C) isn't loaded by Claude Code, and prose in CLAUDE.md (D) is not an invokable slash command.",
+    "correct": 1,
+    "explanation": "Project-scoped commands in .claude/commands/ are shared team-wide via version control. User-scoped ~/.claude/commands/ (A) is personal only. A gist (C) isn't loaded by Claude Code, and prose in CLAUDE.md (D) is not an invokable slash command.",
     "tags": [
       "slash-commands",
       "project-scope",
@@ -549,13 +549,13 @@
     "scenario": "A prose description of a data transformation keeps producing inconsistent results from Claude Code.",
     "question": "Which iterative-refinement technique most effectively communicates the expected transformation?",
     "options": [
-      "Give Claude two or three concrete examples of input and expected output",
       "Add 'carefully' and 'exactly' to the sentences that describe the change",
+      "Give Claude two or three concrete examples of input and expected output",
       "Increase max_tokens, so that Claude has more room to finish the change",
       "Switch to plan mode, so that Claude explains each change before making it"
     ],
-    "correct": 0,
-    "explanation": "Concrete input/output examples are the most effective way to convey a transformation when prose is interpreted inconsistently. Vague emphasis (B) and max_tokens (C) don't clarify intent, and plan mode (D) is about planning changes, not specifying transformations.",
+    "correct": 1,
+    "explanation": "Concrete input/output examples are the most effective way to convey a transformation when prose is interpreted inconsistently. Vague emphasis (A) and max_tokens (C) don't clarify intent, and plan mode (D) is about planning changes, not specifying transformations.",
     "tags": [
       "iterative-refinement",
       "examples",
@@ -696,13 +696,13 @@
     "scenario": "Your generated tests keep duplicating scenarios already covered by the existing suite.",
     "question": "What input reduces this?",
     "options": [
-      "Add the existing test files to the context before asking for new tests",
       "Ask for a larger number of tests, so that some of them will be new ones",
+      "Add the existing test files to the context before asking for new tests",
       "Raise the temperature, so that the generated scenarios are more varied",
       "Generate the tests in a forked session that has no access to the repo"
     ],
-    "correct": 0,
-    "explanation": "Supplying the existing test files lets Claude avoid regenerating already-covered scenarios and focus on gaps. Asking blindly (B) or raising temperature (C) doesn't inform it of coverage, and removing repo access (D) makes it less aware of what exists.",
+    "correct": 1,
+    "explanation": "Supplying the existing test files lets Claude avoid regenerating already-covered scenarios and focus on gaps. Asking blindly (A) or raising temperature (C) doesn't inform it of coverage, and removing repo access (D) makes it less aware of what exists.",
     "tags": [
       "ci-cd",
       "test-generation",
@@ -801,13 +801,13 @@
     "scenario": "During a multi-phase Claude Code task, a verbose discovery phase threatens to exhaust the context window.",
     "question": "Which Claude Code feature isolates discovery output?",
     "options": [
-      "The Explore subagent, which returns only a summary",
       "The /compact command, which shortens the system prompt",
+      "The Explore subagent, which returns only a summary",
       "The max_tokens setting, which enlarges the context",
       "The CLAUDE.md file, which can be turned off meanwhile"
     ],
-    "correct": 0,
-    "explanation": "The Explore subagent isolates verbose discovery and returns a concise summary, preserving main-context budget across phases. /compact (B) summarizes existing context but isn't a discovery-isolation subagent, max_tokens (C) is unrelated, and disabling CLAUDE.md (D) removes needed standards.",
+    "correct": 1,
+    "explanation": "The Explore subagent isolates verbose discovery and returns a concise summary, preserving main-context budget across phases. /compact (A) summarizes existing context but isn't a discovery-isolation subagent, max_tokens (C) is unrelated, and disabling CLAUDE.md (D) removes needed standards.",
     "tags": [
       "plan-mode",
       "explore-subagent",
@@ -864,13 +864,13 @@
     "scenario": "You want a slash command that runs a repeatable code-review workflow the whole team can invoke.",
     "question": "Which combination is correct?",
     "options": [
-      "Put it in .claude/commands/ and commit it to the repository",
       "Put it in ~/.claude/commands/ and sync it between machines",
+      "Put it in .claude/commands/ and commit it to the repository",
       "Put it in the README and ask the team to follow the steps",
       "Put it in .claude/rules/ and scope it with a paths glob"
     ],
-    "correct": 0,
-    "explanation": "A team-shared, repeatable workflow belongs in project-scoped .claude/commands/ committed to the repo. User scope (B) limits it to you, a README (C) isn't invokable, and path-scoped rules (D) are for conditional convention loading, not commands.",
+    "correct": 1,
+    "explanation": "A team-shared, repeatable workflow belongs in project-scoped .claude/commands/ committed to the repo. User scope (A) limits it to you, a README (C) isn't invokable, and path-scoped rules (D) are for conditional convention loading, not commands.",
     "tags": [
       "slash-commands",
       "project-scope",

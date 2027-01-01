@@ -87,12 +87,12 @@
     "question": "How should you configure prompt caching for maximum savings?",
     "options": [
       "Don't cache the preamble, because the 5-minute lifetime is too short to be useful",
-      "Put cache_control at the end of the preamble, so that later calls read it from cache",
+      "Compress the preamble to fewer tokens, and send the shorter version with each call",
       "Store the preamble in a database, and inject a fresh copy of it into each request",
-      "Compress the preamble to fewer tokens, and send the shorter version with each call"
+      "Put cache_control at the end of the preamble, so that later calls read it from cache"
     ],
-    "correct": 1,
-    "explanation": "B is correct: prompt caching is designed for static content shared across many requests. At 100,000 calls a day (about 70 a minute) the default 5-minute cache stays warm because every hit refreshes it. Cache writes cost 1.25x base input for the 5-minute lifetime or 2x for 1 hour, and hits cost 0.1x on most models (0.05x on Claude Opus 5.5 and Sonnet 5.5). A is wrong because constant traffic keeps the cache alive. C is wrong because re-injecting the preamble pays full input price every time. D is wrong because compression trims tokens but still reprocesses them on every call.",
+    "correct": 3,
+    "explanation": "D is correct: prompt caching is designed for static content shared across many requests. At 100,000 calls a day (about 70 a minute) the default 5-minute cache stays warm because every hit refreshes it. Cache writes cost 1.25x base input for the 5-minute lifetime or 2x for 1 hour, and hits cost 0.1x on most models (0.05x on Claude Opus 5.5 and Sonnet 5.5). A is wrong because constant traffic keeps the cache alive. C is wrong because re-injecting the preamble pays full input price every time. B is wrong because compression trims tokens but still reprocesses them on every call.",
     "tags": [
       "prompt-caching",
       "cache_control",
@@ -107,13 +107,13 @@
     "scenario": "You need to process 50,000 document classification tasks overnight. The tasks are independent, latency doesn't matter, and you want to minimize cost.",
     "question": "Which API feature is designed for this use case?",
     "options": [
-      "The Streaming API, which processes each of the documents as it arrives",
       "The Message Batches API, which runs requests asynchronously at half the cost",
+      "The Streaming API, which processes each of the documents as it arrives",
       "Extended thinking, which enables deeper reasoning for each of the documents",
       "Parallel tool calls, which process all of the documents within a single turn"
     ],
-    "correct": 1,
-    "explanation": "The Message Batches API is specifically designed for large-scale async workloads where latency is not critical. Key specs: up to 100,000 requests per batch, 50% cost reduction vs. synchronous API, 24-hour processing window, results matched via custom_id. This overnight classification job is a perfect fit: 50,000 tasks, latency-insensitive, cost-sensitive. Streaming (A) is for real-time responses. Extended thinking (C) increases cost, not reduces it. Parallel tool calls (D) is for multi-tool use in one conversation, not batch document processing.",
+    "correct": 0,
+    "explanation": "The Message Batches API is specifically designed for large-scale async workloads where latency is not critical. Key specs: up to 100,000 requests per batch, 50% cost reduction vs. synchronous API, 24-hour processing window, results matched via custom_id. This overnight classification job is a perfect fit: 50,000 tasks, latency-insensitive, cost-sensitive. Streaming (B) is for real-time responses. Extended thinking (C) increases cost, not reduces it. Parallel tool calls (D) is for multi-tool use in one conversation, not batch document processing.",
     "tags": [
       "batch-API",
       "cost-optimization",
@@ -129,12 +129,12 @@
     "question": "What happened and what should you do?",
     "options": [
       "The API has had an outage; contact support and ask them to restart the batch",
-      "These requests expired after 24 hours; resubmit them by custom_id in a new batch",
+      "The batch was split because of its size; look for the results under a second ID",
       "These requests exceeded max_tokens; reduce the limit and submit all of them again",
-      "The batch was split because of its size; look for the results under a second ID"
+      "These requests expired after 24 hours; resubmit them by custom_id in a new batch"
     ],
-    "correct": 1,
-    "explanation": "B is correct: a batch expires if processing doesn't finish within 24 hours, and requests that never ran come back with result type 'expired' and aren't billed. Completed results stay downloadable for 29 days, so nothing that finished is lost; resubmit only the expired custom_ids. A is wrong because expiry is documented behaviour, not an outage. C is wrong because max_tokens problems appear as per-request results, not missing ones. D is wrong because a batch can hold up to 100,000 requests (or 256 MB) and is never split automatically.",
+    "correct": 3,
+    "explanation": "D is correct: a batch expires if processing doesn't finish within 24 hours, and requests that never ran come back with result type 'expired' and aren't billed. Completed results stay downloadable for 29 days, so nothing that finished is lost; resubmit only the expired custom_ids. A is wrong because expiry is documented behaviour, not an outage. C is wrong because max_tokens problems appear as per-request results, not missing ones. B is wrong because a batch can hold up to 100,000 requests (or 256 MB) and is never split automatically.",
     "tags": [
       "batch-API",
       "24-hour-expiry",
@@ -191,13 +191,13 @@
     "scenario": "You are summarizing a long research conversation that includes: prose analysis (5,000 tokens), a data table with 200 precise measurements, and 10 key decisions made during the session.",
     "question": "What is the correct summarization strategy?",
     "options": [
-      "Summarize all parts to the same degree, and let Claude decide what matters",
       "Summarize the prose, and copy the data table and the decisions word for word",
+      "Summarize all parts to the same degree, and let Claude decide what matters",
       "Summarize the prose and decisions, and leave out the table to regenerate later",
       "Summarize all parts, and add a note: 'see original conversation for numbers'"
     ],
-    "correct": 1,
-    "explanation": "The golden rule of context summarization: summarize prose (it compresses well and paraphrasing preserves meaning), but copy numeric data and structured decisions VERBATIM. Summarization is a lossy process — it introduces rounding errors, approximations, and omissions in quantitative data. A measurement summarized as 'approximately 42.7' is qualitatively different from exactly 42.7183. Key decisions should also be preserved exactly — paraphrasing decisions can alter their meaning. Option A (uniform summarization) will corrupt numeric data. Option C loses the data entirely. Option D makes the summary dependent on the original context.",
+    "correct": 0,
+    "explanation": "The golden rule of context summarization: summarize prose (it compresses well and paraphrasing preserves meaning), but copy numeric data and structured decisions VERBATIM. Summarization is a lossy process — it introduces rounding errors, approximations, and omissions in quantitative data. A measurement summarized as 'approximately 42.7' is qualitatively different from exactly 42.7183. Key decisions should also be preserved exactly — paraphrasing decisions can alter their meaning. Option B (uniform summarization) will corrupt numeric data. Option C loses the data entirely. Option D makes the summary dependent on the original context.",
     "tags": [
       "progressive-summarization",
       "numeric-data-preservation",
@@ -233,12 +233,12 @@
     "question": "Which Anthropic API feature allows you to avoid re-processing identical prompt prefixes across calls?",
     "options": [
       "A 'cache_key' header on the HTTP request, which turns on caching at the CDN",
-      "Prompt caching, with a cache_control marker on the static content blocks",
+      "Gzip content-encoding, which compresses the prompt before each request is sent",
       "A Claude Project that stores the prompt, so that requests needn't include it",
-      "Gzip content-encoding, which compresses the prompt before each request is sent"
+      "Prompt caching, with a cache_control marker on the static content blocks"
     ],
-    "correct": 1,
-    "explanation": "B is correct: prompt caching uses cache_control markers on content blocks; the cached prefix lives server-side for 5 minutes by default (1 hour is available at a higher write price) and is refreshed each time it is used. Cache reads cost 0.1x base input on most models (0.05x on Claude Opus 5.5 and Sonnet 5.5) and cut latency for long prompts. A is wrong because CDN caching doesn't apply to inference calls. C is wrong because Projects are a claude.ai feature, not an API optimization. D is wrong because gzip reduces transfer size, not server-side processing.",
+    "correct": 3,
+    "explanation": "D is correct: prompt caching uses cache_control markers on content blocks; the cached prefix lives server-side for 5 minutes by default (1 hour is available at a higher write price) and is refreshed each time it is used. Cache reads cost 0.1x base input on most models (0.05x on Claude Opus 5.5 and Sonnet 5.5) and cut latency for long prompts. A is wrong because CDN caching doesn't apply to inference calls. C is wrong because Projects are a claude.ai feature, not an API optimization. B is wrong because gzip reduces transfer size, not server-side processing.",
     "tags": [
       "prompt-caching",
       "cache-control",
@@ -275,12 +275,12 @@
     "question": "What is the recommended strategy to continue productive work when approaching context limits?",
     "options": [
       "Raise max_tokens, so that the context window is extended for the remaining work",
-      "Summarize the older turns, and keep recent turns and critical state word for word",
       "Start a new conversation, and ask the user to explain the whole task once more",
+      "Summarize the older turns, and keep recent turns and critical state word for word",
       "Switch to another model whose context window is larger than that of this one"
     ],
-    "correct": 1,
-    "explanation": "B is correct: progressive summarization compresses older turns while keeping IDs, amounts, and decisions verbatim and recent context intact, so the agent keeps working within the window (Claude Code's /compact and the API's server-side compaction automate this). A is wrong because max_tokens caps output length, not the context window. C is wrong because starting over discards accumulated state and pushes work back onto the user. D is wrong because current Claude models already share a 1M-token window, and a bigger window only postpones the problem while attention over very long contexts still degrades.",
+    "correct": 2,
+    "explanation": "C is correct: progressive summarization compresses older turns while keeping IDs, amounts, and decisions verbatim and recent context intact, so the agent keeps working within the window (Claude Code's /compact and the API's server-side compaction automate this). A is wrong because max_tokens caps output length, not the context window. B is wrong because starting over discards accumulated state and pushes work back onto the user. D is wrong because current Claude models already share a 1M-token window, and a bigger window only postpones the problem while attention over very long contexts still degrades.",
     "tags": [
       "summarization",
       "context-window",
@@ -338,12 +338,12 @@
     "question": "Which technique preserves the essential state within budget?",
     "options": [
       "Keep every raw tool output word for word, so that nothing can get lost",
-      "Compress earlier turns and tool outputs into short structured summaries",
+      "Drop messages at random until the conversation fits the limit again",
       "Delete the system prompt, because the conversation already reflects it",
-      "Drop messages at random until the conversation fits the limit again"
+      "Compress earlier turns and tool outputs into short structured summaries"
     ],
-    "correct": 1,
-    "explanation": "Progressive summarization compresses accumulated history into concise summaries, staying within budget while preserving essential state. Keeping everything verbatim (A) exhausts the window, deleting the system prompt (C) loses instructions, and random dropping (D) risks losing critical facts.",
+    "correct": 3,
+    "explanation": "Progressive summarization compresses accumulated history into concise summaries, staying within budget while preserving essential state. Keeping everything verbatim (A) exhausts the window, deleting the system prompt (C) loses instructions, and random dropping (B) risks losing critical facts.",
     "tags": [
       "context-management",
       "summarization",
@@ -359,12 +359,12 @@
     "question": "What is the recommended optimization?",
     "options": [
       "Add the full raw output each time, so that no detail can be missed",
-      "Keep only the relevant fields of each output before adding it",
+      "Stop using these tools, and describe the data in the prompt instead",
       "Raise the temperature, so that the model skips the irrelevant parts",
-      "Stop using these tools, and describe the data in the prompt instead"
+      "Keep only the relevant fields of each output before adding it"
     ],
-    "correct": 1,
-    "explanation": "Trimming verbose tool outputs to the relevant fields (structured fact extraction) frees context for reasoning while retaining needed data. Full raw outputs (A) waste budget, temperature (C) is unrelated, and abandoning tools (D) loses capability.",
+    "correct": 3,
+    "explanation": "Trimming verbose tool outputs to the relevant fields (structured fact extraction) frees context for reasoning while retaining needed data. Full raw outputs (A) waste budget, temperature (C) is unrelated, and abandoning tools (B) loses capability.",
     "tags": [
       "context-management",
       "tool-output-trimming",
@@ -379,13 +379,13 @@
     "scenario": "A long-running task must remember intermediate findings across many steps without bloating the conversation.",
     "question": "Which pattern helps?",
     "options": [
-      "Keep all findings in the conversation, so that they are always visible",
       "Write findings to a scratchpad file, and read back only what is needed",
+      "Keep all findings in the conversation, so that they are always visible",
       "Let the model remember the findings, without writing them down anywhere",
       "Raise max_tokens step by step, so that the findings continue to fit"
     ],
-    "correct": 1,
-    "explanation": "A scratchpad file externalizes intermediate state so the conversation stays lean, with the agent reading back only what it needs. Inlining everything (A) bloats context, trusting memory (C) is unreliable, and max_tokens (D) can't grow without bound.",
+    "correct": 0,
+    "explanation": "A scratchpad file externalizes intermediate state so the conversation stays lean, with the agent reading back only what it needs. Inlining everything (B) bloats context, trusting memory (C) is unreliable, and max_tokens (D) can't grow without bound.",
     "tags": [
       "context-management",
       "scratchpad",
@@ -422,12 +422,12 @@
     "question": "Which approach provides trustworthy confidence signals?",
     "options": [
       "Ask the model for one overall confidence score for each document",
-      "Ask for a score per field, and calibrate it on labelled examples",
       "Treat each field as fully reliable if it passes the JSON schema",
+      "Ask for a score per field, and calibrate it on labelled examples",
       "Use the length of each extracted value as a measure of confidence"
     ],
-    "correct": 1,
-    "explanation": "Field-level confidence calibrated against a labeled validation set yields trustworthy signals for downstream decisions. A single uncalibrated score (A), assuming full confidence (C), or using length as a proxy (D) are unreliable.",
+    "correct": 2,
+    "explanation": "Field-level confidence calibrated against a labeled validation set yields trustworthy signals for downstream decisions. A single uncalibrated score (A), assuming full confidence (B), or using length as a proxy (D) are unreliable.",
     "tags": [
       "reliability",
       "confidence-scoring",
@@ -463,13 +463,13 @@
     "scenario": "Your human-review workflow needs to decide which extractions get human eyes given limited reviewer time.",
     "question": "How should confidence calibration inform this?",
     "options": [
-      "Send all items to human reviewers, whatever confidence score they have",
       "Send the low-confidence items to reviewers, and accept the others",
+      "Send all items to human reviewers, whatever confidence score they have",
       "Send the high-confidence items to reviewers, to confirm that they are right",
       "Send a random selection to reviewers, and leave the scores out of it"
     ],
-    "correct": 1,
-    "explanation": "Calibrated confidence lets you focus scarce human review on low-confidence items while auto-accepting reliable high-confidence ones, with ongoing accuracy monitoring by segment. Reviewing everything (A) wastes effort, reviewing only high-confidence items (C) is backwards, and pure random review (D) ignores useful signal.",
+    "correct": 0,
+    "explanation": "Calibrated confidence lets you focus scarce human review on low-confidence items while auto-accepting reliable high-confidence ones, with ongoing accuracy monitoring by segment. Reviewing everything (B) wastes effort, reviewing only high-confidence items (C) is backwards, and pure random review (D) ignores useful signal.",
     "tags": [
       "reliability",
       "human-review",
@@ -485,12 +485,12 @@
     "question": "What reliability practice does this call for?",
     "options": [
       "Report a single accuracy figure for the whole system",
-      "Measure accuracy for each document type and field",
+      "Track the field with the best accuracy as the benchmark",
       "Leave the differences out, because they even out",
-      "Track the field with the best accuracy as the benchmark"
+      "Measure accuracy for each document type and field"
     ],
-    "correct": 1,
-    "explanation": "Segmenting accuracy by document type and field reveals where the system is weak and guides targeted improvements. A single global number (A), ignoring differences (C), or tracking only the best field (D) hides the problem areas.",
+    "correct": 3,
+    "explanation": "Segmenting accuracy by document type and field reveals where the system is weak and guides targeted improvements. A single global number (A), ignoring differences (C), or tracking only the best field (B) hides the problem areas.",
     "tags": [
       "reliability",
       "accuracy-segmentation",
@@ -527,12 +527,12 @@
     "question": "How should temporal data be handled for reliability?",
     "options": [
       "Leave out the dates, and treat each fact as if it were always valid",
-      "Add an as-of date to each fact, so that readers know when it was valid",
+      "Delete every fact that has a date, so that nothing can become outdated",
       "Use the value that looks newest, without saying when it was published",
-      "Delete every fact that has a date, so that nothing can become outdated"
+      "Add an as-of date to each fact, so that readers know when it was valid"
     ],
-    "correct": 1,
-    "explanation": "Temporal facts should carry as-of dates so consumers understand validity windows. Treating facts as timeless (A), guessing the newest (C), or deleting dated facts (D) all undermine reliability for time-sensitive data.",
+    "correct": 3,
+    "explanation": "Temporal facts should carry as-of dates so consumers understand validity windows. Treating facts as timeless (A), guessing the newest (C), or deleting dated facts (B) all undermine reliability for time-sensitive data.",
     "tags": [
       "reliability",
       "temporal-data",
@@ -568,13 +568,13 @@
     "scenario": "A research report should be honest about what it could NOT find.",
     "question": "Which practice supports this?",
     "options": [
-      "Leave the gaps unmentioned, so that the report looks complete",
       "State the gaps openly, so that readers know what is unanswered",
+      "Leave the gaps unmentioned, so that the report looks complete",
       "Fill the gaps with plausible estimates from the model itself",
       "Report only the findings, and answer questions when they come up"
     ],
-    "correct": 1,
-    "explanation": "Explicit coverage-gap reporting tells readers what remains unanswered, improving trust and guiding follow-up. Hiding gaps (A), filling them with guesses (C), or silently omitting them (D) misrepresent completeness.",
+    "correct": 0,
+    "explanation": "Explicit coverage-gap reporting tells readers what remains unanswered, improving trust and guiding follow-up. Hiding gaps (B), filling them with guesses (C), or silently omitting them (D) misrepresent completeness.",
     "tags": [
       "reliability",
       "coverage-gaps",
@@ -590,12 +590,12 @@
     "question": "What is the reliable handling?",
     "options": [
       "Trust the earlier tool results, because the session has saved them",
-      "Tell the session which files changed, so that it analyzes them again",
       "Explore the entire codebase again each time that the session resumes",
+      "Tell the session which files changed, so that it analyzes them again",
       "Continue without mentioning the changes, unless an error shows up"
     ],
-    "correct": 1,
-    "explanation": "Reliable resumption tells the session exactly which files changed for targeted re-analysis, or restarts fresh with a summary when prior results are largely stale. Trusting stale caches (A) or ignoring changes (D) causes wrong reasoning, and full re-exploration (C) is wasteful.",
+    "correct": 2,
+    "explanation": "Reliable resumption tells the session exactly which files changed for targeted re-analysis, or restarts fresh with a summary when prior results are largely stale. Trusting stale caches (A) or ignoring changes (D) causes wrong reasoning, and full re-exploration (B) is wasteful.",
     "tags": [
       "reliability",
       "session-management",
@@ -632,12 +632,12 @@
     "question": "When is resumption the better choice?",
     "options": [
       "When most of the earlier tool results are stale by now",
-      "When most of the earlier context is still valid",
       "In every case, however much has changed since then",
+      "When most of the earlier context is still valid",
       "In no case, because a fresh start is always better"
     ],
-    "correct": 1,
-    "explanation": "Resumption is preferable when prior context is mostly valid with only minor changes, preserving useful continuity. When results are largely stale (A), a fresh summary is safer; and neither 'always resume' (C) nor 'never resume' (D) is correct - it depends on staleness.",
+    "correct": 2,
+    "explanation": "Resumption is preferable when prior context is mostly valid with only minor changes, preserving useful continuity. When results are largely stale (A), a fresh summary is safer; and neither 'always resume' (B) nor 'never resume' (D) is correct - it depends on staleness.",
     "tags": [
       "reliability",
       "session-management",
@@ -673,13 +673,13 @@
     "scenario": "Your context is filling with long historical tool outputs that are no longer needed for current reasoning.",
     "question": "What is the most effective context-window action?",
     "options": [
-      "Keep the whole history, because any part of it might be needed again",
       "Keep the facts that still matter, and drop the outdated tool outputs",
+      "Keep the whole history, because any part of it might be needed again",
       "Delete the user's current question, because it takes up extra space",
       "Switch to a smaller model, because it needs less context for the task"
     ],
-    "correct": 1,
-    "explanation": "Retaining only still-relevant structured facts (and summarizing/dropping obsolete verbose outputs) optimizes the context window for current reasoning. Keeping everything (A) exhausts budget, deleting the question (C) breaks the task, and a smaller model (D) doesn't address the bloated context.",
+    "correct": 0,
+    "explanation": "Retaining only still-relevant structured facts (and summarizing/dropping obsolete verbose outputs) optimizes the context window for current reasoning. Keeping everything (B) exhausts budget, deleting the question (C) breaks the task, and a smaller model (D) doesn't address the bloated context.",
     "tags": [
       "context-management",
       "extraction",
@@ -695,12 +695,12 @@
     "question": "Which method produces a defensible estimate efficiently?",
     "options": [
       "Review every document by hand, so that the figure is exact",
-      "Review a stratified sample by hand, with an error rate per segment",
+      "Review the documents that failed schema validation, and count those",
       "Report the accuracy that the model states about its own results",
-      "Review the documents that failed schema validation, and count those"
+      "Review a stratified sample by hand, with an error rate per segment"
     ],
-    "correct": 1,
-    "explanation": "Stratified sampling with human review of the sample yields defensible, segment-level error estimates without reviewing everything. Full manual review (A) doesn't scale, self-reported accuracy (C) is unverified, and reviewing only schema failures (D) misses semantic errors in valid-looking output.",
+    "correct": 3,
+    "explanation": "Stratified sampling with human review of the sample yields defensible, segment-level error estimates without reviewing everything. Full manual review (A) doesn't scale, self-reported accuracy (C) is unverified, and reviewing only schema failures (B) misses semantic errors in valid-looking output.",
     "tags": [
       "reliability",
       "stratified-sampling",
@@ -715,13 +715,13 @@
     "scenario": "You are designing how a synthesis agent receives search results so it can cite accurately.",
     "question": "Which context-passing format best preserves reliability?",
     "options": [
-      "One prose paragraph that blends the findings from all of the sources",
       "Structured entries that keep each claim with its URL, title and page",
+      "One prose paragraph that blends the findings from all of the sources",
       "The raw HTML of each page, so that the agent can find the details itself",
       "The search query on its own, so that the agent can repeat the search"
     ],
-    "correct": 1,
-    "explanation": "A structured format that keeps each claim linked to its source metadata preserves attribution for accurate citation. A blended paragraph (A) loses provenance, raw HTML (C) is noisy and unstructured, and passing only the query (D) provides no findings.",
+    "correct": 0,
+    "explanation": "A structured format that keeps each claim linked to its source metadata preserves attribution for accurate citation. A blended paragraph (B) loses provenance, raw HTML (C) is noisy and unstructured, and passing only the query (D) provides no findings.",
     "tags": [
       "reliability",
       "context-passing",
@@ -757,13 +757,13 @@
     "scenario": "You want end-to-end reliability: accurate extraction, honest uncertainty, and traceable claims.",
     "question": "Which combination of practices best achieves this?",
     "options": [
-      "A strict schema for all outputs, without confidence scores or sources",
       "Structured output with calibrated confidence, sources and sampled review",
+      "A strict schema for all outputs, without confidence scores or sources",
       "A long context and a high temperature, so that more evidence is considered",
       "Self-reported accuracy for each field, without a labelled validation set"
     ],
-    "correct": 1,
-    "explanation": "Combining structured output, calibrated field-level confidence, claim-source provenance, and stratified human-review sampling delivers accuracy, honest uncertainty, and traceability. Schema-only (A) lacks confidence/provenance, high temperature/long context (C) doesn't ensure reliability, and unvalidated self-reporting (D) isn't defensible.",
+    "correct": 0,
+    "explanation": "Combining structured output, calibrated field-level confidence, claim-source provenance, and stratified human-review sampling delivers accuracy, honest uncertainty, and traceability. Schema-only (B) lacks confidence/provenance, high temperature/long context (C) doesn't ensure reliability, and unvalidated self-reporting (D) isn't defensible.",
     "tags": [
       "reliability",
       "confidence-scoring",
@@ -779,12 +779,12 @@
     "question": "What should the agent do?",
     "options": [
       "Escalate immediately, because a frustrated customer should always reach a human",
-      "Acknowledge the frustration, and give the refund status and tracking details now",
+      "Ask the customer to rate their frustration from 1 to 10 before deciding",
       "Ignore the emotional tone, and reply with the refund status and nothing else",
-      "Ask the customer to rate their frustration from 1 to 10 before deciding"
+      "Acknowledge the frustration, and give the refund status and tracking details now"
     ],
-    "correct": 1,
-    "explanation": "B is correct: the exam guide's pattern is to acknowledge frustration while offering a resolution when the issue is within the agent's capability, escalating only if the customer reiterates a preference for a human. A is wrong because sentiment is an unreliable proxy for case complexity, and escalating a case the agent can close drags down first-contact resolution. C is wrong because ignoring the frustration settles the facts but not the conversation, making a follow-up escalation more likely. D is wrong because a self-reported frustration score adds friction and still doesn't measure whether the agent can solve the problem.",
+    "correct": 3,
+    "explanation": "D is correct: the exam guide's pattern is to acknowledge frustration while offering a resolution when the issue is within the agent's capability, escalating only if the customer reiterates a preference for a human. A is wrong because sentiment is an unreliable proxy for case complexity, and escalating a case the agent can close drags down first-contact resolution. C is wrong because ignoring the frustration settles the facts but not the conversation, making a follow-up escalation more likely. B is wrong because a self-reported frustration score adds friction and still doesn't measure whether the agent can solve the problem.",
     "tags": [
       "escalation",
       "customer-preference",
@@ -821,12 +821,12 @@
     "question": "What should the agent do next?",
     "options": [
       "Pick the account that has the most recent order",
-      "Ask for another identifier, such as an email address",
+      "Escalate the conversation to a human right away",
       "Proceed with the first account in the list of results",
-      "Escalate the conversation to a human right away"
+      "Ask for another identifier, such as an email address"
     ],
-    "correct": 1,
-    "explanation": "B is correct: multiple customer matches call for clarification by requesting additional identifiers, not heuristic selection. A and C are wrong because both are heuristics that can attach refunds or account changes to the wrong person. D is wrong because the agent can resolve the ambiguity itself with one question, and escalating wastes human capacity.",
+    "correct": 3,
+    "explanation": "D is correct: multiple customer matches call for clarification by requesting additional identifiers, not heuristic selection. A and C are wrong because both are heuristics that can attach refunds or account changes to the wrong person. B is wrong because the agent can resolve the ambiguity itself with one question, and escalating wastes human capacity.",
     "tags": [
       "escalation",
       "ambiguity",
@@ -842,12 +842,12 @@
     "question": "What is the main flaw, and what should you do first instead?",
     "options": [
       "There is no flaw, because two independent signals together make routing reliable",
-      "Neither signal measures complexity; write explicit criteria with examples first",
       "The thresholds are too strict; lower them to 5/10 and to 'very negative' first",
+      "Neither signal measures complexity; write explicit criteria with examples first",
       "The signals are too simple; train a classifier on historical tickets first"
     ],
-    "correct": 1,
-    "explanation": "B is correct: the exam guide calls sentiment-based escalation and self-reported confidence unreliable proxies for actual case complexity, so the proportionate first step is explicit criteria (the customer asks for a human, a policy exception or gap, no meaningful progress) demonstrated through few-shot examples of escalate versus resolve. A is wrong because combining two weak proxies doesn't produce a strong signal. C is wrong because retuning thresholds on the wrong signals moves the errors around without fixing them. D is wrong as a first step: a trained classifier needs labelled data and infrastructure before prompt-level criteria have even been tried.",
+    "correct": 2,
+    "explanation": "C is correct: the exam guide calls sentiment-based escalation and self-reported confidence unreliable proxies for actual case complexity, so the proportionate first step is explicit criteria (the customer asks for a human, a policy exception or gap, no meaningful progress) demonstrated through few-shot examples of escalate versus resolve. A is wrong because combining two weak proxies doesn't produce a strong signal. B is wrong because retuning thresholds on the wrong signals moves the errors around without fixing them. D is wrong as a first step: a trained classifier needs labelled data and infrastructure before prompt-level criteria have even been tried.",
     "tags": [
       "escalation",
       "confidence",
@@ -863,12 +863,12 @@
     "question": "How should the report reflect the outage?",
     "options": [
       "Write it as if the coverage were complete, because the other sources were good",
-      "Mark which findings are well supported, and where the missing source leaves gaps",
+      "Fill the patent section with what the model knows from its general training",
       "Hold the report back until every one of the sources is available again",
-      "Fill the patent section with what the model knows from its general training"
+      "Mark which findings are well supported, and where the missing source leaves gaps"
     ],
-    "correct": 1,
-    "explanation": "B is correct: structuring synthesis output with coverage annotations tells readers which findings are well supported and where gaps exist due to unavailable sources, so they can judge the report and ask for a re-run. A is wrong because hiding the gap overstates confidence. C is wrong because terminating the whole workflow on one failure wastes the work that succeeded. D is wrong because filling the gap from model memory replaces a known gap with unsourced, possibly fabricated claims.",
+    "correct": 3,
+    "explanation": "D is correct: structuring synthesis output with coverage annotations tells readers which findings are well supported and where gaps exist due to unavailable sources, so they can judge the report and ask for a re-run. A is wrong because hiding the gap overstates confidence. C is wrong because terminating the whole workflow on one failure wastes the work that succeeded. B is wrong because filling the gap from model memory replaces a known gap with unsourced, possibly fabricated claims.",
     "tags": [
       "error-propagation",
       "coverage-gaps",
@@ -926,12 +926,12 @@
     "question": "What is happening, and which practice best counteracts it?",
     "options": [
       "The model is hallucinating at random; lower the temperature for the session",
-      "The session's context has degraded; keep key findings in a scratchpad file",
+      "The agent has too few tools; add another MCP server for searching the code",
       "The codebase is too large for Claude; split the repository into smaller ones",
-      "The agent has too few tools; add another MCP server for searching the code"
+      "The session's context has degraded; keep key findings in a scratchpad file"
     ],
-    "correct": 1,
-    "explanation": "B is correct: in extended sessions, inconsistent answers and references to 'typical patterns' instead of the specific classes discovered earlier are the signature of context degradation. A scratchpad file recording key findings (class names, call paths, decisions) persists them across context boundaries and gives the agent a reliable reference. A is wrong because temperature doesn't restore lost detail. C is wrong because splitting the repo is disproportionate and doesn't change how findings are retained. D is wrong because the problem is keeping what was already found, not finding more.",
+    "correct": 3,
+    "explanation": "D is correct: in extended sessions, inconsistent answers and references to 'typical patterns' instead of the specific classes discovered earlier are the signature of context degradation. A scratchpad file recording key findings (class names, call paths, decisions) persists them across context boundaries and gives the agent a reliable reference. A is wrong because temperature doesn't restore lost detail. C is wrong because splitting the repo is disproportionate and doesn't change how findings are retained. B is wrong because the problem is keeping what was already found, not finding more.",
     "tags": [
       "context-degradation",
       "scratchpad",
@@ -946,13 +946,13 @@
     "scenario": "A multi-agent migration analysis crashes halfway through. Each agent had been exporting its state to a known location, and the coordinator keeps a manifest of completed and pending work.",
     "question": "How should the system recover?",
     "options": [
-      "Rerun every agent from the beginning, so that the results are consistent",
       "Load the manifest, and give each agent its saved state for the pending work",
+      "Rerun every agent from the beginning, so that the results are consistent",
       "Resume the crashed session with --resume, and rely on the context it still has",
       "Ask a human to reconstruct the progress of each agent from the log files"
     ],
-    "correct": 1,
-    "explanation": "B is correct: crash recovery with structured state means each agent exports state to a known location, and on resume the coordinator loads the manifest and injects that state into the agents' prompts. A is wrong because restarting discards completed work and multiplies cost. C is wrong because the crashed session may hold stale or partial tool results, and without the manifest the coordinator has no reliable picture of what finished. D is wrong because manual reconstruction is slow and error-prone when the data is already structured.",
+    "correct": 0,
+    "explanation": "A is correct: crash recovery with structured state means each agent exports state to a known location, and on resume the coordinator loads the manifest and injects that state into the agents' prompts. B is wrong because restarting discards completed work and multiplies cost. C is wrong because the crashed session may hold stale or partial tool results, and without the manifest the coordinator has no reliable picture of what finished. D is wrong because manual reconstruction is slow and error-prone when the data is already structured.",
     "tags": [
       "crash-recovery",
       "manifest",

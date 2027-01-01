@@ -47,12 +47,12 @@
     "question": "What architectural change will most improve tool selection accuracy?",
     "options": [
       "Add several few-shot examples for each of the 25 tools to the system prompt",
-      "Lengthen the system prompt, so that it restates the purpose of each tool",
       "Split the tools among specialized subagents, with a coordinator that routes",
+      "Lengthen the system prompt, so that it restates the purpose of each tool",
       "Raise the temperature, so that Claude considers a wider choice of tools"
     ],
-    "correct": 2,
-    "explanation": "C is correct: once descriptions are already good, the remaining problem is the size of the decision. The exam guide's principle is that too many tools on one agent (its example: 18 instead of 4-5) degrades selection reliability, and the fix is scoped tool distribution, so each specialized subagent chooses among its own handful of tools while the coordinator routes. A is wrong because examples help with ambiguous cases but don't shrink the choice set, and they add prompt tokens. B is wrong because restating what the tool descriptions already say adds context without new information. D is wrong because temperature adds randomness and does nothing for selection accuracy. Anthropic's tool docs suggest related levers: consolidate overlapping operations, namespace tool names, and use tool search to load tools on demand.",
+    "correct": 1,
+    "explanation": "B is correct: once descriptions are already good, the remaining problem is the size of the decision. The exam guide's principle is that too many tools on one agent (its example: 18 instead of 4-5) degrades selection reliability, and the fix is scoped tool distribution, so each specialized subagent chooses among its own handful of tools while the coordinator routes. A is wrong because examples help with ambiguous cases but don't shrink the choice set, and they add prompt tokens. C is wrong because restating what the tool descriptions already say adds context without new information. D is wrong because temperature adds randomness and does nothing for selection accuracy. Anthropic's tool docs suggest related levers: consolidate overlapping operations, namespace tool names, and use tool search to load tools on demand.",
     "tags": [
       "tool-segmentation",
       "tool-distribution",
@@ -90,11 +90,11 @@
     "question": "How should you differentiate these in MCP server design?",
     "options": [
       "Make all four operations tools, because tools are the universal MCP primitive",
-      "Make list_files a prompt, and make write_file and delete_file tools",
+      "Make the writing operations tools and the informational ones resources",
       "Make all four operations resources, with a read_only flag on two of them",
-      "Make the writing operations tools and the informational ones resources"
+      "Make list_files a prompt, and make write_file and delete_file tools"
     ],
-    "correct": 3,
+    "correct": 1,
     "explanation": "MCP has three primitives with distinct purposes: Tools = actions that execute code and change state (write, delete, send); Resources = read-only data access (metadata, catalogs, listings); Prompts = reusable prompt templates. Using resources for reads and tools for writes is the correct semantic split. It also enables clients to understand that resource calls are safe/read-only while tool calls may have side effects. Implementing everything as tools (A) works but loses semantic clarity and safety guarantees.",
     "tags": [
       "MCP-primitives",
@@ -131,12 +131,12 @@
     "question": "How should you define this parameter in the schema?",
     "options": [
       "A string without any constraints, so that every possible value is accepted",
-      "A strict enum with the three known values, so that unknown ones are rejected",
       "An enum with the known values plus 'other', and a string for the custom value",
+      "A strict enum with the three known values, so that unknown ones are rejected",
       "An integer that maps each status to a number, to make storage more efficient"
     ],
-    "correct": 2,
-    "explanation": "The 'other' escape pattern is the correct schema design for enums that may need to accommodate unknown values. Define the known values as enum entries, add 'other' as an escape hatch, and provide a companion string field for the custom value. This preserves type safety for known values while gracefully handling the long tail. Unconstrained string (A) loses all type safety. Strict enum without 'other' (B) breaks for unexpected values — and unknown values will occur. Integer mappings (D) are opaque and maintenance-heavy.",
+    "correct": 1,
+    "explanation": "The 'other' escape pattern is the correct schema design for enums that may need to accommodate unknown values. Define the known values as enum entries, add 'other' as an escape hatch, and provide a companion string field for the custom value. This preserves type safety for known values while gracefully handling the long tail. Unconstrained string (A) loses all type safety. Strict enum without 'other' (C) breaks for unexpected values — and unknown values will occur. Integer mappings (D) are opaque and maintenance-heavy.",
     "tags": [
       "JSON-schema",
       "enum-design",
@@ -213,13 +213,13 @@
     "scenario": "Your agent has 25 tools available. During testing, you notice Claude frequently selects the wrong tool or fails to use tools when it should, especially for similar-sounding tools.",
     "question": "What is the primary cause and recommended fix according to Anthropic's best practices?",
     "options": [
-      "The tool set is too large and overlaps; give each agent a smaller set for its role",
       "The model has a defect with large tool sets; report it to support and wait for a fix",
+      "The tool set is too large and overlaps; give each agent a smaller set for its role",
       "The system prompt is too weak; add 'IMPORTANT: always use tools when available'",
       "The output limit is too low; raise max_tokens, so Claude can reason about the choice"
     ],
-    "correct": 0,
-    "explanation": "A is correct: Anthropic's tool-use guidance is to keep the tool surface easy to navigate: write detailed descriptions, consolidate related operations into fewer tools, namespace tool names, and use tool search so large libraries load on demand. The exam guide adds that agents with too many tools (18 instead of 4-5 in its example) select less reliably. It is a decision-complexity effect with no fixed published cut-off, not a bug. B is wrong because nothing is broken that a ticket would fix. C is wrong because an emphatic prompt doesn't help Claude pick the right tool and can trigger unnecessary calls. D is wrong because max_tokens caps output length and has no bearing on tool choice.",
+    "correct": 1,
+    "explanation": "B is correct: Anthropic's tool-use guidance is to keep the tool surface easy to navigate: write detailed descriptions, consolidate related operations into fewer tools, namespace tool names, and use tool search so large libraries load on demand. The exam guide adds that agents with too many tools (18 instead of 4-5 in its example) select less reliably. It is a decision-complexity effect with no fixed published cut-off, not a bug. A is wrong because nothing is broken that a ticket would fix. C is wrong because an emphatic prompt doesn't help Claude pick the right tool and can trigger unnecessary calls. D is wrong because max_tokens caps output length and has no bearing on tool choice.",
     "tags": [
       "tool-segmentation",
       "tool-selection",
@@ -298,11 +298,11 @@
     "question": "Which framework provides the most concise way to create an MCP server with tool registration?",
     "options": [
       "A JSON-RPC server that you write from scratch, with its own socket handling",
-      "Flask, with a custom middleware layer that translates the MCP messages",
       "FastMCP, where a decorator such as @mcp.tool() registers a function",
+      "Flask, with a custom middleware layer that translates the MCP messages",
       "The anthropic Python SDK, with the MCP server class that is built into it"
     ],
-    "correct": 2,
+    "correct": 1,
     "explanation": "FastMCP provides a high-level Python framework with decorator-based tool registration (@mcp.tool()), making MCP server creation as simple as writing a decorated function. Raw JSON-RPC requires implementing the full protocol manually. Flask isn't MCP-aware. The anthropic SDK is an API client library for calling Claude, not an MCP server framework.",
     "tags": [
       "FastMCP",
@@ -360,13 +360,13 @@
     "scenario": "A generic analyze_document tool is used for extraction, summarization, and claim verification, and results are inconsistent.",
     "question": "Which refactor improves reliability?",
     "options": [
-      "Split it into three tools, each with one purpose and a defined contract",
       "Keep it as one tool, and add more text on each use to its description",
+      "Split it into three tools, each with one purpose and a defined contract",
       "Remove it, and let the agent do all three jobs from the raw document",
       "Replace it with Grep, and let the agent search for the relevant lines"
     ],
-    "correct": 0,
-    "explanation": "Splitting an overloaded generic tool into purpose-specific tools with clear contracts improves selection and result quality. More description text (B) doesn't resolve the overload, removing it (C) loses capability, and Grep (D) can't perform these semantic operations.",
+    "correct": 1,
+    "explanation": "Splitting an overloaded generic tool into purpose-specific tools with clear contracts improves selection and result quality. More description text (A) doesn't resolve the overload, removing it (C) loses capability, and Grep (D) can't perform these semantic operations.",
     "tags": [
       "tool-design",
       "tool-splitting",
@@ -508,12 +508,12 @@
     "question": "What principle guides the fix?",
     "options": [
       "Flexibility: give every agent every tool, so that each can help the others",
-      "Self-correction: raise the temperature, so that the agent tries other ways",
       "Least privilege: give each agent only the tools that its role requires",
+      "Self-correction: raise the temperature, so that the agent tries other ways",
       "Redundancy: add a second synthesis agent that checks the work of the first"
     ],
-    "correct": 2,
-    "explanation": "Agents with tools outside their specialization tend to misuse them; scoping tools to role prevents this. Universal tool access (A) causes exactly this problem, temperature (B) doesn't fix scope, and adding agents (D) doesn't remove the misused tools.",
+    "correct": 1,
+    "explanation": "Agents with tools outside their specialization tend to misuse them; scoping tools to role prevents this. Universal tool access (A) causes exactly this problem, temperature (C) doesn't fix scope, and adding agents (D) doesn't remove the misused tools.",
     "tags": [
       "tool-design",
       "tool-distribution",
@@ -571,12 +571,12 @@
     "question": "How do you configure it?",
     "options": [
       "In the project's .mcp.json, with the token written in it and committed",
-      "In each developer's own ~/.claude.json, with the token written in it",
       "In the project's .mcp.json, with the token read from ${GITHUB_TOKEN}",
+      "In each developer's own ~/.claude.json, with the token written in it",
       "In the project's CLAUDE.md, with the token in a section on credentials"
     ],
-    "correct": 2,
-    "explanation": "Project-scoped .mcp.json with env-var expansion (${GITHUB_TOKEN}) shares the server team-wide while keeping secrets out of version control. Hard-coding secrets (A) leaks them, user scope (B) doesn't share with the team, and CLAUDE.md (D) is not for credentials.",
+    "correct": 1,
+    "explanation": "Project-scoped .mcp.json with env-var expansion (${GITHUB_TOKEN}) shares the server team-wide while keeping secrets out of version control. Hard-coding secrets (A) leaks them, user scope (C) doesn't share with the team, and CLAUDE.md (D) is not for credentials.",
     "tags": [
       "mcp",
       "server-config",
@@ -801,13 +801,13 @@
     "scenario": "You must trace how a function is used across wrapper modules that re-export it under different names.",
     "question": "Which approach works?",
     "options": [
-      "List the exported names first, then Grep the codebase for each of them",
       "Read the file with the definition, and treat its usage as the full picture",
+      "List the exported names first, then Grep the codebase for each of them",
       "Glob for the file that holds the function, and read the files next to it",
       "Ask the model which modules use the function, based on what it remembers"
     ],
-    "correct": 0,
-    "explanation": "Tracing usage through wrappers requires identifying all exported names, then Grepping each across the codebase. Reading one file (B) misses re-exports, Glob for one file (C) doesn't trace usage, and relying on memory (D) is unreliable for specific code.",
+    "correct": 1,
+    "explanation": "Tracing usage through wrappers requires identifying all exported names, then Grepping each across the codebase. Reading one file (A) misses re-exports, Glob for one file (C) doesn't trace usage, and relying on memory (D) is unreliable for specific code.",
     "tags": [
       "built-in-tools",
       "grep",
@@ -864,13 +864,13 @@
     "scenario": "An MCP tool experiences a timeout talking to a backend service.",
     "question": "Which errorCategory best fits, and what should isRetryable be?",
     "options": [
-      "transient; isRetryable true",
       "validation; isRetryable false",
+      "transient; isRetryable true",
       "business; isRetryable false",
       "permission; isRetryable false"
     ],
-    "correct": 0,
-    "explanation": "A backend timeout is a transient error and is typically retryable, so category 'transient' with isRetryable true is appropriate. Validation (B) and business (C) errors are input/policy issues (non-retryable), and permission (D) requires access changes, not a retry.",
+    "correct": 1,
+    "explanation": "A backend timeout is a transient error and is typically retryable, so category 'transient' with isRetryable true is appropriate. Validation (A) and business (C) errors are input/policy issues (non-retryable), and permission (D) requires access changes, not a retry.",
     "tags": [
       "mcp",
       "error-classification",
@@ -927,13 +927,13 @@
     "scenario": "A tool description omits input format details, so the agent frequently passes malformed inputs.",
     "question": "What is the fix?",
     "options": [
-      "Add the input formats, example queries and edge cases to the description",
       "Add automatic retries around the tool, so that a later attempt succeeds",
+      "Add the input formats, example queries and edge cases to the description",
       "Lower the temperature, so that the agent's inputs vary less between calls",
       "Force the tool with tool_choice, so that the agent has to fill in its input"
     ],
-    "correct": 0,
-    "explanation": "Documenting input formats, example queries, and edge cases in the description helps the agent supply correct inputs. Retries (B) don't teach correct inputs, temperature (C) doesn't fix format knowledge, and forcing the tool (D) doesn't ensure valid arguments.",
+    "correct": 1,
+    "explanation": "Documenting input formats, example queries, and edge cases in the description helps the agent supply correct inputs. Retries (A) don't teach correct inputs, temperature (C) doesn't fix format knowledge, and forcing the tool (D) doesn't ensure valid arguments.",
     "tags": [
       "tool-design",
       "descriptions",

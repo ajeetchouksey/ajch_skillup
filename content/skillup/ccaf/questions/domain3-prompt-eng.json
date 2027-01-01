@@ -68,13 +68,13 @@
     "scenario": "Claude generates a SQL query with a syntax error. Your validation layer detects the error and needs to ask Claude to fix it.",
     "question": "What is the most effective prompt for the retry?",
     "options": [
-      "Say that the SQL was wrong and ask for another attempt: 'Please try again.'",
-      "Ask for the same query once more: 'Generate the SQL again, more carefully.'",
       "Send the exact error, its position and the failed query, and ask for that fix",
+      "Ask for the same query once more: 'Generate the SQL again, more carefully.'",
+      "Say that the SQL was wrong and ask for another attempt: 'Please try again.'",
       "Send the correct SQL in the next message and ask Claude to continue from there"
     ],
-    "correct": 2,
-    "explanation": "Effective retry prompts must include: (1) the exact error message, (2) the location of the error, (3) the original failing content, and (4) a focused instruction. Generic retries (A, B) give Claude no new information — it will likely make the same mistake. Injecting the answer (D) defeats the purpose and doesn't help Claude learn the constraint. Specific error context lets Claude reason about exactly what went wrong. This pattern — validate → extract error → return specific error context → retry — is the standard validation-retry loop.",
+    "correct": 0,
+    "explanation": "Effective retry prompts must include: (1) the exact error message, (2) the location of the error, (3) the original failing content, and (4) a focused instruction. Generic retries (C, B) give Claude no new information — it will likely make the same mistake. Injecting the answer (D) defeats the purpose and doesn't help Claude learn the constraint. Specific error context lets Claude reason about exactly what went wrong. This pattern — validate → extract error → return specific error context → retry — is the standard validation-retry loop.",
     "tags": [
       "validation-retry",
       "error-context",
@@ -678,12 +678,12 @@
     "question": "Which few-shot strategy helps?",
     "options": [
       "Show only examples of issues that the reviewer should report",
-      "Show acceptable patterns next to genuine issues, as contrast",
+      "Show a single example, so that the model isn't tied to it",
       "Show positive examples only and describe the rest in prose",
-      "Show a single example, so that the model isn't tied to it"
+      "Show acceptable patterns next to genuine issues, as contrast"
     ],
-    "correct": 1,
-    "explanation": "Examples that contrast acceptable patterns with genuine issues teach the decision boundary, cutting false positives while preserving generalization. Only-positive examples (A, C) don't convey what to skip, and a single example (D) under-specifies the boundary.",
+    "correct": 3,
+    "explanation": "Examples that contrast acceptable patterns with genuine issues teach the decision boundary, cutting false positives while preserving generalization. Only-positive examples (A, C) don't convey what to skip, and a single example (B) under-specifies the boundary.",
     "tags": [
       "few-shot",
       "false-positives",
@@ -719,13 +719,13 @@
     "scenario": "You need machine-parseable findings (location, issue, severity, suggested fix) posted as PR comments.",
     "question": "Which combination best guarantees the structure?",
     "options": [
-      "A prose instruction that asks for a bulleted list with the four fields",
       "A tool_use schema with the four fields, plus few-shot examples of its use",
+      "A prose instruction that asks for a bulleted list with the four fields",
       "A free-text answer that a script splits into the fields with a regex",
       "A temperature of 0, so that every answer comes back in the same format"
     ],
-    "correct": 1,
-    "explanation": "A tool_use schema for the fields plus few-shot examples of the exact format yields reliable, machine-parseable output. Prose lists (A) and regex parsing (C) are fragile, and temperature 0 alone (D) doesn't guarantee structure.",
+    "correct": 0,
+    "explanation": "A tool_use schema for the fields plus few-shot examples of the exact format yields reliable, machine-parseable output. Prose lists (B) and regex parsing (C) are fragile, and temperature 0 alone (D) doesn't guarantee structure.",
     "tags": [
       "structured-output",
       "tool_use",
@@ -740,13 +740,13 @@
     "scenario": "You want to reduce hallucination in an extraction task over informal measurements (e.g., 'a pinch', '2 cups-ish').",
     "question": "Which technique is most effective?",
     "options": [
-      "Raise the temperature, so that the model can interpret vague wording",
       "Add few-shot examples that show how to record such measurements",
+      "Raise the temperature, so that the model can interpret vague wording",
       "Force every measurement into a numeric field that is required",
       "Leave out all informal measurements and extract only the exact ones"
     ],
-    "correct": 1,
-    "explanation": "Few-shot examples demonstrating consistent handling of informal measurements reduce hallucination and standardize output. Higher temperature (A) increases variability, forcing required numerics (C) invites fabrication, and ignoring them (D) loses data.",
+    "correct": 0,
+    "explanation": "Few-shot examples demonstrating consistent handling of informal measurements reduce hallucination and standardize output. Higher temperature (B) increases variability, forcing required numerics (C) invites fabrication, and ignoring them (D) loses data.",
     "tags": [
       "few-shot",
       "hallucination",
@@ -804,12 +804,12 @@
     "question": "Which tool_choice is most appropriate?",
     "options": [
       "tool_choice: {\"type\": \"auto\"}, with only this tool described in detail",
-      "tool_choice: {\"type\": \"tool\", \"name\": \"extract_known_type\"}",
+      "tool_choice: {\"type\": \"none\"}, with the schema pasted into the prompt",
       "tool_choice: {\"type\": \"any\"}, with this tool listed before the others",
-      "tool_choice: {\"type\": \"none\"}, with the schema pasted into the prompt"
+      "tool_choice: {\"type\": \"tool\", \"name\": \"extract_known_type\"}"
     ],
-    "correct": 1,
-    "explanation": "When exactly one schema applies, forcing that named tool guarantees it runs. 'auto' (A) may return text, 'any' (C) could pick a different tool, and 'none' (D) forbids tools. Platform note: Claude Opus 5.5, Sonnet 5.5, and Fable 5.1 reject forced tool_choice ('any' or a named tool) with a 400 error; on those models use 'auto' with strict tool use, or structured outputs.",
+    "correct": 3,
+    "explanation": "When exactly one schema applies, forcing that named tool guarantees it runs. 'auto' (A) may return text, 'any' (C) could pick a different tool, and 'none' (B) forbids tools. Platform note: Claude Opus 5.5, Sonnet 5.5, and Fable 5.1 reject forced tool_choice ('any' or a named tool) with a 400 error; on those models use 'auto' with strict tool use, or structured outputs.",
     "tags": [
       "structured-output",
       "tool_choice",
@@ -846,12 +846,12 @@
     "question": "Which design captures this?",
     "options": [
       "Pick the first total in the document and leave out the second one",
-      "Add a conflict_detected field and keep both of the stated totals",
+      "Store the average of the two totals, so that the error stays small",
       "Reject the document and send it back to the person who supplied it",
-      "Store the average of the two totals, so that the error stays small"
+      "Add a conflict_detected field and keep both of the stated totals"
     ],
-    "correct": 1,
-    "explanation": "A conflict_detected boolean plus capturing both values surfaces source contradictions for downstream handling. Silently choosing (A) or averaging (D) hides/creates errors, and rejecting the document (C) may discard otherwise usable data.",
+    "correct": 3,
+    "explanation": "A conflict_detected boolean plus capturing both values surfaces source contradictions for downstream handling. Silently choosing (A) or averaging (B) hides/creates errors, and rejecting the document (C) may discard otherwise usable data.",
     "tags": [
       "validation",
       "conflict-detection",
@@ -951,12 +951,12 @@
     "question": "Which condition should trigger a retry?",
     "options": [
       "The required data is missing from the source document",
-      "The output has a format error that feedback can correct",
+      "The model has returned an output of any kind for the input",
       "The source document is longer than most of the others",
-      "The model has returned an output of any kind for the input"
+      "The output has a format error that feedback can correct"
     ],
-    "correct": 1,
-    "explanation": "Retries help for format/structural errors that error-feedback can correct; they don't help when required data is absent (A). Length alone (C) isn't a reason to retry, and producing some output (D) isn't a trigger by itself.",
+    "correct": 3,
+    "explanation": "Retries help for format/structural errors that error-feedback can correct; they don't help when required data is absent (A). Length alone (C) isn't a reason to retry, and producing some output (B) isn't a trigger by itself.",
     "tags": [
       "validation",
       "retry",
@@ -993,12 +993,12 @@
     "question": "Which schema design handles both?",
     "options": [
       "A closed enum with the categories that are known at the moment",
-      "An enum with two extra values: 'other' with detail, and 'unclear'",
+      "A numeric category id, with the labels kept outside the schema",
       "A required free-text field that the model fills in its own words",
-      "A numeric category id, with the labels kept outside the schema"
+      "An enum with two extra values: 'other' with detail, and 'unclear'"
     ],
-    "correct": 1,
-    "explanation": "An enum plus 'other'+detail (extensibility) and an 'unclear' value (ambiguity) covers both evolving categories and ambiguous cases. A closed enum (A) can't grow, free text (C) loses structure, and unlabeled numeric ids (D) are opaque.",
+    "correct": 3,
+    "explanation": "An enum plus 'other'+detail (extensibility) and an 'unclear' value (ambiguity) covers both evolving categories and ambiguous cases. A closed enum (A) can't grow, free text (C) loses structure, and unlabeled numeric ids (B) are opaque.",
     "tags": [
       "structured-output",
       "enum",
@@ -1035,12 +1035,12 @@
     "question": "What is the right mental model to communicate?",
     "options": [
       "tool_use guarantees correct syntax and correct meaning in every output",
-      "tool_use guarantees the structure; the meaning needs its own checks",
+      "tool_use makes meaning impossible to improve, so people must check it",
       "tool_use has failed here, because wrong values are still coming through",
-      "tool_use makes meaning impossible to improve, so people must check it"
+      "tool_use guarantees the structure; the meaning needs its own checks"
     ],
-    "correct": 1,
-    "explanation": "tool_use guarantees structural/syntactic validity, but semantic correctness requires extra measures: semantic validation, few-shot examples, and normalization rules. It doesn't guarantee semantics (A), the errors don't mean tool_use failed (C), and semantics can indeed be improved (D).",
+    "correct": 3,
+    "explanation": "tool_use guarantees structural/syntactic validity, but semantic correctness requires extra measures: semantic validation, few-shot examples, and normalization rules. It doesn't guarantee semantics (A), the errors don't mean tool_use failed (C), and semantics can indeed be improved (B).",
     "tags": [
       "structured-output",
       "tool_use",
