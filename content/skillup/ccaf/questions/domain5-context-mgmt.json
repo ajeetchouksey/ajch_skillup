@@ -5,10 +5,10 @@
     "scenario": "Your agent works with roughly 200,000 tokens of context. It must reference a critical constraint rule: 'Never approve requests from suspended accounts.' You are deciding where to place this rule in the context.",
     "question": "Where should this critical constraint be placed for maximum reliability?",
     "options": [
-      "In the middle of the system prompt, surrounded by other instructions",
-      "At the very beginning or very end of the context — critical information suffers from the 'lost-in-the-middle' effect",
-      "Repeated in both the system prompt and every user message",
-      "In a separate tool description as a constraint field"
+      "In the middle of the system prompt, next to the other instructions of its kind",
+      "At the very beginning or the very end of the context, where attention is strongest",
+      "In the system prompt and again in every user message, so that it is always repeated",
+      "In the description of a separate tool, as a constraint field that Claude can read"
     ],
     "correct": 1,
     "explanation": "The 'lost-in-the-middle' effect is empirically documented: LLMs pay significantly less attention to content in the middle of very long contexts compared to the beginning and end. For critical constraints in large contexts, place them at the start (system prompt top) or end (just before the current query). Repetition (C) helps but adds token cost. Tool description constraints (D) only apply when that tool is called. For global constraints, position is a key reliability factor in long-context architectures.",
@@ -25,10 +25,10 @@
     "scenario": "Your long-running research agent has accumulated 150,000 tokens of conversation history. The task is only 30% complete. Performance is degrading and costs are escalating.",
     "question": "What is the most appropriate context management strategy?",
     "options": [
-      "Continue — the 1M token context window can handle it",
-      "Start a completely new session, losing all context",
-      "Apply progressive summarization: compress older turns into a structured summary, preserving key findings, decisions, and numeric data verbatim before summarizing prose",
-      "Delete the oldest 50% of messages to make room"
+      "Continue without changes, because a 1M token context window has enough room for it",
+      "Start a completely new session with the original task and repeat the earlier steps",
+      "Compress the older turns into a structured summary that keeps key data verbatim",
+      "Delete the oldest half of the messages, so that there is room for the remaining work"
     ],
     "correct": 2,
     "explanation": "Progressive summarization is the correct strategy: compress older conversational turns into dense, structured summaries while preserving the task state. Critically, numeric data and structured findings must be copied verbatim into the summary — not paraphrased — because summarization introduces errors into numbers. Simply continuing (A) will hit degradation and eventually the context limit. Starting over (B) loses all work. Arbitrarily deleting old messages (D) may delete critical context without understanding importance.",
@@ -45,10 +45,10 @@
     "scenario": "A tool call returns a 15,000 token JSON response, but you only need the 'order_id', 'status', and 'total' fields from it.",
     "question": "What should you do before appending this tool result to the message history?",
     "options": [
-      "Append the full 15,000 token response — more context is better",
-      "Ask Claude to summarize the response first",
-      "Extract and append only the required fields (order_id, status, total) — strip everything else before it enters the context",
-      "Store the full response externally and only retrieve it if needed"
+      "Append the full response, because more context leads to better answers",
+      "Ask Claude to summarize the response, and then append that summary",
+      "Keep only the three fields that you need, and append those instead",
+      "Store the full response externally, and let Claude fetch it when needed"
     ],
     "correct": 2,
     "explanation": "Tool result trimming is a key context management technique: strip tool outputs to only the fields your application actually needs before appending them to message history. Appending the full 15,000 token response (A) wastes 99% of the tokens, fills the context window faster, and increases costs. Asking Claude to summarize (B) adds an extra round-trip and introduces another layer where data can be lost. External storage (D) adds architectural complexity. The right place to trim is the tool handler layer before the result enters the conversation.",
@@ -65,10 +65,10 @@
     "scenario": "Your customer service agent is stuck — the user's request requires an action not covered by the agent's current instructions. The user is frustrated and has asked twice.",
     "question": "When should the agent escalate to a human?",
     "options": [
-      "Only when the user explicitly says 'I want to speak to a human'",
-      "After 3 failed attempts to resolve the issue",
-      "When: (1) the user explicitly requests human assistance, (2) the agent cannot make progress with available tools/instructions, OR (3) the situation requires judgment outside the agent's defined scope — not based on user frustration alone",
-      "When the context window is 80% full"
+      "Once the user has said the exact words 'I want to speak to a human'",
+      "Once three attempts to resolve the issue have failed, whatever the reason",
+      "Once it can't make progress, the request is out of scope or the user asks",
+      "Once the context window is 80% full, so that the human gets a full record"
     ],
     "correct": 2,
     "explanation": "The three legitimate escalation triggers are: explicit user request, inability to make progress with available resources, and situations requiring out-of-scope judgment. User frustration alone (part of the scenario) is NOT a trigger — frustration is an emotional state, not an indicator that the agent cannot technically resolve the issue. The agent should not escalate based on context fullness (D) — that's a technical implementation concern, not an escalation trigger. Waiting for 3 failures (B) is arbitrary and may let the user suffer unnecessarily.",
@@ -86,10 +86,10 @@
     "scenario": "You have a system prompt with a 10,000 token static preamble (company context, policies, persona) that is identical across all users. You make 100,000 API calls per day.",
     "question": "How should you configure prompt caching for maximum savings?",
     "options": [
-      "Don't cache — the TTL is too short to be useful",
-      "Put cache_control: {type: 'ephemeral'} at the end of the static preamble; the cache lives 5 minutes (refreshed on each hit) or 1 hour at a 2x write price, and hits cost a fraction of input price",
-      "Store the preamble in a database and inject it fresh each request",
-      "Compress the preamble to reduce token count instead of caching"
+      "Don't cache the preamble, because the 5-minute lifetime is too short to be useful",
+      "Put cache_control at the end of the preamble, so that later calls read it from cache",
+      "Store the preamble in a database, and inject a fresh copy of it into each request",
+      "Compress the preamble to fewer tokens, and send the shorter version with each call"
     ],
     "correct": 1,
     "explanation": "B is correct: prompt caching is designed for static content shared across many requests. At 100,000 calls a day (about 70 a minute) the default 5-minute cache stays warm because every hit refreshes it. Cache writes cost 1.25x base input for the 5-minute lifetime or 2x for 1 hour, and hits cost 0.1x on most models (0.05x on Claude Opus 5.5 and Sonnet 5.5). A is wrong because constant traffic keeps the cache alive. C is wrong because re-injecting the preamble pays full input price every time. D is wrong because compression trims tokens but still reprocesses them on every call.",
@@ -107,10 +107,10 @@
     "scenario": "You need to process 50,000 document classification tasks overnight. The tasks are independent, latency doesn't matter, and you want to minimize cost.",
     "question": "Which API feature is designed for this use case?",
     "options": [
-      "Streaming API — process each document as it arrives",
-      "Message Batches API — submit up to 100,000 requests asynchronously at 50% cost reduction with 24-hour expiry",
-      "Extended thinking — enable deeper reasoning for each document",
-      "Parallel tool calls — process all documents in one turn"
+      "The Streaming API, which processes each of the documents as it arrives",
+      "The Message Batches API, which runs requests asynchronously at half the cost",
+      "Extended thinking, which enables deeper reasoning for each of the documents",
+      "Parallel tool calls, which process all of the documents within a single turn"
     ],
     "correct": 1,
     "explanation": "The Message Batches API is specifically designed for large-scale async workloads where latency is not critical. Key specs: up to 100,000 requests per batch, 50% cost reduction vs. synchronous API, 24-hour processing window, results matched via custom_id. This overnight classification job is a perfect fit: 50,000 tasks, latency-insensitive, cost-sensitive. Streaming (A) is for real-time responses. Extended thinking (C) increases cost, not reduces it. Parallel tool calls (D) is for multi-tool use in one conversation, not batch document processing.",
@@ -128,10 +128,10 @@
     "scenario": "You are using the Message Batches API to process 80,000 requests. After 26 hours, some requests haven't returned results.",
     "question": "What happened and what should you do?",
     "options": [
-      "The API is experiencing an outage — contact support",
-      "Requests not processed within 24 hours of batch creation expired; find them by custom_id (result type 'expired') and resubmit them in a new batch",
-      "The requests exceeded max_tokens — reduce the token limit and resubmit",
-      "Batches over 50,000 requests are automatically split — check for a second batch ID"
+      "The API has had an outage; contact support and ask them to restart the batch",
+      "These requests expired after 24 hours; resubmit them by custom_id in a new batch",
+      "These requests exceeded max_tokens; reduce the limit and submit all of them again",
+      "The batch was split because of its size; look for the results under a second ID"
     ],
     "correct": 1,
     "explanation": "B is correct: a batch expires if processing doesn't finish within 24 hours, and requests that never ran come back with result type 'expired' and aren't billed. Completed results stay downloadable for 29 days, so nothing that finished is lost; resubmit only the expired custom_ids. A is wrong because expiry is documented behaviour, not an outage. C is wrong because max_tokens problems appear as per-request results, not missing ones. D is wrong because a batch can hold up to 100,000 requests (or 256 MB) and is never split automatically.",
@@ -149,10 +149,10 @@
     "scenario": "Your application sets cache_control breakpoints in a 200,000 token conversation. You have added 5 cache_control markers at different points.",
     "question": "What is the problem?",
     "options": [
-      "No problem — you can add unlimited cache_control markers",
-      "A request can define at most 4 cache breakpoints, so the caching design must be reworked to fit within 4",
-      "cache_control only works on system prompts, not conversation history",
-      "You need to set cache_control on every message for it to work"
+      "There is no problem, because the number of cache_control markers is unlimited",
+      "A request can have at most four cache breakpoints, so one marker is too many",
+      "The markers have no effect, because cache_control only works on system prompts",
+      "There are too few markers, because each message needs its own cache_control"
     ],
     "correct": 1,
     "explanation": "B is correct: the prompt caching docs allow up to 4 cache breakpoints per request, and the system checks up to 20 block positions back from each breakpoint for a hit. Plan breakpoints around stable layers (tools, system prompt, reference documents, conversation history) instead of adding more markers; combining automatic caching with 4 explicit breakpoints is documented to return a 400 error. A is wrong because the limit is 4. C is wrong because cache_control works on tools, system, and message blocks. D is wrong because a breakpoint caches everything before it, so marking every message isn't required.",
@@ -170,10 +170,10 @@
     "scenario": "Your API requests are failing with 429 Too Many Requests errors during peak load. You need to implement retry logic.",
     "question": "What is the correct retry strategy?",
     "options": [
-      "Immediate retry — send the request again as fast as possible",
-      "Fixed-interval retry — wait exactly 5 seconds between each attempt",
-      "Exponential backoff with jitter — wait 2^n seconds plus a small random amount, increasing with each failure",
-      "Circuit breaker — stop retrying after the first failure and alert the user"
+      "Immediate retry: send the request again at once, as often as necessary",
+      "Fixed-interval retry: wait exactly five seconds between all of the attempts",
+      "Exponential backoff with jitter: wait longer each time, plus a random amount",
+      "Circuit breaker: stop after the first failure and report it to the user"
     ],
     "correct": 2,
     "explanation": "Exponential backoff with jitter is the industry-standard pattern for rate limit handling. It provides: (1) increasing wait time so the service has time to recover, (2) random jitter to prevent thundering herd (all clients retrying simultaneously). Immediate retry (A) makes the rate limit problem worse. Fixed-interval retry (B) helps but can still cause synchronized retry spikes. Circuit breaker (D) is a complementary pattern but stopping entirely on first failure is too aggressive for transient rate limits.",
@@ -191,10 +191,10 @@
     "scenario": "You are summarizing a long research conversation that includes: prose analysis (5,000 tokens), a data table with 200 precise measurements, and 10 key decisions made during the session.",
     "question": "What is the correct summarization strategy?",
     "options": [
-      "Summarize everything equally — let Claude decide what's important to keep",
-      "Summarize the prose analysis into 2-3 sentences; copy the data table and key decisions verbatim into the summary",
-      "Delete the data table — it can be regenerated from the original data source",
-      "Summarize everything and add a note: 'see original conversation for exact numbers'"
+      "Summarize all parts to the same degree, and let Claude decide what matters",
+      "Summarize the prose, and copy the data table and the decisions word for word",
+      "Summarize the prose and decisions, and leave out the table to regenerate later",
+      "Summarize all parts, and add a note: 'see original conversation for numbers'"
     ],
     "correct": 1,
     "explanation": "The golden rule of context summarization: summarize prose (it compresses well and paraphrasing preserves meaning), but copy numeric data and structured decisions VERBATIM. Summarization is a lossy process — it introduces rounding errors, approximations, and omissions in quantitative data. A measurement summarized as 'approximately 42.7' is qualitatively different from exactly 42.7183. Key decisions should also be preserved exactly — paraphrasing decisions can alter their meaning. Option A (uniform summarization) will corrupt numeric data. Option C loses the data entirely. Option D makes the summary dependent on the original context.",
@@ -211,10 +211,10 @@
     "scenario": "You're sending a very long conversation (several hundred thousand tokens) to Claude. Your critical instructions are in the system prompt, and key reference data sits in the middle of the conversation history.",
     "question": "What cognitive bias affects Claude's attention to information placement within large contexts?",
     "options": [
-      "Recency bias — Claude only processes the last 10 messages and ignores everything before",
-      "The 'lost in the middle' effect — information placed in the middle of long contexts receives less attention than information at the beginning or end",
-      "Token overflow — Claude silently drops middle tokens when context exceeds 150K",
-      "Primacy bias — Claude only reads the first 50K tokens and stops processing"
+      "Recency bias: Claude only processes the last ten messages of a conversation",
+      "The 'lost in the middle' effect: content in the middle receives less attention",
+      "Token overflow: Claude silently drops the middle tokens once it passes 150K",
+      "Primacy bias: Claude reads the first 50K tokens and then stops processing"
     ],
     "correct": 1,
     "explanation": "The 'lost in the middle' phenomenon means Claude (like all transformer LLMs) attends more strongly to the beginning and end of context, with reduced attention to middle sections. It doesn't drop tokens (all are processed) — it's an attention distribution pattern. It's not strict primacy or recency — both ends get more attention than the middle.",
@@ -232,10 +232,10 @@
     "scenario": "Your application makes repeated API calls with the same 4000-token system prompt and 10,000-token reference document. You want to reduce costs and latency for subsequent calls.",
     "question": "Which Anthropic API feature allows you to avoid re-processing identical prompt prefixes across calls?",
     "options": [
-      "Set a 'cache_key' header on the HTTP request for CDN-level response caching",
-      "Use prompt caching with cache_control: {type: 'ephemeral'} on static content blocks, which caches the prefix server-side for 5 minutes, refreshed on each hit",
-      "Store the prompt in a Claude Project to avoid re-sending it with each request",
-      "Compress the prompt using gzip content-encoding before sending to reduce transfer size"
+      "A 'cache_key' header on the HTTP request, which turns on caching at the CDN",
+      "Prompt caching, with a cache_control marker on the static content blocks",
+      "A Claude Project that stores the prompt, so that requests needn't include it",
+      "Gzip content-encoding, which compresses the prompt before each request is sent"
     ],
     "correct": 1,
     "explanation": "B is correct: prompt caching uses cache_control markers on content blocks; the cached prefix lives server-side for 5 minutes by default (1 hour is available at a higher write price) and is refreshed each time it is used. Cache reads cost 0.1x base input on most models (0.05x on Claude Opus 5.5 and Sonnet 5.5) and cut latency for long prompts. A is wrong because CDN caching doesn't apply to inference calls. C is wrong because Projects are a claude.ai feature, not an API optimization. D is wrong because gzip reduces transfer size, not server-side processing.",
@@ -253,10 +253,10 @@
     "scenario": "You need to process 10,000 customer reviews through Claude for sentiment analysis. You don't need real-time results — overnight processing is acceptable.",
     "question": "Which Anthropic API feature is designed for high-volume, non-real-time workloads with cost savings?",
     "options": [
-      "Send all 10,000 requests simultaneously with asyncio for maximum throughput",
-      "Use the Message Batches API which processes requests asynchronously at 50% reduced cost with results within 24 hours",
-      "Create 10 API keys and distribute requests across them to bypass rate limits",
-      "Use streaming mode to process multiple requests on a single persistent connection"
+      "Parallel requests: send all 10,000 at once with asyncio for maximum throughput",
+      "The Message Batches API: submit the requests together and collect results later",
+      "Multiple API keys: spread the requests over ten keys to get around rate limits",
+      "Streaming mode: process many requests over a single connection that stays open"
     ],
     "correct": 1,
     "explanation": "The Message Batches API is specifically designed for high-volume async workloads, offering 50% cost reduction with results typically delivered within 1 hour (guaranteed within 24 hours). Sending simultaneous requests will hit rate limits quickly. Multiple API keys to bypass limits violates ToS. Streaming is for real-time single-response delivery, not batch processing.",
@@ -274,10 +274,10 @@
     "scenario": "Your agentic loop has been running for 45 minutes and the conversation is approaching the model's context window limit. The agent still has work to complete.",
     "question": "What is the recommended strategy to continue productive work when approaching context limits?",
     "options": [
-      "Increase max_tokens to extend the context window",
-      "Implement progressive summarization — compress older conversation turns into summaries while preserving recent context and critical state verbatim",
-      "Start a brand new conversation and ask the user to re-explain the entire task from scratch",
-      "Switch to a different model with a larger context window"
+      "Raise max_tokens, so that the context window is extended for the remaining work",
+      "Summarize the older turns, and keep recent turns and critical state word for word",
+      "Start a new conversation, and ask the user to explain the whole task once more",
+      "Switch to another model whose context window is larger than that of this one"
     ],
     "correct": 1,
     "explanation": "B is correct: progressive summarization compresses older turns while keeping IDs, amounts, and decisions verbatim and recent context intact, so the agent keeps working within the window (Claude Code's /compact and the API's server-side compaction automate this). A is wrong because max_tokens caps output length, not the context window. C is wrong because starting over discards accumulated state and pushes work back onto the user. D is wrong because current Claude models already share a 1M-token window, and a bigger window only postpones the problem while attention over very long contexts still degrades.",
@@ -295,10 +295,10 @@
     "scenario": "Your application receives HTTP 429 (rate limit) errors from the Anthropic API during peak hours. You need a robust retry strategy that doesn't worsen the situation.",
     "question": "What retry strategy does Anthropic recommend for rate limit errors?",
     "options": [
-      "Retry immediately with no delay to minimize perceived latency impact on users",
-      "Implement exponential backoff with jitter, respecting the retry-after header when provided",
-      "Switch to a different API key after 3 consecutive failures to spread load",
-      "Queue all requests and process exactly one per second regardless of rate limit status"
+      "Retry at once without any delay, so that users notice as little latency as possible",
+      "Retry with exponential backoff and jitter, and follow the retry-after header",
+      "Retry with a different API key after three failures in a row, to spread the load",
+      "Retry through a queue that sends one request per second, whatever the rate limit is"
     ],
     "correct": 1,
     "explanation": "Exponential backoff with jitter prevents thundering herd problems (many clients retrying simultaneously), and retry-after headers give exact wait times. Immediate retry worsens the rate limit situation. Cycling API keys may violate ToS and doesn't solve capacity issues. Fixed 1/second throttling is wasteful when capacity is available and insufficient during actual limits.",
@@ -316,10 +316,10 @@
     "scenario": "Your team runs two workflows: (1) a blocking pre-merge check that must complete before developers can merge, and (2) a technical debt report generated overnight for review the next morning. Your manager proposes switching both to the Message Batches API for its 50% cost savings.",
     "question": "How should you evaluate this proposal?",
     "options": [
-      "Use batch processing for the technical debt reports only; keep real-time calls for the pre-merge checks",
-      "Switch both workflows to batch processing with status polling to check for completion",
-      "Keep real-time calls for both workflows to avoid batch result ordering issues",
-      "Switch both to batch processing with a timeout fallback to real-time if batches take too long"
+      "Use batch processing for the reports, and keep real-time calls for the merge checks",
+      "Use batch processing for both workflows, with status polling to check for completion",
+      "Use real-time calls for both workflows, so that batch results can't arrive unordered",
+      "Use batch processing for both workflows, and fall back to real-time after a timeout"
     ],
     "correct": 0,
     "explanation": "The Message Batches API offers 50% cost savings but has processing times up to 24 hours with no guaranteed latency SLA. This makes it unsuitable for blocking pre-merge checks where developers wait for results, but ideal for overnight batch jobs like technical debt reports. Option B is wrong because relying on completion polling for a blocking workflow is unacceptable when developers are waiting. Option C reflects a misconception — batch results can be correlated using custom_id fields; ordering is not an issue. Option D adds unnecessary complexity when the simpler solution is matching each API to its appropriate use case.",
@@ -337,10 +337,10 @@
     "scenario": "A multi-turn conversation is approaching the context limit as tool outputs accumulate.",
     "question": "Which technique preserves the essential state within budget?",
     "options": [
-      "Keep every raw tool output verbatim",
-      "Progressive summarization: periodically compress prior turns/tool outputs into concise structured summaries",
-      "Delete the system prompt",
-      "Randomly drop messages"
+      "Keep every raw tool output word for word, so that nothing can get lost",
+      "Compress earlier turns and tool outputs into short structured summaries",
+      "Delete the system prompt, because the conversation already reflects it",
+      "Drop messages at random until the conversation fits the limit again"
     ],
     "correct": 1,
     "explanation": "Progressive summarization compresses accumulated history into concise summaries, staying within budget while preserving essential state. Keeping everything verbatim (A) exhausts the window, deleting the system prompt (C) loses instructions, and random dropping (D) risks losing critical facts.",
@@ -358,10 +358,10 @@
     "scenario": "Tool outputs are extremely verbose (huge JSON blobs) and crowd out room for reasoning.",
     "question": "What is the recommended optimization?",
     "options": [
-      "Feed the full raw outputs every time",
-      "Trim/extract only the relevant fields from verbose tool outputs before adding them to context",
-      "Increase temperature",
-      "Stop using tools"
+      "Add the full raw output each time, so that no detail can be missed",
+      "Keep only the relevant fields of each output before adding it",
+      "Raise the temperature, so that the model skips the irrelevant parts",
+      "Stop using these tools, and describe the data in the prompt instead"
     ],
     "correct": 1,
     "explanation": "Trimming verbose tool outputs to the relevant fields (structured fact extraction) frees context for reasoning while retaining needed data. Full raw outputs (A) waste budget, temperature (C) is unrelated, and abandoning tools (D) loses capability.",
@@ -379,10 +379,10 @@
     "scenario": "A long-running task must remember intermediate findings across many steps without bloating the conversation.",
     "question": "Which pattern helps?",
     "options": [
-      "Keep all findings inline in the conversation",
-      "Use a scratchpad file to persist intermediate facts/state, reading back only what's needed",
-      "Rely on the model to remember everything",
-      "Increase max_tokens indefinitely"
+      "Keep all findings in the conversation, so that they are always visible",
+      "Write findings to a scratchpad file, and read back only what is needed",
+      "Let the model remember the findings, without writing them down anywhere",
+      "Raise max_tokens step by step, so that the findings continue to fit"
     ],
     "correct": 1,
     "explanation": "A scratchpad file externalizes intermediate state so the conversation stays lean, with the agent reading back only what it needs. Inlining everything (A) bloats context, trusting memory (C) is unreliable, and max_tokens (D) can't grow without bound.",
@@ -400,10 +400,10 @@
     "scenario": "When passing context between agents, you keep the most position-sensitive information where the model attends best.",
     "question": "Which ordering strategy reflects position awareness?",
     "options": [
-      "Bury critical facts in the middle of a long block",
-      "Place the most important inputs near the beginning or end of the context, where recall is strongest",
-      "Randomize order each turn",
-      "Always alphabetize inputs"
+      "Place critical facts in the middle of a block, surrounded by context",
+      "Place critical facts near the beginning or the end of the context",
+      "Place the inputs in a random order that changes with every turn",
+      "Place the inputs in alphabetical order, so that they are easy to find"
     ],
     "correct": 1,
     "explanation": "Because recall is strongest at the start and end, position-aware ordering places critical inputs there. Burying them mid-context (A) invites the lost-in-the-middle effect, and random (C) or alphabetical (D) ordering ignores attention position.",
@@ -421,10 +421,10 @@
     "scenario": "You want per-field confidence on extractions so downstream systems can decide what to trust.",
     "question": "Which approach provides trustworthy confidence signals?",
     "options": [
-      "Ask the model for a single overall confidence with no calibration",
-      "Emit field-level confidence and calibrate it against a labeled validation set",
-      "Assume all fields are 100% confident",
-      "Use response length as a proxy for confidence"
+      "Ask the model for one overall confidence score for each document",
+      "Ask for a score per field, and calibrate it on labelled examples",
+      "Treat each field as fully reliable if it passes the JSON schema",
+      "Use the length of each extracted value as a measure of confidence"
     ],
     "correct": 1,
     "explanation": "Field-level confidence calibrated against a labeled validation set yields trustworthy signals for downstream decisions. A single uncalibrated score (A), assuming full confidence (C), or using length as a proxy (D) are unreliable.",
@@ -442,10 +442,10 @@
     "scenario": "To measure your extraction system's true error rate across document types, you plan to sample outputs for human review.",
     "question": "Which sampling approach gives a representative error estimate?",
     "options": [
-      "Review only the easiest documents",
-      "Use stratified sampling across document types (and fields) to measure error rates representatively",
-      "Review a single random document",
-      "Only review outputs the model flagged as low confidence"
+      "Review the documents that are easiest to check, to save reviewer time",
+      "Review a stratified sample that covers each document type and field",
+      "Review a single document that is picked at random from the whole set",
+      "Review the outputs that the model itself marked as low confidence"
     ],
     "correct": 1,
     "explanation": "Stratified sampling across document types (and fields) produces representative error-rate estimates and reveals where accuracy varies. Easy-only (A) or single-document (C) samples bias the estimate, and reviewing only low-confidence flags (D) misses confident-but-wrong errors.",
@@ -463,10 +463,10 @@
     "scenario": "Your human-review workflow needs to decide which extractions get human eyes given limited reviewer time.",
     "question": "How should confidence calibration inform this?",
     "options": [
-      "Send everything to humans regardless of confidence",
-      "Route low-confidence (well-calibrated) items to human review while auto-accepting high-confidence ones, monitoring accuracy by segment",
-      "Send only high-confidence items to humans",
-      "Pick items to review at random with no confidence signal"
+      "Send all items to human reviewers, whatever confidence score they have",
+      "Send the low-confidence items to reviewers, and accept the others",
+      "Send the high-confidence items to reviewers, to confirm that they are right",
+      "Send a random selection to reviewers, and leave the scores out of it"
     ],
     "correct": 1,
     "explanation": "Calibrated confidence lets you focus scarce human review on low-confidence items while auto-accepting reliable high-confidence ones, with ongoing accuracy monitoring by segment. Reviewing everything (A) wastes effort, reviewing only high-confidence items (C) is backwards, and pure random review (D) ignores useful signal.",
@@ -484,10 +484,10 @@
     "scenario": "Accuracy differs sharply by document type and by field (e.g., dates vs free-text notes).",
     "question": "What reliability practice does this call for?",
     "options": [
-      "Report one global accuracy number",
-      "Segment accuracy by document type and field to target improvements where they're needed",
-      "Ignore per-field differences",
-      "Only track the best-performing field"
+      "Report a single accuracy figure for the whole system",
+      "Measure accuracy for each document type and field",
+      "Leave the differences out, because they even out",
+      "Track the field with the best accuracy as the benchmark"
     ],
     "correct": 1,
     "explanation": "Segmenting accuracy by document type and field reveals where the system is weak and guides targeted improvements. A single global number (A), ignoring differences (C), or tracking only the best field (D) hides the problem areas.",
@@ -505,10 +505,10 @@
     "scenario": "A cited research report must let readers trace each claim back to its source.",
     "question": "Which practice ensures information provenance?",
     "options": [
-      "Summarize sources into one blended paragraph",
-      "Maintain explicit claim-to-source mappings so each claim links to the document/URL it came from",
-      "Drop sources to keep the report short",
-      "Cite only the first source found"
+      "Blend all of the sources into one paragraph that summarises them",
+      "Link each claim to the document or URL that it was taken from",
+      "Leave the sources out, so that the report stays short and clear",
+      "Cite the first source that was found for each of the sections"
     ],
     "correct": 1,
     "explanation": "Explicit claim-source mappings preserve provenance so every claim is traceable to its origin. Blending sources (A) loses attribution, dropping sources (C) removes traceability, and citing only the first (D) misrepresents provenance.",
@@ -526,10 +526,10 @@
     "scenario": "Your research aggregates data points that are time-sensitive (e.g., 'current CEO', 'latest price').",
     "question": "How should temporal data be handled for reliability?",
     "options": [
-      "Ignore dates; treat all facts as timeless",
-      "Annotate facts with their temporal context (as-of dates) so consumers know when each fact was valid",
-      "Always use the newest-looking value with no date",
-      "Delete anything with a date"
+      "Leave out the dates, and treat each fact as if it were always valid",
+      "Add an as-of date to each fact, so that readers know when it was valid",
+      "Use the value that looks newest, without saying when it was published",
+      "Delete every fact that has a date, so that nothing can become outdated"
     ],
     "correct": 1,
     "explanation": "Temporal facts should carry as-of dates so consumers understand validity windows. Treating facts as timeless (A), guessing the newest (C), or deleting dated facts (D) all undermine reliability for time-sensitive data.",
@@ -547,10 +547,10 @@
     "scenario": "Two sources give conflicting figures for the same metric.",
     "question": "What is the reliable way to represent this in the output?",
     "options": [
-      "Silently pick one and hide the conflict",
-      "Annotate the conflict, presenting both values with their sources so downstream consumers can adjudicate",
-      "Average the two figures",
-      "Drop both figures"
+      "Pick the more plausible figure, and leave the other one unmentioned",
+      "Show both figures with their sources, and point out the conflict",
+      "Calculate the average of the two figures, and report that instead",
+      "Leave both figures out, because neither of them can be trusted"
     ],
     "correct": 1,
     "explanation": "Conflict annotation - surfacing both values with their sources - lets consumers adjudicate rather than trusting a hidden choice. Silently picking (A), averaging (C), or dropping both (D) obscure or distort the underlying disagreement.",
@@ -568,10 +568,10 @@
     "scenario": "A research report should be honest about what it could NOT find.",
     "question": "Which practice supports this?",
     "options": [
-      "Omit any mention of gaps to look complete",
-      "Report coverage gaps explicitly so readers know which questions remain unanswered",
-      "Fill gaps with plausible guesses",
-      "Only report what was found"
+      "Leave the gaps unmentioned, so that the report looks complete",
+      "State the gaps openly, so that readers know what is unanswered",
+      "Fill the gaps with plausible estimates from the model itself",
+      "Report only the findings, and answer questions when they come up"
     ],
     "correct": 1,
     "explanation": "Explicit coverage-gap reporting tells readers what remains unanswered, improving trust and guiding follow-up. Hiding gaps (A), filling them with guesses (C), or silently omitting them (D) misrepresent completeness.",
@@ -589,10 +589,10 @@
     "scenario": "You resume a long analysis session, but several analyzed files changed since last time.",
     "question": "What is the reliable handling?",
     "options": [
-      "Trust the cached tool results as-is",
-      "Inform the resumed session which files changed for targeted re-analysis, or start fresh with an injected summary if results are largely stale",
-      "Re-explore the entire codebase every time",
-      "Ignore the changes"
+      "Trust the earlier tool results, because the session has saved them",
+      "Tell the session which files changed, so that it analyzes them again",
+      "Explore the entire codebase again each time that the session resumes",
+      "Continue without mentioning the changes, unless an error shows up"
     ],
     "correct": 1,
     "explanation": "Reliable resumption tells the session exactly which files changed for targeted re-analysis, or restarts fresh with a summary when prior results are largely stale. Trusting stale caches (A) or ignoring changes (D) causes wrong reasoning, and full re-exploration (C) is wasteful.",
@@ -610,10 +610,10 @@
     "scenario": "The same session that generated code is asked to self-review and misses defects.",
     "question": "Which reliability principle applies?",
     "options": [
-      "Self-review is always as good as independent review",
-      "Session context isolation: an independent review instance with fresh context reviews more effectively than the authoring session",
-      "Reviews should be skipped for speed",
-      "Increase max_tokens to improve review"
+      "Self-review is as good as an independent review, if the prompt is strict",
+      "An independent session with fresh context finds more than the author does",
+      "A review isn't worth its cost when the code was generated by a model",
+      "A review improves mainly through a higher max_tokens value for its output"
     ],
     "correct": 1,
     "explanation": "An authoring session is biased toward its own output; an independent review instance with fresh context catches more issues. Self-review isn't equivalent (A), skipping review (C) is unsafe, and max_tokens (D) doesn't remove authoring bias.",
@@ -631,10 +631,10 @@
     "scenario": "You must decide whether to resume a prior session or start fresh with a structured summary.",
     "question": "When is resumption the better choice?",
     "options": [
-      "When prior tool results are largely stale",
-      "When prior context is mostly valid and only minor changes occurred, so continuity is worth keeping",
-      "Always, regardless of staleness",
-      "Never; fresh starts are always better"
+      "When most of the earlier tool results are stale by now",
+      "When most of the earlier context is still valid",
+      "In every case, however much has changed since then",
+      "In no case, because a fresh start is always better"
     ],
     "correct": 1,
     "explanation": "Resumption is preferable when prior context is mostly valid with only minor changes, preserving useful continuity. When results are largely stale (A), a fresh summary is safer; and neither 'always resume' (C) nor 'never resume' (D) is correct - it depends on staleness.",
@@ -652,10 +652,10 @@
     "scenario": "To calibrate confidence scores, you compare predicted confidence against actual correctness.",
     "question": "What does a well-calibrated model look like?",
     "options": [
-      "It reports 100% confidence on everything",
-      "Among items it marks ~80% confident, roughly 80% are actually correct",
-      "Confidence is random noise",
-      "Confidence equals output length"
+      "It reports a confidence of 100% for every item it extracts",
+      "Of the items it marks as 80% sure, about 80% are correct",
+      "It reports confidence values that vary at random per item",
+      "It reports higher confidence whenever its output is longer"
     ],
     "correct": 1,
     "explanation": "Calibration means predicted confidence matches empirical accuracy - ~80%-confident items are right ~80% of the time. Uniform 100% confidence (A), random confidence (C), or length-as-confidence (D) are all poorly calibrated.",
@@ -673,10 +673,10 @@
     "scenario": "Your context is filling with long historical tool outputs that are no longer needed for current reasoning.",
     "question": "What is the most effective context-window action?",
     "options": [
-      "Keep all history to be safe",
-      "Extract and retain only the still-relevant structured facts, dropping or summarizing obsolete verbose outputs",
-      "Delete the current user question",
-      "Switch to a smaller model"
+      "Keep the whole history, because any part of it might be needed again",
+      "Keep the facts that still matter, and drop the outdated tool outputs",
+      "Delete the user's current question, because it takes up extra space",
+      "Switch to a smaller model, because it needs less context for the task"
     ],
     "correct": 1,
     "explanation": "Retaining only still-relevant structured facts (and summarizing/dropping obsolete verbose outputs) optimizes the context window for current reasoning. Keeping everything (A) exhausts budget, deleting the question (C) breaks the task, and a smaller model (D) doesn't address the bloated context.",
@@ -694,10 +694,10 @@
     "scenario": "A pipeline extracts data from thousands of documents and needs a defensible error-rate figure for stakeholders.",
     "question": "Which method produces a defensible estimate efficiently?",
     "options": [
-      "Manually review every document",
-      "Stratified sampling by document type/field plus human review of the sample to estimate error rates per segment",
-      "Trust the model's self-reported accuracy",
-      "Review only documents that failed schema validation"
+      "Review every document by hand, so that the figure is exact",
+      "Review a stratified sample by hand, with an error rate per segment",
+      "Report the accuracy that the model states about its own results",
+      "Review the documents that failed schema validation, and count those"
     ],
     "correct": 1,
     "explanation": "Stratified sampling with human review of the sample yields defensible, segment-level error estimates without reviewing everything. Full manual review (A) doesn't scale, self-reported accuracy (C) is unverified, and reviewing only schema failures (D) misses semantic errors in valid-looking output.",
@@ -715,10 +715,10 @@
     "scenario": "You are designing how a synthesis agent receives search results so it can cite accurately.",
     "question": "Which context-passing format best preserves reliability?",
     "options": [
-      "A single prose paragraph blending all findings",
-      "A structured format separating each claim's content from its metadata (source URL, title, page) ",
-      "Only the raw HTML of each page",
-      "Just the search query with no results"
+      "One prose paragraph that blends the findings from all of the sources",
+      "Structured entries that keep each claim with its URL, title and page",
+      "The raw HTML of each page, so that the agent can find the details itself",
+      "The search query on its own, so that the agent can repeat the search"
     ],
     "correct": 1,
     "explanation": "A structured format that keeps each claim linked to its source metadata preserves attribution for accurate citation. A blended paragraph (A) loses provenance, raw HTML (C) is noisy and unstructured, and passing only the query (D) provides no findings.",
@@ -736,10 +736,10 @@
     "scenario": "During a multi-phase task, verbose discovery output threatens to exhaust context before the main work begins.",
     "question": "Which reliability technique isolates the noise?",
     "options": [
-      "Do discovery in the main session and hope it fits",
-      "Run discovery via an Explore subagent (or context: fork) that returns a concise summary to the main context",
-      "Increase max_tokens",
-      "Skip discovery entirely"
+      "Run the discovery in the main session, and compact it once it is full",
+      "Run the discovery in a subagent that returns only a short summary",
+      "Raise max_tokens, so that the discovery output has enough room",
+      "Skip the discovery phase, and start with the main work right away"
     ],
     "correct": 1,
     "explanation": "Isolating verbose discovery in an Explore subagent (or a context: fork skill) returns a concise summary and protects the main context budget. Doing it inline (A) risks exhaustion, max_tokens (C) doesn't isolate intake, and skipping discovery (D) loses needed understanding.",
@@ -757,10 +757,10 @@
     "scenario": "You want end-to-end reliability: accurate extraction, honest uncertainty, and traceable claims.",
     "question": "Which combination of practices best achieves this?",
     "options": [
-      "Strict schema only, no provenance or confidence",
-      "Structured output plus calibrated field-level confidence, claim-source provenance, and stratified human review of a sample",
-      "High temperature and long context",
-      "Self-reported accuracy with no validation set"
+      "A strict schema for all outputs, without confidence scores or sources",
+      "Structured output with calibrated confidence, sources and sampled review",
+      "A long context and a high temperature, so that more evidence is considered",
+      "Self-reported accuracy for each field, without a labelled validation set"
     ],
     "correct": 1,
     "explanation": "Combining structured output, calibrated field-level confidence, claim-source provenance, and stratified human-review sampling delivers accuracy, honest uncertainty, and traceability. Schema-only (A) lacks confidence/provenance, high temperature/long context (C) doesn't ensure reliability, and unvalidated self-reporting (D) isn't defensible.",
@@ -778,9 +778,9 @@
     "scenario": "A customer writes: 'This is the third time I've asked about my late refund and I'm fed up!' The refund is approved and the agent can see its status and tracking details. The customer has not asked for a human.",
     "question": "What should the agent do?",
     "options": [
-      "Escalate immediately, because frustrated customers should always reach a human",
-      "Acknowledge the frustration and resolve it now with the refund status; escalate only if the customer then asks for a person",
-      "Ignore the emotional tone and reply with the refund status and nothing else",
+      "Escalate immediately, because a frustrated customer should always reach a human",
+      "Acknowledge the frustration, and give the refund status and tracking details now",
+      "Ignore the emotional tone, and reply with the refund status and nothing else",
       "Ask the customer to rate their frustration from 1 to 10 before deciding"
     ],
     "correct": 1,
@@ -799,10 +799,10 @@
     "scenario": "Your policy allows a price adjustment when your own site lowers a price within 14 days of purchase. A customer asks the support agent to match a competitor's lower price.",
     "question": "How should the agent handle this request?",
     "options": [
-      "Approve the match, since price adjustments are allowed by the policy",
-      "Deny the match, since competitor pricing is not mentioned in the policy",
-      "Escalate to a human, because the policy is silent on competitor matching and the agent shouldn't decide it",
-      "Offer a partial price match as a compromise both sides can accept"
+      "Approve the match, because the policy allows price adjustments within 14 days",
+      "Deny the match, because the policy doesn't mention the prices of competitors",
+      "Escalate to a human, because the policy doesn't say what to do in this case",
+      "Offer a partial match, as a compromise that both sides are likely to accept"
     ],
     "correct": 2,
     "explanation": "C is correct: escalation triggers include policy exceptions and gaps, not just complex cases; when policy is ambiguous or silent on the specific request, the agent shouldn't make the call itself. A is wrong because it stretches an own-site rule into a commitment the business never made. B is wrong because silence isn't a prohibition, and a confident refusal can be just as wrong as an unapproved approval. D is wrong because an improvised compromise is still a policy decision the agent has no authority to make.",
@@ -820,10 +820,10 @@
     "scenario": "get_customer returns three accounts named 'Maria Lopez' for the name the customer gave.",
     "question": "What should the agent do next?",
     "options": [
-      "Pick the account with the most recent order",
-      "Ask the customer for another identifier, such as email, phone, or order number",
-      "Proceed with the first account in the results",
-      "Escalate the conversation to a human immediately"
+      "Pick the account that has the most recent order",
+      "Ask for another identifier, such as an email address",
+      "Proceed with the first account in the list of results",
+      "Escalate the conversation to a human right away"
     ],
     "correct": 1,
     "explanation": "B is correct: multiple customer matches call for clarification by requesting additional identifiers, not heuristic selection. A and C are wrong because both are heuristics that can attach refunds or account changes to the wrong person. D is wrong because the agent can resolve the ambiguity itself with one question, and escalating wastes human capacity.",
@@ -841,10 +841,10 @@
     "scenario": "To cut unnecessary escalations, a teammate proposes escalating whenever the agent's self-rated confidence is below 7/10 or the customer's sentiment score turns negative.",
     "question": "What is the main flaw, and what should you do first instead?",
     "options": [
-      "No flaw; combining two independent signals makes routing reliable",
-      "Self-rated confidence is poorly calibrated and sentiment doesn't track complexity; add explicit escalation criteria with few-shot examples",
-      "The thresholds are too strict; lower them to 5/10 and 'very negative'",
-      "Replace both signals with a classifier trained on historical tickets"
+      "There is no flaw, because two independent signals together make routing reliable",
+      "Neither signal measures complexity; write explicit criteria with examples first",
+      "The thresholds are too strict; lower them to 5/10 and to 'very negative' first",
+      "The signals are too simple; train a classifier on historical tickets first"
     ],
     "correct": 1,
     "explanation": "B is correct: the exam guide calls sentiment-based escalation and self-reported confidence unreliable proxies for actual case complexity, so the proportionate first step is explicit criteria (the customer asks for a human, a policy exception or gap, no meaningful progress) demonstrated through few-shot examples of escalate versus resolve. A is wrong because combining two weak proxies doesn't produce a strong signal. C is wrong because retuning thresholds on the wrong signals moves the errors around without fixing them. D is wrong as a first step: a trained classifier needs labelled data and infrastructure before prompt-level criteria have even been tried.",
@@ -862,10 +862,10 @@
     "scenario": "Your research pipeline's patent-search source was down for the whole run. The other subagents completed, and the synthesis agent is about to write the final report.",
     "question": "How should the report reflect the outage?",
     "options": [
-      "Write the report as if coverage were complete, since the other sources were good",
-      "Add coverage annotations marking well-supported findings and the topic areas with gaps because the patent source was unavailable",
-      "Abort the report until every source is available again",
-      "Fill the patent section from the model's general knowledge"
+      "Write it as if the coverage were complete, because the other sources were good",
+      "Mark which findings are well supported, and where the missing source leaves gaps",
+      "Hold the report back until every one of the sources is available again",
+      "Fill the patent section with what the model knows from its general training"
     ],
     "correct": 1,
     "explanation": "B is correct: structuring synthesis output with coverage annotations tells readers which findings are well supported and where gaps exist due to unavailable sources, so they can judge the report and ask for a re-run. A is wrong because hiding the gap overstates confidence. C is wrong because terminating the whole workflow on one failure wastes the work that succeeded. D is wrong because filling the gap from model memory replaces a known gap with unsourced, possibly fabricated claims.",
@@ -883,10 +883,10 @@
     "scenario": "The web-search subagent catches a timeout and returns {\"results\": []} with status 'success'. The coordinator concludes that no published evidence exists on the topic and tells the user so.",
     "question": "What went wrong, and what is the fix?",
     "options": [
-      "Nothing went wrong; an empty result set is a valid answer",
-      "The coordinator should automatically retry every empty result three times",
-      "An access failure was disguised as a valid empty result; return structured error context (failure type, query, partial results, alternatives)",
-      "The subagent should raise an exception that ends the workflow so the user sees an error"
+      "Nothing went wrong, because an empty result set is a valid answer to the query",
+      "The coordinator gave up too early; it should retry each empty result three times",
+      "A failure was reported as an empty result; return structured error details instead",
+      "The subagent hid the error; it should raise an exception that ends the workflow"
     ],
     "correct": 2,
     "explanation": "C is correct: silently suppressing errors by returning empty results as success is an anti-pattern, because it erases the difference between an access failure and a valid empty result and the coordinator then reasons from false data. Structured error context lets the coordinator retry, try another source, or proceed while flagging the gap. A is wrong because this empty result did not come from a successful query. B is wrong because blanket retries on every empty result waste calls on queries that genuinely have no matches. D is wrong because terminating the entire workflow on one failure is the opposite anti-pattern.",
@@ -904,10 +904,10 @@
     "scenario": "One of five document-analysis subagents fails on a corrupted PDF after trying a local re-parse. The other four subagents succeeded.",
     "question": "What should the failing subagent return to the coordinator?",
     "options": [
-      "A structured error with the failure type, the re-parse it attempted, any partial extraction, and suggested alternatives",
-      "A generic 'analysis failed' string with no further detail",
-      "Nothing at all, so the coordinator times out and moves on",
-      "An exception that stops all five subagents immediately"
+      "A structured error: failure type, what it tried and any partial results",
+      "A generic 'analysis failed' string, so that the message stays short",
+      "Nothing at all, so that the coordinator times out and then moves on",
+      "An exception that stops all five subagents, so that no result is lost"
     ],
     "correct": 0,
     "explanation": "A is correct: subagents should handle what they can locally (here, the re-parse) and propagate only errors they cannot resolve, including what was attempted and any partial results, so the coordinator can request a clean copy, skip the document with a note, or escalate. B is wrong because a generic status hides the context the coordinator needs. C is wrong because silence forces a timeout and still gives no reason. D is wrong because one bad document shouldn't throw away four successful analyses.",
@@ -925,10 +925,10 @@
     "scenario": "Two hours into exploring a large legacy codebase, Claude starts answering with 'typical patterns' for payment services instead of naming the specific classes it found earlier, and its answers begin to contradict each other.",
     "question": "What is happening, and which practice best counteracts it?",
     "options": [
-      "The model is hallucinating at random, so lower the temperature",
-      "Context degradation in a long session; keep a scratchpad file of key findings and have the agent consult it",
-      "The codebase is too large for Claude, so split the repository",
-      "Claude lacks tools, so add another code-search MCP server"
+      "The model is hallucinating at random; lower the temperature for the session",
+      "The session's context has degraded; keep key findings in a scratchpad file",
+      "The codebase is too large for Claude; split the repository into smaller ones",
+      "The agent has too few tools; add another MCP server for searching the code"
     ],
     "correct": 1,
     "explanation": "B is correct: in extended sessions, inconsistent answers and references to 'typical patterns' instead of the specific classes discovered earlier are the signature of context degradation. A scratchpad file recording key findings (class names, call paths, decisions) persists them across context boundaries and gives the agent a reliable reference. A is wrong because temperature doesn't restore lost detail. C is wrong because splitting the repo is disproportionate and doesn't change how findings are retained. D is wrong because the problem is keeping what was already found, not finding more.",
@@ -946,10 +946,10 @@
     "scenario": "A multi-agent migration analysis crashes halfway through. Each agent had been exporting its state to a known location, and the coordinator keeps a manifest of completed and pending work.",
     "question": "How should the system recover?",
     "options": [
-      "Rerun every agent from the beginning to be safe",
-      "On resume, the coordinator loads the manifest and injects each agent's exported state into its prompt, so only pending work runs",
-      "Resume the crashed session with --resume and trust that its context survived",
-      "Ask a human to reconstruct the progress from the logs"
+      "Rerun every agent from the beginning, so that the results are consistent",
+      "Load the manifest, and give each agent its saved state for the pending work",
+      "Resume the crashed session with --resume, and rely on the context it still has",
+      "Ask a human to reconstruct the progress of each agent from the log files"
     ],
     "correct": 1,
     "explanation": "B is correct: crash recovery with structured state means each agent exports state to a known location, and on resume the coordinator loads the manifest and injects that state into the agents' prompts. A is wrong because restarting discards completed work and multiplies cost. C is wrong because the crashed session may hold stale or partial tool results, and without the manifest the coordinator has no reliable picture of what finished. D is wrong because manual reconstruction is slow and error-prone when the data is already structured.",
@@ -968,9 +968,9 @@
     "question": "What should the phase 2 subagents receive?",
     "options": [
       "Nothing extra, because subagents inherit the coordinator's phase 1 context",
-      "The full raw phase 1 transcript, so that nothing is lost",
-      "A concise summary of phase 1 findings (modules, entry points, open questions) in each subagent's initial prompt",
-      "Only the original user request, so each subagent re-explores independently"
+      "The full raw transcript of phase 1, so that no detail of it gets lost",
+      "A short summary of the phase 1 findings in each subagent's first prompt",
+      "The original user request only, so that each subagent explores for itself"
     ],
     "correct": 2,
     "explanation": "C is correct: summarizing key findings from one exploration phase before spawning subagents for the next, and injecting that summary into their initial context, gives each subagent the map it needs without the verbose discovery output. A is wrong because subagents start with fresh context and see only the prompt they are given. B is wrong because dumping the raw transcript recreates the context bloat the subagents were meant to avoid. D is wrong because making every subagent re-explore wastes time and produces inconsistent maps.",
@@ -988,10 +988,10 @@
     "scenario": "During a long Claude Code exploration session, the context fills with verbose search and file-listing output, and you want to keep working in the same session.",
     "question": "Which built-in command reduces context usage while keeping the session going?",
     "options": [
-      "/compact",
-      "/clear",
-      "/memory",
-      "/init"
+      "The /compact command",
+      "The /clear command",
+      "The /memory command",
+      "The /init command"
     ],
     "correct": 0,
     "explanation": "A is correct: /compact summarizes the conversation so far to free context while you keep working, which is the exam guide's tool for sessions filled with verbose discovery output. B is wrong because /clear starts over with an empty context and loses the session's working state. C is wrong because /memory lists and opens CLAUDE.md and other memory files; it doesn't shrink context. D is wrong because /init generates a starter CLAUDE.md for the project.",

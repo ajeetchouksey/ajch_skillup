@@ -5,10 +5,10 @@
     "scenario": "You are building a coordinator agent that manages subagents for a customer support system. One subagent can issue refunds. You must ensure refunds over $500 are never issued without human approval.",
     "question": "Which implementation best enforces this constraint?",
     "options": [
-      "Add to the system prompt: 'Never issue refunds over $500 without human approval'",
-      "Set tool_choice to 'auto' so Claude uses its judgment on refund amounts",
-      "Use few-shot examples showing the agent refusing large refunds",
-      "Use a PreToolUse hook that inspects the refund amount and blocks the tool call if it exceeds $500"
+      "A system prompt rule: 'Never issue refunds over $500 without human approval'",
+      "Setting tool_choice to 'auto' so Claude weighs each refund amount before acting",
+      "Few-shot examples that show the agent declining large refunds and escalating them",
+      "A PreToolUse hook that checks the amount and blocks refunds above $500"
     ],
     "correct": 3,
     "explanation": "Hooks are code-enforced guarantees that run before tool execution regardless of what Claude decides. A PreToolUse hook is the only option here that CANNOT be overridden by user input or a clever prompt. System prompt instructions (A) and few-shot examples (C) are probabilistic — a sufficiently persistent user might override them. tool_choice: auto (B) gives Claude discretion, which is exactly what you're trying to remove. Core principle: 'When something MUST happen, use code. When something SHOULD happen, use prompts.'",
@@ -26,10 +26,10 @@
     "scenario": "Your multi-agent research system has a coordinator and three subagents: web_searcher, data_analyzer, and report_writer. The data_analyzer fails with an unrecoverable error because the dataset is corrupted.",
     "question": "How should the data_analyzer subagent return this error to the coordinator?",
     "options": [
-      "Return a plain string: 'Error: dataset corrupted'",
-      "Raise an exception and let the coordinator catch it",
-      "Return an empty result and log the error to console",
-      "Return a structured JSON object with error type, message, retryable: false, and suggested action"
+      "Return a plain string that describes the failure: 'Error: dataset corrupted'",
+      "Raise an exception from the subagent and let the coordinator's loop catch it",
+      "Return an empty result set and write the error details to the console log",
+      "Return structured JSON: error type, message, retryable: false, suggested action"
     ],
     "correct": 3,
     "explanation": "Structured error returns give the coordinator actionable information to route around the failure. A plain string (A) requires string parsing and is fragile. Unhandled exceptions (B) crash the agentic loop. Silent empty returns (C) cause the coordinator to proceed with bad data. The retryable field is critical — it tells the coordinator whether to retry or escalate to a human, enabling graceful degradation in multi-agent systems.",
@@ -47,10 +47,10 @@
     "scenario": "You need to build a workflow where Claude must: (1) search the web, (2) analyze findings, and (3) generate a report — in strict order with each step depending on the previous.",
     "question": "Which execution pattern is correct for this workflow?",
     "options": [
-      "Parallel execution — submit all three tool calls in one turn for speed",
-      "Fire-and-forget — start all three tasks simultaneously and collect results when done",
-      "Single-turn execution — put all instructions in one system prompt and let Claude handle ordering",
-      "Sequential execution — each step is a separate turn, passing the output of one as input to the next"
+      "Parallel execution: submit all three tool calls in one turn to cut total latency",
+      "Fire-and-forget: start all three tasks together and collect results as they finish",
+      "Single-turn execution: list all steps in one system prompt and let Claude order them",
+      "Sequential execution: run each step in its own turn and pass its output to the next"
     ],
     "correct": 3,
     "explanation": "This workflow has hard data dependencies: you cannot analyze until you have search results; you cannot write a report until analysis is done. Parallel execution (A, B) is only appropriate for independent operations. Single-turn (C) works for simple chains but loses explicit state control and makes error recovery nearly impossible. Sequential multi-turn execution gives you checkpoints, allows injecting intermediate validation, and makes the agentic loop inspectable.",
@@ -67,10 +67,10 @@
     "scenario": "Your support agent runs a PreToolUse hook that writes an audit record before every process_refund call. Compliance requires that no refund executes without an audit record. During an incident the audit database is unreachable, so the hook cannot write the record.",
     "question": "How should the hook respond so the compliance rule holds?",
     "options": [
-      "Exit with code 1 and print the database error, which stops the refund call",
+      "Exit with code 1 and print the database error, so that the refund call is stopped",
       "Move the audit write to a PostToolUse hook that exits 2 when the database is down",
-      "Exit 0 silently so the refund proceeds and the audit write is retried later",
-      "Exit with code 2 (or return permissionDecision: \"deny\") with the reason on stderr, so the call is blocked and Claude sees why"
+      "Exit with code 0 so the refund proceeds, and retry the audit write in the background",
+      "Exit with code 2 and give the reason on stderr, so that the refund call is blocked"
     ],
     "correct": 3,
     "explanation": "D is correct: in Claude Code hooks, exit code 2 is the blocking signal. For PreToolUse it blocks the tool call and feeds the hook's stderr back to Claude; returning a JSON permissionDecision of \"deny\" has the same effect. The rule stays deterministic (fail closed) and the agent can still explain the delay or escalate. A is wrong because any exit code other than 0 or 2 is a non-blocking error, so with exit 1 the refund still runs; the hooks reference says to use exit 2 to enforce a policy. C is wrong because it fails open and breaks the compliance rule. B is wrong because PostToolUse fires after the tool has already run, so exit 2 there only shows stderr to Claude and cannot stop the refund.",
@@ -88,10 +88,10 @@
     "scenario": "You are designing a long-running code review agent that processes hundreds of pull requests. Sessions can last hours. The agent must be resumable if interrupted.",
     "question": "What is the most important architectural requirement for this agent?",
     "options": [
-      "Use streaming responses to reduce latency",
-      "Set a high max_tokens value to prevent truncation",
-      "Use a single very long context window to hold all PRs",
-      "Persist agent state (current task, completed items, pending queue) to external storage after each significant action"
+      "Stream every response so that reviewers see progress and latency stays low",
+      "Set a high max_tokens value so that long review comments are not cut off",
+      "Use one very long context window that holds all the pull requests at once",
+      "Save the agent's progress to external storage after each significant action"
     ],
     "correct": 3,
     "explanation": "Long-running agents must be designed for resumability. Persisting state externally after each significant action means if the process is interrupted (network failure, timeout, crash), you can restart from the last checkpoint rather than from scratch. A single massive context window (C) hits the 'lost in the middle' problem and will exhaust the context limit for hundreds of PRs. Streaming (A) and max_tokens (B) are performance/output concerns, not resumability concerns.",
@@ -109,10 +109,10 @@
     "scenario": "Your coordinator agent sends tasks to subagents. You want to run three independent data enrichment tasks simultaneously to reduce total latency.",
     "question": "How should you implement this parallel execution?",
     "options": [
-      "Use a single tool call with all three tasks embedded in the input",
-      "Start three separate agentic sessions and poll for results",
-      "Chain the tasks sequentially to avoid race conditions",
-      "Send all three tool calls in a single turn as a parallel tool call batch"
+      "Put all three tasks into the input of a single, general-purpose tool call",
+      "Start three separate agentic sessions and poll each one for its results",
+      "Chain the three tasks one after another so that no race condition can occur",
+      "Send all three tool calls in a single turn as one parallel batch"
     ],
     "correct": 3,
     "explanation": "When tasks are independent (no data dependencies between them), Claude supports parallel tool calls — submitting multiple tool_use blocks in one assistant turn. The tool results are then returned in a single user turn. This is the correct and efficient pattern. Separate sessions (B) adds overhead and complexity. Sequential chaining (C) wastes time when there's no dependency. Embedding everything in one tool call (A) is poor tool design and loses parallelism benefits.",
@@ -129,10 +129,10 @@
     "scenario": "A user asks your agent to delete all records from a production database. The agent has a delete_records tool available.",
     "question": "Where should the human-in-the-loop gate be implemented?",
     "options": [
-      "In the system prompt: 'Always ask the user to confirm destructive operations'",
-      "By removing delete_records from the available tools when in production mode",
-      "In the tool description: 'This tool deletes records — use with caution'",
-      "As a PreToolUse hook that intercepts the delete_records call and requires explicit confirmation before proceeding"
+      "In the system prompt: 'Ask the user to confirm every destructive operation'",
+      "In deployment config: leave delete_records out of the production tool list",
+      "In the tool description: 'This tool deletes records, so use it with caution'",
+      "In a PreToolUse hook that holds delete_records calls until someone confirms"
     ],
     "correct": 3,
     "explanation": "A PreToolUse hook is code-enforced and cannot be bypassed by prompt manipulation. The system prompt instruction (A) is probabilistic — a convincing user could override it. The tool description (C) is guidance for Claude, not a hard gate. Removing the tool entirely (B) may be the right choice in some contexts but doesn't allow for supervised use. For irreversible actions (deletions, sends, charges), use hooks as hard gates, not prompts as soft suggestions.",
@@ -150,10 +150,10 @@
     "scenario": "You are debugging a multi-agent system where the coordinator gets an unexpected result. You need to trace which subagent produced it and what tool calls were made.",
     "question": "What is the most effective observability approach?",
     "options": [
-      "Add print statements to each subagent",
-      "Review the final output and infer which subagent caused the issue",
-      "Ask the coordinator to explain its reasoning in the final response",
-      "Implement structured tracing with a unique trace_id propagated through all subagent calls, logging tool inputs and outputs at each step"
+      "Add print statements to each subagent and read the console output after a run",
+      "Compare the final output with each subagent's role and infer which one caused it",
+      "Ask the coordinator to explain its reasoning and sources in the final response",
+      "Log every tool call under one trace_id that is passed through all the subagents"
     ],
     "correct": 3,
     "explanation": "Structured tracing with a propagated trace_id is the only approach that gives you a complete causal chain. A single trace_id lets you correlate all events (tool calls, errors, responses) across every subagent in the tree. Print statements (A) don't correlate across agents. Asking the coordinator to explain (C) is retrospective and unreliable — Claude may not accurately report its reasoning. Inferring from output (B) is unscalable and error-prone in complex systems.",
@@ -171,10 +171,10 @@
     "scenario": "You return a tool_result to Claude, and its next response comes back with stop_reason: 'end_turn' and no tool_use blocks.",
     "question": "What does this indicate and what should you do?",
     "options": [
-      "An error occurred — restart the loop",
-      "Claude needs more context to continue — inject additional system information",
-      "The tool call timed out and should be retried",
-      "Claude has finished its response and is waiting for the next user message"
+      "The tool call failed on the API side, so restart the loop from the first message",
+      "Claude needs more context to continue, so add further system information and resend",
+      "The tool call timed out before it returned, so send the same tool_result again",
+      "Claude has finished its turn, so show the answer or wait for the next user message"
     ],
     "correct": 3,
     "explanation": "D is correct: stop_reason is a field on Claude's response, not on the tool_result you send, and 'end_turn' means Claude finished its turn with no further tool calls. That is the normal exit condition for the loop: surface the final answer or move to the next phase of the workflow. A is wrong because 'end_turn' is a successful completion, not an error. C is wrong because a timeout would show up in your own tool execution, not as Claude's stop_reason. B is wrong because nothing indicates missing context; injecting more system text would restart work that is already done. Had the response carried stop_reason 'tool_use', the loop would execute the requested tools and continue.",
@@ -192,10 +192,10 @@
     "scenario": "You are building a customer support coordinator that delegates to a refund_agent, a shipping_agent, and a technical_support_agent. Each subagent has access to 12 tools.",
     "question": "What is the primary architectural benefit of this coordinator-subagent pattern over a single agent with all 36 tools?",
     "options": [
-      "Reduced API costs because fewer tokens are sent per request",
-      "Simpler code because you only need to write one system prompt",
-      "Faster response times because subagents run in parallel by default",
-      "Better tool selection: each subagent chooses among a small, focused tool set instead of 36 overlapping options"
+      "Lower API costs, because splitting the tools reduces the total tokens that are sent",
+      "Simpler code, because one system prompt can be written once and shared by all agents",
+      "Faster responses, because subagents run in parallel by default whatever the task is",
+      "Better tool selection, because each subagent chooses from a small, focused tool set"
     ],
     "correct": 3,
     "explanation": "D is correct: the exam guide's principle is that giving one agent too many tools (its example is 18 instead of 4-5) degrades selection reliability by increasing decision complexity, and agents misuse tools outside their specialization. Splitting 36 tools across three role-scoped subagents keeps each decision small. There is no documented hard cut-off; the effect grows with tool count and overlap. A is wrong because total token spend can rise, since each subagent carries its own prompt and context. C is wrong because subagents run concurrently only when the coordinator spawns them together for independent work. B is wrong because a multi-agent design adds prompts and orchestration code rather than removing them.",
@@ -213,10 +213,10 @@
     "scenario": "You are building an agentic coding assistant that modifies production files. The system must pause before any destructive operation like deleting files or overwriting configs.",
     "question": "Which pattern should you implement to ensure human oversight before destructive actions?",
     "options": [
-      "Add a try-catch block around all file operations to log errors after they execute",
-      "Use a coordinator agent that automatically approves all subagent actions to reduce latency",
-      "Run all operations in a sandbox and replay them later if the user agrees",
-      "Implement a Human-in-the-Loop (HITL) gate that requires explicit user approval before destructive tool calls execute"
+      "Wrap all file operations in try-catch blocks that log errors after they execute",
+      "Add a coordinator agent that approves subagent actions itself to keep latency low",
+      "Run all operations in a sandbox first and replay them later if the user agrees",
+      "Add a human-in-the-loop gate that waits for approval before a destructive call"
     ],
     "correct": 3,
     "explanation": "HITL gates pause the agentic loop before high-risk operations, presenting the planned action to the user for approval. Try-catch only handles errors after execution (too late for prevention). Sandboxing adds complexity without direct oversight and may miss side effects. Auto-approving coordinators defeat the purpose of human oversight entirely.",
@@ -234,10 +234,10 @@
     "scenario": "Your multi-step agent processes a 50-step workflow. At step 35, the API returns a rate limit error. The agent needs to resume from where it left off without re-executing completed steps.",
     "question": "What architecture pattern enables efficient recovery from mid-workflow failures?",
     "options": [
-      "Restart the entire workflow from step 1 with exponential backoff applied globally",
-      "Use parallel execution of all 50 steps simultaneously to avoid sequential failures",
-      "Cache all API responses in memory so they survive transient network issues",
-      "Implement checkpointing that persists completed step results, allowing the agent to resume from the last successful checkpoint"
+      "Restart the workflow from step 1, with exponential backoff applied to every call",
+      "Run all 50 steps in parallel, so that one failure cannot hold up the other steps",
+      "Cache every API response in process memory, so that it survives network problems",
+      "Save each completed step's result, so that the agent resumes from a checkpoint"
     ],
     "correct": 3,
     "explanation": "Checkpointing persists intermediate state to external storage so agents can resume from the last successful step after failures. Restarting wastes all completed work. In-memory caching is lost on process crashes or restarts. Parallel execution of dependent steps produces incorrect results and doesn't solve rate limiting.",
@@ -255,10 +255,10 @@
     "scenario": "You need to build an agent that can both search documentation and write code. When it encounters a coding task, it must stop and wait for user confirmation before writing to disk.",
     "question": "In Claude Code's hook system, which hook event fires before a tool executes and can block it pending approval?",
     "options": [
-      "PostToolUse, which validates output after the tool has already run",
-      "UserPromptSubmit, which runs before every tool call to check permissions",
+      "PostToolUse, which checks the tool's output and can then reject the finished action",
+      "UserPromptSubmit, which runs before every tool call to check the user's permissions",
       "Stop, which fires before each tool call and decides whether Claude may continue",
-      "PreToolUse, which receives the tool name and input and can deny the call, ask the user, or block it with exit code 2"
+      "PreToolUse, which sees the tool name and input and can deny the call or ask the user"
     ],
     "correct": 3,
     "explanation": "D is correct: PreToolUse runs after Claude creates a tool call and before it executes. It can return permissionDecision allow, deny, or ask (prompting the user), or exit 2 to block. A is wrong because PostToolUse fires after the action has already happened. C is wrong because the Stop hook fires when Claude finishes responding, not before tool calls; it can keep Claude working but cannot gate an individual write. B is wrong because UserPromptSubmit fires when a prompt is submitted, before Claude processes it, not before each tool call. Claude Code has many other hook events (SessionStart, SubagentStop, PreCompact and more), but PreToolUse is the one for pre-execution gates.",
@@ -276,10 +276,10 @@
     "scenario": "You are building a customer support resolution agent using the Claude Agent SDK. Production data shows that in 12% of cases, your agent skips get_customer entirely and calls lookup_order using only the customer's stated name, occasionally leading to misidentified accounts and incorrect refunds.",
     "question": "What change would most effectively address this reliability issue?",
     "options": [
-      "Add a programmatic prerequisite that blocks lookup_order and process_refund calls until get_customer has returned a verified customer ID",
-      "Enhance the system prompt to state that customer verification via get_customer is mandatory before any order operations",
-      "Add few-shot examples showing the agent always calling get_customer first, even when customers volunteer order details",
-      "Implement a routing classifier that analyses each request and enables only the subset of tools appropriate for that request type"
+      "Block lookup_order and process_refund in code until get_customer returns a verified ID",
+      "Strengthen the system prompt to say that verification via get_customer is mandatory before any order operation",
+      "Add few-shot examples in which the agent calls get_customer first, even when customers volunteer order details",
+      "Add a routing classifier that analyses each request and enables only the tools suited to that request type"
     ],
     "correct": 0,
     "explanation": "When a specific tool sequence is required for critical business logic (like verifying customer identity before processing refunds), programmatic enforcement provides deterministic guarantees that prompt-based approaches cannot. Options B and C rely on probabilistic LLM compliance — the agent is already failing 12% of the time with current instructions. Adding more instructions won't eliminate the tail-risk. Option D addresses tool availability rather than tool ordering, which is not the actual problem. A programmatic prerequisite gate is the only option that CANNOT be bypassed by input phrasing or model variance.",
@@ -297,10 +297,10 @@
     "scenario": "Your customer support agent achieves 55% first-contact resolution, well below the 80% target. Logs show it escalates straightforward cases (standard damage replacements with photo evidence) while attempting to autonomously handle complex situations requiring policy exceptions.",
     "question": "What is the most effective way to improve escalation calibration?",
     "options": [
-      "Add explicit escalation criteria to your system prompt with few-shot examples demonstrating when to escalate versus resolve autonomously",
-      "Have the agent self-report a confidence score (1–10) before each response and automatically route requests to humans when confidence falls below a threshold",
-      "Deploy a separate classifier model trained on historical tickets to predict which requests need escalation before the main agent begins processing",
-      "Implement sentiment analysis to detect customer frustration levels and automatically escalate when negative sentiment exceeds a threshold"
+      "Add explicit escalation criteria to the system prompt, with few-shot examples of when to escalate or resolve",
+      "Have the agent score its own confidence from 1 to 10 and route requests to a human when the score is low",
+      "Train a separate classifier on historical tickets to predict which requests need escalation before the agent starts",
+      "Use sentiment analysis to detect frustrated customers and escalate when negative sentiment passes a threshold"
     ],
     "correct": 0,
     "explanation": "Adding explicit escalation criteria with few-shot examples directly addresses the root cause: unclear decision boundaries. This is the proportionate first response before adding infrastructure. Option B fails because LLM self-reported confidence is poorly calibrated — the agent is already incorrectly confident on hard cases. Option C is over-engineered, requiring labelled data and ML infrastructure when prompt optimisation hasn't been tried. Option D solves a different problem entirely; sentiment doesn't correlate with case complexity, which is the actual issue.",
@@ -318,10 +318,10 @@
     "scenario": "You are running a multi-agent research system. After running on the topic 'impact of AI on creative industries', each subagent completes successfully. However, the final report covers only visual arts — completely missing music, writing, and film. The coordinator's logs show it decomposed the topic into: 'AI in digital art creation', 'AI in graphic design', and 'AI in photography'.",
     "question": "What is the most likely root cause?",
     "options": [
-      "The synthesis agent lacks instructions for identifying coverage gaps in the findings it receives",
-      "The document analysis agent is filtering out sources related to non-visual creative industries due to overly restrictive relevance criteria",
-      "The web search agent's queries are not comprehensive enough and need to be expanded to cover more creative industry sectors",
-      "The coordinator agent's task decomposition is too narrow, resulting in subagent assignments that don't cover all relevant domains of the topic"
+      "The synthesis agent has no instructions for identifying coverage gaps in the findings it receives from the others",
+      "The document analysis agent's relevance criteria are too strict and filter out sources on non-visual industries",
+      "The web search agent's queries are not broad enough and should be expanded to cover more creative sectors",
+      "The coordinator split the topic too narrowly, so no subagent was assigned music, writing or film"
     ],
     "correct": 3,
     "explanation": "The coordinator's logs reveal the root cause directly: it decomposed 'creative industries' into only visual arts subtasks, completely omitting music, writing, and film. The subagents executed their assigned tasks correctly — the problem is what they were assigned. Options A, C, and B incorrectly blame downstream agents that are working correctly within their assigned scope. The coordinator is responsible for ensuring broad, complete topic coverage during task decomposition.",
@@ -339,10 +339,10 @@
     "scenario": "The web search subagent in your multi-agent research pipeline times out while researching a complex topic. You need to design how this failure information flows back to the coordinator agent.",
     "question": "Which error propagation approach best enables intelligent recovery?",
     "options": [
-      "Return structured error context to the coordinator including the failure type, the attempted query, any partial results, and potential alternative approaches",
-      "Implement automatic retry logic with exponential backoff within the subagent, returning a generic 'search unavailable' status only after all retries are exhausted",
-      "Catch the timeout within the subagent and return an empty result set marked as successful",
-      "Propagate the timeout exception directly to a top-level handler that terminates the entire research workflow"
+      "Return structured error context: the failure type, the attempted query, partial results and alternatives",
+      "Retry with exponential backoff inside the subagent, then return a generic 'search unavailable' status",
+      "Catch the timeout inside the subagent and return an empty result set that is marked as successful",
+      "Propagate the timeout exception to a top-level handler that terminates the whole research workflow"
     ],
     "correct": 0,
     "explanation": "Structured error context gives the coordinator the information it needs to make intelligent recovery decisions — whether to retry with a modified query, try an alternative approach, or proceed with partial results. Option B's generic status hides valuable context from the coordinator, preventing informed decisions. Option C suppresses the error by marking failure as success, which prevents any recovery and risks incomplete outputs. Option D terminates the entire workflow unnecessarily when recovery strategies could succeed.",
@@ -360,10 +360,10 @@
     "scenario": "A pull request modifies 14 files across the stock tracking module. Your single-pass review analysing all files together produces inconsistent results: detailed feedback for some files but superficial comments for others, obvious bugs missed, and contradictory feedback — flagging a pattern as problematic in one file while approving identical code elsewhere in the same PR.",
     "question": "How should you restructure the review?",
     "options": [
-      "Split into focused passes: analyse each file individually for local issues, then run a separate integration-focused pass examining cross-file data flow",
-      "Require developers to split large PRs into smaller submissions of 3–4 files before the automated review runs",
-      "Switch to a higher-tier model with a larger context window to give all 14 files adequate attention in one pass",
-      "Run three independent review passes on the full PR and only flag issues that appear in at least two of the three runs"
+      "Review each file on its own for local issues, then run one separate pass on cross-file data flow",
+      "Ask developers to split large PRs into submissions of three or four files before the review runs",
+      "Switch to a higher-tier model with a larger context window so all 14 files fit in a single pass",
+      "Run three independent passes on the full PR and flag only the issues that appear in at least two"
     ],
     "correct": 0,
     "explanation": "Splitting reviews into focused passes directly addresses the root cause: attention dilution when processing many files at once. File-by-file analysis ensures consistent depth, while a separate integration pass catches cross-file issues. Option B shifts burden to developers without improving the system. Option C misunderstands that larger context windows don't solve attention quality issues — they just fit more tokens. Option D would suppress detection of real bugs by requiring consensus on issues that may only be caught intermittently.",
@@ -381,10 +381,10 @@
     "scenario": "In a hub-and-spoke multi-agent system, a subagent needs data that another subagent produced earlier in the run.",
     "question": "How should that data reach the second subagent?",
     "options": [
-      "Subagents share global memory automatically, so no action is needed",
-      "Store the data in the model's context window so all agents inherit it",
-      "The second subagent calls the first subagent directly to request the data",
-      "The coordinator passes the required prior findings explicitly in the second subagent's prompt"
+      "Through global memory, which all subagents in the same run share automatically",
+      "Through the model's context window, which every agent in the run inherits",
+      "Through a direct call from the second subagent to the first one for the data",
+      "Through the coordinator, which adds the findings to the second subagent's prompt"
     ],
     "correct": 3,
     "explanation": "Subagents operate with isolated context and do not inherit the coordinator's or peers' history. In hub-and-spoke, all inter-agent communication flows through the coordinator, which explicitly injects the needed findings into each subagent's prompt. Direct subagent-to-subagent calls (C) break observability and consistent error handling. There is no shared global memory (A, B).",
@@ -402,10 +402,10 @@
     "scenario": "A coordinator always runs the full pipeline: web_search -> analyze -> synthesize -> report, even for simple factual queries answerable from a single search.",
     "question": "What improvement best follows good orchestration design?",
     "options": [
-      "Merge all subagents into one mega-agent to reduce overhead",
-      "Remove the coordinator and let subagents self-organize",
-      "Always run subagents in parallel regardless of dependencies",
-      "Have the coordinator analyze query complexity and dynamically invoke only the subagents needed"
+      "Merge the subagents into one agent that holds every tool, to reduce overhead",
+      "Remove the coordinator and let the subagents hand work to each other directly",
+      "Run all of the subagents in parallel on every query, so the chain finishes sooner",
+      "Let the coordinator judge the query and invoke only the subagents that it needs"
     ],
     "correct": 3,
     "explanation": "A well-designed coordinator assesses query requirements and selectively invokes subagents rather than forcing every query through the full chain. Merging into one agent (A) loses separation of concerns. Blind parallelism (C) ignores real dependencies. Removing the coordinator (B) destroys the observability and routing benefits of hub-and-spoke.",
@@ -423,10 +423,10 @@
     "scenario": "Your research coordinator decomposes 'survey the state of solid-state batteries' by assigning each subagent the identical broad query.",
     "question": "What problem does this cause and how is it fixed?",
     "options": [
-      "It causes context overflow; fix by shrinking max_tokens",
-      "It causes nothing; identical queries improve reliability through voting",
-      "It causes latency only; fix by running them sequentially",
-      "It causes duplication; partition scope by assigning distinct subtopics or source types to each subagent"
+      "It overflows the context window; fix it by lowering max_tokens for each subagent",
+      "It causes no problem; identical queries raise reliability, because findings are voted on",
+      "It adds latency but nothing else; fix it by running the subagents one after another",
+      "It duplicates work; fix it by giving each subagent its own subtopic or source type"
     ],
     "correct": 3,
     "explanation": "Identical broad queries make subagents cover the same ground, wasting effort and leaving gaps. Partitioning scope - assigning each subagent a distinct subtopic or source type (academic papers vs industry news vs patents) - minimizes duplication and maximizes coverage. Voting (B) is not the goal here; the issue is coverage/duplication, not latency (C) or tokens (A).",
@@ -444,10 +444,10 @@
     "scenario": "After synthesis, the coordinator notices the report omits an entire subtopic the user asked about.",
     "question": "Which orchestration pattern addresses this?",
     "options": [
-      "Accept the gap; re-running is too expensive",
-      "Increase the synthesis agent's max_tokens and retry verbatim",
-      "Ask the user to rephrase the original request",
-      "An iterative refinement loop: coordinator detects the gap, re-delegates targeted search/analysis, then re-invokes synthesis until coverage is sufficient"
+      "Accept the gap and list it as a limitation, because another run costs too much",
+      "Raise the synthesis agent's max_tokens and run the same synthesis prompt again",
+      "Ask the user to rephrase the request so that the missing subtopic is more explicit",
+      "Loop: delegate targeted research on the gap, then run synthesis again and recheck"
     ],
     "correct": 3,
     "explanation": "Iterative refinement lets the coordinator evaluate synthesis output for gaps, dispatch targeted follow-up queries to search/analysis subagents, and re-run synthesis until coverage criteria are met. Accepting the gap (A) fails the task. Rephrasing (C) shifts burden to the user. Raising max_tokens (B) does not fix missing information that was never gathered.",
@@ -465,10 +465,10 @@
     "scenario": "Your coordinator must spawn subagents. During setup you configure allowedTools for the coordinator.",
     "question": "What must the coordinator's tool configuration include for it to invoke subagents?",
     "options": [
-      "The Bash tool",
-      "The Read tool",
-      "The Agent tool (the exam guide's Task tool, renamed in Claude Code v2.1.63; Task still works as an alias)",
-      "Nothing; any agent can spawn subagents whatever its tool configuration"
+      "The Bash tool, because subagents are started as separate command-line processes",
+      "The Read tool, because the coordinator has to load each subagent's definition file",
+      "The Agent tool, which the exam guide calls Task, because it launches subagents",
+      "No extra tool, because any agent can spawn subagents whatever its configuration"
     ],
     "correct": 2,
     "explanation": "C is correct: subagents are launched only through the Agent tool, which the exam guide still calls the Task tool (it was renamed in Claude Code v2.1.63, and Task references keep working as aliases). The exam guide phrases the requirement as allowedTools including \"Task\"; the current Agent SDK examples list \"Agent\" in allowed_tools, and a coordinator restricted to an explicit tool list must have it on that list or delegation cannot happen. A and B are wrong because Bash and Read are unrelated built-ins that cannot launch a subagent. D is wrong because an agent can only call tools it actually has.",
@@ -486,10 +486,10 @@
     "scenario": "You pass web search results to a synthesis subagent by concatenating everything into one prose blob, losing which URL each fact came from.",
     "question": "How should context be passed to preserve attribution?",
     "options": [
-      "Ask the coordinator to remember sources instead of passing them",
-      "Rely on the synthesis agent to guess sources from wording",
-      "Only pass the first source to keep the prompt short",
-      "Use a structured format that separates content from metadata (source URLs, titles, page numbers)"
+      "Ask the coordinator to remember the sources, so that they needn't be passed on",
+      "Let the synthesis agent work out each fact's source from the wording of the text",
+      "Pass only the first source for each topic, so that the synthesis prompt stays short",
+      "Pass structured data that keeps each finding next to its source URL, title and page"
     ],
     "correct": 3,
     "explanation": "To preserve provenance across handoffs, pass context in a structured format that keeps each claim linked to its metadata (source URL, document name, page). A prose blob (chosen wrong) destroys attribution. Guessing (B) fabricates citations, dropping sources (C) loses coverage, and expecting the coordinator to 'remember' (A) doesn't help the subagent that must cite.",
@@ -507,10 +507,10 @@
     "scenario": "You want three independent enrichment subagents to run at once to cut latency.",
     "question": "How do you spawn them for true parallel execution?",
     "options": [
-      "Emit three Agent tool calls across three separate coordinator turns",
+      "Emit three Agent tool calls spread across three separate coordinator turns",
       "Spawn one subagent per turn and rely on the SDK to batch them afterwards",
-      "Emit multiple Agent tool calls within a single coordinator response",
-      "Set tool_choice to 'any' so they run together"
+      "Emit several Agent tool calls within one single coordinator response",
+      "Set tool_choice to 'any' so that the three Agent calls are executed together"
     ],
     "correct": 2,
     "explanation": "C is correct: the coordinator launches parallel subagents by emitting several Agent tool calls (the exam guide's 'Task' calls) in one response; they then run concurrently, and in current Claude Code they run in the background by default and report back when done. A is wrong because calls spread across turns serialize the work: each turn waits for the previous result. B is wrong because nothing batches calls after the fact; concurrency comes from issuing them together. D is wrong because tool_choice controls whether and which tool is called, not parallelism.",
@@ -528,10 +528,10 @@
     "scenario": "When writing the coordinator's prompt for subagents, you must choose between step-by-step procedures and goal-plus-criteria instructions.",
     "question": "Which yields more adaptable subagents?",
     "options": [
-      "Rigid step-by-step procedural instructions for every subagent",
-      "Only the raw user query with no framing",
-      "Empty prompts so subagents infer intent from the tool list",
-      "Prompts that specify research goals and quality criteria, letting subagents adapt their approach"
+      "Prompts that give every subagent the same rigid, step-by-step procedure",
+      "Prompts that pass on the raw user query, with no added framing or criteria",
+      "Prompts left empty, so that subagents infer their intent from the tool list",
+      "Prompts that state the goal and quality criteria and leave the method open"
     ],
     "correct": 3,
     "explanation": "Specifying goals and quality criteria (rather than exact procedures) lets subagents adapt to what they discover, which is the point of delegating to an intelligent agent. Rigid procedures (A) make subagents brittle. Empty (C) or bare-query (B) prompts under-specify the task and reduce reliability.",
@@ -549,10 +549,10 @@
     "scenario": "A support agent must never call process_refund until the customer's identity has been verified via get_customer.",
     "question": "What enforces this reliably?",
     "options": [
-      "A system prompt instruction to always verify first",
-      "A few-shot example showing verification before refund",
-      "A programmatic prerequisite gate (or PreToolUse hook) that blocks process_refund until get_customer has returned a verified customer ID",
-      "Setting tool_choice to 'any'"
+      "A system prompt instruction that tells the agent to verify identity first",
+      "Few-shot examples that show verification happening before each refund",
+      "A code-level gate that blocks process_refund until get_customer succeeds",
+      "Setting tool_choice to 'any', so that the agent must call a tool each turn"
     ],
     "correct": 2,
     "explanation": "Deterministic ordering for a financial operation requires code enforcement: a prerequisite gate/hook that blocks process_refund until verification completed. Prompt instructions (A) and few-shot examples (B) are probabilistic with a non-zero failure rate. tool_choice: any (D) only forces a tool to be called, not the correct order.",
@@ -570,10 +570,10 @@
     "scenario": "A customer message raises three separate issues: a wrong charge, a delayed shipment, and a password reset.",
     "question": "What is the recommended decomposition approach?",
     "options": [
-      "Handle only the first issue and ask the customer to resend the others",
-      "Merge all three into a single tool call",
-      "Escalate immediately because multi-issue tickets require humans",
-      "Decompose into distinct items, investigate each (in parallel where possible) using shared context, then synthesize one unified resolution"
+      "Handle the first issue now and ask the customer to send the others separately",
+      "Merge the three issues into a single tool call, so that one result covers them all",
+      "Escalate at once, because a ticket with several issues needs a human agent",
+      "Split the message into three issues, investigate each, then send one joint reply"
     ],
     "correct": 3,
     "explanation": "Multi-concern requests should be decomposed into discrete items, each investigated (in parallel when independent) against shared context, then synthesized into a single coherent response. Handling one (A) frustrates the customer. Immediate escalation (C) defeats autonomous resolution. A single merged tool call (B) cannot address heterogeneous concerns correctly.",
@@ -591,10 +591,10 @@
     "scenario": "Your agent escalates a complex billing dispute to a human who has no access to the conversation transcript.",
     "question": "What should the handoff include?",
     "options": [
-      "Just the customer's name and 'please help'",
-      "The full raw token-by-token transcript with no summary",
-      "A structured summary: customer ID, root-cause analysis, relevant amounts, and a recommended action",
-      "Only the final unresolved question"
+      "The customer's name and contact details, with a short request for help",
+      "The full raw transcript of every message and tool call, without a summary",
+      "A structured summary: customer ID, root cause, amounts and a recommended action",
+      "The final unresolved question on its own, so that the human can start fresh"
     ],
     "correct": 2,
     "explanation": "A good escalation handoff gives the human everything needed to act without re-investigating: customer ID, root cause, key figures (e.g., refund amount), and a recommended next step. A bare name (A) or lone question (D) forces rework. Dumping the raw transcript (B) buries the signal and wastes the agent's synthesis capability.",
@@ -612,10 +612,10 @@
     "scenario": "Different MCP tools return timestamps as Unix epoch, ISO 8601, and numeric status codes. Your agent keeps misreading them.",
     "question": "Which hook pattern normalizes this before the model reasons over the data?",
     "options": [
-      "A PreToolUse hook that rewrites the user's request",
-      "A PostToolUse hook that transforms heterogeneous tool outputs into a consistent normalized format",
-      "A system prompt telling Claude to convert formats itself",
-      "No hook; ask each MCP server owner to change their API"
+      "A PreToolUse hook that rewrites each request before the MCP tool receives it",
+      "A PostToolUse hook that converts every tool result into one consistent format",
+      "A system prompt instruction that tells Claude to convert the formats itself",
+      "No hook at all; ask each MCP server's owner to change the format of its API"
     ],
     "correct": 1,
     "explanation": "PostToolUse hooks intercept tool results and can normalize heterogeneous formats (timestamps, status codes) into one consistent representation before the model sees them - deterministic and reliable. PreToolUse (A) acts on outgoing calls, not results. Asking Claude to convert (C) is probabilistic. Changing every upstream API (D) is often infeasible.",
@@ -633,10 +633,10 @@
     "scenario": "Compliance requires that refunds above $500 are always redirected to human approval, with no exceptions.",
     "question": "Which mechanism guarantees this?",
     "options": [
-      "A PostToolUse hook that logs large refunds after they execute",
-      "A tool-call interception (PreToolUse) hook that blocks process_refund over $500 and redirects to escalation",
-      "A strongly worded system prompt",
-      "Few-shot examples of refusing large refunds"
+      "A PostToolUse hook that logs large refunds and alerts a manager afterwards",
+      "A PreToolUse hook that blocks refunds over $500 and redirects them to a human",
+      "A strongly worded system prompt that states the $500 limit and the penalty",
+      "A set of few-shot examples that show the agent refusing large refunds"
     ],
     "correct": 1,
     "explanation": "Blocking an action before it happens requires intercepting the outgoing tool call: a PreToolUse-style hook inspects the refund amount and blocks/redirects when it exceeds $500. Logging after the fact (A) is too late. Prompts (C) and few-shot examples (D) are probabilistic and can be overridden.",
@@ -654,10 +654,10 @@
     "scenario": "You are choosing between a fixed sequential pipeline and dynamic adaptive decomposition for a task.",
     "question": "Which task is best served by DYNAMIC adaptive decomposition?",
     "options": [
-      "Formatting a set of files with a known linter in a known order",
-      "Running the same three review steps on every pull request",
-      "Converting a list of dates from one format to another",
-      "An open-ended investigation like 'add comprehensive tests to a legacy codebase' where subtasks emerge as dependencies are discovered"
+      "Formatting a set of files with a known linter, in a known and fixed order",
+      "Running the same three review steps on every pull request that is opened",
+      "Converting a long list of dates from one documented format into another",
+      "Adding tests to a legacy codebase whose structure is not yet understood"
     ],
     "correct": 3,
     "explanation": "Dynamic decomposition fits open-ended tasks where you cannot enumerate subtasks up front and must adapt as you learn (mapping structure, finding high-impact areas, then planning). Predictable, repeatable multi-aspect work (A, C, B) is better handled by fixed sequential pipelines / prompt chaining.",
@@ -675,10 +675,10 @@
     "scenario": "A single-pass review of a 14-file pull request gives deep feedback on some files and shallow feedback on others, and even contradicts itself.",
     "question": "What restructuring fixes the root cause?",
     "options": [
-      "Use a larger context window model and keep the single pass",
-      "Run the same full-PR prompt three times and keep only agreed findings",
-      "Split into per-file local analysis passes plus a separate cross-file integration pass",
-      "Require developers to submit smaller PRs"
+      "Move to a model with a larger context window and keep the single pass",
+      "Run the same full-PR prompt three times and keep only the agreed findings",
+      "Review each file in its own pass, then add a cross-file integration pass",
+      "Require developers to submit smaller pull requests before a review starts"
     ],
     "correct": 2,
     "explanation": "The root cause is attention dilution when many files are analyzed together. Prompt chaining - analyze each file individually for local issues, then a dedicated cross-file integration pass - restores consistent depth and catches cross-file issues. A bigger context window (A) doesn't fix attention quality. Triple-voting (B) suppresses real intermittent findings, and pushing work to developers (D) doesn't improve the system.",
@@ -696,10 +696,10 @@
     "scenario": "You resume a long investigation with --resume after editing several files that the prior session had analyzed.",
     "question": "What is the reliability risk and best mitigation?",
     "options": [
-      "No risk; resumed sessions always re-read files automatically",
-      "You must delete the session and lose all context",
-      "The session cannot be resumed after edits at all",
-      "Stale tool results: inform the resumed session which files changed so it re-analyzes them, or start fresh with an injected summary"
+      "There is no risk, because a resumed session re-reads every file automatically",
+      "The session is corrupted by the edits, so delete it and rebuild all the context",
+      "The session can't be resumed after edits, so repeat the whole investigation",
+      "Earlier tool results may be stale, so tell the session which files have changed"
     ],
     "correct": 3,
     "explanation": "Resuming reuses cached tool results that may now be stale after edits, leading to reasoning on outdated content. Mitigate by telling the resumed session exactly which files changed for targeted re-analysis, or - when prior results are largely stale - start a new session with a structured summary. Resumption doesn't auto-refresh files (A), and edits don't forbid resumption (C, B).",
@@ -717,10 +717,10 @@
     "scenario": "You want to compare two refactoring strategies that both start from the same completed codebase analysis, without redoing the analysis.",
     "question": "Which mechanism fits?",
     "options": [
-      "Start two brand-new sessions from scratch",
-      "Use --resume on the same session for both, alternating",
-      "Use fork_session to branch two independent explorations from the shared analysis baseline",
-      "Copy-paste the analysis into two prompts manually"
+      "Start two brand-new sessions and let each one analyse the codebase again",
+      "Use --resume on the same session for both strategies, alternating between them",
+      "Use fork_session to branch twice from the session that holds the analysis",
+      "Copy the analysis text by hand into the opening prompts of two new sessions"
     ],
     "correct": 2,
     "explanation": "fork_session creates independent branches from a shared baseline, ideal for exploring divergent approaches (two refactors) without repeating the expensive analysis. Fresh sessions (A) discard the baseline. Alternating --resume on one session (B) entangles the two explorations. Manual copy-paste (D) is error-prone and loses tool-result fidelity.",
@@ -738,10 +738,10 @@
     "scenario": "Your coordinator invokes a subagent but the subagent behaves as if it knows nothing about the task the coordinator was working on.",
     "question": "What is the most likely cause?",
     "options": [
-      "The subagent inherits context automatically but ignored it",
-      "The model version differs between agents",
-      "The Agent tool was unavailable to the coordinator",
-      "Subagents do not inherit parent context; required information was not passed in the subagent's prompt"
+      "The subagent inherited the coordinator's context automatically but ignored it",
+      "The subagent runs on a different model version from the coordinator's model",
+      "The Agent tool was missing from the coordinator's list of allowed tools",
+      "The coordinator left the task details out of the prompt that it passed on"
     ],
     "correct": 3,
     "explanation": "D is correct: unless it is a fork, a subagent starts with a fresh context and does not inherit the parent's conversation or memory; the only thing passed from parent to subagent is the Agent tool's prompt string. If the task details weren't in that prompt, it starts blind. A is wrong because there is no automatic inheritance to ignore. C is wrong because without the Agent tool the subagent would never have been spawned at all. B is wrong because a model difference doesn't explain total ignorance of the task.",
@@ -759,10 +759,10 @@
     "scenario": "A subagent hits a transient network timeout while fetching one of several sources.",
     "question": "What is the preferred error-handling pattern before escalating to the coordinator?",
     "options": [
-      "Immediately propagate the timeout and terminate the whole workflow",
-      "Silently mark the fetch successful with empty results",
-      "Attempt local recovery (retry/alternate source); if unresolved, return structured error plus partial results and what was attempted",
-      "Crash the subagent so the coordinator restarts everything"
+      "Propagate the timeout at once and terminate the whole workflow for safety",
+      "Mark the fetch as successful and return empty results for that one source",
+      "Retry or try another source; if that fails, return the error and partial results",
+      "Let the subagent crash, so that the coordinator restarts all of the work"
     ],
     "correct": 2,
     "explanation": "Subagents should handle transient failures locally (retry or try an alternate source) and only escalate what they cannot resolve, returning structured error context plus any partial results and the steps attempted. Propagating and terminating (A) is over-destructive. Faking success (B) corrupts downstream results. Crashing (D) discards progress.",
@@ -780,13 +780,13 @@
     "scenario": "The synthesis subagent needs to verify simple facts (dates, names) mid-task; 85% are trivial lookups, 15% need deep investigation.",
     "question": "Which design reduces round-trips while respecting least privilege?",
     "options": [
-      "Give synthesis the full web-search toolset so it never needs the coordinator",
-      "Have the web search agent pre-cache everything synthesis might need",
-      "Batch all verifications to the end and send them at once",
-      "Give synthesis a scoped verify_fact tool for simple lookups; route complex verifications through the coordinator to the web search agent"
+      "Give synthesis the full web-search toolset, so that it doesn't need the coordinator",
+      "Have the web search agent pre-cache every fact that synthesis might need later",
+      "Collect all verifications until the end of the pass and send them in one batch",
+      "Give synthesis a scoped verify_fact tool and route the complex checks elsewhere"
     ],
     "correct": 3,
-    "explanation": "A scoped cross-role tool (verify_fact) handles the 85% common case in-place while complex cases still route through the coordinator - minimizing round-trips without over-provisioning. Full web tools (A) violate separation of concerns. End-of-pass batching (D) creates blocking dependencies. Speculative caching (B) can't reliably predict needs.",
+    "explanation": "A scoped cross-role tool (verify_fact) handles the 85% common case in-place while complex cases still route through the coordinator - minimizing round-trips without over-provisioning. Full web tools (A) violate separation of concerns. End-of-pass batching (C) creates blocking dependencies. Speculative caching (B) can't reliably predict needs.",
     "tags": [
       "multi-agent",
       "scoped-tools",
@@ -801,10 +801,10 @@
     "scenario": "You need identity verification before any financial operation, and prompt instructions have a small but real failure rate in tests.",
     "question": "What does this failure rate imply for design?",
     "options": [
-      "Use programmatic enforcement (gates/hooks) for the mandatory ordering; reserve prompts for should-happen guidance",
-      "Add more emphatic wording to the prompt until failures vanish",
-      "Accept the failures as within tolerance for financial flows",
-      "Increase temperature to make Claude more careful"
+      "Enforce the order in code, and keep prompts for behaviour that is only preferred",
+      "Add more emphatic wording to the prompt until the failures no longer show up",
+      "Accept the failures, because a small rate is within tolerance for financial flows",
+      "Change the temperature, so that Claude follows the verification step more carefully"
     ],
     "correct": 0,
     "explanation": "A non-zero prompt failure rate is unacceptable for must-happen ordering around financial operations, so enforcement belongs in code (prerequisite gates/hooks). Prompts are appropriate for soft, should-happen guidance. More wording (B) never reaches zero. Tolerating failures (C) is a compliance risk, and temperature (D) doesn't guarantee ordering.",
@@ -822,10 +822,10 @@
     "scenario": "During a multi-phase exploration, verbose discovery output from scanning a large repo threatens to exhaust the main conversation's context.",
     "question": "Which mechanism isolates that verbosity while returning a usable result?",
     "options": [
-      "Increase max_tokens on the main session",
-      "Disable tool results in the main session",
-      "Use the Explore subagent to run verbose discovery in isolation and return a concise summary to the main context",
-      "Truncate the repo before scanning"
+      "Raise max_tokens on the main session, so that all of the output fits",
+      "Turn off tool results in the main session while the scan is running",
+      "Run the discovery in the Explore subagent and return only its summary",
+      "Cut the repository down to a few folders before the scan is started"
     ],
     "correct": 2,
     "explanation": "The Explore subagent runs noisy discovery in an isolated context and returns only a summary, preserving the main conversation's context budget. Raising max_tokens (A) affects output length, not context intake. Disabling tool results (B) breaks reasoning, and truncating the repo (D) risks missing relevant code.",
@@ -843,10 +843,10 @@
     "scenario": "A long-running agent processes hundreds of PRs over several hours and may be interrupted by crashes or timeouts.",
     "question": "What is the key architectural requirement for resumability?",
     "options": [
-      "Hold all PRs in one very large context window",
-      "Raise max_tokens to avoid truncation",
-      "Use streaming to reduce latency",
-      "Persist agent state (current task, completed items, pending queue) to external storage after each significant action"
+      "Hold every pull request in one very large context window for the whole run",
+      "Raise max_tokens, so that no review is truncated before the agent saves it",
+      "Stream the responses, so that latency stays low across the long session",
+      "Write the agent's state to external storage after each significant action"
     ],
     "correct": 3,
     "explanation": "Resumable long-running agents checkpoint state externally after each significant action so an interruption resumes from the last checkpoint. A single huge context (A) hits limits and lost-in-the-middle problems. Streaming (C) and max_tokens (B) are output/latency concerns, not resumability.",
@@ -864,10 +864,10 @@
     "scenario": "Two subagents both write to a shared 'findings' store, and the coordinator later can't tell which agent produced which finding or whether one is stale.",
     "question": "What design principle was violated?",
     "options": [
-      "All communication and writes should route through the coordinator with clear provenance, not via a shared mutable store",
-      "Subagents should share more memory, not less",
-      "The coordinator should have fewer tools",
-      "Findings should be stored as unstructured prose"
+      "Findings should pass through the coordinator, with a record of their source",
+      "Subagents should share more memory, so that each can see all the findings",
+      "The coordinator should have fewer tools, so that it can track each finding",
+      "Findings should be stored as free prose, so that no detail is lost in fields"
     ],
     "correct": 0,
     "explanation": "Hub-and-spoke requires routing information through the coordinator so it controls flow, error handling, and provenance. A shared mutable store bypasses the coordinator, losing attribution and staleness tracking. More shared memory (B) worsens it; the coordinator's tool count (C) is irrelevant; unstructured prose (D) makes attribution worse.",
@@ -885,10 +885,10 @@
     "scenario": "A coordinator decomposes a broad topic too narrowly, so the final report misses major aspects the user cares about.",
     "question": "What is the risk being described and its remedy?",
     "options": [
-      "Overly narrow decomposition causing incomplete coverage; remedy with broader partitioning and a coverage-check refinement loop",
-      "Over-broad decomposition; remedy by narrowing further",
-      "Excessive parallelism; remedy by serializing",
-      "Too many tools; remedy by removing the search tool"
+      "The split is too narrow and leaves gaps; split more broadly and check coverage",
+      "The split is too broad and blurs the focus; narrow each of the subtopics further",
+      "The work is too parallel and loses results; run the subagents one after another",
+      "The agents have too many tools to choose from; remove the web search tool"
     ],
     "correct": 0,
     "explanation": "Overly narrow task decomposition leaves broad topics under-covered. The fix is to partition scope more comprehensively and add a coordinator-driven coverage check that re-delegates for gaps. Narrowing further (B) worsens coverage; the issue isn't parallelism (C) or tool count (D).",
@@ -906,10 +906,10 @@
     "scenario": "You are implementing the agentic loop and must map API states to control flow.",
     "question": "Which mapping is correct?",
     "options": [
-      "stop_reason 'tool_use' -> stop the loop; 'end_turn' -> execute tools",
-      "stop_reason 'max_tokens' -> always safe to stop with a complete answer",
-      "stop_reason 'tool_use' -> execute tools and continue; 'end_turn' -> stop the loop",
-      "stop_reason is irrelevant; loop on message length"
+      "stop_reason 'tool_use' -> stop the loop; 'end_turn' -> run the tools and continue",
+      "stop_reason 'max_tokens' -> stop the loop, because the answer is then complete",
+      "stop_reason 'tool_use' -> run the tools and continue; 'end_turn' -> stop the loop",
+      "stop_reason can be ignored; stop the loop when the message falls below a set length"
     ],
     "correct": 2,
     "explanation": "'tool_use' means Claude requested tools - execute them, append results, and continue. 'end_turn' means Claude is finished - stop. Option A inverts this. 'max_tokens' (B) indicates truncation, not clean completion. Message length (D) is not a valid control signal.",
@@ -927,10 +927,10 @@
     "scenario": "Your coordinator needs observability into every subagent action for debugging and consistent error handling.",
     "question": "Which architecture best supports this?",
     "options": [
-      "Peer-to-peer subagents that call each other directly",
-      "Each subagent logging independently to different sinks",
-      "A flat design with no coordinator",
-      "Hub-and-spoke where all subagent communication and errors route through the coordinator"
+      "Peer-to-peer: subagents call each other directly and handle their own errors",
+      "Independent logging: each subagent writes its own log to a separate sink",
+      "Flat design: there is no coordinator, and every agent reports to the user",
+      "Hub-and-spoke: all messages and errors pass through the coordinator"
     ],
     "correct": 3,
     "explanation": "Hub-and-spoke centralizes communication and error handling in the coordinator, giving a single point of observability and consistent routing. Peer-to-peer (A) and coordinator-less (C) designs scatter control and errors. Independent per-agent logging (B) fragments observability.",
@@ -949,9 +949,9 @@
     "question": "Which tool_choice configuration achieves the forced first call?",
     "options": [
       "tool_choice: {\"type\": \"tool\", \"name\": \"extract_metadata\"}",
-      "tool_choice: 'auto'",
-      "tool_choice: 'none'",
-      "Omit tool_choice entirely"
+      "tool_choice: {\"type\": \"auto\"}, with extract_metadata listed first",
+      "tool_choice: {\"type\": \"none\"}, with the tool named in the prompt",
+      "No tool_choice, with extract_metadata described as the first step"
     ],
     "correct": 0,
     "explanation": "Forcing a named tool with tool_choice: {type: tool, name: ...} guarantees that specific tool is called first; subsequent steps proceed in follow-up turns. 'auto' (B) lets the model choose or return text, 'none' (C) forbids tools, and omitting it (D) defaults to auto behavior. Platform note: Claude Opus 5.5, Sonnet 5.5, and Fable 5.1 reject forced tool_choice ('any' or a named tool) with a 400 error; on those models use 'auto' with strict tool use, or structured outputs.",
@@ -969,10 +969,10 @@
     "scenario": "A coordinator receives a structured error from a subagent with retryable: false and errorCategory: 'business'.",
     "question": "What is the appropriate coordinator response?",
     "options": [
-      "Retry the same call several times",
-      "Terminate the entire workflow immediately",
-      "Do not retry; communicate the business-rule outcome or escalate, per the error's guidance",
-      "Ignore the error and continue with empty data"
+      "Retry the same call several times, with a longer delay before each attempt",
+      "Terminate the entire workflow at once and return the error to the user",
+      "Don't retry; explain the business-rule outcome to the user or escalate",
+      "Ignore the error and continue the workflow with an empty result instead"
     ],
     "correct": 2,
     "explanation": "retryable: false with a business category means retrying is pointless - the action violated a rule. The coordinator should honor the outcome (e.g., inform the user or escalate) rather than retry (A). Terminating everything (B) is over-reactive for a single item, and ignoring it (D) proceeds on bad state.",
@@ -990,10 +990,10 @@
     "scenario": "You must decide whether an operation belongs in a hook or in the system prompt.",
     "question": "Which rule of thumb applies?",
     "options": [
-      "If it MUST happen deterministically, use code (hooks/gates); if it SHOULD happen, prompts are acceptable",
-      "Always use prompts; hooks are for logging only",
-      "Always use hooks; prompts are deprecated",
-      "Use whichever is shorter to write"
+      "Use code for what must happen, and prompts for what should happen",
+      "Use prompts for all rules, and keep hooks for logging what happened",
+      "Use hooks for all rules, because prompts are no longer recommended",
+      "Use whichever is shorter to write and easier for the team to maintain"
     ],
     "correct": 0,
     "explanation": "The guiding principle: deterministic must-happen requirements belong in code (hooks/prerequisite gates); probabilistic should-happen guidance can live in prompts. Prompts alone (B) can't guarantee compliance; hooks aren't required for soft guidance (C); and code length (D) is irrelevant to correctness.",
@@ -1011,10 +1011,10 @@
     "scenario": "A coordinator spawns four subagents but only three are needed for a simple query, wasting time and tokens.",
     "question": "What coordinator behavior prevents this?",
     "options": [
-      "Always spawn the maximum number of subagents for consistency",
-      "Never spawn subagents; do everything in the coordinator",
-      "Spawn subagents at random to balance load",
-      "Analyze the query and invoke only the subagents whose capabilities the query requires"
+      "Spawn all four subagents on every query, so that the results are consistent",
+      "Spawn no subagents, and let the coordinator handle every query by itself",
+      "Spawn a random selection of subagents, so that the load is balanced",
+      "Spawn only the subagents whose capabilities the current query requires"
     ],
     "correct": 3,
     "explanation": "The coordinator should match subagent invocation to actual query requirements, invoking only what's needed. Always-max (A) wastes resources, randomness (C) is unprincipled, and doing everything in the coordinator (B) forfeits specialization when it is genuinely needed.",
@@ -1032,10 +1032,10 @@
     "scenario": "Your agentic loop must append tool results so the model can incorporate them into the next decision.",
     "question": "Where do tool results belong in the conversation?",
     "options": [
-      "As tool_result blocks appended to the conversation history, keyed to their tool_use_id",
-      "In the system prompt, replacing it each turn",
-      "In a separate log the model never sees",
-      "Concatenated into the user's original message only once"
+      "In tool_result blocks added to the history and matched by tool_use_id",
+      "In the system prompt, which is rewritten with the new results each turn",
+      "In a separate log, which is kept outside the model's own conversation",
+      "In the user's original message, to which each result is appended once"
     ],
     "correct": 0,
     "explanation": "Tool outputs are appended as tool_result blocks tied to the originating tool_use_id, extending the conversation so the model reasons over new information next turn. Rewriting the system prompt (B) is wrong and destructive. A hidden log (C) prevents the model from using results, and stuffing them into the first user message (D) breaks multi-step correlation.",
@@ -1053,10 +1053,10 @@
     "scenario": "Your team runs the same multi-aspect pull-request review (style, security, tests) on every PR in an identical, predictable way.",
     "question": "For this fully predictable multi-aspect review, which decomposition is most appropriate?",
     "options": [
-      "Dynamic adaptive decomposition regenerated each run",
-      "A single monolithic prompt covering all aspects together",
-      "A fixed sequential pipeline (prompt chaining) with defined passes",
-      "Random ordering of aspects each run"
+      "Dynamic decomposition that plans a new set of steps for each review run",
+      "One combined prompt that covers style, security and tests in a single pass",
+      "A fixed sequence of prompts with one defined pass for each review aspect",
+      "A random order of the three aspects, changed on each run to reduce bias"
     ],
     "correct": 2,
     "explanation": "Predictable, repeatable multi-aspect work is best served by a fixed sequential pipeline / prompt chaining with defined passes. Dynamic decomposition (A) adds needless variability for a known workflow, a monolithic prompt (B) causes attention dilution, and random ordering (D) harms reproducibility.",
@@ -1074,10 +1074,10 @@
     "scenario": "A subagent returns a valid empty result set (a query with legitimately no matches). Your coordinator treats it as a failure and retries repeatedly.",
     "question": "What distinction was missed?",
     "options": [
-      "Empty results always indicate an error",
-      "The subagent should have raised an exception instead",
-      "Retries are always safe, so the behavior is fine",
-      "A successful query with no matches is different from an access failure; only access failures warrant retry decisions"
+      "An empty result is always a sign of an error, even if the status says success",
+      "A subagent should raise an exception whenever its query finds no matches",
+      "A retry is always safe to repeat, so the coordinator's behaviour is acceptable",
+      "A successful query without matches is different from a failure to get access"
     ],
     "correct": 3,
     "explanation": "A valid empty result means the query succeeded but found nothing - not an error. Conflating it with an access failure triggers pointless retries. Structured results should distinguish 'no matches' from 'could not access,' so the coordinator only retries genuine access failures. Retries aren't always harmless (C), and exceptions (B) would misrepresent a successful query.",
@@ -1095,10 +1095,10 @@
     "scenario": "You resume a named investigation session with --resume <session-name> to continue prior work.",
     "question": "What is the primary benefit of named session resumption here?",
     "options": [
-      "It lets you continue a specific prior conversation with its accumulated context intact",
-      "It merges unrelated sessions into one",
-      "It resets all context to start clean",
-      "It runs the session in a forked branch automatically"
+      "It continues one specific earlier conversation with its context intact",
+      "It merges the context of several unrelated sessions into a single one",
+      "It clears the earlier context, so that the named work starts out clean",
+      "It runs the named session in a forked branch and protects the original"
     ],
     "correct": 0,
     "explanation": "Named resumption (--resume <name>) continues a specific prior conversation with its context, ideal for picking up multi-day investigations. It doesn't merge sessions (B), reset context (C), or fork automatically (D - forking is fork_session's job).",
@@ -1116,10 +1116,10 @@
     "scenario": "A coordinator must aggregate results from three subagents into a final report, but one subagent returned partial results with a structured error.",
     "question": "What is the best aggregation behavior?",
     "options": [
-      "Discard all results because one subagent was incomplete",
-      "Silently drop the failed subagent's contribution with no note",
-      "Incorporate the partial results, note the gap/limitation from the structured error, and decide whether to re-delegate for the missing part",
-      "Block and wait indefinitely for the failed subagent"
+      "Discard all of the results and start again, because one part is incomplete",
+      "Use the two complete results and drop the third without mentioning it",
+      "Use the partial results, state the gap, and decide whether to delegate it again",
+      "Wait for the failed subagent to recover before writing any of the report"
     ],
     "correct": 2,
     "explanation": "Good aggregation uses available partial results, transparently notes limitations surfaced by the structured error, and decides whether a targeted re-delegation is worthwhile. Discarding everything (A) wastes good work, silent dropping (B) hides gaps, and blocking forever (D) stalls the workflow.",
@@ -1137,10 +1137,10 @@
     "scenario": "You need Claude to reason about which tool to call next based on evolving context rather than a preset order.",
     "question": "This describes which paradigm?",
     "options": [
-      "A deterministic decision tree",
-      "A batch job",
-      "A static prompt-chaining pipeline",
-      "Model-driven decision-making within an agentic loop"
+      "A deterministic decision tree that maps every state to one tool",
+      "A batch job that processes the requests together in the background",
+      "A static prompt chain that runs the same calls in a set order",
+      "An agentic loop in which the model decides the next step"
     ],
     "correct": 3,
     "explanation": "Letting Claude choose the next tool from current context is model-driven decision-making, the essence of an agentic loop. A decision tree (A) and static prompt chain (C) fix the path in advance, and a batch job (B) doesn't support mid-request multi-turn tool selection.",
@@ -1158,10 +1158,10 @@
     "scenario": "Your team debates whether to run subagents in parallel or sequentially for a task with strict data dependencies (B needs A's output, C needs B's).",
     "question": "Which execution model is correct?",
     "options": [
-      "Parallel - always faster",
-      "Sequential - each step consumes the prior step's output, so ordering is required",
-      "Fire-and-forget all three simultaneously",
-      "Randomized ordering"
+      "Parallel: start all three at once, because it is always the faster option",
+      "Sequential: start each step only when the output it needs is available",
+      "Fire-and-forget: launch all three and collect the results whenever they arrive",
+      "Randomised: change the order on each run, so that no step is a bottleneck"
     ],
     "correct": 1,
     "explanation": "Hard data dependencies (B needs A, C needs B) require sequential execution so each step has its predecessor's output. Parallel/fire-and-forget (A, C) would run steps before their inputs exist, and randomized ordering (D) breaks correctness. Parallelism is only for independent operations.",
@@ -1179,10 +1179,10 @@
     "scenario": "A coordinator prompt lists step-by-step instructions so detailed that subagents can't adapt when the data differs from expectations.",
     "question": "What is the tradeoff being illustrated?",
     "options": [
-      "Over-specified procedural prompts reduce adaptability; goal-and-criteria prompts improve it",
-      "Under-specified prompts always outperform detailed ones",
-      "Prompt detail has no effect on subagent behavior",
-      "Only tool count affects adaptability"
+      "Detailed procedures reduce adaptability; goals and criteria improve it",
+      "Short prompts give better results than detailed ones in every situation",
+      "The level of prompt detail has no real effect on how subagents behave",
+      "The number of tools is the only factor that affects their adaptability"
     ],
     "correct": 0,
     "explanation": "Highly procedural prompts constrain subagents to a rigid path, hurting adaptability when reality diverges; specifying goals and quality criteria lets them adjust. Under-specification isn't universally better (B), prompt detail clearly matters (C), and adaptability isn't solely a function of tool count (D).",
@@ -1200,9 +1200,9 @@
     "scenario": "You must guarantee the model calls SOME tool rather than replying with conversational text, but it may pick which one.",
     "question": "Which tool_choice setting fits?",
     "options": [
-      "tool_choice: 'any'",
-      "tool_choice: 'auto'",
-      "tool_choice: 'none'",
+      "tool_choice: {\"type\": \"any\"}",
+      "tool_choice: {\"type\": \"auto\"}",
+      "tool_choice: {\"type\": \"none\"}",
       "tool_choice: {\"type\": \"tool\", \"name\": \"x\"}"
     ],
     "correct": 0,
@@ -1221,10 +1221,10 @@
     "scenario": "A crash-recovery design stores a manifest of completed and pending subtasks to disk during a long agentic run.",
     "question": "What is the manifest's role on restart?",
     "options": [
-      "It is decorative and ignored on restart",
-      "It forces a full restart from scratch",
-      "It lets the agent skip completed subtasks and resume the pending queue, enabling crash recovery",
-      "It replaces the need for any tool results"
+      "It is kept only as a log of the run, and the agent ignores it on restart",
+      "It signals that the run has failed and forces a full restart from scratch",
+      "It shows which subtasks are done, so that the agent resumes with the rest",
+      "It replaces the earlier tool results, which are then no longer needed"
     ],
     "correct": 2,
     "explanation": "A persisted manifest of completed vs pending work lets a restarted agent resume from where it stopped instead of redoing everything - the basis of crash recovery for long runs. It isn't decorative (A), doesn't force a full restart (B), and doesn't replace tool results (D) needed for reasoning.",
@@ -1242,10 +1242,10 @@
     "scenario": "Your coordinator must decide between resuming a stale session and starting fresh with a structured summary.",
     "question": "When is starting fresh with an injected summary more reliable?",
     "options": [
-      "When prior context is mostly valid and only a file changed",
-      "Only when the session name is forgotten",
-      "Never; resuming is always better",
-      "When prior tool results are largely stale and would mislead reasoning"
+      "When most of the earlier context is valid and a single file has changed",
+      "When nobody on the team can remember the name of the earlier session",
+      "In no situation, because resuming always keeps more useful information",
+      "When most earlier tool results are stale and would mislead the agent"
     ],
     "correct": 3,
     "explanation": "When prior tool results are largely stale, a fresh session seeded with an accurate structured summary is more reliable than resuming with misleading cached results. If prior context is mostly valid (A), targeted resumption is fine. Resuming isn't always better (C), and this decision is about staleness, not forgotten names (B).",
@@ -1263,10 +1263,10 @@
     "scenario": "You spawn parallel subagents for independent subtopics, but they occasionally duplicate the same sources.",
     "question": "What coordinator-side technique reduces duplication?",
     "options": [
-      "Assign distinct subtopics or source types per subagent and pass what's already covered as shared context",
-      "Give every subagent the identical query",
-      "Run them sequentially with the same query",
-      "Increase each subagent's temperature"
+      "Give each subagent its own subtopic or source type, and share what is covered",
+      "Give every subagent the identical query, and remove duplicates at the end",
+      "Run the subagents one after another, each with the same original query",
+      "Raise each subagent's temperature, so that their searches differ more"
     ],
     "correct": 0,
     "explanation": "Partitioning by distinct subtopic/source type and sharing coverage context minimizes overlap even in parallel runs. Identical queries (B) guarantee duplication, sequential-same-query (C) is slow and still redundant, and temperature (D) doesn't address scope overlap.",
@@ -1284,10 +1284,10 @@
     "scenario": "A support flow must honor an explicit customer request to speak with a human immediately, even mid-investigation.",
     "question": "What is the correct agent behavior?",
     "options": [
-      "Finish the full investigation first, then escalate",
-      "Refuse and continue autonomously",
-      "Escalate to a human right away, compiling a structured handoff summary of what is known so far",
-      "Ask the customer to justify the request before escalating"
+      "Finish the full investigation first, then escalate with all of the findings",
+      "Decline politely and continue, because the agent can still solve the case",
+      "Escalate right away, with a structured summary of what is known so far",
+      "Ask the customer to explain why a human is needed before escalating"
     ],
     "correct": 2,
     "explanation": "Explicit human-agent requests should be honored immediately, accompanied by a structured handoff of current findings. Forcing the customer to wait through investigation (A) or justify the request (D) ignores their explicit preference, and refusing (B) violates escalation policy.",
@@ -1305,10 +1305,10 @@
     "scenario": "A PostToolUse hook copies every tool call and result to an audit database. The database is briefly unavailable, and a teammate proposes having the hook exit with code 2 so the action is 'rolled back'.",
     "question": "What actually happens, and what is the better design?",
     "options": [
-      "Exit 2 in PostToolUse undoes the tool call, so the proposal works as intended",
-      "The tool has already run and exit 2 only surfaces stderr to Claude; queue the audit write for retry and enforce any log-before-acting rule in PreToolUse",
+      "Exit 2 in PostToolUse undoes the tool call, so the teammate's proposal works as it is",
+      "The tool has already run, so queue the audit write for retry and put blocking checks in PreToolUse",
       "The hook should exit 0 and drop the record, because audit logging is not on the critical path",
-      "The hook should rewrite the tool result to hide the failure so the agent is not distracted"
+      "The hook should rewrite the tool result to hide the failure, so that the agent isn't distracted"
     ],
     "correct": 1,
     "explanation": "B is correct: PostToolUse runs after the tool succeeds, so it cannot prevent or reverse the action; per the hooks reference, exit 2 there is non-blocking and only shows stderr to Claude. A durable retry (for example a local queue) preserves the audit trail, and if nothing may run unaudited, that check belongs in PreToolUse, where exit 2 blocks the call. A is wrong because no hook undoes a completed tool call. C is wrong because silently dropping records breaks a compliance requirement. D is wrong because hiding the failure removes the signal the agent needs and still leaves the record missing.",
@@ -1326,10 +1326,10 @@
     "scenario": "Your coordinator receives four structured errors: a timeout, an invalid-input error, a policy violation, and a permission error.",
     "question": "Which classification helps it respond correctly to each?",
     "options": [
-      "Treat all four identically as generic failures",
-      "Escalate all four to a human immediately",
-      "Retry all four the same number of times",
-      "Distinguish transient vs validation vs business vs permission errors and choose retry/escalate/inform accordingly"
+      "Group all four as generic failures and handle them with one shared routine",
+      "Group all four as critical and escalate each of them to a human at once",
+      "Group all four as retryable and repeat each call the same number of times",
+      "Separate them by category, and choose to retry, correct, inform or escalate"
     ],
     "correct": 3,
     "explanation": "Different error categories demand different responses: retry transient timeouts, fix/inform on validation, honor/inform on business-rule violations, and escalate permission issues appropriately. Treating them identically (A), uniform retries (C), or blanket escalation (B) wastes effort or mishandles cases.",
@@ -1347,10 +1347,10 @@
     "scenario": "A microservice restructuring will touch 45+ files and involves choosing between two integration approaches with different infrastructure needs.",
     "question": "Plan mode or direct execution?",
     "options": [
-      "Plan mode - large-scale, multi-file, architectural decision with multiple valid approaches",
-      "Direct execution - it's just editing files",
-      "Neither; run it as a batch job",
-      "Direct execution with a high max_tokens"
+      "Plan mode, because it is a large change with several valid approaches",
+      "Direct execution, because the work consists only of editing files",
+      "Neither; submit it as a batch job, because so many files are involved",
+      "Direct execution with a high max_tokens, so that all the edits fit"
     ],
     "correct": 0,
     "explanation": "Large-scale, multi-file changes with architectural tradeoffs are exactly what plan mode is for: explore and design safely before committing. Direct execution (B, D) suits small well-scoped changes, and a batch job (C) doesn't fit interactive architectural planning.",
@@ -1368,10 +1368,10 @@
     "scenario": "For a single-file bug fix with a clear stack trace, which execution style is appropriate?",
     "question": "Choose the best fit.",
     "options": [
-      "Plan mode with a multi-phase design document",
-      "Direct execution - the change is well-scoped and understood",
-      "Spawn five subagents to debate the fix",
-      "A 24-hour batch job"
+      "Plan mode, with a design document that covers several phases",
+      "Direct execution, because the change is small and well understood",
+      "Five subagents that debate the possible fixes before one is chosen",
+      "A batch job that returns the finished fix within 24 hours"
     ],
     "correct": 1,
     "explanation": "A well-understood, single-file fix with a clear stack trace is ideal for direct execution. Plan mode (A) is overkill for a scoped change, multiple debating subagents (C) add needless coordination, and a batch job (D) is inappropriate for an interactive fix.",
@@ -1389,10 +1389,10 @@
     "scenario": "Your coordinator emits multiple Agent (Task) tool calls in one turn to parallelize, but also has a step that depends on all of them finishing.",
     "question": "How should the dependent step be handled?",
     "options": [
-      "Emit it in the same turn as the parallel Task calls",
-      "Skip the dependent step to save time",
-      "Wait for the parallel subagents' results, then run the dependent step in a subsequent turn using their aggregated output",
-      "Run it before the parallel calls"
+      "Emit it in the same turn as the parallel Agent calls, so that it starts sooner",
+      "Leave it out when time is short, because the parallel results are enough",
+      "Run it in a later turn, once all of the parallel results have come back",
+      "Run it before the parallel calls, so that its output can guide each of them"
     ],
     "correct": 2,
     "explanation": "C is correct: parallel Agent calls run concurrently; a step that depends on all of them must run in a later turn, after their results are aggregated. A is wrong because emitting it in the same turn means it runs without its inputs. D is wrong for the same reason. B is wrong because skipping the dependent step drops necessary work.",
@@ -1410,10 +1410,10 @@
     "scenario": "You are reviewing an agent that terminates whenever it has produced any assistant text, even mid-tool-sequence, causing truncated tasks.",
     "question": "What is the single most important fix?",
     "options": [
-      "Increase the iteration cap",
-      "Add more few-shot examples of finishing",
-      "Lower temperature",
-      "Drive termination from stop_reason == 'end_turn' with no pending tool_use, not from text presence"
+      "Raise the iteration cap, so that the agent has more turns to finish its work",
+      "Add few-shot examples that show the agent completing similar tasks fully",
+      "Lower the temperature, so that the agent produces less text between tools",
+      "End the loop on stop_reason 'end_turn', not when assistant text appears"
     ],
     "correct": 3,
     "explanation": "The bug is using text presence as a completion signal; the fix is to terminate only on stop_reason == 'end_turn' with no pending tool_use. Iteration caps (A) don't fix premature termination, and temperature (C) or few-shot examples (B) don't change the control-flow logic.",
@@ -1431,10 +1431,10 @@
     "scenario": "You defined an 'invoice-auditor' subagent with the description 'Helper agent.' and a detailed system prompt. The coordinator never delegates invoice checks to it and does the work itself.",
     "question": "What is the most likely fix?",
     "options": [
-      "Rewrite the subagent's description to say what it does and when to use it, e.g. 'Audits invoices against PO data; use for invoice validation'",
-      "Lengthen the subagent's system prompt with more auditing detail",
-      "Give the subagent every tool the coordinator has",
-      "Raise the coordinator's temperature so it explores delegation more"
+      "Rewrite the description to state what it does and when to use it",
+      "Lengthen the subagent's system prompt with more detail on auditing",
+      "Give the subagent the same full set of tools as the coordinator has",
+      "Raise the coordinator's temperature so that it delegates more often"
     ],
     "correct": 0,
     "explanation": "A is correct: Claude decides when to delegate from each subagent's description (the AgentDefinition description field, or description in a .claude/agents file), so a vague description gives it nothing to match tasks against; you can also name the subagent in the prompt to invoke it explicitly. B is wrong because the system prompt shapes the subagent's behaviour after it is invoked, not whether it gets chosen. C is wrong because tool access doesn't drive the delegation decision, and over-provisioning violates least privilege. D is wrong because temperature doesn't make routing more accurate.",
