@@ -1,6 +1,6 @@
 # D5: Context Management & Reliability
 
-> **Exam weight**: 15% · **Questions**: ~48 in the bank
+> **Exam weight**: 15% · **Questions**: ~51 in the bank
 
 ## Overview
 
@@ -31,6 +31,8 @@ In long billing disputes a support agent starts misquoting order IDs and amounts
 - **Case facts**: exact values, outside summarised history, in every prompt.
 - **Trim tool output**: keep only relevant fields before it enters context.
 - **Position**: key findings at the start; detail under explicit section headers.
+- **Sliding window**: keep the last few turns and the latest retrieved results word for word, and summarise or drop older ones. Anything that must last goes in the case-facts block first, because the window will drop it.
+- **Tool definitions count too**: names, descriptions and schemas of the tools you send use context on every request, before anyone has asked anything. Send only the tools this agent needs, or load them on demand with tool search.
 - **Full history in API calls**: the API is stateless, so each request must carry the conversation.
 - **Upstream agents return structured data** (facts, citations, relevance scores), not long reasoning, when downstream context is tight.
 
@@ -41,6 +43,8 @@ In long billing disputes a support agent starts misquoting order IDs and amounts
 | Case-facts block | Exact values must survive long sessions | Must be kept up to date |
 | Trim tool output | Tools return large payloads | Might drop something needed later |
 | Summarise history | Old turns are no longer needed verbatim | Loses precision |
+| Sliding window | Only recent turns and results matter | Early facts vanish unless saved elsewhere |
+| Fewer tools, or tool search | Definitions fill the context before work starts | One extra step to find a tool |
 
 ### How to do it
 
@@ -56,6 +60,7 @@ In long billing disputes a support agent starts misquoting order IDs and amounts
 
 - [Effective context engineering for AI agents](https://www.anthropic.com/engineering/effective-context-engineering-for-ai-agents)
 - [Long context prompting tips](https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/long-context-tips)
+- [Manage tool context](https://platform.claude.com/docs/en/agents-and-tools/tool-use/manage-tool-context)
 
 ---
 
@@ -331,6 +336,8 @@ The wrong answers usually rely on something implicit: the summary will keep the 
 |---|---|
 | Amounts and IDs drift in long sessions | Persistent case-facts block |
 | Tool results fill context | Trim to relevant fields |
+| Context is half full before the first question | Cut or defer tool definitions |
+| Early facts vanish as old turns drop out | Save them outside the sliding window |
 | Middle findings get missed | Key findings first, with headers |
 | Customer asks for a human | Escalate immediately |
 | Customer frustrated, simple issue | Resolve; don't escalate on sentiment |
