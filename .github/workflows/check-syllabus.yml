@@ -2,11 +2,11 @@ name: Check official syllabuses
 
 # Compares every exam with its official guide and keeps one open issue listing what changed.
 # It changes no content, uses no AI model and needs no secret beyond GitHub's own token.
-# The schedule is off. To switch it on, uncomment the two lines below.
+# Runs every Monday, by hand, and on pull requests that change the check.
 on:
   workflow_dispatch:
-  # schedule:
-  #   - cron: '0 6 * * 1' # Mondays, 06:00 UTC
+  schedule:
+    - cron: '0 6 * * 1' # Mondays, 06:00 UTC
   pull_request:
     paths:
       - 'scripts/check-syllabus*.mjs'

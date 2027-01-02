@@ -25,4 +25,5 @@ After an exam has been rebuilt, in the same pull request:
 1. For a new Claude guide, update the address in `sources.json` and in the exam's `task-statements.json`.
 2. Run `node scripts/check-syllabus.mjs --record <exam>`.
 
-The workflow `.github/workflows/check-syllabus.yml` runs by hand only. Its weekly schedule is commented out.
+The workflow `.github/workflows/check-syllabus.yml` runs every Monday at 06:00 UTC and by hand.
+It keeps one open issue listing what changed or couldn't be read.
