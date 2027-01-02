@@ -1,0 +1,19 @@
+name: Report a problem with a question
+description: Something is wrong, unclear or out of date.
+labels: ["domain:content"]
+body:
+  - type: input
+    id: question
+    attributes:
+      label: Question
+      placeholder: ab731-x1-007
+    validations: { required: true }
+  - type: textarea
+    id: problem
+    attributes:
+      label: What is wrong?
+    validations: { required: true }
+  - type: input
+    id: source
+    attributes:
+      label: Link to a page that shows it (optional)

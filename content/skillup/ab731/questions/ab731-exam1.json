@@ -1,0 +1,1282 @@
+[
+  {
+    "domain": 2,
+    "id": "ab731-x1-001",
+    "taskId": "2.1",
+    "scenario": "An operations director has a list of 25 processes that Copilot could support, and asks where to begin.",
+    "question": "What is the best advice?",
+    "options": [
+      "Choose the one with the fewest users, because low use keeps the risk down",
+      "Choose one or two with a clear problem, measure the results and then expand",
+      "Start all 25 in the same month, so that every team feels included early on",
+      "Choose the most complex one, to find out how much Copilot is able to handle"
+    ],
+    "correct": 1,
+    "optionNotes": [
+      "Low use also keeps the value down, so there'd be little to show or learn.",
+      "A small start with a measure shows value quickly and teaches the team what works.",
+      "Support and measurement would be spread too thin to learn from any of them.",
+      "Complexity makes success slower and harder to prove. It's a poor first test."
+    ],
+    "explanation": "Begin with one or two processes that have clear pain points, measure the impact and then scale. In practice: Write down today's time or error rate before the pilot. Without it, you can't show the change.",
+    "tags": [
+      "copilot-mapping",
+      "prioritisation"
+    ],
+    "difficulty": "easy",
+    "source": {
+      "title": "Map business processes to Copilot solutions",
+      "url": "https://learn.microsoft.com/training/modules/business-value-microsoft-copilot-solutions/4-map-business-processes-to-copilot-solutions",
+      "checked": "2026-12-31"
+    },
+    "reviewedBy": null
+  },
+  {
+    "domain": 2,
+    "id": "ab731-x1-002",
+    "taskId": "2.9",
+    "scenario": "A plant manager wants an alert within seconds when a machine's temperature rises. A colleague suggests using Analyst in Copilot, because it works with numbers.",
+    "question": "Is this a good use of Analyst?",
+    "options": [
+      "Yes, Analyst runs Python code, so it can watch the machines at all times of the day",
+      "No, Analyst explores data that a user gives it, and this job needs live monitoring",
+      "No, Analyst works with written reports, and temperature readings are only numbers",
+      "Yes, Analyst searches the web and work files, so it will find each new temperature"
+    ],
+    "correct": 1,
+    "optionNotes": [
+      "It runs code to answer a request. It doesn't keep watching a machine.",
+      "Analyst is good for questions about a dataset. It isn't a real-time monitoring system.",
+      "Working with structured data, including numbers, is exactly what Analyst is for.",
+      "That describes research across sources, and it still isn't live monitoring."
+    ],
+    "explanation": "Analyst answers questions about data that you provide. Real-time monitoring is a different job. In practice: Analyst could still help later, for example to look for patterns in last month's readings.",
+    "tags": [
+      "analyst",
+      "limitations"
+    ],
+    "difficulty": "hard",
+    "source": {
+      "title": "Examine the Analyst agent",
+      "url": "https://learn.microsoft.com/training/modules/explore-prebuilt-microsoft-365-copilot-agents/2-examine-analyst-agent",
+      "checked": "2026-12-31"
+    },
+    "reviewedBy": null
+  },
+  {
+    "domain": 2,
+    "id": "ab731-x1-003",
+    "taskId": "2.7",
+    "scenario": "A legal team uses Copilot to draft a supplier contract. A manager says that it can go out without review, because Microsoft builds in safety controls.",
+    "question": "What is the best reply?",
+    "options": [
+      "The controls lower some risks, but a person still has to check the contract first",
+      "The controls work only for images, so they give this contract no protection at all",
+      "The controls make Microsoft responsible, so the team can send out the contract",
+      "The controls check legal accuracy too, so only very long contracts need a review"
+    ],
+    "correct": 0,
+    "optionNotes": [
+      "Built-in controls block harmful content and respect access. They can't confirm that the terms are right.",
+      "They cover text as well. That still doesn't replace a legal review.",
+      "The organisation that sends the contract stays responsible for what's in it.",
+      "The controls don't judge whether a contract is legally correct, whatever its length."
+    ],
+    "explanation": "Built-in safeguards reduce risk. People still make the final decision, above all before content leaves the company. In practice: Name the reviewer for each type of document that goes outside, so that nobody assumes that someone else checked it.",
+    "tags": [
+      "human-oversight",
+      "safety"
+    ],
+    "difficulty": "medium",
+    "source": {
+      "title": "Explore responsible AI in Copilot",
+      "url": "https://learn.microsoft.com/training/modules/business-value-microsoft-copilot-solutions/6-responsible-ai-copilot",
+      "checked": "2026-12-31"
+    },
+    "reviewedBy": null
+  },
+  {
+    "domain": 1,
+    "id": "ab731-x1-004",
+    "taskId": "1.8",
+    "scenario": "A manager asks for a brochure summary with this prompt: “Don't make it long, don't use jargon and don't be boring.” The results keep missing the mark.",
+    "question": "Which new prompt is most likely to work?",
+    "options": [
+      "“Write the best summary that you can, and think about what our customers may like.”",
+      "“Don't make it long, don't use any jargon and please don't write a boring summary.”",
+      "“Summarise the brochure again, but make sure that this one is better than the last.”",
+      "“Summarise it for new customers in five plain bullet points on features and delivery.”"
+    ],
+    "correct": 3,
+    "optionNotes": [
+      "“Best” and “may like” are open to many readings, so results will keep changing.",
+      "It still lists only what to avoid. The model has to guess what is wanted instead.",
+      "It doesn't say what was wrong or what “better” means.",
+      "It names the audience, the length, the format and the content, so the model has a clear target."
+    ],
+    "explanation": "Say what you want, not only what you don't want. Audience, length, format and content give the model a clear target. In practice: If a prompt is full of “don't”, rewrite each one as the thing you'd like to see.",
+    "tags": [
+      "prompt-engineering",
+      "techniques"
+    ],
+    "difficulty": "medium",
+    "source": {
+      "title": "Understand prompt engineering",
+      "url": "https://learn.microsoft.com/training/modules/build-effective-generative-ai-solutions-organization/2-understand-prompt-engineering",
+      "checked": "2026-12-31"
+    },
+    "reviewedBy": null
+  },
+  {
+    "domain": 2,
+    "id": "ab731-x1-005",
+    "taskId": "2.11",
+    "scenario": "A retailer gets thousands of reviews in many languages. It wants to know which ones are negative, and to answer in the customer's language.",
+    "question": "Which Foundry Tools fit this need?",
+    "options": [
+      "Azure AI Search to find the sentiment, and Azure Vision to translate the replies",
+      "Azure Vision to find the sentiment, and Azure Document Intelligence for the replies",
+      "Azure Language to find the sentiment, and Azure Translator to translate the replies",
+      "Azure Document Intelligence to find the sentiment, and Azure AI Search for the replies"
+    ],
+    "correct": 2,
+    "optionNotes": [
+      "AI Search finds content, and Vision doesn't translate text.",
+      "Vision works with images, and Document Intelligence takes fields from forms.",
+      "Sentiment is a language task, and Translator handles more than 100 languages.",
+      "One takes fields from documents and the other finds content. Neither does these jobs."
+    ],
+    "explanation": "Match the tool to the type of content: language for text, vision for images, document intelligence for forms, search for finding content. In practice: Send the most negative reviews to a person first. That's where a careful answer matters most.",
+    "tags": [
+      "foundry-tools",
+      "azure-language"
+    ],
+    "difficulty": "medium",
+    "source": {
+      "title": "Connect business scenarios to Foundry solutions",
+      "url": "https://learn.microsoft.com/training/modules/business-value-microsoft-azure-ai-solutions/3-business-scenarios-azure-ai",
+      "checked": "2026-12-31"
+    },
+    "reviewedBy": null
+  },
+  {
+    "domain": 2,
+    "id": "ab731-x1-006",
+    "taskId": "2.10",
+    "scenario": "A company wants an agent that uses the company's own AI model and sends messages to field engineers without being asked.",
+    "question": "Which option in the Copilot extensibility framework fits?",
+    "options": [
+      "A custom engine agent, with its own model and its own orchestration",
+      "A shared prompt, with the company's own wording for the engineers",
+      "A declarative agent, with its own instructions and its own knowledge",
+      "A Copilot connector, with data from the company's engineering system"
+    ],
+    "correct": 0,
+    "optionNotes": [
+      "It lets the company choose the model, and it can start a conversation by itself.",
+      "A prompt works only when someone uses it, and it doesn't change the model.",
+      "It runs on Copilot's model and orchestration, and it can't start messages by itself.",
+      "A connector brings data into Copilot. It isn't an agent that acts."
+    ],
+    "explanation": "Declarative agents reuse Copilot's model and orchestration. Custom engine agents bring their own, with more control and more work. In practice: Choose a declarative agent first. Move to a custom engine agent when a firm requirement rules it out.",
+    "tags": [
+      "extensibility",
+      "custom-engine-agent"
+    ],
+    "difficulty": "hard",
+    "source": {
+      "title": "Agents for Microsoft Copilot overview",
+      "url": "https://learn.microsoft.com/microsoft-365-copilot/extensibility/agents-overview",
+      "checked": "2026-12-31"
+    },
+    "reviewedBy": null
+  },
+  {
+    "domain": 3,
+    "id": "ab731-x1-007",
+    "taskId": "3.1",
+    "scenario": "A CEO says: “Our security team has approved the new agent, so responsible AI is covered.”",
+    "question": "Which reply is best?",
+    "options": [
+      "Responsible AI matters only for companies in regulated sectors such as banking",
+      "That's right, because an agent that has passed a security check will also be fair",
+      "Security is one part, but people also need to see that the agent is fair and clear",
+      "Responsible AI is the vendor's task, so the company can rely on the vendor's word"
+    ],
+    "correct": 2,
+    "optionNotes": [
+      "Any organisation that uses AI to affect people needs their trust.",
+      "A security check looks at protection. It doesn't compare results between groups of people.",
+      "A secure system can still be unfair or hard to understand, and then people won't trust it.",
+      "The company chooses how the agent is used, so it shares the responsibility."
+    ],
+    "explanation": "Responsible AI is wider than security and compliance. It also covers fairness, transparency, inclusiveness and accountability. In practice: Ask two extra questions at approval: who could be treated unfairly, and can we explain a result to them?",
+    "tags": [
+      "responsible-ai",
+      "trust"
+    ],
+    "difficulty": "easy",
+    "source": {
+      "title": "AI governance and security (agent maturity model)",
+      "url": "https://learn.microsoft.com/agents/adoption-maturity-model/maturity-model-security-governance",
+      "checked": "2026-12-31"
+    },
+    "reviewedBy": null
+  },
+  {
+    "domain": 1,
+    "id": "ab731-x1-008",
+    "taskId": "1.7",
+    "scenario": "Two hundred salespeople use Copilot to write account summaries. Some are excellent and others are unusable. The best results come from people who write detailed prompts.",
+    "question": "Which first step is most likely to raise the quality for everyone?",
+    "options": [
+      "Buy access to a larger model, so that short prompts work just as well",
+      "Share prompt templates that set the goal, context, sources and format",
+      "Set a limit of ten words for each prompt, so that all prompts are alike",
+      "Fine-tune a model on the summaries that the sales team wrote last year"
+    ],
+    "correct": 1,
+    "optionNotes": [
+      "The same model already gives excellent results, so the model isn't what differs.",
+      "The good results already come from better prompts. Templates give everyone the same strong start.",
+      "Short prompts leave out the detail that makes the good summaries good.",
+      "Fine-tuning costs time and money, and it isn't needed when better prompts already work."
+    ],
+    "explanation": "A clear prompt says what you want, for whom, from which sources and in what form. Sharing good prompts spreads that quality. In practice: Collect the prompts behind the best results, turn them into templates and keep them where people work.",
+    "tags": [
+      "prompt-engineering",
+      "consistency"
+    ],
+    "difficulty": "easy",
+    "source": {
+      "title": "Understand prompt engineering",
+      "url": "https://learn.microsoft.com/training/modules/build-effective-generative-ai-solutions-organization/2-understand-prompt-engineering",
+      "checked": "2026-12-31"
+    },
+    "reviewedBy": null
+  },
+  {
+    "domain": 2,
+    "id": "ab731-x1-009",
+    "taskId": "2.3",
+    "scenario": "A site supervisor has Copilot Chat but no paid Copilot licence. On a phone, the supervisor wants a summary of an internal safety report.",
+    "question": "What should the supervisor do?",
+    "options": [
+      "Upload the report with the prompt, and ask for a summary",
+      "Wait until back at a laptop, as phones aren't supported",
+      "Ask for a paid licence, as work files can't be used here",
+      "Ask for a summary by title, so that Copilot Chat finds it"
+    ],
+    "correct": 0,
+    "optionNotes": [
+      "Without the paid licence, you have to give Copilot Chat the content. Uploading a file is one way.",
+      "Copilot Chat is available in the mobile app as well as on the web and desktop.",
+      "Work files can be used, as long as the supervisor adds them to the prompt.",
+      "Searching work content automatically needs the paid licence."
+    ],
+    "explanation": "Copilot Chat uses web data by default. It can work with company content that the user adds to the prompt. In practice: A person who uploads files all day may be a good candidate for the paid licence.",
+    "tags": [
+      "copilot-chat",
+      "work-data"
+    ],
+    "difficulty": "medium",
+    "source": {
+      "title": "Microsoft Copilot overview",
+      "url": "https://learn.microsoft.com/copilot/overview",
+      "checked": "2026-12-31"
+    },
+    "reviewedBy": null
+  },
+  {
+    "domain": 1,
+    "id": "ab731-x1-010",
+    "taskId": "1.10",
+    "scenario": "A finance director worries that a retrieval-augmented generation (RAG) assistant will “train the model on our contracts”.",
+    "question": "Which reply is correct?",
+    "options": [
+      "RAG trains the model on new contracts every night, so each contract becomes part of the model",
+      "RAG keeps the contracts away from the model, so its answers use general knowledge only",
+      "RAG trains the model once at the start, and after that it no longer needs the contracts",
+      "RAG finds relevant passages and adds them to the prompt, and the model itself isn't changed"
+    ],
+    "correct": 3,
+    "optionNotes": [
+      "That describes repeated training. RAG looks up content at the time of the question.",
+      "The relevant passages do go to the model. That's how its answers become specific.",
+      "RAG depends on the documents each time. Without them, there's nothing to retrieve.",
+      "The contract text is used to answer that question. It doesn't become part of the model."
+    ],
+    "explanation": "RAG works in three steps: retrieve relevant content, add it to the prompt and generate an answer from it. In practice: The director's next question should be about access: who can ask, and which contracts can be retrieved for them?",
+    "tags": [
+      "rag",
+      "data-security"
+    ],
+    "difficulty": "medium",
+    "source": {
+      "title": "Ground AI using trusted data",
+      "url": "https://learn.microsoft.com/training/modules/build-effective-generative-ai-solutions-organization/3-ground-ai-using-trusted-data",
+      "checked": "2026-12-31"
+    },
+    "reviewedBy": null
+  },
+  {
+    "domain": 2,
+    "id": "ab731-x1-011",
+    "taskId": "2.13",
+    "scenario": "An accounts team wants to take the date, the supplier and the total from standard invoices.",
+    "question": "Where should the team start?",
+    "options": [
+      "With a fine-tuned model, trained on thousands of the team's own past invoices",
+      "With a new model, built by the company and trained on all of its documents",
+      "With a prebuilt invoice tool, such as the one in Azure Document Intelligence",
+      "With a large general model, and a long prompt that explains each type of invoice"
+    ],
+    "correct": 2,
+    "optionNotes": [
+      "Fine-tuning suits unusual formats. These invoices are standard.",
+      "Building a model costs far more than this common task can justify.",
+      "The task is common and well defined, so a prebuilt tool gives value fast at a predictable cost.",
+      "It could work, but it's likely to cost more and need more checking for a standard task."
+    ],
+    "explanation": "Start with the simplest option that meets the need. Prebuilt tools suit common, well-defined tasks. In practice: Test it on 50 real invoices. Look at a more complex option only if the results fall short.",
+    "tags": [
+      "model-selection",
+      "prebuilt"
+    ],
+    "difficulty": "medium",
+    "source": {
+      "title": "Choose the right Foundry model for your goals",
+      "url": "https://learn.microsoft.com/training/modules/business-value-microsoft-azure-ai-solutions/4-choose-ai-model-goals",
+      "checked": "2026-12-31"
+    },
+    "reviewedBy": null
+  },
+  {
+    "domain": 3,
+    "id": "ab731-x1-012",
+    "taskId": "3.7",
+    "scenario": "A company is choosing AI champions, one for each department.",
+    "question": "Who is the best choice?",
+    "options": [
+      "An IT specialist who manages licences and devices for the whole company",
+      "A respected colleague who already uses AI at work and likes to help others",
+      "The head of each department, even if that person has never used an AI tool",
+      "The newest employee, because new people have the most time in their first weeks"
+    ],
+    "correct": 1,
+    "optionNotes": [
+      "IT support is useful, but it's outside the daily work of the department.",
+      "Peers trust someone who does the same job and can show what works.",
+      "Leaders matter as sponsors. A champion needs hands-on experience and time for colleagues.",
+      "Free time isn't enough. A champion needs trust and knowledge of the work."
+    ],
+    "explanation": "Champions are peers who share real examples, help colleagues and bring feedback back to the adoption team. In practice: Ask teams whom they already go to with questions. That person is often the champion.",
+    "tags": [
+      "champions",
+      "change-management"
+    ],
+    "difficulty": "easy",
+    "source": {
+      "title": "Enable makers and grow the community",
+      "url": "https://learn.microsoft.com/agents/center-of-excellence/enablement-community",
+      "checked": "2026-12-31"
+    },
+    "reviewedBy": null
+  },
+  {
+    "domain": 1,
+    "id": "ab731-x1-013",
+    "taskId": "1.5",
+    "scenario": "An energy company tests a tariff assistant. Its wording changes from answer to answer, and one answer in ten quotes a tariff that doesn't exist. The team lead suggests asking twice and accepting an answer when both match.",
+    "question": "What is the best response to this suggestion?",
+    "options": [
+      "It isn't needed, because clear wording shows that the model has found the tariff",
+      "It will work, because a made-up tariff wouldn't appear in two separate answers",
+      "It won't work, because changing words show that the model is biased about tariffs",
+      "Matching answers can both be wrong, so ground them in the tariff list and check them"
+    ],
+    "correct": 3,
+    "optionNotes": [
+      "Fluent wording says nothing about accuracy. Fabricated answers often sound confident.",
+      "The same likely-sounding tariff can appear again and again, so repetition isn't proof.",
+      "Changing words come from how the model generates text. Bias means unfair or skewed results.",
+      "Two runs can repeat the same mistake. A trusted source is what lets you test whether a tariff is real."
+    ],
+    "explanation": "Consistency and accuracy are different things. Fabrication is reduced by grounding answers in trusted data and checking them. In practice: For facts such as prices, show the source next to the answer so that staff can check it quickly.",
+    "tags": [
+      "fabrication",
+      "reliability"
+    ],
+    "difficulty": "hard",
+    "source": {
+      "title": "Identify challenges and opportunities of generative AI",
+      "url": "https://learn.microsoft.com/training/modules/understand-foundations-generative-ai-business-leaders/6-identify-challenges-opportunities-generative-ai",
+      "checked": "2026-12-31"
+    },
+    "reviewedBy": null
+  },
+  {
+    "domain": 2,
+    "id": "ab731-x1-014",
+    "taskId": "2.9",
+    "scenario": "A manager has two minutes before a call and needs a short definition of a term that the client uses.",
+    "question": "Which option fits best?",
+    "options": [
+      "Analyst, because it uses Python to check that a definition is correct",
+      "Copilot Studio, because an agent can be built to explain client terms",
+      "Copilot Chat, because this is a quick question with a short answer",
+      "Researcher, because it gives the most detailed answer to any question"
+    ],
+    "correct": 2,
+    "optionNotes": [
+      "Analyst is made to work with data. A definition has no data to analyse.",
+      "Building an agent for one question takes far more time than the manager has.",
+      "A normal chat answer takes moments, and nothing here calls for deep research.",
+      "Researcher works through several steps to write a report. That takes longer than two minutes."
+    ],
+    "explanation": "Researcher is for questions with many steps and sources. Quick questions belong in a normal chat. In practice: A simple test: do you need a report with sources, an analysis of data or just an answer?",
+    "tags": [
+      "researcher",
+      "tool-selection"
+    ],
+    "difficulty": "medium",
+    "source": {
+      "title": "Researcher agent in Microsoft Copilot",
+      "url": "https://learn.microsoft.com/copilot/manage/researcher-agent",
+      "checked": "2026-12-31"
+    },
+    "reviewedBy": null
+  },
+  {
+    "domain": 3,
+    "id": "ab731-x1-015",
+    "taskId": "3.5",
+    "scenario": "An executive sponsor approved the budget for Copilot, but hasn't been seen using it. Many teams are waiting to see whether it matters.",
+    "question": "What should the adoption team ask the sponsor to do?",
+    "options": [
+      "Hand over the role to the IT manager, who already knows the product very well",
+      "Approve a larger budget, so that teams can see how much the company invests",
+      "Use Copilot openly, and talk about what it does well and where it falls short",
+      "Send a message to all staff, which says that using Copilot is now a requirement"
+    ],
+    "correct": 2,
+    "optionNotes": [
+      "IT can support the product, but it doesn't have the same authority over the business.",
+      "Money was already approved, and it didn't change what the teams do.",
+      "People watch what leaders do. Visible, honest use shows that the change is real.",
+      "An order without an example can create quiet resistance instead of real use."
+    ],
+    "explanation": "A sponsor gives more than budget. Visible use, a clear message and authority help people to change how they work. In practice: Ask for five minutes in a regular leadership meeting, with one real example from the sponsor's own week.",
+    "tags": [
+      "adoption-team",
+      "executive-sponsor"
+    ],
+    "difficulty": "medium",
+    "source": {
+      "title": "Executive sponsorship",
+      "url": "https://learn.microsoft.com/agents/center-of-excellence/executive-sponsorship",
+      "checked": "2026-12-31"
+    },
+    "reviewedBy": null
+  },
+  {
+    "domain": 1,
+    "id": "ab731-x1-016",
+    "taskId": "1.6",
+    "scenario": "A travel company gets 900 customer emails in a normal week and 4,000 in peak weeks. The emails are similar, but each reply has to fit the customer's own trip.",
+    "question": "How can generative AI add the most value here?",
+    "options": [
+      "It drafts a reply for each customer, and staff check the drafts and handle unusual cases",
+      "It sends one standard reply to all customers, so nobody waits long for a first answer",
+      "It predicts how many emails will arrive, so managers can plan the staff for each week",
+      "It answers all emails without review, since most of the messages are quite similar"
+    ],
+    "correct": 0,
+    "optionNotes": [
+      "Drafting grows with demand, each reply fits the trip, and people keep control of the result.",
+      "An ordinary automatic reply can do this, and it doesn't fit the customer's own trip.",
+      "That's a useful forecast, but forecasting is a task for predictive machine learning.",
+      "Unusual cases and mistakes would reach customers with nobody there to catch them."
+    ],
+    "explanation": "Generative AI adds value where there is a lot of similar work, but every result still has to be tailored. In practice: Look for high volume, repeated structure and a person who can check quickly. That mix scales well.",
+    "tags": [
+      "business-value",
+      "scalability"
+    ],
+    "difficulty": "medium",
+    "source": {
+      "title": "Explore the business value of generative AI solutions",
+      "url": "https://learn.microsoft.com/training/modules/understand-foundations-generative-ai-business-leaders/3-explore-business-value-generative-ai-solutions",
+      "checked": "2026-12-31"
+    },
+    "reviewedBy": null
+  },
+  {
+    "domain": 1,
+    "id": "ab731-x1-017",
+    "taskId": "1.15",
+    "scenario": "An agent reads supplier emails and can prepare payments. The security team fears that an email could contain hidden instructions for the agent.",
+    "question": "Which measure best limits the damage if such an email gets through?",
+    "options": [
+      "Require staff to sign in with two factors before they can open supplier emails",
+      "Give the agent only the access it needs, and have a person approve each payment",
+      "Tell the agent in its instructions that it must ignore any commands found in emails",
+      "Scan each email for viruses, because hidden instructions are a kind of malware"
+    ],
+    "correct": 1,
+    "optionNotes": [
+      "This protects staff accounts. The agent would still read the harmful email.",
+      "Even if the agent is misled, it can do little, and a person stands between it and the money.",
+      "This helps, but a clever email can still get past it. It doesn't limit the damage.",
+      "Hidden instructions are plain text. A virus scan isn't built to find them."
+    ],
+    "explanation": "Assume that some attacks will get through. Least privilege and human approval limit what a misled agent can do. In practice: For every agent, list the actions that can't be undone, and put a person in front of those.",
+    "tags": [
+      "prompt-injection",
+      "least-privilege"
+    ],
+    "difficulty": "hard",
+    "source": {
+      "title": "Defend against indirect prompt injection attacks",
+      "url": "https://learn.microsoft.com/security/zero-trust/sfi/defend-indirect-prompt-injection",
+      "checked": "2026-12-31"
+    },
+    "reviewedBy": null
+  },
+  {
+    "domain": 1,
+    "id": "ab731-x1-018",
+    "taskId": "1.11",
+    "scenario": "A hospital group trains a model to predict missed appointments with data from its city clinic. It works well there, but poorly in the group's rural clinics.",
+    "question": "What is the best way to improve it?",
+    "options": [
+      "Keep it as it is, and tell the rural clinics to expect weaker results",
+      "Add several more years of appointment data from the busy city clinic",
+      "Correct the spelling mistakes in the city clinic's data and train again",
+      "Train and test it with data from all of the clinics, rural ones included"
+    ],
+    "correct": 3,
+    "optionNotes": [
+      "This accepts unequal results when a better dataset could fix the cause.",
+      "More of the same data makes the city picture stronger. The rural gap stays.",
+      "Clean data helps, but the main problem is who is missing from it.",
+      "The model has to see the people and patterns that it will be used for."
+    ],
+    "explanation": "A dataset has to represent the people and situations in which the model will be used. Volume alone doesn't fix a gap. In practice: Compare results by group or site before launch, not just the overall average.",
+    "tags": [
+      "data-quality",
+      "representative-data"
+    ],
+    "difficulty": "medium",
+    "source": {
+      "title": "Build trustworthy AI: data and security considerations",
+      "url": "https://learn.microsoft.com/training/modules/build-effective-generative-ai-solutions-organization/4-build-trustworthy-ai-data-security-considerations",
+      "checked": "2026-12-31"
+    },
+    "reviewedBy": null
+  },
+  {
+    "domain": 2,
+    "id": "ab731-x1-019",
+    "taskId": "2.12",
+    "scenario": "In a planning meeting, someone says that Azure AI Search will “write the answers” in the new policy assistant.",
+    "question": "How should this be corrected?",
+    "options": [
+      "It decides which staff may use the assistant, and the model does all the rest",
+      "It filters harmful content from the answers after the model has written them",
+      "It finds the right passages, and a generative model writes the answer from them",
+      "It trains the model on the policies, so that the model can answer without them"
+    ],
+    "correct": 2,
+    "optionNotes": [
+      "Signing in and access are handled by identity services.",
+      "Content filters do this. It isn't the job of the search service.",
+      "Search does the finding and the model does the writing. Together they give grounded answers.",
+      "Search indexes the policies so that they can be found. It doesn't train the model."
+    ],
+    "explanation": "Azure AI Search makes content findable. In a grounded assistant, it supplies the passages that the model uses. In practice: If answers are poor, check the passages first. The model can't use what search didn't find.",
+    "tags": [
+      "azure-ai-search",
+      "rag"
+    ],
+    "difficulty": "medium",
+    "source": {
+      "title": "Connect business scenarios to Foundry solutions",
+      "url": "https://learn.microsoft.com/training/modules/business-value-microsoft-azure-ai-solutions/3-business-scenarios-azure-ai",
+      "checked": "2026-12-31"
+    },
+    "reviewedBy": null
+  },
+  {
+    "domain": 1,
+    "id": "ab731-x1-020",
+    "taskId": "1.13",
+    "scenario": "An insurance company lists four ideas for machine learning.",
+    "question": "Which one does NOT need machine learning?",
+    "options": [
+      "Give a fixed 10% discount to customers who hold two or more policies",
+      "Spot unusual patterns in claims that could be an early sign of fraud",
+      "Sort customers into groups by behaviour, with no groups set in advance",
+      "Estimate which customers are likely to cancel their policies next year"
+    ],
+    "correct": 0,
+    "optionNotes": [
+      "The rule is known and simple. Ordinary software applies it correctly each time.",
+      "Finding unusual patterns in large amounts of data is anomaly detection.",
+      "Finding natural groups in data is clustering.",
+      "Estimating a future outcome from past behaviour is prediction."
+    ],
+    "explanation": "Machine learning helps when patterns have to be found in data. When the rule is already known, write the rule. In practice: Ask whether someone could write the full rule on one page. If so, start without machine learning.",
+    "tags": [
+      "machine-learning",
+      "use-case-selection"
+    ],
+    "difficulty": "easy",
+    "source": {
+      "title": "Understand the business value of machine learning",
+      "url": "https://learn.microsoft.com/training/modules/build-effective-generative-ai-solutions-organization/5-understand-business-value-machine-learning",
+      "checked": "2026-12-31"
+    },
+    "reviewedBy": null
+  },
+  {
+    "domain": 1,
+    "id": "ab731-x1-021",
+    "taskId": "1.4",
+    "scenario": "A support assistant sends a 60-page manual to the model with every question. Answers are good, but the monthly bill is much higher than planned.",
+    "question": "Which change should lower the cost most, without hurting the answers?",
+    "options": [
+      "Send only the parts of the manual that relate to each question",
+      "Put the manual in a fixed prompt template used for each question",
+      "Ask staff to write shorter questions when they use the assistant",
+      "Ask for longer answers, so that staff need fewer follow-up questions"
+    ],
+    "correct": 0,
+    "optionNotes": [
+      "The manual is most of the input. Sending a few relevant passages cuts the tokens in every request.",
+      "Text in a template still goes to the model, so it's still counted as input.",
+      "The question is tiny compared with 60 pages, so shorter questions save very little.",
+      "Output is billed too, so longer answers add cost to every request."
+    ],
+    "explanation": "With usage-based pricing, cost follows the tokens that go in and come out. Large inputs that repeat with every request are often the biggest driver. In practice: Before changing the model, look at what is sent with each request. The largest saving is often there.",
+    "tags": [
+      "tokens",
+      "cost-drivers"
+    ],
+    "difficulty": "medium",
+    "source": {
+      "title": "Understand the cost drivers of generative AI",
+      "url": "https://learn.microsoft.com/training/modules/understand-foundations-generative-ai-business-leaders/5-understand-cost-drivers-generative-ai",
+      "checked": "2026-12-31"
+    },
+    "reviewedBy": null
+  },
+  {
+    "domain": 3,
+    "id": "ab731-x1-022",
+    "taskId": "3.9",
+    "scenario": "A company with 180 staff has Microsoft 365 Business Premium. For 60 people, it wants Copilot to use their emails and files every day. The monthly cost has to be predictable.",
+    "question": "Which option fits best?",
+    "options": [
+      "Copilot Studio alone, so that each of the 60 people can build an agent for their work",
+      "Copilot Chat alone, as it's already included for the 60 people in their subscription",
+      "Pay-as-you-go billing, with a charge for each time that the 60 people use an agent",
+      "A monthly licence per user, with Microsoft 365 Copilot Business for the 60 people"
+    ],
+    "correct": 3,
+    "optionNotes": [
+      "It's a tool for building agents, and it's billed by use.",
+      "It's included, but it doesn't use a person's emails and files automatically.",
+      "The cost follows use, so daily use by 60 people is hard to predict.",
+      "It's made for businesses with up to 300 users, uses work data and has a fixed price per person."
+    ],
+    "explanation": "Fixed licences suit steady daily use. Pay-as-you-go suits trials and changing demand. Copilot Chat is included with eligible subscriptions. In practice: Start with the people whose work depends on email, meetings and files, and check their use after three months.",
+    "tags": [
+      "licensing",
+      "copilot-business"
+    ],
+    "difficulty": "medium",
+    "source": {
+      "title": "Explore Copilot licensing",
+      "url": "https://learn.microsoft.com/training/modules/business-value-microsoft-copilot-solutions/7-explore-copilot-licensing-options",
+      "checked": "2026-12-31"
+    },
+    "reviewedBy": null
+  },
+  {
+    "domain": 3,
+    "id": "ab731-x1-023",
+    "taskId": "3.3",
+    "scenario": "A company's AI council meets each month and writes good advice. Project teams often ignore it and launch anyway.",
+    "question": "What does the council need most?",
+    "options": [
+      "A weekly meeting for all of the teams, with longer written advice",
+      "A larger group of technical experts, with more time for each project",
+      "A public web page, with the names of the teams that ignored its advice",
+      "A clear mandate from an executive sponsor, with the right to decide"
+    ],
+    "correct": 3,
+    "optionNotes": [
+      "More advice doesn't help when teams are free to ignore it.",
+      "The advice is already good. The problem is that nobody has to follow it.",
+      "Shaming teams creates resistance. It doesn't settle who decides.",
+      "Without decision rights and a sponsor, teams can treat its guidance as optional."
+    ],
+    "explanation": "An AI council needs decision rights and executive sponsorship. Otherwise, it's only a discussion group. In practice: Write down which decisions belong to the council and which stay with the teams, on one page.",
+    "tags": [
+      "ai-council",
+      "decision-rights"
+    ],
+    "difficulty": "medium",
+    "source": {
+      "title": "AI governance and security (agent maturity model)",
+      "url": "https://learn.microsoft.com/agents/adoption-maturity-model/maturity-model-security-governance",
+      "checked": "2026-12-31"
+    },
+    "reviewedBy": null
+  },
+  {
+    "domain": 2,
+    "id": "ab731-x1-024",
+    "taskId": "2.2",
+    "scenario": "A compliance officer wants to ban Copilot Chat for staff without a paid Copilot licence. The reason given is that “only the paid licence has enterprise data protection”.",
+    "question": "Which reply is correct?",
+    "options": [
+      "Enterprise data protection has to be bought separately for both, as an extra service",
+      "Enterprise data protection covers both when staff sign in with their work account",
+      "Enterprise data protection covers only Copilot Chat, as the paid one uses work data",
+      "Enterprise data protection comes only with the paid licence, so the ban is justified"
+    ],
+    "correct": 1,
+    "optionNotes": [
+      "It applies when staff sign in with a work account. It isn't a separate purchase.",
+      "Prompts and responses are protected in both. The paid licence differs in work data, app features and controls.",
+      "The paid version is covered as well, including when it uses work data.",
+      "The protection isn't limited to the paid licence, so this reason for a ban doesn't hold."
+    ],
+    "explanation": "Enterprise data protection applies to Copilot Chat and to the paid licence when people sign in with a work account. In practice: The real risk is often the wrong account. Show staff how to see that they're signed in for work.",
+    "tags": [
+      "copilot-versions",
+      "enterprise-data-protection"
+    ],
+    "difficulty": "hard",
+    "source": {
+      "title": "Microsoft Copilot overview",
+      "url": "https://learn.microsoft.com/copilot/overview",
+      "checked": "2026-12-31"
+    },
+    "reviewedBy": null
+  },
+  {
+    "domain": 1,
+    "id": "ab731-x1-025",
+    "taskId": "1.2",
+    "scenario": "A furniture retailer wants many room pictures for its next catalogue. The design team will describe each room in words and choose from the results.",
+    "question": "Which type of solution fits this need?",
+    "options": [
+      "A large language model that writes the text for each product page",
+      "A computer vision service that detects the objects shown in pictures",
+      "An image generation model that creates pictures from text descriptions",
+      "A forecasting model that predicts which room styles will sell best"
+    ],
+    "correct": 2,
+    "optionNotes": [
+      "A language model could help to write the descriptions, but the need is for pictures.",
+      "Computer vision reads pictures that already exist. It doesn't make new ones.",
+      "This matches the need: words go in, new pictures come out, and the design team stays in charge of the choice.",
+      "A forecast can help to choose styles, but it doesn't produce any pictures."
+    ],
+    "explanation": "Start with the output that the business needs, then choose the type of model that produces it. In practice: Ask for the output first: text, a picture, a prediction or an action. That usually removes most of the options.",
+    "tags": [
+      "use-case-selection",
+      "model-types"
+    ],
+    "difficulty": "medium",
+    "source": {
+      "title": "Understand generative AI models",
+      "url": "https://learn.microsoft.com/training/modules/understand-foundations-generative-ai-business-leaders/4-understand-generative-ai-models",
+      "checked": "2026-12-31"
+    },
+    "reviewedBy": null
+  },
+  {
+    "domain": 2,
+    "id": "ab731-x1-026",
+    "taskId": "2.4",
+    "scenario": "A finance manager has the quarter's figures in a workbook. The manager wants to understand the trends, and then present them to the board.",
+    "question": "Which use of Copilot fits this work?",
+    "options": [
+      "Copilot in Excel to explore the trends, then Copilot in PowerPoint to draft the slides",
+      "Copilot in Teams to explore the trends, then Copilot in Excel to draft the slides",
+      "Copilot in Word to explore the trends, then Copilot in Outlook to draft the slides",
+      "Copilot in Outlook to explore the trends, then Copilot in Teams to draft the slides"
+    ],
+    "correct": 0,
+    "optionNotes": [
+      "Each step uses Copilot in the app that holds the work: figures first, then slides.",
+      "Teams helps with meetings and chats, and Excel doesn't make slide decks.",
+      "Word is for documents and Outlook is for email. The figures are in a workbook.",
+      "Outlook helps with email and Teams with meetings. Neither is where this work happens."
+    ],
+    "explanation": "Copilot takes on the job of the app that it's in: analysis in Excel, slides in PowerPoint, recaps in Teams. In practice: Check the figures in Excel before you make slides. A mistake is easier to find there.",
+    "tags": [
+      "copilot-apps",
+      "task-matching"
+    ],
+    "difficulty": "easy",
+    "source": {
+      "title": "Explore Copilot experiences",
+      "url": "https://learn.microsoft.com/training/modules/business-value-microsoft-copilot-solutions/3-explore-copilot-experiences",
+      "checked": "2026-12-31"
+    },
+    "reviewedBy": null
+  },
+  {
+    "domain": 3,
+    "id": "ab731-x1-027",
+    "taskId": "3.6",
+    "scenario": "A company gave everyone a Copilot licence and held one launch webinar. Two months later, use has dropped. Staff say that they don't see how it helps in their own jobs.",
+    "question": "Which action deals with this barrier?",
+    "options": [
+      "A second launch webinar, with the same general content as the first",
+      "A list of the least active teams, which is sent to all managers weekly",
+      "A newer version of the product, as soon as the next one is available",
+      "Regular practice for each role, with examples from their daily work"
+    ],
+    "correct": 3,
+    "optionNotes": [
+      "The first webinar was general, and it didn't answer the question that staff have.",
+      "Pressure may lift the numbers for a while, but it doesn't show people how it helps.",
+      "Staff aren't asking for more features. They need to see a use for the ones they have.",
+      "The barrier is that people don't see the link to their own job. Role-based practice shows it."
+    ],
+    "explanation": "A licence is the start of adoption. People need continuing, role-based help to build new habits. In practice: Ask each team for its three most repeated tasks, and build the practice around those.",
+    "tags": [
+      "adoption-barriers",
+      "training"
+    ],
+    "difficulty": "medium",
+    "source": {
+      "title": "Pattern 1: Employee AI enablement",
+      "url": "https://learn.microsoft.com/agents/adoption-patterns/pattern-employee-ai-enablement",
+      "checked": "2026-12-31"
+    },
+    "reviewedBy": null
+  },
+  {
+    "domain": 2,
+    "id": "ab731-x1-028",
+    "taskId": "2.14",
+    "scenario": "A pilot app on Microsoft Foundry works well in one country. The company wants to offer it in twelve, and leaders ask how Foundry helps.",
+    "question": "Which answer is correct?",
+    "options": [
+      "It keeps every app on one model, so that the results are the same everywhere",
+      "It approves the app for local laws, so that no country has to review it again",
+      "It runs on Azure, so the app can grow while access and use stay under control",
+      "It ends the usage costs, once an app has moved from a pilot into real use"
+    ],
+    "correct": 2,
+    "optionNotes": [
+      "Foundry offers many models, and results still have to be tested for each use.",
+      "Foundry supports compliance work. The company still has to check local laws.",
+      "Foundry adds scale together with access controls, monitoring and governance.",
+      "Usage still costs money. Monitoring helps to keep that cost visible."
+    ],
+    "explanation": "Foundry combines Azure's scale with security, monitoring and governance, so that a pilot can grow without being rebuilt. In practice: Set alerts for cost and quality before the second country goes live, not after the twelfth.",
+    "tags": [
+      "microsoft-foundry",
+      "scalability"
+    ],
+    "difficulty": "medium",
+    "source": {
+      "title": "Why Microsoft Foundry matters",
+      "url": "https://learn.microsoft.com/training/modules/business-value-microsoft-azure-ai-solutions/2-what-is-azure-ai",
+      "checked": "2026-12-31"
+    },
+    "reviewedBy": null
+  },
+  {
+    "domain": 3,
+    "id": "ab731-x1-029",
+    "taskId": "3.2",
+    "scenario": "An HR agent passed a responsible AI review before launch. Its manager now wants to take it off the governance team's list.",
+    "question": "What should the governance team do?",
+    "options": [
+      "Keep it on the list and monitor it, because problems can appear after launch",
+      "Take it off the list, and look at it again only if an employee complains",
+      "Keep it on the list, and stop the agent until the next yearly review is due",
+      "Take it off the list, because one passed review covers the agent for all time"
+    ],
+    "correct": 0,
+    "optionNotes": [
+      "Data, prompts and use change over time. Bias and misuse often show only in real use.",
+      "Waiting for a complaint means that someone has already been affected.",
+      "Nothing suggests a problem that would justify taking it out of use.",
+      "A review shows the state on one day. It can't cover later changes."
+    ],
+    "explanation": "Responsible AI is an ongoing task, not a single check before launch. In practice: Give each live agent an owner, a few measures to watch and a date for the next review.",
+    "tags": [
+      "governance",
+      "monitoring"
+    ],
+    "difficulty": "medium",
+    "source": {
+      "title": "AI governance and security (agent maturity model)",
+      "url": "https://learn.microsoft.com/agents/adoption-maturity-model/maturity-model-security-governance",
+      "checked": "2026-12-31"
+    },
+    "reviewedBy": null
+  },
+  {
+    "domain": 1,
+    "id": "ab731-x1-030",
+    "taskId": "1.1",
+    "scenario": "A bank uses a model that gives each card payment a fraud-risk score. A vendor offers to replace it with generative AI, and the board asks how the two differ.",
+    "question": "Which statement describes the main difference?",
+    "options": [
+      "The current model predicts a score from past data, while generative AI creates new content such as text or images",
+      "The current model learns from past data, while generative AI follows fixed rules that experts have written in advance",
+      "The current model gives an estimate, while generative AI looks up facts and gives answers that are already verified",
+      "The current model needs data to be trained, while generative AI can work without having been trained on any data"
+    ],
+    "correct": 0,
+    "optionNotes": [
+      "Scoring a payment is prediction. Generative AI is built to produce something new, such as a letter that explains a blocked payment.",
+      "Generative AI also learns patterns from data. Fixed, hand-written rules describe traditional software.",
+      "Generative AI predicts likely content. Its answers can be wrong, so they need checking.",
+      "Generative AI models are trained on very large amounts of data. Your bank just doesn't have to do that training itself."
+    ],
+    "explanation": "Traditional AI models mostly analyse data to predict or classify. Generative AI produces new content in response to a prompt. In practice: The two often work side by side: one model flags the payment, and generative AI drafts the message to the customer.",
+    "tags": [
+      "gen-ai-vs-ml",
+      "foundations"
+    ],
+    "difficulty": "easy",
+    "source": {
+      "title": "What is generative AI?",
+      "url": "https://learn.microsoft.com/training/modules/understand-foundations-generative-ai-business-leaders/2-what-is-generative-ai",
+      "checked": "2026-12-31"
+    },
+    "reviewedBy": null
+  },
+  {
+    "domain": 1,
+    "id": "ab731-x1-031",
+    "taskId": "1.9",
+    "scenario": "An HR team wants an assistant that answers from company policies. The policies are in several folders, some are old, and a few are for managers only.",
+    "question": "What should the team settle before it connects the policies?",
+    "options": [
+      "Which public websites cover the same topics, so that answers can be longer",
+      "Which tone the assistant should use, as the tone keeps its answers accurate",
+      "How to retrain the model each time that the team changes one of the policies",
+      "Which versions are official, who keeps them current and who may see each one"
+    ],
+    "correct": 3,
+    "optionNotes": [
+      "Public pages aren't company policy. They would make the answers less reliable.",
+      "Tone matters to readers, but it has no effect on whether an answer is right.",
+      "Grounding uses the documents when a question is asked, so retraining isn't needed.",
+      "Grounded answers are only as good as the sources, and access rules must carry over to the answers."
+    ],
+    "explanation": "Grounding needs trusted sources, an owner who keeps them current and the right access rules. In practice: Give each source an owner and a review date before launch. An old policy gives an old answer.",
+    "tags": [
+      "grounding",
+      "data-ownership"
+    ],
+    "difficulty": "medium",
+    "source": {
+      "title": "Ground AI using trusted data",
+      "url": "https://learn.microsoft.com/training/modules/build-effective-generative-ai-solutions-organization/3-ground-ai-using-trusted-data",
+      "checked": "2026-12-31"
+    },
+    "reviewedBy": null
+  },
+  {
+    "domain": 2,
+    "id": "ab731-x1-032",
+    "taskId": "2.6",
+    "scenario": "Two colleagues with paid Copilot licences ask the same question about a project. One gets a detailed answer, and the other gets a short one.",
+    "question": "What is the most likely reason?",
+    "options": [
+      "Copilot must have failed, as one company should get one answer",
+      "Copilot uses only the content that each person is allowed to open",
+      "Copilot has trained a separate model for each of the two people",
+      "Copilot gives longer answers to people in more senior positions"
+    ],
+    "correct": 1,
+    "optionNotes": [
+      "Different access leads to different sources, so different answers can be normal.",
+      "Copilot reaches work content through Microsoft Graph, within each person's own permissions.",
+      "It doesn't train a model for each person. It looks up content when asked.",
+      "Job title doesn't decide the answer. Access to the content does."
+    ],
+    "explanation": "Microsoft Graph gives Copilot context about a person's work, and Copilot shows only what that person may view. In practice: When an answer looks thin, check whether the person has access to the project files.",
+    "tags": [
+      "microsoft-graph",
+      "permissions"
+    ],
+    "difficulty": "medium",
+    "source": {
+      "title": "Data, privacy, and security for Microsoft Copilot",
+      "url": "https://learn.microsoft.com/copilot/plan/microsoft-365-copilot-privacy",
+      "checked": "2026-12-31"
+    },
+    "reviewedBy": null
+  },
+  {
+    "domain": 1,
+    "id": "ab731-x1-033",
+    "taskId": "1.12",
+    "scenario": "A company finds that staff paste customer details into personal AI accounts because no approved tool exists.",
+    "question": "What is the best response from its leaders?",
+    "options": [
+      "Accept the risk for now, because the prompts are deleted when the chat window is closed",
+      "Block all AI tools until the company has a complete policy for each possible use of AI",
+      "Let staff keep their personal accounts, but ask them to leave out all customer names",
+      "Offer an approved tool with enterprise protection, and say which data may be used in it"
+    ],
+    "correct": 3,
+    "optionNotes": [
+      "Closing a chat doesn't guarantee deletion, and the data has already left the company.",
+      "The need stays, so people are likely to find other ways that are harder to see.",
+      "Other details can still identify a customer, and the company has no control or record.",
+      "It meets the need that drives the behaviour, and it brings the data under company control."
+    ],
+    "explanation": "Secure AI means giving people a safe way to work, together with clear rules. Without it, use moves out of sight. In practice: Pair the approved tool with one short page: what you may paste, what you may not and whom to ask.",
+    "tags": [
+      "secure-ai",
+      "shadow-ai"
+    ],
+    "difficulty": "medium",
+    "source": {
+      "title": "Pattern 1: Employee AI enablement",
+      "url": "https://learn.microsoft.com/agents/adoption-patterns/pattern-employee-ai-enablement",
+      "checked": "2026-12-31"
+    },
+    "reviewedBy": null
+  },
+  {
+    "domain": 3,
+    "id": "ab731-x1-034",
+    "taskId": "3.4",
+    "scenario": "A bank's new assistant works only by voice. Customers who are deaf or can't speak are unable to use it.",
+    "question": "Which responsible AI principle does this break most directly?",
+    "options": [
+      "Privacy and security",
+      "Inclusiveness",
+      "Accountability",
+      "Transparency"
+    ],
+    "correct": 1,
+    "optionNotes": [
+      "This is about protecting data. The scenario doesn't describe a data problem.",
+      "AI should work for people of all abilities. Voice alone shuts some customers out.",
+      "This is about people being answerable for what a system does.",
+      "This is about understanding what a system does and how it reaches a result."
+    ],
+    "explanation": "Inclusiveness means designing AI so that people with different abilities and needs can use it. In practice: Test with people who have different needs before launch, and offer a second way to reach the service.",
+    "tags": [
+      "responsible-ai-principles",
+      "inclusiveness"
+    ],
+    "difficulty": "easy",
+    "source": {
+      "title": "Identify guiding principles for responsible AI",
+      "url": "https://learn.microsoft.com/training/modules/embrace-responsible-ai-principles-practices/3-identify-guiding-principles-responsible-ai",
+      "checked": "2026-12-31"
+    },
+    "reviewedBy": null
+  },
+  {
+    "domain": 2,
+    "id": "ab731-x1-035",
+    "taskId": "2.5",
+    "scenario": "A manufacturer has collected four requests from its teams.",
+    "question": "Which request is the best fit for Microsoft Copilot Studio?",
+    "options": [
+      "A summary of the long email threads that managers find after they come back to work",
+      "A new vision model that is trained from the beginning on photos of the company's parts",
+      "An assistant in Teams that checks stock in the ERP system and requests a reorder",
+      "A first draft of a supplier contract in Word, based on the version from last year"
+    ],
+    "correct": 2,
+    "optionNotes": [
+      "Copilot in Outlook already summarises email threads.",
+      "Training a model is specialist work for a platform such as Microsoft Foundry.",
+      "It connects to a business system and takes an action, which is what low-code agents are for.",
+      "Copilot in Word already does this. There's no need to build anything."
+    ],
+    "explanation": "Copilot Studio is a low-code tool for building agents that connect to systems and carry out steps. In practice: Check first whether a standard Copilot feature does the job. Build an agent when a system or an action is missing.",
+    "tags": [
+      "copilot-studio",
+      "agents"
+    ],
+    "difficulty": "medium",
+    "source": {
+      "title": "Extend and customize Copilot",
+      "url": "https://learn.microsoft.com/training/modules/business-value-microsoft-copilot-solutions/5-extend-copilot-organization",
+      "checked": "2026-12-31"
+    },
+    "reviewedBy": null
+  },
+  {
+    "domain": 2,
+    "id": "ab731-x1-036",
+    "taskId": "2.8",
+    "scenario": "A software manager wants AI help for 40 developers. It should suggest code while they work in their code editor.",
+    "question": "Which Microsoft product is made for this?",
+    "options": [
+      "Copilot Search",
+      "GitHub Copilot",
+      "Copilot in Word",
+      "Copilot Studio"
+    ],
+    "correct": 1,
+    "optionNotes": [
+      "It finds content across work apps and connected sources.",
+      "It's the AI coding assistant in the Copilot family, and it's licensed separately.",
+      "It helps to write and summarise documents, not code in an editor.",
+      "It's for building agents with little code, not for suggesting code to developers."
+    ],
+    "explanation": "“Copilot” is a family of products. Choose the one made for the place where the work happens. In practice: Developers may want both: GitHub Copilot for code, and Copilot in Teams or Word for everything around it.",
+    "tags": [
+      "product-mapping",
+      "github-copilot"
+    ],
+    "difficulty": "easy",
+    "source": {
+      "title": "Microsoft Copilot overview",
+      "url": "https://learn.microsoft.com/copilot/overview",
+      "checked": "2026-12-31"
+    },
+    "reviewedBy": null
+  },
+  {
+    "domain": 1,
+    "id": "ab731-x1-037",
+    "taskId": "1.14",
+    "scenario": "A team's model is right 97% of the time on the same data that was used to train it. The sponsor wants to deploy it this week.",
+    "question": "What should happen next?",
+    "options": [
+      "Train it on the same data until it is right 100% of the time",
+      "Go back to the start, because a score this high must be wrong",
+      "Test the model on data that it hasn't seen, and then decide",
+      "Deploy it now, because 97% is a strong result for any model"
+    ],
+    "correct": 2,
+    "optionNotes": [
+      "That can make memorising worse. It still says nothing about new cases.",
+      "The score isn't proof of a mistake. It simply hasn't been tested yet.",
+      "Only new data shows whether the model learned a general pattern or memorised its examples.",
+      "The score comes from data that the model already knew, so it may not hold in real use."
+    ],
+    "explanation": "In the machine learning lifecycle, validation on unseen data comes between training and deployment. In practice: When you hear an accuracy figure, ask which data it was measured on.",
+    "tags": [
+      "ml-lifecycle",
+      "validation"
+    ],
+    "difficulty": "medium",
+    "source": {
+      "title": "Understand the business value of machine learning",
+      "url": "https://learn.microsoft.com/training/modules/build-effective-generative-ai-solutions-organization/5-understand-business-value-machine-learning",
+      "checked": "2026-12-31"
+    },
+    "reviewedBy": null
+  },
+  {
+    "domain": 1,
+    "id": "ab731-x1-038",
+    "taskId": "1.3",
+    "scenario": "An insurer plans to use a pretrained language model as it is. A director asks what the company can expect on the first day.",
+    "question": "Which expectation is realistic?",
+    "options": [
+      "It can summarise and draft general text, but it doesn't know the insurer's own claims",
+      "It already knows the insurer's claims, because it was trained on public web pages",
+      "It will learn the insurer's claims by itself, simply because staff use it each day",
+      "It must be fine-tuned on the insurer's claims before it can write any useful text"
+    ],
+    "correct": 0,
+    "optionNotes": [
+      "A pretrained model has broad language ability. Private company information has to be supplied, for example by grounding.",
+      "Private claims aren't on the public web, so they weren't part of the training.",
+      "Use doesn't retrain the model. Company knowledge has to be connected on purpose.",
+      "Fine-tuning is optional. It helps with special terms or formats, but general drafting works without it."
+    ],
+    "explanation": "A pretrained model brings general ability. Company knowledge comes from grounding, and special behaviour can come from fine-tuning. In practice: Try the pretrained model first, add company data by grounding, and fine-tune only when a real gap remains.",
+    "tags": [
+      "pretrained",
+      "fine-tuning"
+    ],
+    "difficulty": "medium",
+    "source": {
+      "title": "Understand generative AI models",
+      "url": "https://learn.microsoft.com/training/modules/understand-foundations-generative-ai-business-leaders/4-understand-generative-ai-models",
+      "checked": "2026-12-31"
+    },
+    "reviewedBy": null
+  },
+  {
+    "domain": 3,
+    "id": "ab731-x1-039",
+    "taskId": "3.8",
+    "scenario": "A company uses pay-as-you-go billing for agents, with a monthly budget of €2,000. The finance team assumes that the agents will stop when the budget is reached.",
+    "question": "What should the finance team know?",
+    "options": [
+      "The budget is a firm limit, so the agents stop when it is reached",
+      "The budget sends alerts, but use and costs go on until someone acts",
+      "The budget moves users to a paid licence as soon as it is reached",
+      "The budget lowers the price of use for the rest of that same month"
+    ],
+    "correct": 1,
+    "optionNotes": [
+      "This is the assumption that causes surprises. Reaching a budget sends a notice.",
+      "A budget here is a warning system. A person has to decide what happens next.",
+      "Licences aren't assigned in this way. Someone has to buy and assign them.",
+      "Reaching a budget doesn't change the price of use."
+    ],
+    "explanation": "With pay-as-you-go, a budget informs you about spending. It doesn't stop it. In practice: Decide in advance who gets the alert at 50% and 80%, and what that person is allowed to switch off.",
+    "tags": [
+      "cost-control",
+      "pay-as-you-go"
+    ],
+    "difficulty": "hard",
+    "source": {
+      "title": "Set up Microsoft Copilot pay-as-you-go services",
+      "url": "https://learn.microsoft.com/copilot/implement/setup-pay-as-you-go",
+      "checked": "2026-12-31"
+    },
+    "reviewedBy": null
+  },
+  {
+    "domain": 3,
+    "id": "ab731-x1-040",
+    "taskId": "3.10",
+    "scenario": "A company buys a monthly commitment tier for Azure Translator. In the middle of the month, a project ends and its use falls by half.",
+    "question": "What happens to the cost for this month?",
+    "options": [
+      "The plan switches to pay-as-you-go by itself, as soon as the use has fallen",
+      "The unused half is refunded, as long as the company asks before the month ends",
+      "The fee is halved, because the price follows the actual use in each month",
+      "The full fee still applies, and the plan can be changed for the next month"
+    ],
+    "correct": 3,
+    "optionNotes": [
+      "Nothing switches by itself. You have to change or end the plan.",
+      "A commitment plan can't be refunded after it's bought.",
+      "That describes pay-as-you-go. With a commitment, you pay for the agreed amount.",
+      "A commitment is a fixed fee for the calendar month. You can pick another tier for the next one."
+    ],
+    "explanation": "A commitment tier gives a lower, predictable price in return for a fixed monthly amount. It suits steady use. In practice: Turn off automatic renewal when a project has an end date, and check use a week before each month ends.",
+    "tags": [
+      "commitment-tiers",
+      "foundry-pricing"
+    ],
+    "difficulty": "hard",
+    "source": {
+      "title": "Purchase commitment tier pricing",
+      "url": "https://learn.microsoft.com/azure/ai-services/commitment-tier",
+      "checked": "2026-12-31"
+    },
+    "reviewedBy": null
+  }
+]

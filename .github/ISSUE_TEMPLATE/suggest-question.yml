@@ -1,0 +1,44 @@
+name: Suggest a question
+description: Propose an original practice question. You'll be credited when it's used.
+labels: ["domain:content"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thank you for helping other learners. Please write the question yourself, based on public documentation. **Never share questions you saw in a real exam.** That breaks the exam provider's rules, and we can't use them.
+  - type: input
+    id: exam
+    attributes:
+      label: Exam and skill
+      placeholder: "AB-731, skill 2.3"
+    validations: { required: true }
+  - type: textarea
+    id: question
+    attributes:
+      label: Situation and question
+      description: A short situation at work, then one question about a decision.
+    validations: { required: true }
+  - type: textarea
+    id: options
+    attributes:
+      label: Four answers
+      description: Mark the correct one, and say in a sentence why each of the others is wrong.
+    validations: { required: true }
+  - type: input
+    id: source
+    attributes:
+      label: Link to the public page that supports the answer
+      placeholder: https://learn.microsoft.com/...
+    validations: { required: true }
+  - type: input
+    id: credit
+    attributes:
+      label: Name for the credit
+      description: Leave this empty to use your GitHub name.
+  - type: checkboxes
+    id: own
+    attributes:
+      label: Confirm
+      options:
+        - label: I wrote this question myself, and it isn't from a real exam or another question bank.
+          required: true

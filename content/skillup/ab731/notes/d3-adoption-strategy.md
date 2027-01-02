@@ -6,7 +6,7 @@
 
 This domain is the leadership playbook for rolling out Microsoft AI responsibly. The study guide splits it in two: aligning an AI strategy with Microsoft's responsible AI policies (principles, governance, an AI council, meeting the standards), and planning adoption across the organisation (an adoption team, barriers, champions, impacts, and the Copilot and Foundry Tools pricing models).
 
-<div class="note-important"><strong>Naming note:</strong> Microsoft's newest documentation has started shortening <strong>Microsoft 365 Copilot</strong> to <strong>Microsoft Copilot</strong>. The AB-731 study guide (skills measured as of July 22, 2026) still uses "Microsoft 365 Copilot", so these notes do too.</div>
+<div class="note-important"><strong>Naming note:</strong> Microsoft now says <strong>Microsoft Copilot</strong> for the product and keeps <strong>Microsoft 365 Copilot</strong> for the licence. Exam questions may use either name, and these lessons do too.</div>
 
 > 💡 **Human Angle**: "Culture eats strategy for breakfast." The best-written AI policy still fails the moment employees don't trust it enough to follow it.
 
@@ -401,51 +401,53 @@ A US retailer plans a Copilot-based customer service solution for the EU, UK and
 
 ---
 
-## 3.9 Understand Copilot license types, including pay-as-you go, monthly, and included with Microsoft 365 subscription
+## 3.9 Understand Copilot licensing and billing options, including pay-as-you-go for agents, paid subscriptions, and chat included with eligible Microsoft 365 subscriptions
 
 ### Key Concept
 
-**Three Copilot licence models do three jobs: included chat for everyone, a monthly licence for daily users, pay-as-you-go for occasional agent use.**
+**Three Copilot licensing options do three jobs: included chat for everyone, a paid subscription for daily users, and pay-as-you-go for agents.**
 
-**Included**: Copilot Chat for eligible Microsoft 365 users at no extra cost, web-grounded with enterprise data protection, file upload and agents. **Monthly**: the per-user Microsoft 365 Copilot licence for Graph-grounded chat, Copilot in the apps, Researcher and Analyst. **Pay-as-you-go**: metered billing through an Azure subscription for agents used in Copilot Chat, SharePoint agents and the Copilot Retrieval API.
+**Included**: Copilot Chat comes with eligible Microsoft 365 subscriptions and answers from the web and from content the user adds. **Paid subscription**: a per-user Microsoft 365 Copilot licence that uses the person's work data automatically, with the full in-app experience, Researcher and Analyst. **Pay-as-you-go**: metered billing through an Azure subscription for agents that use work data, when the user has no paid licence.
 
 **Think of office transport**: everyone gets the shuttle bus, a taxi account covers occasional trips, and daily drivers get a company car.
 
-![Three Copilot licence models: Copilot Chat included with Microsoft 365 for everyone, the monthly per-user Microsoft 365 Copilot licence for daily in-app users, and pay-as-you-go for occasional agent use billed through Azure.](/content/skillup/ab731/images/ab731-3-9-copilot-licences.svg)
+![Three Copilot licensing options: Copilot Chat included with Microsoft 365 for everyone, a paid per-user Microsoft 365 Copilot subscription for daily users of work data, and pay-as-you-go for occasional use of agents, billed through Azure.](/content/skillup/ab731/images/ab731-3-9-copilot-licences.svg)
 
 ### Real use
 
-A 3,000-person company on Microsoft 365 E3 gives everyone Copilot Chat at no extra cost, buys the monthly licence for 400 people whose daily work needs Copilot in Word, Excel and PowerPoint over their own data, and covers a proposal-drafting agent's occasional users with pay-as-you-go for six months to learn their real usage.
+A 3,000-person company on Microsoft 365 E3 keeps the included Copilot Chat for everyone and buys the paid licence for 400 people whose daily work draws on their own emails, meetings and files. A proposal agent has only occasional users, so it runs on pay-as-you-go for six months to show the real usage.
 
 ### How it works
 
-- **Included**: no incremental cost; no broad Graph grounding.
-- **Monthly**: list price about US$30 per user per month on annual terms (check current pricing); eligible base plans include E3/E5, Business Basic/Standard/Premium, Office 365 E1/E3/E5 and F1/F3.
-- **Pay-as-you-go**: linked by a billing policy in the Microsoft 365 admin center; it meters agents, not the full in-app experience.
-- Copilot Studio has its own meter in Copilot Credits.
+- **Included**: no extra cost, and enterprise data protection. It doesn't find work data by itself.
+- **Paid subscription**: usually an add-on to an eligible Microsoft 365 plan. **Microsoft 365 Copilot Business** is the version for organisations with up to 300 users on a Business plan. Check current prices and eligibility before you buy.
+- **Pay-as-you-go**: an admin links a billing policy to an Azure subscription. It covers agents, not the full experience in the apps.
+- **Budgets only warn.** A budget on a billing policy sends emails. It doesn't stop use or cost.
+- Copilot Cowork and Copilot Code are billed by use, and Copilot Studio has its own billing in Copilot Credits.
 
 ### Choose when
 
 | Option | Choose it when | Trade-off |
 |---|---|---|
-| Included Copilot Chat | Everyone needs a secure general assistant | No org-data grounding |
-| Monthly licence | Known users need Copilot in their apps and data daily | Fixed per-user cost |
-| Pay-as-you-go | Occasional agent use, or learning usage before committing | Variable bill to monitor |
+| Included Copilot Chat | Everyone needs a secure general assistant | Doesn't find work data by itself |
+| Paid subscription | Known users need Copilot with their work data every day | Fixed cost per user |
+| Pay-as-you-go | Agents are used now and then, or usage is still unknown | A variable bill to watch |
 
 ### How to do it
 
-1. Segment users by need: general chat, daily in-app work, occasional agents.
-2. License each segment with the matching model.
-3. Review usage data to move heavy pay-as-you-go users onto monthly licences.
+1. Group users by need: general chat, daily work with their own data, occasional agents.
+2. Match each group to one option.
+3. Name a person who acts on budget alerts, and move heavy agent users to a paid licence.
 
 ### Exam Trap ⚠️
 
-<div class="note-trap">"Copilot is never included with Microsoft 365" is wrong: Copilot Chat is. Pay-as-you-go doesn't give unlicensed users the full Word, Excel and PowerPoint experience. A 50-user pilot of the full experience needs 50 monthly licences, not 2,000. And Business plans are eligible; it isn't E3/E5 only.</div>
+<div class="note-trap">"Copilot is never included with Microsoft 365" is wrong: Copilot Chat is. Pay-as-you-go pays for agents, not for Copilot with work data in every app. A pilot of the full experience with 50 people needs 50 paid licences, not 2,000. And a budget doesn't act as a limit: someone has to respond to the alert.</div>
 
 ### Go deeper
 
-- [Microsoft 365 Copilot licensing](https://learn.microsoft.com/en-us/copilot/microsoft-365/microsoft-365-copilot-licensing)
-- [Pay-as-you-go for Microsoft 365 Copilot Chat agents](https://learn.microsoft.com/en-us/copilot/microsoft-365/pay-as-you-go/overview)
+- [Compare the Copilot licences](https://learn.microsoft.com/en-us/copilot/overview)
+- [Explore Copilot licensing (training unit)](https://learn.microsoft.com/en-us/training/modules/business-value-microsoft-copilot-solutions/7-explore-copilot-licensing-options)
+- [Set up pay-as-you-go](https://learn.microsoft.com/en-us/copilot/implement/setup-pay-as-you-go)
 
 ---
 
@@ -523,7 +525,7 @@ For scaling: **Value, Organise, Users, Experts**.
 
 ### 4. Exam strategy for this domain
 
-The traps are "skip a step" traps: licensing before compliance, technology before governance, an IT-only council, scaling before piloting. If an option treats a people or governance problem as a technology problem, it's wrong. Watch the licensing facts: Copilot Chat is included, Business plans are eligible for Microsoft 365 Copilot, and Copilot Studio bills in Copilot Credits.
+The traps are "skip a step" traps: licensing before compliance, technology before governance, an IT-only council, scaling before piloting. If an option treats a people or governance problem as a technology problem, it's wrong. Watch the licensing facts: Copilot Chat is included, Business plans have their own Microsoft 365 Copilot licence, a pay-as-you-go budget only warns, and Copilot Studio bills in Copilot Credits.
 
 ---
 
@@ -546,7 +548,8 @@ The traps are "skip a step" traps: licensing before compliance, technology befor
 | Does Microsoft train on our Copilot data? | No, but that alone isn't full compliance |
 | Multinational rollout | Classify data, check regional law and residency first |
 | Everyone needs a secure assistant | Copilot Chat (included) |
-| Daily in-app use over own data | Monthly Microsoft 365 Copilot licence |
+| Daily use of Copilot with own work data | Paid Microsoft 365 Copilot licence |
+| Pay-as-you-go budget reached | Alert only; use and cost continue |
 | Occasional agent use | Pay-as-you-go |
 | Steady Speech or Translator volume | Commitment tier |
 | Steady token volume on a model | Provisioned throughput (PTU) |

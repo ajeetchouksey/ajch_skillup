@@ -63,6 +63,15 @@ function validateQuestion(file, item, index) {
   if ('difficulty' in item && !VALID_DIFFICULTIES.has(item.difficulty)) {
     fail(file, `item[${index}] "difficulty" must be easy|medium|hard, got "${item.difficulty}"`);
   }
+  // questions of a fixed practice exam (…-exam{N}.json) also need a source, a note per option and a review state
+  if (/-exam\d+\.json$/.test(file)) {
+    if (!item.taskId) fail(file, `item[${index}] missing "taskId"`);
+    if (!/^https:\/\//.test(item.source?.url ?? '') || !item.source?.title || !item.source?.checked) {
+      fail(file, `item[${index}] "source" needs "title", an https "url" and the date it was "checked"`);
+    }
+    if (item.optionNotes?.length !== item.options?.length) fail(file, `item[${index}] needs one "optionNotes" entry per option`);
+    if (!('reviewedBy' in item)) fail(file, `item[${index}] missing "reviewedBy" (null until a person has checked it)`);
+  }
 }
 
 function validateBlogIndex(file, data) {
@@ -155,6 +164,12 @@ function validateExamIndex(file, data) {
     for (const qf of data.questionFiles) {
       if (!existsSync(absContent(qf))) fail(file, `questionFile not found → ${qf}`);
     }
+  }
+  // practiceExams: fixed exams with their own questions
+  for (const x of data.practiceExams ?? []) {
+    if (!x.id || !x.title || !(x.minutes > 0) || !x.file) fail(file, `practiceExams: each entry needs "id", "title", "minutes" and "file"`);
+    else if (!existsSync(absContent(x.file))) fail(file, `practiceExams ${x.id}: file not found → ${x.file}`);
+    else if ((data.questionFiles ?? []).includes(x.file)) fail(file, `practiceExams ${x.id}: ${x.file} is also in questionFiles, so lessons would show its questions`);
   }
   // taskStatementsFile reference
   if (data.taskStatementsFile && !existsSync(absContent(data.taskStatementsFile))) {

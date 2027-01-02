@@ -5,7 +5,7 @@ This repository is the canonical content source for Aarya's SkillUp exam-prep tr
 ## What this repo contains
 
 - `content/skillup/{examId}/` — one directory per exam:
-  - `index.json` — exam registry: domains, weights, `questionFiles[]`, `scenarioFiles[]`, `taskStatementsFile`
+  - `index.json` — exam registry: domains, weights, `questionFiles[]`, `practiceExams[]` (fixed exams whose questions stay out of the lessons), `scenarioFiles[]`, `taskStatementsFile`
   - `questions/` — MCQ question bank, one file per domain
   - `notes/` — domain study notes (markdown, with Mermaid diagrams and exam-trap callouts)
   - `scenarios/` — multi-step applied scenarios

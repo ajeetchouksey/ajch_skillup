@@ -1,7 +1,7 @@
 {
   "schemaVersion": "1.0",
-  "contentVersion": "1.7.0",
-  "contentUpdatedAt": "2026-10-30",
+  "contentVersion": "1.8.0",
+  "contentUpdatedAt": "2026-12-31",
   "provider": "Microsoft",
   "palette": {
     "color": "#60a5fa",
@@ -88,6 +88,12 @@
       "date": "2026-10-30",
       "type": "minor",
       "summary": "Converted to the SkillUp lessons format. The blueprint now has one lesson per official skills-measured bullet (study guide as of July 22, 2026): 15 in D1, 14 in D2, 10 in D3, replacing 17 paraphrased tasks. Rewrote all three domain notes as 39 lessons (Key Concept with claim and diagram, Real use, How it works, Choose when, How to do it, Exam Trap, Go deeper with verified Microsoft Learn links) plus Deep Dives and Cheat Sheets; facts carried over from 1.6.0. 24 new lesson diagrams (scripts/diagrams/ab731.py); 15 existing diagrams reused; 5 retired (bias chain, agent workflow, strategy alignment, unified data estate, the Mermaid onboarding flow). Added 26 questions (ab731-d1-026..038, d2-021..031, d3-023..024) so every lesson has at least 2; every question maps to exactly one lesson. Tagged the 3 case studies with the lessons they cover."
+    },
+    {
+      "version": "1.8.0",
+      "date": "2026-12-31",
+      "type": "minor",
+      "summary": "Added practice exam 1: 40 new questions that aren't in the lessons, covering all 39 skills. Every question has a source on Microsoft Learn and a note for each option. No question has been checked by a person yet. Also matched the lessons to the skills list that applies from January 11, 2027: new titles for 2.3, 2.10 and 3.9, rewritten lessons 2.2, 2.3 and 3.9 for the new Copilot versions and billing, three new diagrams, and corrections to questions d2-021, d2-022, d2-023 and d3-017."
     }
   ],
   "id": "ab731",
@@ -95,7 +101,7 @@
   "title": "Microsoft Certified: AI Transformation Leader",
   "shortTitle": "AB-731",
   "contentLevel": "101",
-  "description": "Designed for business decision-makers at all levels. Covers recognising AI transformation opportunities, selecting Microsoft 365 Copilot and Foundry Tools, planning responsible AI adoption, and driving innovation — no coding required.",
+  "description": "Designed for business decision-makers at all levels. Covers recognising AI transformation opportunities, selecting Microsoft Copilot and Foundry Tools, planning responsible AI adoption, and driving innovation — no coding required.",
   "questions": 93,
   "duration": "45 min",
   "passScore": "700/1000",
@@ -160,6 +166,14 @@
     "content/skillup/ab731/questions/ab731-domain2.json",
     "content/skillup/ab731/questions/ab731-domain3.json"
   ],
+  "practiceExams": [
+    {
+      "id": "ab731-exam1",
+      "title": "Practice exam 1",
+      "file": "content/skillup/ab731/questions/ab731-exam1.json",
+      "minutes": 45
+    }
+  ],
   "scenarioFiles": [
     "content/skillup/ab731/scenarios/ab731-ai-steering-committee.json",
     "content/skillup/ab731/scenarios/ab731-buy-extend-build-retailer.json",
@@ -171,11 +185,11 @@
       "url": "https://aka.ms/ab731-StudyGuide"
     },
     {
-      "label": "Microsoft 365 Copilot Docs",
-      "url": "https://learn.microsoft.com/en-us/microsoft-365-copilot/"
+      "label": "Microsoft Copilot Docs",
+      "url": "https://learn.microsoft.com/en-us/copilot/"
     },
     {
-      "label": "Azure AI Foundry Docs",
+      "label": "Microsoft Foundry Docs",
       "url": "https://learn.microsoft.com/en-us/azure/ai-foundry/"
     },
     {
