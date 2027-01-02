@@ -48,10 +48,10 @@
     "scenario": "An office manager has four Claude tasks this week and wants to use the lightest feature that fits each one.",
     "question": "Which task is the best fit for a plain chat, rather than an artifact or a Project?",
     "options": [
-      "Building a reusable onboarding checklist the team will update monthly",
-      "Rewording one email to sound more polite",
-      "Running a three-month client engagement with shared reference documents",
-      "Creating an interactive budget calculator to share with colleagues"
+      "Building an onboarding checklist the team updates monthly",
+      "Rewording one email to a supplier so that it sounds more polite",
+      "Running a three-month client job with shared reference files",
+      "Creating an interactive budget calculator for colleagues"
     ],
     "correct": 1,
     "explanation": "B is correct: rewording one email is a short, one-off task, and a plain chat is the lightest fit. A is wrong because a checklist the team updates monthly is something to keep and edit, which suits an artifact. C is wrong because months of work with shared reference documents suits a Project. D is wrong because an interactive calculator shared with colleagues is an artifact.",
@@ -60,194 +60,6 @@
       "application",
       "artifacts",
       "chat"
-    ]
-  },
-  {
-    "domain": 3,
-    "id": "ccao-d3-004",
-    "difficulty": "easy",
-    "scenario": "A cinema chain's insight team must sort 5,000 short survey comments into eight fixed categories by tomorrow morning. The categories are clear and each comment fits one of them.",
-    "question": "Which model family fits this job best?",
-    "options": [
-      "Opus, so the trickier edge-case comments are handled safely",
-      "Sonnet for the whole job, since it is the everyday choice for most work",
-      "Haiku, the fast, lower-cost family built for high-volume sorting",
-      "Whichever model in the menu shows the newest version number"
-    ],
-    "correct": 2,
-    "explanation": "C is correct: sorting thousands of items into fixed groups is simple, repeatable and high-volume, which is Haiku's job, and the overnight deadline rewards speed. A is wrong because Opus is slower and uses more of the limit, and clear categories leave few edge cases. B is wrong because Sonnet is slower than this simple sorting needs. D is wrong because version numbers change and don't tell you a family's job.",
-    "tags": [
-      "scenario-based",
-      "application",
-      "models",
-      "haiku"
-    ]
-  },
-  {
-    "domain": 3,
-    "id": "ccao-d3-005",
-    "difficulty": "medium",
-    "scenario": "A strategy director needs to work through a complex pricing decision with many interacting assumptions and trade-offs, once per quarter.",
-    "question": "Which model family is the best fit?",
-    "options": [
-      "Opus, the most capable of the three families, suited to complex multi-step reasoning",
-      "Haiku, so the director can quickly try many more pricing options",
-      "Sonnet at its default setting, since it's the everyday choice",
-      "Any of the three families, since they reason about pricing equally well"
-    ],
-    "correct": 0,
-    "explanation": "A is correct: interacting assumptions and trade-offs call for long, multi-step reasoning, and a quarterly, high-value decision justifies Opus's extra time and usage. B is wrong because speed matters little for a once-a-quarter decision, and Haiku is weaker on complex reasoning. C is wrong because Sonnet suits everyday writing and analysis, not the hardest problems. D is wrong because the families differ in how deeply they reason.",
-    "tags": [
-      "scenario-based",
-      "application",
-      "models",
-      "opus"
-    ]
-  },
-  {
-    "domain": 3,
-    "id": "ccao-d3-006",
-    "difficulty": "medium",
-    "scenario": "A port authority's operations team writes a two-page weekly report from structured shift notes. It needs decent quality and has to go out the same afternoon.",
-    "question": "Which model family is the best everyday fit for this report?",
-    "options": [
-      "Opus, because a report read by senior managers deserves the deepest model",
-      "Haiku, because it is the fastest family and time is short",
-      "Haiku at a higher effort level, to get speed and depth together",
-      "Sonnet, which balances speed and capability for everyday writing"
-    ],
-    "correct": 3,
-    "explanation": "D is correct: a short report from tidy notes is everyday writing with a same-day deadline, Sonnet's balance. A is wrong because Opus is slower and uses more of the limit for reasoning this report doesn't need. B is wrong because Haiku suits high-volume, simple tasks such as sorting, not a quality report. C is wrong because higher effort slows Haiku and uses more of the limit, giving up the speed it was chosen for.",
-    "tags": [
-      "scenario-based",
-      "application",
-      "models",
-      "sonnet"
-    ]
-  },
-  {
-    "domain": 3,
-    "id": "ccao-d3-007",
-    "difficulty": "medium",
-    "scenario": "A marketing team will generate descriptions for 2,000 products. They're unsure which model to use.",
-    "question": "What is the best approach?",
-    "options": [
-      "Use the most capable model for the whole batch, just to be safe",
-      "Pick any model, since short descriptions come out much the same",
-      "Test a sample on a lighter model and step up where quality falls short",
-      "Use the balanced family for the whole batch, since it's the safe middle"
-    ],
-    "correct": 2,
-    "explanation": "C is correct: volume multiplies every choice, so a sample on the lightest model that might work shows whether it is enough before 2,000 runs. A is wrong because the heaviest model may spend far more time and usage than the task needs. B is wrong because picking at random isn't a decision; the families differ in speed and cost. D is wrong because the middle family is still a guess, untested on real items.",
-    "tags": [
-      "best-practice",
-      "application",
-      "cost-speed-quality",
-      "testing"
-    ]
-  },
-  {
-    "domain": 3,
-    "id": "ccao-d3-008",
-    "difficulty": "medium",
-    "scenario": "An events coordinator at a conference organiser sets effort to Max for every task, including quick replies to speaker emails.",
-    "question": "What is the main drawback of this habit?",
-    "options": [
-      "Quick replies get slower and use up the limit sooner, with no better result",
-      "Higher effort makes Claude's answers shorter and less detailed",
-      "Max effort switches off web search for the rest of the chat",
-      "There is no drawback, since Max is the most thorough level"
-    ],
-    "correct": 0,
-    "explanation": "A is correct: effort sets how thorough each response is, and higher levels take longer and use more tokens, so routine replies gain nothing while the limit arrives sooner. B is wrong because higher effort makes Claude more thorough, not briefer. C is wrong because effort doesn't change which tools are available. D is wrong because thoroughness costs time and usage that quick replies don't repay.",
-    "tags": [
-      "anti-pattern",
-      "application",
-      "effort"
-    ]
-  },
-  {
-    "domain": 3,
-    "id": "ccao-d3-009",
-    "difficulty": "hard",
-    "scenario": "An analyst runs a weekly report on a fast model. Recently the reports have needed complex judgements about conflicting data, and reviewers are finding shallow conclusions. The team's other tasks haven't changed.",
-    "question": "What is the most appropriate change?",
-    "options": [
-      "Keep the setup and add \"think harder about the conflicts\" to the prompt",
-      "Move the team's whole workload onto the most capable family to be safe",
-      "Turn on thinking for the fast model and leave its effort level alone",
-      "Raise effort, or step up the family, for this report and check the conclusions"
-    ],
-    "correct": 3,
-    "explanation": "D is correct: the deciding constraint is that only this report changed, so extra depth belongs there, and checking shows whether more effort is enough. B is the close alternative, but the other tasks are unchanged, so moving them wastes time and usage. A is wrong because prompt wording isn't the lever; effort is. C is wrong because thinking can't be turned off on current models, so effort is the setting to change.",
-    "tags": [
-      "scenario-based",
-      "evaluation",
-      "cost-speed-quality",
-      "effort"
-    ]
-  },
-  {
-    "domain": 3,
-    "id": "ccao-d3-010",
-    "difficulty": "easy",
-    "scenario": "After a three-hour planning chat, Claude starts mixing up decisions made early in the conversation.",
-    "question": "What is the best next step?",
-    "options": [
-      "Keep going in the same chat and correct each mix-up as it appears",
-      "Ask for a summary of decisions and open items, then start a new chat with it",
-      "Delete the chat and start a fresh one without carrying anything over",
-      "Switch to the fastest model so the long chat starts responding more quickly"
-    ],
-    "correct": 1,
-    "explanation": "B is correct: long chats drift as early details compete with later ones, and they use more of the limit; a summary keeps the decisions and a fresh chat clears the rest. A is wrong because the chat keeps growing and the mix-ups come back. C is wrong because it throws away the decisions already made. D is wrong because a different model doesn't shorten an overloaded chat.",
-    "tags": [
-      "best-practice",
-      "application",
-      "context",
-      "restart"
-    ]
-  },
-  {
-    "domain": 3,
-    "id": "ccao-d3-011",
-    "difficulty": "medium",
-    "scenario": "A team discussed the agreed launch date in one chat in their Project. In a new chat in the same Project, Claude doesn't know it.",
-    "question": "Why does this happen, and what is the lasting fix?",
-    "options": [
-      "A Project keeps context in its first chat, so continue the work there",
-      "Rename the Project after the launch so Claude links its chats together",
-      "Ask Claude in each new chat to search the earlier chat for the date",
-      "Chats don't share conversations, so add the date to Project knowledge"
-    ],
-    "correct": 3,
-    "explanation": "D is correct: chats in a Project share its knowledge and instructions, not each other's conversations, so saving the date there reaches every future chat. A is wrong because the first chat has no special role, and continuing it only makes it longer. B is wrong because Claude can't see the Project's name or description. C is wrong because chat search is paid-only and has to be repeated in every new chat.",
-    "tags": [
-      "troubleshooting",
-      "application",
-      "context",
-      "projects"
-    ]
-  },
-  {
-    "domain": 3,
-    "id": "ccao-d3-012",
-    "difficulty": "medium",
-    "scenario": "A team manager at an insurance broker works in her team's Project. She wants to ask one sensitive question about a staff matter without it being used in or added to memory, but she wants to keep the chat in her history.",
-    "question": "What should she do?",
-    "options": [
-      "Turn off Memory in the + menu for that chat, before the first message",
-      "Start an incognito chat inside the Project for just this question",
-      "Ask the question normally, then tell Claude to forget it afterwards",
-      "Add an account instruction telling Claude not to remember sensitive topics"
-    ],
-    "correct": 0,
-    "explanation": "A is correct: turning memory off for one chat works inside Projects, keeps the chat in her history and stops it using or adding to memory, but it has to be set before the first message. B is wrong because incognito chats aren't available in Projects and aren't saved to history. C is wrong because asking afterwards doesn't undo what was already shared. D is wrong because the per-chat switch, not an instruction, controls memory.",
-    "tags": [
-      "scenario-based",
-      "application",
-      "memory",
-      "incognito"
     ]
   },
   {
@@ -315,6 +127,89 @@
   },
   {
     "domain": 3,
+    "id": "ccao-d3-004",
+    "difficulty": "easy",
+    "scenario": "A cinema chain's insight team must sort 5,000 short survey comments into eight fixed categories by tomorrow morning. The categories are clear and each comment fits one of them.",
+    "question": "Which model family fits this job best?",
+    "options": [
+      "Opus, so the trickier edge-case comments are handled safely",
+      "Sonnet for the whole job, since it is the everyday choice for most work",
+      "Haiku, the fast, lower-cost family built for high-volume sorting",
+      "Whichever model in the menu shows the newest version number"
+    ],
+    "correct": 2,
+    "explanation": "C is correct: sorting thousands of items into fixed groups is simple, repeatable and high-volume, which is Haiku's job, and the overnight deadline rewards speed. A is wrong because Opus is slower and uses more of the limit, and clear categories leave few edge cases. B is wrong because Sonnet is slower than this simple sorting needs. D is wrong because version numbers change and don't tell you a family's job.",
+    "tags": [
+      "scenario-based",
+      "application",
+      "models",
+      "haiku"
+    ]
+  },
+  {
+    "domain": 3,
+    "id": "ccao-d3-018",
+    "difficulty": "easy",
+    "scenario": "A florist group's office manager uses Claude all day for quick, routine jobs such as rewording delivery notes and confirming staff rota swaps.",
+    "question": "Which setting best suits these quick tasks?",
+    "options": [
+      "Keep the model's default effort, or drop to Low or Medium",
+      "Set effort to Max so each reply is as polished as possible",
+      "Switch to the most capable family for each of these tasks",
+      "Turn thinking off so the replies come back more quickly"
+    ],
+    "correct": 0,
+    "explanation": "A is correct: for everyday tasks the default effort works well, and Low or Medium suit routine work and stretch usage. B is wrong because Max takes longer and uses more tokens with nothing to gain on short rewording. C is wrong because the heaviest family is slower and uses more of the limit. D is wrong because thinking can't be turned off on current models; effort is the setting to change.",
+    "tags": [
+      "best-practice",
+      "application",
+      "effort"
+    ]
+  },
+  {
+    "domain": 3,
+    "id": "ccao-d3-005",
+    "difficulty": "medium",
+    "scenario": "A strategy director needs to work through a complex pricing decision with many interacting assumptions and trade-offs, once per quarter.",
+    "question": "Which model family is the best fit?",
+    "options": [
+      "Opus, a highly capable family suited to complex multi-step reasoning",
+      "Haiku, so the director can quickly try many more pricing options",
+      "Sonnet at its default setting, since it's the everyday choice",
+      "Any family in the menu, since they all reason about pricing equally well"
+    ],
+    "correct": 0,
+    "explanation": "A is correct: interacting assumptions and trade-offs call for long, multi-step reasoning, and a quarterly, high-value decision justifies Opus's extra time and usage. B is wrong because speed matters little for a once-a-quarter decision, and Haiku is weaker on complex reasoning. C is wrong because Sonnet suits everyday writing and analysis, not the hardest problems. D is wrong because the families differ in how deeply they reason.",
+    "tags": [
+      "scenario-based",
+      "application",
+      "models",
+      "opus"
+    ]
+  },
+  {
+    "domain": 3,
+    "id": "ccao-d3-006",
+    "difficulty": "medium",
+    "scenario": "A port authority's operations team writes a two-page weekly report from structured shift notes on Opus. On three past weeks, Sonnet's version passed the same checklist and arrived much faster; Haiku's missed two late deliveries each time. The report is due the same afternoon.",
+    "question": "Which choice can the team best defend?",
+    "options": [
+      "Opus, because a report read by senior managers deserves the more capable family",
+      "Haiku, because it is the fastest family and the report is due the same day",
+      "Haiku at a higher effort level, because that should fix the missed deliveries",
+      "Sonnet, because it passed the same checklist in less time on real past weeks"
+    ],
+    "correct": 3,
+    "explanation": "D is correct: the team has evidence on real reports that the lighter option holds its quality and meets the same-day deadline, and that is what makes a model choice defensible. A is wrong because seniority of the reader isn't evidence; the test showed no quality gain from Opus. B is wrong because the speed comes with missed deliveries. C is wrong because it is an untested guess, while a tested option already works.",
+    "tags": [
+      "scenario-based",
+      "application",
+      "models",
+      "sonnet"
+    ]
+  },
+  {
+    "domain": 3,
     "id": "ccao-d3-016",
     "difficulty": "medium",
     "scenario": "An operations lead at a cycle-hire scheme has four tasks this week and wants to use Opus where its extra time and usage pay off.",
@@ -336,41 +231,41 @@
   },
   {
     "domain": 3,
-    "id": "ccao-d3-017",
-    "difficulty": "hard",
-    "scenario": "A recycling company's governance officer must turn well-structured notes into a 30-page monthly board pack within the hour. The content needs moderate reasoning, not deep analysis.",
-    "question": "Which model family should she pick?",
+    "id": "ccao-d3-007",
+    "difficulty": "medium",
+    "scenario": "A marketing team will generate descriptions for 2,000 products. They're unsure which model to use.",
+    "question": "What is the best approach?",
     "options": [
-      "Opus, because a board pack is high-stakes and deserves the deepest model",
-      "Haiku, because the one-hour deadline makes speed the main concern",
-      "Sonnet, balancing speed and capability for substantial drafting",
-      "Opus at a lower effort level, to get depth while saving some time"
+      "Use the most capable model for the whole batch, just to be safe",
+      "Pick any model, since short descriptions come out much the same",
+      "Test a sample on a lighter model and step up where quality falls short",
+      "Use the balanced family for the whole batch, since it's the safe middle"
     ],
     "correct": 2,
-    "explanation": "C is correct: the deciding constraints are moderate reasoning and a one-hour deadline, which fit Sonnet's balance. A is the close alternative: Opus would also work, but it is slower and uses more of the limit for no gain here. B is wrong because 30 pages of board drafting goes beyond the simple, repeatable work Haiku suits. D is wrong because it is still the slower family, chosen for depth the task doesn't need.",
+    "explanation": "C is correct: volume multiplies every choice, so a sample on the lightest model that might work shows whether it is enough before 2,000 runs. A is wrong because the heaviest model may spend far more time and usage than the task needs. B is wrong because picking at random isn't a decision; the families differ in speed and cost. D is wrong because the middle family is still a guess, untested on real items.",
     "tags": [
-      "scenario-based",
-      "evaluation",
-      "models",
-      "sonnet"
+      "best-practice",
+      "application",
+      "cost-speed-quality",
+      "testing"
     ]
   },
   {
     "domain": 3,
-    "id": "ccao-d3-018",
-    "difficulty": "easy",
-    "scenario": "A florist group's office manager uses Claude all day for quick, routine jobs such as rewording delivery notes and confirming staff rota swaps.",
-    "question": "Which setting best suits these quick tasks?",
+    "id": "ccao-d3-008",
+    "difficulty": "medium",
+    "scenario": "An events coordinator at a conference organiser sets effort to Max for every task, including quick replies to speaker emails.",
+    "question": "What is the main drawback of this habit?",
     "options": [
-      "Keep the model's default effort, or drop to Low or Medium",
-      "Set effort to Max so each reply is as polished as possible",
-      "Switch to the most capable family for each of these tasks",
-      "Turn thinking off so the replies come back more quickly"
+      "Quick replies get slower and use up the limit sooner, with no better result",
+      "Higher effort makes Claude's answers shorter and less detailed",
+      "Max effort switches off web search for the rest of the chat",
+      "There is no drawback, since Max is the most thorough level"
     ],
     "correct": 0,
-    "explanation": "A is correct: for everyday tasks the default effort works well, and Low or Medium suit routine work and stretch usage. B is wrong because Max takes longer and uses more tokens with nothing to gain on short rewording. C is wrong because the heaviest family is slower and uses more of the limit. D is wrong because thinking can't be turned off on current models; effort is the setting to change.",
+    "explanation": "A is correct: effort sets how thorough each response is, and higher levels take longer and use more tokens, so routine replies gain nothing while the limit arrives sooner. B is wrong because higher effort makes Claude more thorough, not briefer. C is wrong because effort doesn't change which tools are available. D is wrong because thoroughness costs time and usage that quick replies don't repay.",
     "tags": [
-      "best-practice",
+      "anti-pattern",
       "application",
       "effort"
     ]
@@ -397,6 +292,90 @@
   },
   {
     "domain": 3,
+    "id": "ccao-d7-012",
+    "difficulty": "medium",
+    "scenario": "A water utility analyst gives Claude a complete brief, the complaints data and a step-by-step method for linking complaint spikes to burst mains. The reply follows the steps, but its reasoning is shallow.",
+    "question": "What should the analyst change?",
+    "options": [
+      "Raise the effort level, or step up the model if that falls short",
+      "Add more background documents to give Claude extra context",
+      "Rewrite the prompt in capitals so Claude takes the steps seriously",
+      "Start a new chat and paste in the same brief and data"
+    ],
+    "correct": 0,
+    "explanation": "A is correct: shallow reasoning on a well-briefed, multi-step task points to effort and model, not input. Raising effort makes Claude more thorough, and stepping up the model comes next. B is wrong because the brief is already complete. C is wrong because capitals add emphasis, not reasoning depth. D is wrong because a new chat with the same input gives the same depth.",
+    "tags": [
+      "troubleshooting",
+      "analysis",
+      "diagnosis",
+      "effort"
+    ]
+  },
+  {
+    "domain": 3,
+    "id": "ccao-d7-014",
+    "difficulty": "medium",
+    "scenario": "An IT consultancy bid team added its scoring rules to Project instructions, and the formatting edits stopped. On complex tenders, though, Claude's risk analysis still misses how requirements depend on each other.",
+    "question": "What is the next step?",
+    "options": [
+      "Raise effort or move to a more capable model for those tenders",
+      "Add the same scoring rules to the instructions a second time",
+      "Have bid writers rewrite each risk analysis by hand before it's sent",
+      "Escalate the analysis problem to the company's developers"
+    ],
+    "correct": 0,
+    "explanation": "A is correct: the setup fix worked for the recurring format issue, so the remaining gap is a quality ceiling, the next rung up: model, effort or feature. B is wrong because repeating a rule adds nothing the instructions lack. C is wrong because hand fixes spend the time Claude saved. D is wrong because developers handle integrations and custom builds, not reasoning depth.",
+    "tags": [
+      "scenario-based",
+      "application",
+      "feedback",
+      "effort"
+    ]
+  },
+  {
+    "domain": 3,
+    "id": "ccao-d3-017",
+    "difficulty": "hard",
+    "scenario": "A recycling company's governance officer turns well-structured notes into a 30-page monthly board pack within an hour. Last month she ran it on two models: Opus took most of the hour and Sonnet took half, and reviewers found both packs equally accurate and clear.",
+    "question": "A director asks why she isn't using Opus. Which answer best defends her choice?",
+    "options": [
+      "Opus is meant for coding work, so it doesn't suit a written board pack",
+      "Haiku would be faster still, so Sonnet is already a generous choice",
+      "Sonnet matched Opus on quality in a like-for-like test and leaves time to review",
+      "Sonnet is the family most people choose, so it is the safe option for a pack"
+    ],
+    "correct": 2,
+    "explanation": "C is correct: a good defence names the requirement (quality within an hour), shows the evidence and says why the alternative loses; here Opus added time without better output, and the saved half hour goes to review. A is wrong because Opus isn't limited to coding. B is wrong because Haiku wasn't tested, so it says nothing about quality. D is wrong because popularity isn't evidence about this task.",
+    "tags": [
+      "scenario-based",
+      "evaluation",
+      "models",
+      "sonnet"
+    ]
+  },
+  {
+    "domain": 3,
+    "id": "ccao-d3-009",
+    "difficulty": "hard",
+    "scenario": "An analyst runs a weekly report on a fast model. Recently the reports have needed complex judgements about conflicting data, and reviewers are finding shallow conclusions. The team's other tasks haven't changed.",
+    "question": "What is the most appropriate change?",
+    "options": [
+      "Keep the setup and add \"think harder about the conflicts\" to the prompt",
+      "Move the team's whole workload onto the most capable family to be safe",
+      "Turn on thinking for the fast model and leave its effort level alone",
+      "Raise effort, or step up the family, for this report and check the conclusions"
+    ],
+    "correct": 3,
+    "explanation": "D is correct: the deciding constraint is that only this report changed, so extra depth belongs there, and checking shows whether more effort is enough. B is the close alternative, but the other tasks are unchanged, so moving them wastes time and usage. A is wrong because prompt wording isn't the lever; effort is. C is wrong because thinking can't be turned off on current models, so effort is the setting to change.",
+    "tags": [
+      "scenario-based",
+      "evaluation",
+      "cost-speed-quality",
+      "effort"
+    ]
+  },
+  {
+    "domain": 3,
     "id": "ccao-d3-020",
     "difficulty": "hard",
     "scenario": "A logistics broker extracts 800 fields from delivery notes each day on Sonnet at High effort, and quality is fine. The manager wants it faster and cheaper, but the figures feed invoicing, so quality has to hold on every run.",
@@ -418,22 +397,148 @@
   },
   {
     "domain": 3,
+    "id": "ccao-d7-015",
+    "difficulty": "hard",
+    "scenario": "A wine importer's Project summarises supplier contracts. Its instructions have been updated twice, yet 30% of summaries still miss how clauses interact, and reviewers say the reasoning is shallow.",
+    "question": "What should the team try next?",
+    "options": [
+      "Add a third, more detailed instruction on how clauses interact",
+      "Raise effort, then step up the model if summaries still fall short",
+      "Have reviewers correct the clause links in each summary by hand",
+      "Split each contract into single clauses and summarise them apart"
+    ],
+    "correct": 1,
+    "explanation": "B is correct: the decider is that two instruction updates haven't helped and reviewers call the reasoning shallow, so it's a depth problem, not a missing rule. Climb to effort, then the model. A is wrong because a third rule adds to a layer that has failed twice. C is wrong because hand fixes undo the time saved. D is wrong because summarising clauses apart hides the interactions.",
+    "tags": [
+      "scenario-based",
+      "evaluation",
+      "feedback",
+      "effort"
+    ]
+  },
+  {
+    "domain": 3,
+    "id": "ccao-d7-018",
+    "difficulty": "hard",
+    "scenario": "An e-bike retailer moved its order-confirmation summaries to a lighter model to save usage. A 20-summary sample finds 2 missing the delivery date, which customers rely on to plan their day.",
+    "question": "What should the team do?",
+    "options": [
+      "Keep the lighter model, since 90% of the summaries are fine",
+      "Move them back to the heavier setting until a sample passes",
+      "Keep the lighter model and let customers ask for missing dates",
+      "Keep the lighter model and judge it by the usage it saves"
+    ],
+    "correct": 1,
+    "explanation": "B is correct: the decider is that customers rely on the delivery date, so a 10% miss rate on that field isn't acceptable quality. Move back, or add a check, until a sample passes. A is wrong because 90% isn't good enough for a field customers depend on. C is wrong because it moves the work to customers. D is wrong because faster but worse isn't an optimisation.",
+    "tags": [
+      "scenario-based",
+      "evaluation",
+      "efficiency",
+      "quality"
+    ]
+  },
+  {
+    "domain": 3,
+    "id": "ccao-d3-010",
+    "difficulty": "easy",
+    "scenario": "After a three-hour planning chat, Claude starts mixing up decisions made early in the conversation.",
+    "question": "What is the best next step?",
+    "options": [
+      "Keep going in the same chat and correct each mix-up as it appears",
+      "Ask for a summary of decisions and open items, then start a new chat with it",
+      "Delete the chat and start a fresh one without carrying anything over",
+      "Switch to the fastest model so the long chat starts responding more quickly"
+    ],
+    "correct": 1,
+    "explanation": "B is correct: long chats drift as early details compete with later ones, and they use more of the limit; a summary keeps the decisions and a fresh chat clears the rest. A is wrong because the chat keeps growing and the mix-ups come back. C is wrong because it throws away the decisions already made. D is wrong because a different model doesn't shorten an overloaded chat.",
+    "tags": [
+      "best-practice",
+      "application",
+      "context",
+      "restart"
+    ]
+  },
+  {
+    "domain": 3,
+    "id": "ccao-d3-011",
+    "difficulty": "medium",
+    "scenario": "A team discussed the agreed launch date in one chat in their Project. In a new chat in the same Project, Claude doesn't know it.",
+    "question": "Why does this happen, and what is the lasting fix?",
+    "options": [
+      "A Project keeps context in its first chat, so continue the work there",
+      "Rename the Project after the launch so Claude links its chats together",
+      "Ask Claude in each new chat to search the earlier chat for the date",
+      "Chats don't share conversations, so add the date to Project knowledge"
+    ],
+    "correct": 3,
+    "explanation": "D is correct: chats in a Project share its knowledge and instructions, not each other's conversations, so saving the date there reaches every future chat. A is wrong because the first chat has no special role, and continuing it only makes it longer. B is wrong because Claude can't see the Project's name or description. C is wrong because chat search is paid-only and has to be repeated in every new chat.",
+    "tags": [
+      "troubleshooting",
+      "application",
+      "context",
+      "projects"
+    ]
+  },
+  {
+    "domain": 3,
+    "id": "ccao-d3-012",
+    "difficulty": "medium",
+    "scenario": "A team manager at an insurance broker works in her team's Project. She wants to ask one sensitive question about a staff matter without it being used in or added to memory, but she wants to keep the chat in her history.",
+    "question": "What should she do?",
+    "options": [
+      "Turn off Memory in the + menu for that chat, before the first message",
+      "Start an incognito chat inside the Project for just this question",
+      "Ask the question normally, then tell Claude to forget it afterwards",
+      "Add an account instruction telling Claude not to remember sensitive topics"
+    ],
+    "correct": 0,
+    "explanation": "A is correct: turning memory off for one chat works inside Projects, keeps the chat in her history and stops it using or adding to memory, but it has to be set before the first message. B is wrong because incognito chats aren't available in Projects and aren't saved to history. C is wrong because asking afterwards doesn't undo what was already shared. D is wrong because the per-chat switch, not an instruction, controls memory.",
+    "tags": [
+      "scenario-based",
+      "application",
+      "memory",
+      "incognito"
+    ]
+  },
+  {
+    "domain": 3,
     "id": "ccao-d3-021",
     "difficulty": "medium",
     "scenario": "A receptionist joins a dental practice group on the Team plan. She says Claude doesn't carry her preferences between chats, although it did on her personal Pro plan.",
-    "question": "What is the most likely reason?",
+    "question": "What should she check first?",
     "options": [
-      "Memory is a consumer-plan feature, so Team accounts don't offer it",
-      "It's a known fault with new Team seats that support has to fix",
-      "Team chats are kept separate, so she should paste preferences each time",
-      "On Team, each member's memory stays off until she turns it on"
+      "Whether the Team plan includes memory at all, since it's a consumer feature",
+      "Whether her new seat has a fault, by asking support to reset the account",
+      "Whether her older chats were deleted, since memory can't work without them",
+      "Whether memory is on for her account, since owners control it on Team plans"
     ],
     "correct": 3,
-    "explanation": "D is correct: on Team and Enterprise, owners control whether memory is available (it is on for the organisation by default), but it stays off for each member until they turn it on; on Pro it is on by default. A is wrong because Team plans can offer memory. B is wrong because this is expected behaviour, not a fault. C is wrong because pasting works around a setting she can turn on.",
+    "explanation": "D is correct: on Team and Enterprise plans an owner controls whether members can use memory, so its state can differ from a personal plan, and checking the setting is quick. A is wrong because Team plans can offer memory. B is wrong because this is normal behaviour for a setting that's off, not a fault. C is wrong because memories are separate from the chats they came from; deleting a chat doesn't remove them.",
     "tags": [
       "troubleshooting",
       "application",
       "memory"
+    ]
+  },
+  {
+    "domain": 3,
+    "id": "ccao-d7-011",
+    "difficulty": "medium",
+    "scenario": "A conference organiser has spent three hours in one chat planning a 40-session programme. Early answers were accurate, but Claude now mixes up which speaker is in which room.",
+    "question": "What is the best next step?",
+    "options": [
+      "Correct each mix-up in the chat as soon as it appears",
+      "Switch to the fastest model so the long chat keeps up",
+      "Paste the original speaker list back into the same chat",
+      "Summarise the decisions and carry on in a fresh chat"
+    ],
+    "correct": 3,
+    "explanation": "D is correct: details mixing up late in a long chat is the symptom of chat length, so ask for a summary of the decisions, check it, and restart. A is wrong because new mix-ups keep coming while the chat grows. B is wrong because a faster model doesn't shorten the chat. C is wrong because pasting more makes the chat longer still.",
+    "tags": [
+      "troubleshooting",
+      "application",
+      "diagnosis",
+      "long-chat"
     ]
   },
   {
@@ -445,15 +550,94 @@
     "options": [
       "Delete any other older chats that might mention the same supplier's terms",
       "Tell Claude in a new chat to forget the supplier's old terms",
-      "Find and edit or delete that entry in Settings > Your Claude > Manage",
+      "Find and edit or delete that entry in Claude's memory settings",
       "Reset memory so everything is wiped and Claude starts again"
     ],
     "correct": 2,
-    "explanation": "C is correct: the deciding fact is that deleting a chat doesn't remove memory entries made from it, so the entry itself has to be edited or deleted. A is the close alternative, but deleting more chats leaves the memory untouched too. B is wrong because asking in a chat isn't how memory entries are removed; the Manage page is. D is wrong because Reset deletes all memory, including project memory, to fix one entry.",
+    "explanation": "C is correct: the deciding fact is that deleting a chat doesn't remove memory entries made from it, so the entry itself has to be edited or deleted. A is the close alternative, but deleting more chats leaves the memory untouched too. B is wrong because asking in a chat isn't how memory entries are removed; the memory settings are. D is wrong because Reset deletes all memory, including project memory, to fix one entry.",
     "tags": [
       "troubleshooting",
       "evaluation",
       "memory"
+    ]
+  },
+  {
+    "domain": 3,
+    "id": "ccao-d3-023",
+    "difficulty": "medium",
+    "scenario": "A sales analyst at a furniture retailer must compare three rivals' public delivery terms with her own 30,000-row order file, then present the gaps.",
+    "question": "Which combination of capabilities fits best?",
+    "options": [
+      "Chat only, pasting the rivals' terms and asking Claude to estimate her order figures",
+      "Research for both jobs, with the order file added as one of the sources",
+      "Memory to hold the order file, plus chat to summarise the rivals' terms",
+      "Research for the rivals' public terms and code execution for the order file"
+    ],
+    "correct": 3,
+    "explanation": "D is correct: research gathers public information with sources, and code execution calculates exactly from a large private file. A is wrong because estimating from a very large file gives unreliable numbers. B is wrong because research looks for sources to read and cite; it is not the tool for computing on her own data. C is wrong because memory stores facts and preferences from chats, not a working dataset.",
+    "tags": [
+      "capability-selection",
+      "code-execution",
+      "research"
+    ]
+  },
+  {
+    "domain": 3,
+    "id": "ccao-d3-024",
+    "difficulty": "easy",
+    "scenario": "A recruiter's interview guide lives in a shared Google Drive document that four colleagues edit several times a week. She wants Claude's interview questions to follow the current version.",
+    "question": "What is the best way to give Claude the guide?",
+    "options": [
+      "Upload a copy of the guide at the start of each month",
+      "Connect Google Drive so that Claude reads the guide as it stands",
+      "Ask Claude to remember the guide through its memory",
+      "Paste the guide's main points into each new chat she opens"
+    ],
+    "correct": 1,
+    "explanation": "B is correct: a connector reads the live document, so Claude works from the version colleagues last saved. A is wrong because an upload is a snapshot that goes out of date between uploads. C is wrong because memory holds short facts learned in chats, not a document that keeps changing. D is wrong because pasted points come from her own copy and drop detail and recent edits.",
+    "tags": [
+      "connectors",
+      "uploads",
+      "capability-selection"
+    ]
+  },
+  {
+    "domain": 3,
+    "id": "ccao-d3-025",
+    "difficulty": "medium",
+    "scenario": "Nadia's team moved from Leeds to Bristol in the spring. She has told Claude twice, yet it still writes 'your Leeds office' in drafts. She suspects a saved memory.",
+    "question": "What is the most targeted fix?",
+    "options": [
+      "Open Claude's memory settings, then edit or delete the outdated entry",
+      "Delete the old chats in which she first told Claude about the Leeds office",
+      "Pause memory so that Claude stops using what it has saved about her team",
+      "Reset all memory, then tell Claude about her work again from the start"
+    ],
+    "correct": 0,
+    "explanation": "A is correct: memory can be reviewed entry by entry, so she can correct or remove just the outdated fact. B is wrong because deleting a chat does not delete the memories made from it. C is wrong because pausing stops new memories being saved but does not remove the wrong entry. D is wrong because a reset works but permanently deletes everything, which is far more than this needs.",
+    "tags": [
+      "memory-quality",
+      "review-edit-delete"
+    ]
+  },
+  {
+    "domain": 3,
+    "id": "ccao-d3-026",
+    "difficulty": "hard",
+    "scenario": "Tomas, a freelance designer, keeps a separate Project for each client. Claude in Client B's Project keeps mentioning a colour palette that he only ever discussed in an ordinary chat about Client A, outside any Project.",
+    "question": "What should he do?",
+    "options": [
+      "Delete Client A's Project, because its memory is being shared into other Projects",
+      "Open an incognito chat inside Client B's Project so that nothing carries over",
+      "Turn off 'Use account memory' on Client B's Project page",
+      "Tell Claude at the start of every Client B chat to ignore anything about Client A"
+    ],
+    "correct": 2,
+    "explanation": "C is correct: a Project uses its own memory plus account memory from chats outside Projects, and the palette came from the ordinary chat, so switching account memory off for that Project stops it. A is wrong because Claude never uses another Project's memory, so deleting Client A's Project fixes nothing and loses work. B is wrong because incognito is not available inside Projects; memory is turned off per chat instead. D is wrong because a repeated instruction is easy to forget and does not stop the memory being applied.",
+    "tags": [
+      "project-memory",
+      "account-memory",
+      "isolation"
     ]
   }
 ]
