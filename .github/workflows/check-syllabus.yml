@@ -1,0 +1,51 @@
+name: Check official syllabuses
+
+# Compares every exam with its official guide and keeps one open issue listing what changed.
+# It changes no content, uses no AI model and needs no secret beyond GitHub's own token.
+# The schedule is off. To switch it on, uncomment the two lines below.
+on:
+  workflow_dispatch:
+  # schedule:
+  #   - cron: '0 6 * * 1' # Mondays, 06:00 UTC
+  pull_request:
+    paths:
+      - 'scripts/check-syllabus*.mjs'
+      - 'syllabus/**'
+      - '.github/workflows/check-syllabus.yml'
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: read
+      issues: write
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: node --test scripts/check-syllabus.test.mjs
+      - name: Compare with the official guides
+        id: check
+        run: |
+          code=0
+          node scripts/check-syllabus.mjs --report report.md || code=$?
+          cat report.md >> "$GITHUB_STEP_SUMMARY"
+          echo "code=$code" >> "$GITHUB_OUTPUT"
+          [ "$code" -le 2 ]
+      # 1 = something changed, 2 = a source couldn't be read. Pull requests only show the summary.
+      - name: Open or update the issue
+        if: github.event_name != 'pull_request' && steps.check.outputs.code != '0'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          TITLE: Official exam guides changed or could not be read
+        run: |
+          n=$(gh issue list --state open --author 'app/github-actions' --limit 100 --json number,title \
+            --jq 'map(select(.title == env.TITLE))[0].number // empty')
+          if [ -n "$n" ]; then gh issue edit "$n" --body-file report.md
+          else gh issue create --title "$TITLE" --body-file report.md; fi
