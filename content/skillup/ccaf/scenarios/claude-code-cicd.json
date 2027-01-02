@@ -42,10 +42,10 @@
       "id": "claude-code-cicd-q1",
       "stem": "Dana needs each CI step to run Claude Code without a terminal and hand her script a JSON object that matches a fixed findings schema (file, line, severity, message). Which invocation should she use?",
       "options": [
-        "`claude -p \"<review prompt>\" --output-format json --json-schema '<findings schema>'`, then read the `structured_output` field after checking it is present",
-        "Start an interactive `claude` session and drive it with an expect-style script that types the prompt and scrapes the terminal output",
-        "`claude -p \"<review prompt>\"` with the default text output, and parse the findings with a regular expression",
-        "`claude -p \"<review prompt>\" --output-format stream-json`, and parse the first assistant message in the stream as the findings"
+        "`claude -p \"<review prompt>\" --output-format json --json-schema '<schema>'`, and read `structured_output` from the result",
+        "An interactive `claude` session, driven by a script that types in the prompt and scrapes the terminal output for findings",
+        "`claude -p \"<review prompt>\"` with the default text output, and a regular expression that picks out each of the findings",
+        "`claude -p \"<review prompt>\" --output-format stream-json`, and read the findings from the first assistant message"
       ],
       "correct": 0,
       "explanation": "A is correct: `-p` (print) mode runs Claude Code non-interactively, and combining `--output-format json` with `--json-schema` returns the schema-conforming result in the `structured_output` field alongside session metadata. The docs warn that a run that ends without valid structured output omits the field, so the script should check for it before use. B is wrong because scripting an interactive TUI is brittle and unnecessary when headless mode exists for exactly this purpose. C is wrong because the default `text` output is free prose; regex parsing is the fragile approach Dana is trying to escape, and nothing enforces the schema. D is wrong because `stream-json` is newline-delimited events for real-time streaming; the first assistant message is not the final answer (the final `result` message is the last line), and no schema is enforced without `--json-schema`."
@@ -56,7 +56,7 @@
       "options": [
         "`--permission-mode bypassPermissions` so nothing ever prompts, plus a line in CLAUDE.md saying \"never modify files in CI\"",
         "`--permission-mode acceptEdits` with `--allowedTools \"Bash\"`, so Claude can run any scanner Rahul wants without prompting",
-        "`--permission-mode dontAsk` with `--allowedTools \"Read,Grep,Glob,Bash(semgrep *)\"`, plus `permissions.deny` rules for Edit and Write in the committed project settings",
+        "`--permission-mode dontAsk` with `--allowedTools \"Read,Grep,Glob,Bash(semgrep *)\"`, plus deny rules for Edit and Write",
         "No permission flags at all; instead, put the read-only requirement at the top of the review prompt so Claude knows not to edit"
       ],
       "correct": 2,
@@ -66,10 +66,10 @@
       "id": "claude-code-cicd-q3",
       "stem": "The security checklist should apply only to files under src/, and the Terraform naming rules only to files under infra/. Elena wants to stop backend reviews from being cluttered with Terraform guidance. Where should the team put these instructions?",
       "options": [
-        "Two files in `.claude/rules/`, each with YAML frontmatter whose `paths` field lists globs such as `src/**/*.ts` or `infra/**/*.tf`, committed to the repository",
-        "One large root CLAUDE.md that contains both checklists, so every review always sees every rule",
-        "The CI runner's `~/.claude/CLAUDE.md`, installed by a setup step before Claude runs",
-        "A `CLAUDE.local.md` at the repository root, so the rules stay out of developers' normal sessions"
+        "In two `.claude/rules/` files, each with a `paths` glob for the directory that it covers",
+        "In one large root CLAUDE.md that contains both checklists, so every review sees every rule",
+        "In the CI runner's `~/.claude/CLAUDE.md`, installed by a setup step before Claude runs",
+        "In a `CLAUDE.local.md` at the repository root, so the rules stay out of normal sessions"
       ],
       "correct": 0,
       "explanation": "A is correct: rule files in `.claude/rules/` can be scoped with a `paths` frontmatter field, and they load into context only when Claude works with matching files. That keeps Terraform guidance out of src/ reviews, saves context, and versions the rules with the code. B is wrong because a single file loads everything on every run; the docs recommend moving instructions that matter for only part of the codebase into path-scoped rules, because longer files reduce adherence. C is wrong because user-level memory applies to every path, so it isn't scoped, and it lives outside version control on an ephemeral runner. D is wrong because `CLAUDE.local.md` is intended for personal preferences and should be gitignored, so it wouldn't exist in the CI checkout, and it isn't path-scoped either."
@@ -79,9 +79,9 @@
       "stem": "For reproducibility, Dana adds `--bare` to every Claude step. The rule files are unchanged, but reviews immediately stop applying the project's CLAUDE.md and rule-file conventions. What explains this, and what is the fix?",
       "options": [
         "Path-scoped rules load only in interactive sessions, so the team should remove the `paths` frontmatter",
-        "Bare mode removes the file read tools, so Claude can no longer open the .tf files it is reviewing",
-        "Bare mode skips auto-discovery of CLAUDE.md and other project configuration, so the conventions never load; pass them explicitly, for example with `--append-system-prompt-file`, or drop `--bare` for that step",
-        "Bare mode requires absolute paths in `paths` globs, so the rule files must be rewritten with the runner's checkout path"
+        "Bare mode removes the file read tools, so the team should add Read back with the `--allowedTools` flag",
+        "Bare mode doesn't load CLAUDE.md or rule files, so the team should pass them by flag or drop `--bare`",
+        "Bare mode needs absolute paths in `paths` globs, so the team should rewrite them for the CI checkout"
       ],
       "correct": 2,
       "explanation": "C is correct: the headless docs say `--bare` skips auto-discovery of hooks, skills, plugins, MCP servers, auto memory and CLAUDE.md, which makes runs identical across machines. The trade-off is that nothing from the repository loads unless you pass it with a flag such as `--append-system-prompt-file`, `--settings` or `--mcp-config`. A is wrong because CLAUDE.md and rules load in `-p` sessions just as they do interactively when bare mode is off. B is wrong because bare mode keeps the Bash, file read and file edit tools. D is wrong because rule globs are project-relative patterns, and the cause is that the files are never discovered, not that the patterns fail to match."
@@ -90,10 +90,10 @@
       "id": "claude-code-cicd-q5",
       "stem": "A 60-file PR produced a review that caught issues in the first few files and said almost nothing about the rest. Elena wants better coverage without more noise. Which design should the team adopt?",
       "options": [
-        "Keep one pass over the whole diff, but switch to a larger model so it can hold all 60 files at once",
-        "Raise `--max-turns` so the single review has more turns to work through the files",
-        "Ask the same session to re-read its own review and add anything it missed",
-        "Run focused per-file (or per-module) review passes, then a separate integration pass that sees only the changed interfaces and the per-file findings, to catch cross-file issues"
+        "Keep one pass over the whole diff, but switch to a larger model that can hold all 60 files at once",
+        "Keep one pass over the whole diff, but raise `--max-turns` so there are more turns for the files",
+        "Keep the same session, and ask it to re-read its own review and add everything that it missed",
+        "Run a separate pass for each file or module, then one integration pass for cross-file issues"
       ],
       "correct": 3,
       "explanation": "D is correct: splitting the work into focused passes means each pass gives its full attention to a small amount of code. A dedicated integration pass then looks for problems that only appear across files, such as a changed function signature with stale callers. A is wrong because fitting the diff in the context window doesn't guarantee even attention across it; the problem is attention diluted across too much material, not capacity. B is wrong because more turns lets one long conversation keep going but doesn't restructure the review, and context keeps accumulating. C is wrong because a session reviewing its own output tends to confirm what it already concluded; an independent pass is more reliable than self-review in the same context."
@@ -102,10 +102,10 @@
       "id": "claude-code-cicd-q6",
       "stem": "To cut spend, Elena proposes sending every review step through the Message Batches API for its 50% discount. Which plan should the architect recommend?",
       "options": [
-        "Move all steps, including the blocking pre-merge checks, to batches, because most batches finish in under an hour",
-        "Submit the pre-merge checks as batches and poll every few seconds so results arrive quickly enough to gate the merge",
+        "Move all steps, including the blocking pre-merge checks, to batches, because most finish in under an hour",
+        "Move the pre-merge checks to batches, and poll every few seconds so that results arrive in time to merge",
         "Keep everything synchronous, because the Message Batches API doesn't support tool use or system prompts",
-        "Keep the blocking pre-merge checks synchronous, and send the nightly repository-wide technical-debt report through the Message Batches API"
+        "Keep the pre-merge checks synchronous, and move the nightly technical-debt report to the Batches API"
       ],
       "correct": 3,
       "explanation": "D is correct: batches cost 50% less, and most finish within an hour, but processing can take up to 24 hours before a batch expires. That suits latency-tolerant overnight work but not a check that blocks a merge. A is wrong because 'most batches' is not a latency guarantee, and a PR could sit blocked for hours. B is wrong because polling frequency doesn't change how fast the batch is processed; results become available when processing ends. C is wrong because the batch docs list tool use, system messages and multi-turn conversations among the features you can batch."

@@ -1,6 +1,6 @@
 # D2: Claude Code Configuration & Workflows
 
-> **Exam weight**: 20% · **Questions**: ~51 in the bank · Official exam guide numbering: Domain 3, objectives 3.1–3.6
+> **Exam weight**: 20% · **Questions**: ~57 in the bank · Official exam guide numbering: Domain 3, objectives 3.1–3.6
 
 ## Overview
 
@@ -35,6 +35,8 @@ A new developer's Claude Code ignores the team's commit format. The rule was in 
 - **`@import`**: pull in a standards file; relative to the importing file; max depth four.
 - **`.claude/rules/`**: one topic per file, discovered recursively.
 - **`/memory`**: shows which memory files are loaded.
+- **Permission rules** in `.claude/settings.json` (allow, ask, deny): enforced by Claude Code itself, whatever the prompt or CLAUDE.md says. Deny is checked first, then ask, then allow, so an allow rule can't make an exception to a deny. Example: `"deny": ["Read(./.env)"]` stops the file tools reading that file; a shell command can still reach it, so deny or hook those too.
+- **Hooks** in settings: commands that run every time an event happens. A `PreToolUse` hook that exits with code 2 blocks the tool call; a `PostToolUse` hook runs after it, for example to format an edited file.
 
 ### Choose when
 
@@ -43,6 +45,8 @@ A new developer's Claude Code ignores the team's commit format. The rule was in 
 | Project CLAUDE.md | Every teammate needs it | Grows large without discipline |
 | User CLAUDE.md | Only your own preferences | Invisible to the team |
 | `@import` or `.claude/rules/` | Standards differ by package or topic | More files to keep tidy |
+| Permission rule | It's a prohibition: this must never happen | Matches tools and patterns, not intent |
+| Hook | It must happen every time, or needs a check in code | A script to write and maintain |
 
 ### How to do it
 
@@ -52,11 +56,13 @@ A new developer's Claude Code ignores the team's commit format. The rule was in 
 
 ### Exam Trap ⚠️
 
-<div class="note-trap">"A new teammate isn't getting the instructions" almost always means they're in someone's user-level file. And files don't override each other: they're all concatenated, so contradictory instructions anywhere in the hierarchy cause inconsistent behaviour.</div>
+<div class="note-trap">"A new teammate isn't getting the instructions" almost always means they're in someone's user-level file. And files don't override each other: they're all concatenated, so contradictory instructions anywhere in the hierarchy cause inconsistent behaviour. CLAUDE.md also guides Claude, it doesn't enforce: "never" and "always" rules belong in permission rules and hooks.</div>
 
 ### Go deeper
 
 - [How Claude remembers your project](https://code.claude.com/docs/en/memory)
+- [Configure permissions](https://code.claude.com/docs/en/permissions)
+- [Automate actions with hooks](https://code.claude.com/docs/en/hooks-guide)
 
 ---
 
@@ -272,6 +278,9 @@ A team reviews every PR in CI. The job runs `claude -p` with a findings schema (
 - **`-p` / `--print`**: non-interactive; no input hangs.
 - **`--output-format json`** + **`--json-schema`**: result in `structured_output`; check the field exists before using it.
 - **`--allowedTools`**: allow only what the job needs.
+- **`--max-turns`** caps the agent's turns and **`--max-budget-usd`** stops the run at an estimated spend (subagents included). Both work only with `-p`; spend can pass the cap slightly, so leave headroom.
+- **`--append-system-prompt`** adds rules to the default prompt; **`--system-prompt`** replaces all of it, including tool guidance and safety instructions.
+- **`REVIEW.md`** at the repository root: instructions for code review only, such as what counts as important, what to skip and how many minor comments to allow. CLAUDE.md is read for every task, reviews included.
 - **CLAUDE.md**: testing standards, fixtures, review criteria.
 - **Re-runs**: include prior findings; report only new or unresolved ones.
 - **Test generation**: include existing tests so it doesn't duplicate covered scenarios.
@@ -283,12 +292,15 @@ A team reviews every PR in CI. The job runs `claude -p` with a findings schema (
 |---|---|---|
 | `-p` with JSON schema | Output feeds automation | Must handle a missing `structured_output` |
 | Independent review session | Reviewing generated code | Extra run |
+| Turn or budget limit | Unattended runs that could loop or overspend | A limit set too low stops useful work |
+| `--append-system-prompt` | This job needs extra rules but is still coding work | Replace the prompt only for a different kind of agent |
+| `REVIEW.md` | A rule matters only when reviewing | Other tasks don't read it |
 | `--bare` | Reproducible runs with no local config | Project CLAUDE.md and rules don't load |
 
 ### How to do it
 
 1. Call `claude -p` with `--output-format json --json-schema '<schema>'` and a minimal `--allowedTools`.
-2. Document review criteria and test conventions in CLAUDE.md.
+2. Document test conventions in CLAUDE.md and review-only rules in `REVIEW.md`; set a turn or budget limit.
 3. On re-runs, include previous findings and ask only for new or unaddressed issues.
 
 ### Exam Trap ⚠️
@@ -299,6 +311,8 @@ A team reviews every PR in CI. The job runs `claude -p` with a findings schema (
 
 - [Run Claude Code programmatically](https://code.claude.com/docs/en/headless)
 - [Claude Code GitHub Actions](https://code.claude.com/docs/en/github-actions)
+- [CLI reference](https://code.claude.com/docs/en/cli-reference)
+- [Code Review](https://code.claude.com/docs/en/code-review)
 
 ---
 
@@ -347,3 +361,8 @@ Most traps put an instruction at the wrong scope: personal when it should be sha
 | CI job hangs | Add `-p` |
 | Machine-readable CI findings | `--output-format json --json-schema` |
 | Duplicate PR comments on re-run | Pass prior findings; report only new ones |
+| Claude must never read or run something | Permission deny rule, not CLAUDE.md |
+| A step must run after every edit | Hook |
+| CI run loops or overspends | `--max-turns`, `--max-budget-usd` |
+| Extra rules for one CI job | `--append-system-prompt` (keep the default prompt) |
+| Rules that matter only in reviews | `REVIEW.md` |
