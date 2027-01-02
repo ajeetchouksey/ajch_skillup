@@ -1,6 +1,6 @@
 {
   "schemaVersion": "1.0",
-  "contentVersion": "3.0.0",
+  "contentVersion": "3.0.1",
   "contentUpdatedAt": "2027-01-02",
   "provider": "Anthropic",
   "palette": {
@@ -28,6 +28,12 @@
       "date": "2027-01-02",
       "type": "major",
       "summary": "Rebuilt for the official Exam Guide v1.1 (effective 7 December 2026): 6 domains (15/20/15/18/15/17%) and 21 tasks replace the earlier 7 domains and 30 tasks. Lessons rewritten for the new tasks, with new material on project memory, Skill versions, delegating steps, handing a workflow on and telling a policy gap from a training gap. Every question re-sorted to a new task, 25 new questions added, 6 on prototypes and developer hand-off retired because the guide dropped them, and model and memory facts rechecked. Case studies mapped to the new tasks. Total 200 questions."
+    },
+    {
+      "version": "3.0.1",
+      "date": "2027-01-02",
+      "type": "patch",
+      "summary": "Linked each domain to shared topics, so related use cases and labs can point to it."
     }
   ],
   "id": "ccao",
@@ -51,42 +57,64 @@
       "title": "Task Definition and Prompting",
       "weight": 15,
       "color": "bg-violet-600",
-      "notesFile": "content/skillup/ccao/notes/ccao-d1-task-definition-prompting.md"
+      "notesFile": "content/skillup/ccao/notes/ccao-d1-task-definition-prompting.md",
+      "taxonomyIds": [
+        "prompt-engineering",
+        "task-decomposition"
+      ]
     },
     {
       "id": 2,
       "title": "Output Evaluation and Quality Control",
       "weight": 20,
       "color": "bg-blue-600",
-      "notesFile": "content/skillup/ccao/notes/ccao-d2-output-evaluation.md"
+      "notesFile": "content/skillup/ccao/notes/ccao-d2-output-evaluation.md",
+      "taxonomyIds": [
+        "hallucination",
+        "human-in-the-loop"
+      ]
     },
     {
       "id": 3,
       "title": "Capability, Model, and Context Selection",
       "weight": 15,
       "color": "bg-emerald-600",
-      "notesFile": "content/skillup/ccao/notes/ccao-d3-capability-model-context.md"
+      "notesFile": "content/skillup/ccao/notes/ccao-d3-capability-model-context.md",
+      "taxonomyIds": [
+        "context-budget-rule"
+      ]
     },
     {
       "id": 4,
       "title": "Workflow Design and Integration",
       "weight": 18,
       "color": "bg-amber-600",
-      "notesFile": "content/skillup/ccao/notes/ccao-d4-workflow-design.md"
+      "notesFile": "content/skillup/ccao/notes/ccao-d4-workflow-design.md",
+      "taxonomyIds": [
+        "automation",
+        "human-in-the-loop"
+      ]
     },
     {
       "id": 5,
       "title": "Configuration and Knowledge Management",
       "weight": 15,
       "color": "bg-sky-600",
-      "notesFile": "content/skillup/ccao/notes/ccao-d5-configuration-knowledge.md"
+      "notesFile": "content/skillup/ccao/notes/ccao-d5-configuration-knowledge.md",
+      "taxonomyIds": [
+        "knowledge-base"
+      ]
     },
     {
       "id": 6,
       "title": "Responsible Use, Data Protection, and Governance",
       "weight": 17,
       "color": "bg-rose-600",
-      "notesFile": "content/skillup/ccao/notes/ccao-d6-responsible-use.md"
+      "notesFile": "content/skillup/ccao/notes/ccao-d6-responsible-use.md",
+      "taxonomyIds": [
+        "responsible-ai",
+        "privacy"
+      ]
     }
   ],
   "questionFiles": [
