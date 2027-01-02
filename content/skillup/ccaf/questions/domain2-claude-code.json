@@ -5,13 +5,13 @@
     "scenario": "You have a monorepo with frontend, backend, and infrastructure directories. You want each area's coding standards managed from one place in the repo and loaded only when Claude works on files in that area.",
     "question": "Which approach meets both goals?",
     "options": [
-      "Create a single CLAUDE.md at the project root listing all rules for all directories",
-      "Create separate CLAUDE.md files in each subdirectory",
-      "Create scoped rule files in .claude/rules/ with YAML frontmatter specifying path globs for each directory",
-      "Use the --rules flag when invoking Claude Code from the command line"
+      "One CLAUDE.md at the project root that lists the rules for all three directories",
+      "Rule files in .claude/rules/, each with a paths glob for the directory it covers",
+      "A separate CLAUDE.md in each subdirectory that holds only that area's own rules",
+      "A --rules flag that passes the right rules file when Claude Code is started"
     ],
-    "correct": 2,
-    "explanation": "C is correct: .claude/rules/ files with a paths frontmatter field load only when Claude reads or edits files matching their globs, and all of them live in one directory. A is wrong because one root file loads every area's rules into every session, adding noise and risking contradictions. B is wrong for this requirement: subdirectory CLAUDE.md files do work (they load on demand when Claude touches files in that directory), but they scatter the configuration across the tree instead of managing it centrally. D is wrong because Claude Code has no --rules flag. Note that rules don't 'override' CLAUDE.md: everything that loads is concatenated into context.",
+    "correct": 1,
+    "explanation": "B is correct: .claude/rules/ files with a paths frontmatter field load only when Claude reads or edits files matching their globs, and all of them live in one directory. A is wrong because one root file loads every area's rules into every session, adding noise and risking contradictions. C is wrong for this requirement: subdirectory CLAUDE.md files do work (they load on demand when Claude touches files in that directory), but they scatter the configuration across the tree instead of managing it centrally. D is wrong because Claude Code has no --rules flag. Note that rules don't 'override' CLAUDE.md: everything that loads is concatenated into context.",
     "tags": [
       "CLAUDE.md",
       "scoped-rules",
@@ -49,11 +49,11 @@
     "options": [
       "Use the -p flag with the prompt: claude -p 'review this PR'",
       "Use the --headless flag: claude --headless 'review this PR'",
-      "Pipe the prompt via stdin: echo 'review this PR' | claude",
-      "Set the CLAUDE_HEADLESS=true environment variable before running claude"
+      "Use the --ci flag with the prompt: claude --ci 'review this PR'",
+      "Set CLAUDE_HEADLESS=true and then run: claude 'review this PR'"
     ],
     "correct": 0,
-    "explanation": "The -p flag (short for --print) puts Claude Code into non-interactive print mode, suitable for CI/CD pipelines. It accepts the prompt as an argument, executes it, prints the output, and exits — no interactive session is started. The --headless flag (B) does not exist. Stdin piping (C) is not the documented approach for headless operation. There is no CLAUDE_HEADLESS env var (D). The -p flag is the standard way to automate Claude Code in scripts and pipelines.",
+    "explanation": "The -p flag (short for --print) puts Claude Code into non-interactive print mode, suitable for CI/CD pipelines. It accepts the prompt as an argument, executes it, prints the output, and exits — no interactive session is started. The --headless flag (B) does not exist. The --ci flag (C) does not exist either. There is no CLAUDE_HEADLESS env var (D). The -p flag is the standard way to automate Claude Code in scripts and pipelines.",
     "tags": [
       "headless-mode",
       "CI/CD",
@@ -68,10 +68,10 @@
     "scenario": "You want to add a database query tool to Claude Code that reads from your PostgreSQL database during development. This tool should be available to Claude Code but not exposed as an API endpoint.",
     "question": "What is the correct way to integrate this tool into Claude Code?",
     "options": [
-      "Define the tool in the system prompt as a JSON schema",
-      "Add the tool definition to CLAUDE.md as a code block",
-      "Add an MCP server (stdio transport) that exposes the query tool, registered with claude mcp add or in .mcp.json",
-      "Create a skill file in .claude/rules/ describing how to query the database"
+      "Define the tool as a JSON schema in the system prompt for the project",
+      "Add the tool definition to CLAUDE.md as a code block with its parameters",
+      "Register a local stdio MCP server that exposes the query tool",
+      "Create a file in .claude/rules/ that describes how to query the database"
     ],
     "correct": 2,
     "explanation": "C is correct: custom tools reach Claude Code through MCP servers. A local stdio server runs as a subprocess and communicates over stdin/stdout; you register it with claude mcp add (local scope by default, stored in ~/.claude.json) or commit it to a project-scoped .mcp.json for the team. A is wrong because a schema in a prompt doesn't create an executable tool; something has to run the query. B is wrong because CLAUDE.md holds instructions, not tool registrations. D is wrong because .claude/rules/ files are instructions too (skills live in .claude/skills/), and neither executes queries.",
@@ -89,10 +89,10 @@
     "scenario": "A developer wants Claude Code to always run tests after modifying any file in the src/ directory. This should happen automatically, not as an optional suggestion.",
     "question": "What is the best approach?",
     "options": [
-      "Add to CLAUDE.md: 'Always run tests after modifying src/ files'",
-      "Set the model instruction in settings.json to run tests automatically",
-      "Create a slash command /test that the developer can invoke manually",
-      "Implement a PostToolUse hook that runs tests when a file write occurs in src/"
+      "A CLAUDE.md instruction: 'Always run the tests after modifying src/ files'",
+      "A model instruction in settings.json that tells Claude to run the tests",
+      "A /test slash command that the developer runs after each set of changes",
+      "A PostToolUse hook that runs the tests after each file write in src/"
     ],
     "correct": 3,
     "explanation": "A PostToolUse hook is code-enforced and triggers automatically after every file write tool call. It can inspect the file path, detect if it's in src/, and execute the test suite. CLAUDE.md instructions (A) are guidance — Claude may forget or skip this in long sessions. A slash command (C) is manual and not automatic. There is no model instruction setting in settings.json for this (B). For automatic, guaranteed behavior: use hooks. For suggested behavior: use prompts/instructions.",
@@ -110,12 +110,12 @@
     "scenario": "Your CLAUDE.md describes the project architecture and coding conventions. A colleague asks: 'Should we put the database schema as a skill file or as a tool?'",
     "question": "What is the correct answer?",
     "options": [
-      "Skill — the schema is reference information that provides context to Claude's decision-making",
-      "Tool — the schema needs to be queried at runtime",
-      "Neither — database schemas belong in the system prompt",
-      "Both — duplicate it in a skill file and as a tool for redundancy"
+      "A tool, because the schema has to be queried at runtime before each decision",
+      "A skill, because the schema is reference knowledge that guides Claude's decisions",
+      "Neither, because database schemas belong in the system prompt of each session",
+      "Both, because a copy in a skill file and a tool gives useful redundancy"
     ],
-    "correct": 0,
+    "correct": 1,
     "explanation": "Skills are instructional context files that inform Claude's decisions (what tables exist, what the relationships are, what naming conventions to follow). Tools are for runtime execution (actually running queries, inserting records). A schema description is read once to give Claude context — that's exactly what a skill file is for. If you need Claude to query the live schema dynamically, that's a tool. The distinction: skills = knowledge that shapes behavior, tools = actions that affect state.",
     "tags": [
       "skills-vs-tools",
@@ -130,10 +130,10 @@
     "scenario": "Your ~/.claude/CLAUDE.md says 'use 2-space indentation'. The project's ./CLAUDE.md says 'use 4-space indentation'. An unscoped file in .claude/rules/ says 'use tabs'.",
     "question": "How does Claude Code combine these instructions when you work in the project?",
     "options": [
-      "The user-level file wins because personal settings always take precedence",
-      "The .claude/rules/ file wins because rules have the highest precedence",
-      "All three load and are concatenated into context; none overrides the others, so Claude may follow any of them until you remove the conflict",
-      "The most recently modified file wins"
+      "The user-level file wins, because personal settings take precedence over project ones",
+      "The .claude/rules/ file wins, because rules have a higher precedence than CLAUDE.md",
+      "All three are loaded together and none overrides the others, so Claude may follow any",
+      "The file that was modified most recently wins, because it reflects the latest decision"
     ],
     "correct": 2,
     "explanation": "C is correct: the memory docs say discovered CLAUDE.md files are concatenated into context rather than overriding each other, unscoped rules load with the same priority as .claude/CLAUDE.md, and when two instructions contradict each other Claude may pick one arbitrarily. Project content appears after user content, but that is load order, not precedence; the fix is to make the files consistent. A is wrong because user instructions load first and have no override power. B is wrong because rules carry no special precedence; a paths field only changes when a rule loads. D is wrong because modification time plays no part.",
@@ -151,10 +151,10 @@
     "scenario": "You want to create a reusable slash command in Claude Code that generates a git commit message based on staged changes.",
     "question": "Where and how do you define this slash command?",
     "options": [
-      "In package.json scripts: 'commit': 'claude generate commit message'",
-      "As a tool in an MCP server that Claude Code can invoke",
-      "In .claude/settings.json under the 'commands' key as a JSON object",
-      "As a .md file in the .claude/commands/ directory with the command logic described"
+      "In the scripts section of package.json: 'commit': 'claude generate commit message'",
+      "In an MCP server, as a tool that Claude Code calls when a commit message is needed",
+      "In .claude/settings.json, as a JSON object under the top-level 'commands' key",
+      "In .claude/commands/, as a Markdown file that contains the command's prompt"
     ],
     "correct": 3,
     "explanation": "D is correct: a Markdown file in .claude/commands/ becomes a slash command named after the file, so .claude/commands/commit.md creates /commit. Custom commands have since been merged into skills: .claude/skills/commit/SKILL.md creates the same /commit and adds supporting files and frontmatter, and existing .claude/commands/ files keep working. A is wrong because package.json scripts belong to npm, not Claude Code. C is wrong because there is no commands key in settings.json. B is wrong because MCP tools are runtime actions, not reusable prompts.",
@@ -171,10 +171,10 @@
     "scenario": "In a CI pipeline, you run: claude -p 'Review PR #234 for security vulnerabilities' and pipe the output to a report file. The command exits with code 1.",
     "question": "What does exit code 1 from Claude Code in headless mode indicate?",
     "options": [
-      "Claude found security vulnerabilities",
-      "The review completed successfully",
-      "The run failed, for example an invalid flag, missing authentication, or an error that ended the run",
-      "Claude's response was truncated due to max_tokens"
+      "Claude completed the review and found at least one security vulnerability",
+      "Claude completed the review successfully and wrote its result to stdout",
+      "The run itself failed, for example because authentication was missing",
+      "Claude's response was cut off because it reached the max_tokens limit"
     ],
     "correct": 2,
     "explanation": "C is correct: claude -p exits 0 on success and non-zero when the run fails, so scripts can branch on the exit status. Invalid flags are reported on stderr before the run starts, and failures inside the run, such as missing authentication, are printed as the result. A is wrong because Claude Code doesn't encode its findings in the exit code; a review that finds vulnerabilities still succeeds. B is wrong because success is exit 0. D is wrong because max_tokens truncation is a property of a model response, not a process failure signal. For a pass/fail gate on findings, emit structured output (--output-format json with --json-schema) and evaluate it in the pipeline.",
@@ -192,13 +192,13 @@
     "scenario": "You want Claude Code to have read-only access to your project's files but not be able to write, execute commands, or make network requests by default.",
     "question": "How do you configure these permissions in Claude Code?",
     "options": [
-      "Add permission rules to .claude/settings.json that deny Edit, Write, Bash, and WebFetch",
-      "Add to CLAUDE.md: 'You are in read-only mode. Do not write files.'",
-      "Use the --read-only flag when launching Claude Code",
-      "Remove write and execute tools from the MCP server configuration"
+      "Add to CLAUDE.md: 'You are in read-only mode. Do not write any files.'",
+      "Add deny rules for Edit, Write, Bash and WebFetch to .claude/settings.json",
+      "Start every Claude Code session in the project with the --read-only flag",
+      "Remove the write and execute tools from the project's MCP server configuration"
     ],
-    "correct": 0,
-    "explanation": "A is correct: Claude Code enforces permissions from allow, ask, and deny rules in its settings files (.claude/settings.json for the project). Rules are evaluated deny first, then ask, then allow, and a bare tool name in deny removes that tool; reads inside the working directory need no approval, so Claude can still read the project. B is wrong because the permissions docs are explicit that CLAUDE.md shapes what Claude tries but doesn't change what Claude Code allows. C is wrong because there is no --read-only flag. D is wrong because MCP configuration only governs MCP tools, not the built-in file, shell, and web tools.",
+    "correct": 1,
+    "explanation": "B is correct: Claude Code enforces permissions from allow, ask, and deny rules in its settings files (.claude/settings.json for the project). Rules are evaluated deny first, then ask, then allow, and a bare tool name in deny removes that tool; reads inside the working directory need no approval, so Claude can still read the project. A is wrong because the permissions docs are explicit that CLAUDE.md shapes what Claude tries but doesn't change what Claude Code allows. C is wrong because there is no --read-only flag. D is wrong because MCP configuration only governs MCP tools, not the built-in file, shell, and web tools.",
     "tags": [
       "permissions",
       "settings.json",
@@ -213,10 +213,10 @@
     "scenario": "Your team has a monorepo with 12 services. Each service needs different coding conventions, but some rules (like 'always use TypeScript strict mode') apply to the entire repository.",
     "question": "How should you structure CLAUDE.md files to handle both repo-wide and service-specific rules?",
     "options": [
-      "Put all rules in one large CLAUDE.md at the repo root and manually separate by section headers",
-      "Create a separate .claude-config.yaml for each service with no inheritance mechanism",
-      "Place shared rules in the root CLAUDE.md and service-specific rules in CLAUDE.md files within each service directory, leveraging hierarchical inheritance",
-      "Use environment variables to toggle rules per service at runtime"
+      "Put all rules in one large CLAUDE.md at the repo root, with a section for each service",
+      "Create a .claude-config.yaml file in each service and repeat the shared rules in it",
+      "Put shared rules in the root CLAUDE.md and service rules in each service's own CLAUDE.md",
+      "Use environment variables that switch the rules for each service on or off at runtime"
     ],
     "correct": 2,
     "explanation": "Claude Code's CLAUDE.md system uses hierarchical inheritance—rules in parent directories apply to all subdirectories, while child CLAUDE.md files add or override specifics. A single file becomes unmanageable at scale. YAML config isn't the CLAUDE.md format. Environment variables don't control agent behavior rules.",
@@ -234,10 +234,10 @@
     "scenario": "You want Claude Code to have access to a PostgreSQL database for querying schema information, but you don't want it to have write access. You're configuring this via MCP.",
     "question": "What is the correct approach to configure a read-only MCP database server in Claude Code?",
     "options": [
-      "Add the MCP server to .mcp.json with full credentials and rely on Claude to not write",
-      "Use a PreToolUse hook to intercept and block all SQL queries at runtime",
-      "Disable MCP entirely and paste the schema into CLAUDE.md as static documentation",
-      "Configure the MCP server in .mcp.json with read-only database credentials and scope the server's exposed tools to SELECT-only operations"
+      "Register the server with full credentials and tell Claude in CLAUDE.md not to write",
+      "Register the server with full credentials and block all SQL with a PreToolUse hook",
+      "Leave MCP out and paste the current schema into CLAUDE.md as static documentation",
+      "Register the server with read-only credentials and expose only its SELECT tools"
     ],
     "correct": 3,
     "explanation": "MCP servers should be configured with least-privilege credentials AND limited tool exposure — defense in depth. Relying on Claude's judgment for access control is insecure. Disabling MCP loses dynamic querying capability. Hooks could block queries but don't address the credential/exposure layer; proper security requires both credential restriction and tool scoping.",
@@ -255,10 +255,10 @@
     "scenario": "You want certain instructions to apply only when Claude works on test files (*.test.ts), not production code.",
     "question": "Which Claude Code feature allows conditional rule application based on file patterns?",
     "options": [
-      "Use if/else blocks in CLAUDE.md markdown syntax",
-      "A .claude/rules/ file whose YAML frontmatter has a paths glob such as '**/*.test.ts'",
-      "Create a separate .claude-test-rules.json file in a JSON format",
-      "Prefix each rule with a file path comment like '// only for tests:'"
+      "An if/else block in CLAUDE.md that checks the name of the current file",
+      "A .claude/rules/ file with a paths glob such as '**/*.test.ts'",
+      "A .claude-test-rules.json file that lists the rules in JSON format",
+      "A comment such as '// only for tests:' in front of each rule in CLAUDE.md"
     ],
     "correct": 1,
     "explanation": "B is correct: Claude Code scopes instructions by file pattern through .claude/rules/ files with a paths frontmatter field; the rule loads when Claude reads or edits a matching file. A is wrong because CLAUDE.md is plain Markdown with no conditional syntax. C is wrong because no such JSON mechanism exists. D is wrong because comments have no scoping effect. Watch for applyTo: that key belongs to GitHub Copilot's .instructions.md files, and Claude Code ignores it.",
@@ -276,10 +276,10 @@
     "scenario": "You want to create a custom /review slash command that runs your team's standard code review checklist. This command should be available to every developer when they clone or pull the repository.",
     "question": "Where should you create this command file?",
     "options": [
-      "In the .claude/commands/ directory in the project repository",
-      "In ~/.claude/commands/ in each developer's home directory",
-      "In the CLAUDE.md file at the project root",
-      "In a .claude/config.json file with a commands array"
+      "In the .claude/commands/ directory of the project repository",
+      "In the ~/.claude/commands/ directory of each developer's machine",
+      "In the CLAUDE.md file at the project root, as a named section",
+      "In a .claude/config.json file, as an entry in a commands array"
     ],
     "correct": 0,
     "explanation": "Project-scoped custom slash commands should be stored in the .claude/commands/ directory within the repository. These commands are version-controlled and automatically available to all developers when they clone or pull the repo. Option B (~/.claude/commands/) is for personal commands that aren't shared via version control. Option C (CLAUDE.md) is for project instructions and context, not command definitions. Option D describes a configuration mechanism that doesn't exist in Claude Code.",
@@ -297,13 +297,13 @@
     "scenario": "You've been assigned to restructure a monolithic application into microservices. This will involve changes across dozens of files and requires decisions about service boundaries and module dependencies.",
     "question": "Which approach should you take?",
     "options": [
-      "Enter plan mode to explore the codebase, understand dependencies, and design an implementation approach before making changes",
-      "Start with direct execution and make changes incrementally, letting the implementation reveal the natural service boundaries",
-      "Use direct execution with comprehensive upfront instructions detailing exactly how each service should be structured",
-      "Begin in direct execution mode and only switch to plan mode if you encounter unexpected complexity during implementation"
+      "Start with direct execution and change files step by step, so that the natural service boundaries appear",
+      "Enter plan mode to explore the codebase and its dependencies, and design the approach before changing files",
+      "Use direct execution with detailed upfront instructions on how each of the services should be structured",
+      "Begin with direct execution and switch to plan mode only if the implementation becomes unexpectedly complex"
     ],
-    "correct": 0,
-    "explanation": "Plan mode is designed for complex tasks involving large-scale changes, multiple valid approaches, and architectural decisions — exactly what monolith-to-microservices restructuring requires. It enables safe codebase exploration and design before committing to changes. Option B risks costly rework when dependencies are discovered late. Option C assumes you already know the right structure without exploring the code. Option D ignores that the complexity is already stated in the requirements, not something that might emerge later.",
+    "correct": 1,
+    "explanation": "Plan mode is designed for complex tasks involving large-scale changes, multiple valid approaches, and architectural decisions — exactly what monolith-to-microservices restructuring requires. It enables safe codebase exploration and design before committing to changes. Option A risks costly rework when dependencies are discovered late. Option C assumes you already know the right structure without exploring the code. Option D ignores that the complexity is already stated in the requirements, not something that might emerge later.",
     "tags": [
       "plan-mode",
       "direct-execution",
@@ -318,13 +318,13 @@
     "scenario": "Your codebase has distinct areas with different conventions: React components use functional style with hooks, API handlers use async/await with specific error handling, and database models follow a repository pattern. Test files are spread throughout the codebase alongside the code they test (e.g., Button.test.tsx next to Button.tsx), and you want all tests to follow the same conventions regardless of location.",
     "question": "What's the most maintainable way to ensure Claude automatically applies the correct conventions when generating code?",
     "options": [
-      "Create rule files in .claude/rules/ with YAML frontmatter specifying glob patterns to conditionally apply conventions based on file paths",
-      "Consolidate all conventions in the root CLAUDE.md file under headers for each area, relying on Claude to infer which section applies",
-      "Create skills in .claude/skills/ for each code type that include the relevant conventions in their SKILL.md files",
-      "Place a separate CLAUDE.md file in each subdirectory containing that area's specific conventions"
+      "Place a CLAUDE.md file in each subdirectory with the conventions that apply to that particular area",
+      "Put all conventions in the root CLAUDE.md under a header for each area, so that Claude infers the section",
+      "Create a skill in .claude/skills/ for each code type, with the conventions in its SKILL.md file",
+      "Create rule files in .claude/rules/ whose paths globs match the files that each convention covers"
     ],
-    "correct": 0,
-    "explanation": "Option A is correct because .claude/rules/ with glob patterns (e.g., **/*.test.tsx) allows conventions to be automatically applied based on file paths regardless of directory location — essential for test files spread throughout the codebase. Option B relies on inference rather than explicit matching, making it unreliable. Option C requires manual skill invocation rather than automatic path-based triggering. Option D can't easily handle files spread across many directories since CLAUDE.md files are directory-bound.",
+    "correct": 3,
+    "explanation": "Option D is correct because .claude/rules/ with glob patterns (e.g., **/*.test.tsx) allows conventions to be automatically applied based on file paths regardless of directory location — essential for test files spread throughout the codebase. Option B relies on inference rather than explicit matching, making it unreliable. Option C requires manual skill invocation rather than automatic path-based triggering. Option A can't easily handle files spread across many directories since CLAUDE.md files are directory-bound.",
     "tags": [
       ".claude/rules/",
       "glob-patterns",
@@ -341,7 +341,7 @@
     "options": [
       "Add the -p flag: claude -p \"Analyse this pull request for security issues\"",
       "Set the environment variable CLAUDE_HEADLESS=true before running the command",
-      "Redirect stdin from /dev/null: claude \"Analyse this pull request for security issues\" < /dev/null",
+      "Add < /dev/null at the end of the command, so that stdin is always empty",
       "Add the --batch flag: claude --batch \"Analyse this pull request for security issues\""
     ],
     "correct": 0,
@@ -360,13 +360,13 @@
     "scenario": "You want a slash command available to the whole team through version control.",
     "question": "Where should it live?",
     "options": [
-      ".claude/commands/ (project scope, committed to the repo)",
-      "~/.claude/commands/ (user scope)",
-      "A gist linked in the README",
-      "Inside CLAUDE.md as prose"
+      "In ~/.claude/commands/ on each machine",
+      "In .claude/commands/ inside the repository",
+      "In a shared gist that the README links to",
+      "In CLAUDE.md, as a section of prose"
     ],
-    "correct": 0,
-    "explanation": "Project-scoped commands in .claude/commands/ are shared team-wide via version control. User-scoped ~/.claude/commands/ (B) is personal only. A gist (C) isn't loaded by Claude Code, and prose in CLAUDE.md (D) is not an invokable slash command.",
+    "correct": 1,
+    "explanation": "Project-scoped commands in .claude/commands/ are shared team-wide via version control. User-scoped ~/.claude/commands/ (A) is personal only. A gist (C) isn't loaded by Claude Code, and prose in CLAUDE.md (D) is not an invokable slash command.",
     "tags": [
       "slash-commands",
       "project-scope",
@@ -381,9 +381,9 @@
     "scenario": "A skill produces very verbose codebase-analysis output that pollutes the main conversation and crowds out context.",
     "question": "Which SKILL.md frontmatter option isolates it?",
     "options": [
-      "context: fork - run the skill in an isolated sub-agent context so its output doesn't pollute the main session",
-      "allowed-tools: none",
-      "argument-hint: verbose",
+      "context: fork",
+      "allowed-tools: []",
+      "argument-hint: long",
       "context: inline"
     ],
     "correct": 0,
@@ -402,10 +402,10 @@
     "scenario": "A file-generation skill should write files without prompting the developer each time, and it must never run shell commands while it is active.",
     "question": "Which SKILL.md frontmatter achieves both goals?",
     "options": [
-      "allowed-tools: Write, which also blocks every tool not listed",
-      "context: fork, which runs the skill without any tools",
-      "allowed-tools: Write to pre-approve writes, plus disallowed-tools: Bash to remove the shell while the skill runs",
-      "argument-hint: write-only"
+      "allowed-tools: Write, which also blocks every tool that isn't listed",
+      "context: fork, which runs the skill in a subagent without any tools",
+      "allowed-tools: Write, together with disallowed-tools: Bash",
+      "argument-hint: write-only, together with allowed-tools: Write"
     ],
     "correct": 2,
     "explanation": "C is correct: in Claude Code, allowed-tools lists tools Claude can use without a permission prompt during the turn that invokes the skill; it does not restrict which tools are available. disallowed-tools removes tools from the pool while the skill is active, which is what keeps Bash out. A is wrong because of exactly that distinction: the skills docs say every tool stays callable and your permission settings still govern unlisted ones. B is wrong because context: fork runs the skill in a subagent (general-purpose by default), which still has tools. D is wrong because argument-hint is only an autocomplete hint. The exam guide words allowed-tools as 'restricting' tool access; know the documented behaviour behind it.",
@@ -444,10 +444,10 @@
     "scenario": "You must decide whether to put a convention in a Skill or in CLAUDE.md.",
     "question": "Which distinction is correct?",
     "options": [
-      "Skills are always-loaded universal standards; CLAUDE.md is on-demand",
-      "CLAUDE.md can only hold slash commands",
-      "They are identical; choose either",
-      "Skills are on-demand, task-specific workflows invoked when needed; CLAUDE.md holds always-loaded universal standards"
+      "Skills are always loaded as universal standards; CLAUDE.md is loaded on demand",
+      "Skills hold the project's standards; CLAUDE.md holds only its slash commands",
+      "Skills and CLAUDE.md are loaded in the same way, so either one is suitable",
+      "Skills are loaded on demand for specific tasks; CLAUDE.md is always loaded"
     ],
     "correct": 3,
     "explanation": "Skills are invoked on demand for task-specific workflows, whereas CLAUDE.md holds always-loaded universal standards. Option A inverts this. They are not interchangeable (C), and CLAUDE.md holds standards/instructions, not only slash commands (B).",
@@ -465,10 +465,10 @@
     "scenario": "You want personal tweaks to a shared skill without affecting teammates.",
     "question": "What is the recommended approach?",
     "options": [
-      "Create a personal variant in ~/.claude/skills/ with a different name",
-      "Edit the shared .claude/skills/ version directly",
-      "Delete the shared skill and recreate it privately",
-      "Fork the whole repository"
+      "Create a personal variant under a new name in ~/.claude/skills/",
+      "Edit the shared version in .claude/skills/ and tell the teammates",
+      "Delete the shared skill and recreate it in your own home directory",
+      "Fork the whole repository and keep your changed skill in the fork"
     ],
     "correct": 0,
     "explanation": "Create a personal skill variant in user-scoped ~/.claude/skills/ under a different name so your customization doesn't affect the shared project skill. Editing the shared version (B) changes it for everyone, deleting it (C) breaks the team, and forking the repo (D) is disproportionate.",
@@ -486,10 +486,10 @@
     "scenario": "Your test-file conventions must apply to test files scattered across many directories, not just one folder.",
     "question": "Which mechanism applies them best?",
     "options": [
-      "A subdirectory CLAUDE.md in each folder that contains tests",
-      "A .claude/rules/ file with YAML frontmatter paths using a glob like **/*.test.tsx",
-      "Inline comments in each test file",
-      "A single root CLAUDE.md line saying 'apply test rules'"
+      "A subdirectory CLAUDE.md in each folder that contains test files",
+      "A .claude/rules/ file with a paths glob like **/*.test.tsx",
+      "A comment at the top of each test file that states the conventions",
+      "A line in the root CLAUDE.md that says 'apply the test rules'"
     ],
     "correct": 1,
     "explanation": "Path-specific rules in .claude/rules/ with a glob (e.g., paths: [\"**/*.test.tsx\"]) apply conventions to files by type regardless of location, which subdirectory CLAUDE.md files (A) can't do cleanly for scattered files. Inline comments (C) don't scale, and a vague root line (D) lacks scoping.",
@@ -507,10 +507,10 @@
     "scenario": "You add Terraform-specific conventions that should load only when editing Terraform files.",
     "question": "Which frontmatter achieves conditional activation?",
     "options": [
-      "context: fork",
-      "allowed-tools: terraform",
+      "context: fork in the SKILL.md file of a Terraform skill",
+      "allowed-tools: terraform in the SKILL.md file of a skill",
       "paths: [\"terraform/**/*\"] in a .claude/rules/ file",
-      "argument-hint: terraform"
+      "argument-hint: terraform in a .claude/commands/ file"
     ],
     "correct": 2,
     "explanation": "A .claude/rules/ file with paths: [\"terraform/**/*\"] loads the rule only when editing matching files, reducing irrelevant context and token usage. context: fork (A) isolates skill context, and allowed-tools/argument-hint (B, D) are skill fields, not path scoping.",
@@ -528,10 +528,10 @@
     "scenario": "A convention applies to all files of a certain type spread across the codebase, and you're choosing between a subdirectory CLAUDE.md and a path-scoped rule.",
     "question": "Which is advantageous and why?",
     "options": [
-      "Subdirectory CLAUDE.md, because it always loads for the whole repo",
-      "Both are identical in behavior",
-      "Neither; put it in the system prompt",
-      "Path-scoped rule with a glob, because it applies by file type across directories and loads only when relevant"
+      "A subdirectory CLAUDE.md, because it is loaded for the whole repository",
+      "Either of them, because both are loaded at the same time and in the same way",
+      "Neither of them, because file-type conventions belong in the system prompt",
+      "A path-scoped rule, because its glob matches the file type in any directory"
     ],
     "correct": 3,
     "explanation": "Glob-based path-scoped rules apply conventions by file type across directories and load only when editing matching files - ideal for cross-cutting file types. A subdirectory CLAUDE.md (A) is directory-bound and would need duplication. The system prompt (C) isn't the mechanism, and the two options are not identical (B).",
@@ -549,13 +549,13 @@
     "scenario": "A prose description of a data transformation keeps producing inconsistent results from Claude Code.",
     "question": "Which iterative-refinement technique most effectively communicates the expected transformation?",
     "options": [
-      "Provide 2-3 concrete input/output examples of the transformation",
-      "Add the word 'carefully' to the prompt",
-      "Increase max_tokens",
-      "Switch to plan mode permanently"
+      "Add 'carefully' and 'exactly' to the sentences that describe the change",
+      "Give Claude two or three concrete examples of input and expected output",
+      "Increase max_tokens, so that Claude has more room to finish the change",
+      "Switch to plan mode, so that Claude explains each change before making it"
     ],
-    "correct": 0,
-    "explanation": "Concrete input/output examples are the most effective way to convey a transformation when prose is interpreted inconsistently. Vague emphasis (B) and max_tokens (C) don't clarify intent, and plan mode (D) is about planning changes, not specifying transformations.",
+    "correct": 1,
+    "explanation": "Concrete input/output examples are the most effective way to convey a transformation when prose is interpreted inconsistently. Vague emphasis (A) and max_tokens (C) don't clarify intent, and plan mode (D) is about planning changes, not specifying transformations.",
     "tags": [
       "iterative-refinement",
       "examples",
@@ -570,10 +570,10 @@
     "scenario": "You want Claude Code to progressively improve an implementation against expected behavior and edge cases.",
     "question": "Which workflow embodies test-driven iteration?",
     "options": [
-      "Write the implementation first, then never test",
-      "Ask Claude to guess edge cases without tests",
-      "Write a test suite covering behavior, edge cases, and performance first, then iterate by sharing test failures",
-      "Run the code once and accept the output"
+      "Write the implementation first, then add tests once the feature has shipped",
+      "Ask Claude to name the likely edge cases and confirm that the code handles them",
+      "Write the tests first, then share each failure with Claude until they all pass",
+      "Run the code once with typical input and accept it if the output looks right"
     ],
     "correct": 2,
     "explanation": "Test-driven iteration writes the tests first, then feeds failures back to Claude to guide progressive improvement. Skipping tests (A, D) provides no signal, and guessing edge cases (B) is unreliable compared to explicit test cases.",
@@ -591,10 +591,10 @@
     "scenario": "Before implementing a caching layer in an unfamiliar domain, you want Claude to surface design considerations you might miss (invalidation, failure modes).",
     "question": "Which pattern fits?",
     "options": [
-      "The interview pattern: have Claude ask clarifying questions to surface considerations before implementing",
-      "Direct execution with no questions",
-      "Batch processing the design overnight",
-      "context: fork on the main session"
+      "The interview pattern: Claude asks you questions before it implements anything",
+      "Direct execution: Claude implements a standard cache and you review the result",
+      "Batch processing: Claude writes the design overnight and you read it next day",
+      "Context fork: Claude runs the implementation in a separate, isolated context"
     ],
     "correct": 0,
     "explanation": "The interview pattern has Claude ask questions to surface considerations (cache invalidation, failure modes) before coding, valuable in unfamiliar domains. Direct execution without questions (B) risks missing key concerns, batch processing (C) doesn't fit interactive design, and context: fork (D) isolates skill output rather than eliciting design questions.",
@@ -612,10 +612,10 @@
     "scenario": "You have several bugs to fix. Some are independent; others interact (fixing one changes another).",
     "question": "How should you sequence the fixes?",
     "options": [
-      "Always fix them one at a time regardless of interaction",
-      "Ignore interactions; order doesn't matter",
-      "Always fix them all in one message regardless of independence",
-      "Provide interacting problems together in a single detailed message; iterate sequentially for independent problems"
+      "Describe every bug in its own message and fix them strictly one after another",
+      "Describe the bugs in any order, because the order has no effect on the result",
+      "Describe all the bugs in one message, whether or not they affect each other",
+      "Describe interacting bugs together, and fix independent ones one at a time"
     ],
     "correct": 3,
     "explanation": "Interacting problems should be described together so Claude can reconcile them in one pass; independent problems are fine to iterate on sequentially. Rigidly one-at-a-time (A) mishandles interactions, always-together (C) can conflate unrelated fixes, and interactions clearly do matter (B).",
@@ -633,10 +633,10 @@
     "scenario": "Your CI pipeline runs `claude \"Analyze this PR for security issues\"` and the job hangs waiting for input.",
     "question": "What is the correct fix for non-interactive execution?",
     "options": [
-      "Add the -p (or --print) flag to run in non-interactive print mode",
-      "Set CLAUDE_HEADLESS=true",
-      "Add a --batch flag",
-      "Redirect stdin from /dev/null and hope it exits"
+      "Add the -p (or --print) flag to the command",
+      "Set CLAUDE_HEADLESS=true in the job's environment",
+      "Add the --batch flag to the command",
+      "Redirect stdin from /dev/null in the job"
     ],
     "correct": 0,
     "explanation": "The -p/--print flag is the documented way to run Claude Code non-interactively: it processes the prompt, prints the result, and exits - exactly what CI needs. CLAUDE_HEADLESS (B) and --batch (C) are not real features, and stdin redirection (D) is a fragile workaround that doesn't address the CLI's mode.",
@@ -654,10 +654,10 @@
     "scenario": "You need Claude Code's CI output to be machine-parseable so a script can post inline PR comments.",
     "question": "Which CLI flags produce structured output?",
     "options": [
-      "--verbose alone",
-      "--print only, then regex the prose",
-      "--output-format json together with --json-schema to enforce a structure",
-      "--color=never"
+      "--verbose, with a script that reads the detailed log",
+      "--print, with a regex that extracts findings from the prose",
+      "--output-format json, together with --json-schema",
+      "--color=never, with a script that splits the plain text"
     ],
     "correct": 2,
     "explanation": "--output-format json with --json-schema yields machine-parseable, schema-conformant findings suitable for automated PR comment posting. --verbose (A) and --color (D) don't structure output, and regexing prose from --print (B) is fragile compared to enforced JSON.",
@@ -675,10 +675,10 @@
     "scenario": "Re-running an automated review after new commits produces duplicate comments for issues already reported.",
     "question": "How do you prevent duplicates?",
     "options": [
-      "Disable the review after the first run",
-      "Lower max_tokens so fewer comments are produced",
-      "Post all findings again and let humans dedupe",
-      "Include prior review findings in context and instruct Claude to report only new or still-unaddressed issues"
+      "Turn off the automated review after its first run on each pull request",
+      "Lower max_tokens, so that each review run can produce fewer comments",
+      "Post all findings again on each run and let the reviewers remove duplicates",
+      "Give Claude the earlier findings and ask only for new or unresolved issues"
     ],
     "correct": 3,
     "explanation": "Feeding prior findings into context and instructing Claude to report only new or unresolved issues avoids duplicate comments across re-runs. Disabling the review (A) loses value, re-posting everything (C) burdens humans, and max_tokens (B) arbitrarily truncates rather than deduplicating.",
@@ -696,13 +696,13 @@
     "scenario": "Your generated tests keep duplicating scenarios already covered by the existing suite.",
     "question": "What input reduces this?",
     "options": [
-      "Provide the existing test files in context so generation avoids duplicating covered scenarios",
-      "Ask for more tests without any context",
-      "Increase temperature to add variety",
-      "Generate tests in a forked session with no repo access"
+      "Ask for a larger number of tests, so that some of them will be new ones",
+      "Add the existing test files to the context before asking for new tests",
+      "Raise the temperature, so that the generated scenarios are more varied",
+      "Generate the tests in a forked session that has no access to the repo"
     ],
-    "correct": 0,
-    "explanation": "Supplying the existing test files lets Claude avoid regenerating already-covered scenarios and focus on gaps. Asking blindly (B) or raising temperature (C) doesn't inform it of coverage, and removing repo access (D) makes it less aware of what exists.",
+    "correct": 1,
+    "explanation": "Supplying the existing test files lets Claude avoid regenerating already-covered scenarios and focus on gaps. Asking blindly (A) or raising temperature (C) doesn't inform it of coverage, and removing repo access (D) makes it less aware of what exists.",
     "tags": [
       "ci-cd",
       "test-generation",
@@ -717,10 +717,10 @@
     "scenario": "You want to improve the quality of CI-generated tests by giving Claude your team's testing standards and fixtures.",
     "question": "Where should this project context live for CI-invoked Claude Code?",
     "options": [
-      "In CLAUDE.md (testing standards, fixture conventions, review criteria) so CI-invoked runs pick it up",
-      "Only in the developer's shell history",
-      "In a private user-level file not committed to the repo",
-      "In the PR description each time"
+      "In the CLAUDE.md file that is committed to the repository",
+      "In the shell profile of the developer who set up the pipeline",
+      "In a user-level CLAUDE.md that isn't committed to the repo",
+      "In the description of each pull request that needs tests"
     ],
     "correct": 0,
     "explanation": "CLAUDE.md is the mechanism for supplying project context - testing standards, fixture conventions, review criteria - to CI-invoked Claude Code. Shell history (B) isn't loaded, user-level uncommitted files (C) won't reach CI, and PR descriptions (D) are ad hoc and inconsistent.",
@@ -738,10 +738,10 @@
     "scenario": "The same Claude session that generated a module is then asked to review its own changes and misses issues.",
     "question": "What principle explains this and what's the fix?",
     "options": [
-      "Sessions never affect review quality; the model is stateless",
-      "Always reuse the authoring session for review to save tokens",
-      "Session context isolation: an independent review instance (fresh context) reviews more effectively than the session that wrote the code",
-      "Reviews should be skipped for AI-generated code"
+      "A session has no effect on review quality, so a more detailed prompt is the fix",
+      "A session reviews best what it wrote itself, so give it more time for the review",
+      "A fresh session reviews more effectively than the one that wrote the code",
+      "A model can't review AI-generated code, so leave these changes out of the review"
     ],
     "correct": 2,
     "explanation": "A session biased by having authored the code is less effective at critiquing it; an independent review instance with fresh context catches more issues. The model isn't context-free here (A), reusing the authoring session (B) reintroduces bias, and skipping review (D) is unsafe.",
@@ -759,10 +759,10 @@
     "scenario": "A change is a simple single-file addition of one date-validation conditional with clear scope.",
     "question": "Plan mode or direct execution?",
     "options": [
-      "Plan mode with a multi-phase plan",
-      "Batch API overnight",
-      "Spawn subagents to debate it",
-      "Direct execution - simple, well-scoped, single-file change"
+      "Plan mode, with a plan that covers several phases",
+      "A batch job, which runs overnight at a lower cost",
+      "A group of subagents that debate the design first",
+      "Direct execution, because the change is small and clear"
     ],
     "correct": 3,
     "explanation": "Simple, well-scoped single-file edits are ideal for direct execution. Plan mode (A) is for complex, multi-file, architectural work; subagents (C) and batch processing (B) are unnecessary overhead for a one-line conditional.",
@@ -780,10 +780,10 @@
     "scenario": "You need to plan a library migration affecting 45+ files, then execute the planned approach.",
     "question": "Which combination is recommended?",
     "options": [
-      "Use plan mode to investigate and design, then direct execution to implement the planned approach",
-      "Direct execution for both planning and implementation",
-      "Plan mode for everything including each edit",
-      "Skip planning; migrate file by file ad hoc"
+      "Use plan mode to design the migration, then direct execution to carry it out",
+      "Use direct execution for the design and for the implementation of the migration",
+      "Use plan mode for the design and stay in it for each of the individual edits",
+      "Use direct execution file by file, and decide on the approach as you go along"
     ],
     "correct": 0,
     "explanation": "Complex migrations benefit from plan mode for investigation/design followed by direct execution for the now-well-understood implementation. Direct execution for planning (B) risks costly rework, staying in plan mode for every edit (C) is inefficient, and ad hoc migration (D) invites inconsistency and errors.",
@@ -801,13 +801,13 @@
     "scenario": "During a multi-phase Claude Code task, a verbose discovery phase threatens to exhaust the context window.",
     "question": "Which Claude Code feature isolates discovery output?",
     "options": [
-      "The Explore subagent, which runs discovery in isolation and returns a summary",
-      "The /compact command applied to the system prompt",
-      "Increasing max_tokens",
-      "Disabling CLAUDE.md"
+      "The /compact command, which shortens the system prompt",
+      "The Explore subagent, which returns only a summary",
+      "The max_tokens setting, which enlarges the context",
+      "The CLAUDE.md file, which can be turned off meanwhile"
     ],
-    "correct": 0,
-    "explanation": "The Explore subagent isolates verbose discovery and returns a concise summary, preserving main-context budget across phases. /compact (B) summarizes existing context but isn't a discovery-isolation subagent, max_tokens (C) is unrelated, and disabling CLAUDE.md (D) removes needed standards.",
+    "correct": 1,
+    "explanation": "The Explore subagent isolates verbose discovery and returns a concise summary, preserving main-context budget across phases. /compact (A) summarizes existing context but isn't a discovery-isolation subagent, max_tokens (C) is unrelated, and disabling CLAUDE.md (D) removes needed standards.",
     "tags": [
       "plan-mode",
       "explore-subagent",
@@ -822,10 +822,10 @@
     "scenario": "You want CI to fail fast when Claude Code output can't be parsed as the expected structure.",
     "question": "Which approach is most robust?",
     "options": [
-      "Parse free-form text with brittle regexes",
-      "Trust the output and never validate",
-      "Enforce a schema with --json-schema and validate the JSON output in the pipeline, failing on schema violations",
-      "Only check the exit code"
+      "Parse the free-form text with regexes and fail when nothing matches",
+      "Trust the output format and let the next pipeline step handle problems",
+      "Set --json-schema and validate the JSON, failing the job on a violation",
+      "Check the exit code and fail the job whenever it is anything but zero"
     ],
     "correct": 2,
     "explanation": "Enforcing --json-schema and validating the JSON lets CI fail fast on malformed/unexpected output. Regexing free text (A) is fragile, skipping validation (B) is unsafe, and exit codes alone (D) don't confirm the payload structure.",
@@ -843,10 +843,10 @@
     "scenario": "Your repo has a root CLAUDE.md and packages/billing/CLAUDE.md. You launch Claude Code at the repo root, and Claude has not yet opened any file under packages/billing/.",
     "question": "When does packages/billing/CLAUDE.md enter Claude's context?",
     "options": [
-      "At launch, together with the root CLAUDE.md",
-      "Only if the root CLAUDE.md imports it with @packages/billing/CLAUDE.md",
-      "Never, because only the root CLAUDE.md is read",
-      "Once Claude reads, writes, or edits a file in packages/billing/; until then only the root file and its parents load"
+      "At launch, together with the root CLAUDE.md and its parent files",
+      "Only when the root CLAUDE.md imports it with @packages/billing/CLAUDE.md",
+      "At no point, because Claude Code reads only the root CLAUDE.md",
+      "When Claude first reads, writes or edits a file in packages/billing/"
     ],
     "correct": 3,
     "explanation": "D is correct: Claude Code loads CLAUDE.md files from the working directory and every directory above it at launch, while CLAUDE.md files in subdirectories load on demand once Claude reads, writes, or edits a file in that subdirectory. Once loaded, the billing file adds to the root instructions rather than overriding them. A is wrong because subdirectory files are not loaded at launch. C is wrong because nested files are discovered; that is what makes directory-level instructions work. B is wrong because no import is needed, and an @import would load the file at launch alongside the root file, defeating the point of directory scoping.",
@@ -864,13 +864,13 @@
     "scenario": "You want a slash command that runs a repeatable code-review workflow the whole team can invoke.",
     "question": "Which combination is correct?",
     "options": [
-      "Put it in .claude/commands/ and commit it so the team shares it via version control",
-      "Put it in ~/.claude/commands/ so only you can run it",
-      "Describe it in the README and run manually",
-      "Encode it as a path-scoped rule"
+      "Put it in ~/.claude/commands/ and sync it between machines",
+      "Put it in .claude/commands/ and commit it to the repository",
+      "Put it in the README and ask the team to follow the steps",
+      "Put it in .claude/rules/ and scope it with a paths glob"
     ],
-    "correct": 0,
-    "explanation": "A team-shared, repeatable workflow belongs in project-scoped .claude/commands/ committed to the repo. User scope (B) limits it to you, a README (C) isn't invokable, and path-scoped rules (D) are for conditional convention loading, not commands.",
+    "correct": 1,
+    "explanation": "A team-shared, repeatable workflow belongs in project-scoped .claude/commands/ committed to the repo. User scope (A) limits it to you, a README (C) isn't invokable, and path-scoped rules (D) are for conditional convention loading, not commands.",
     "tags": [
       "slash-commands",
       "project-scope",
@@ -906,10 +906,10 @@
     "scenario": "A teammate says the scaffold skill is safe because its frontmatter has allowed-tools: Write, Edit, so it 'cannot' delete anything. During a run, Claude still proposes an rm -rf through Bash.",
     "question": "Why did this happen, and what actually prevents it?",
     "options": [
-      "allowed-tools pre-approves the listed tools but doesn't remove others; add disallowed-tools: Bash or a Bash(rm *) deny rule",
-      "allowed-tools only takes effect when context: fork is also set",
-      "The skill must live in ~/.claude/skills/ for allowed-tools to apply",
-      "allowed-tools is ignored in skills and only works in slash command files"
+      "allowed-tools only pre-approves tools; block Bash with disallowed-tools or a deny rule",
+      "allowed-tools needs context: fork to take effect; add that field to the same frontmatter",
+      "allowed-tools applies only to personal skills; move the skill into ~/.claude/skills/",
+      "allowed-tools works only in slash command files; turn the skill into a custom command"
     ],
     "correct": 0,
     "explanation": "A is correct: allowed-tools grants permission-free use of the listed tools for the invoking turn, while every other tool stays callable under your normal permission settings, so Claude could still propose a Bash command (and you'd be prompted for it). To make sure it can't run, remove Bash with disallowed-tools in the skill, or add a permissions deny rule such as Bash(rm *), which is checked before any allow rule. B is wrong because context: fork controls where the skill runs, not tool grants. C is wrong because a skill's location changes who gets it, not how its frontmatter works. D is wrong because command files and skills accept the same frontmatter, apart from name and paths.",
@@ -927,10 +927,10 @@
     "scenario": "Two teammates get different Claude Code behavior on the same repo. One suspects a stray user-level instruction.",
     "question": "What is the fastest way to confirm which memory files are loaded?",
     "options": [
-      "Diff the entire repo",
-      "Increase logging verbosity in CI",
-      "Restart the machine",
-      "Run /memory (and /context) in each environment to see which memory files are in play"
+      "Compare the two copies of the repository with a full diff",
+      "Raise the logging level in CI and compare the two logs",
+      "Restart both machines and repeat the same prompt on each",
+      "Run /memory and /context on both machines and compare"
     ],
     "correct": 3,
     "explanation": "D is correct: /memory lists the CLAUDE.md, CLAUDE.local.md and other memory file locations across user and project scopes and opens them for editing, which quickly exposes a stray ~/.claude/CLAUDE.md on one machine; /context shows the memory files that actually loaded in the session. A is wrong because user-level files aren't in the repo, so a diff can't reveal them. C is wrong because restarting changes nothing about which files exist. B is wrong because CI logs say nothing about each developer's local memory files.",
@@ -948,10 +948,10 @@
     "scenario": "Your team wants conventions that apply to all GraphQL resolver files regardless of where they live.",
     "question": "Which is the cleanest implementation?",
     "options": [
-      "A CLAUDE.md in every directory that might hold a resolver",
-      "A .claude/rules/ file with a glob path like **/*.resolver.ts",
-      "A comment at the top of each resolver",
-      "A single sentence in the root CLAUDE.md with no scoping"
+      "A CLAUDE.md in every directory that might hold a resolver file",
+      "A .claude/rules/ file with a glob such as **/*.resolver.ts",
+      "A comment at the top of each resolver that lists the conventions",
+      "A sentence in the root CLAUDE.md that mentions the resolvers"
     ],
     "correct": 1,
     "explanation": "A path-scoped rule with a glob (**/*.resolver.ts) applies to all matching files across directories and loads only when relevant. Per-directory CLAUDE.md (A) requires duplication, per-file comments (C) don't scale, and an unscoped root line (D) always loads and lacks targeting.",
@@ -969,10 +969,10 @@
     "scenario": "You are refining a migration script and want to fix a specific edge case: null values in a date column.",
     "question": "Which iterative-refinement action is most effective?",
     "options": [
-      "Provide a specific test case with example input (null date) and expected output to fix the edge case",
-      "Say 'handle nulls better' with no example",
-      "Increase temperature",
-      "Switch to batch processing"
+      "Give Claude a test case with a null date and the output you expect",
+      "Tell Claude to 'handle nulls better' and run the migration again",
+      "Raise the temperature, so that Claude tries out other solutions",
+      "Move the migration to batch processing and retry the failed rows"
     ],
     "correct": 0,
     "explanation": "Providing a concrete test case (null-date input and expected output) precisely communicates the desired edge-case handling. Vague guidance (B) yields inconsistent results, temperature (C) doesn't specify behavior, and batch processing (D) is unrelated to refining logic.",
@@ -990,10 +990,10 @@
     "scenario": "For a predictable pre-merge check that must complete before developers can merge, your manager suggests moving it to the Message Batches API for cost savings.",
     "question": "From a Claude Code CI standpoint, is that appropriate?",
     "options": [
-      "Yes; batch is always cheaper so use it everywhere",
-      "Yes; batch has a guaranteed low-latency SLA",
-      "No; blocking pre-merge checks need timely results, so keep real-time; batch suits non-blocking overnight jobs",
-      "No; batch cannot correlate requests at all"
+      "Yes, because batch processing is cheaper and suits every kind of CI job",
+      "Yes, because batch processing comes with a guaranteed low-latency SLA",
+      "No, because developers are waiting and batch has no guaranteed latency",
+      "No, because batch processing can't match its results to the requests"
     ],
     "correct": 2,
     "explanation": "Blocking pre-merge checks require timely completion, which the batch API (up to 24h, no latency SLA) can't guarantee; keep them real-time and reserve batch for non-blocking jobs. Batch isn't universally appropriate (A), has no low-latency SLA (B), and can correlate via custom_id (D is false).",
@@ -1011,10 +1011,10 @@
     "scenario": "You want to verify that a newly added .claude/rules/ file only affects the intended file type and isn't loading globally.",
     "question": "What determines whether the rule loads?",
     "options": [
-      "It always loads globally regardless of frontmatter",
-      "Whether context: fork is set",
-      "The file's alphabetical position",
-      "The YAML frontmatter paths glob - the rule loads only when editing files matching the pattern"
+      "Nothing does, because every file in .claude/rules/ is loaded globally",
+      "Whether context: fork is set in the frontmatter of the rule file",
+      "The position of the rule file in alphabetical order within the folder",
+      "Whether the file Claude works on matches the rule's paths glob"
     ],
     "correct": 3,
     "explanation": "A path-scoped rule loads only when the edited file matches its frontmatter paths glob, keeping it targeted. It doesn't load globally (A), isn't governed by filename order (C), and context: fork (B) is a skill setting, not a rule-loading trigger.",
@@ -1032,10 +1032,10 @@
     "scenario": "A large CLAUDE.md is being split. Some conventions apply everywhere; others only to specific file types.",
     "question": "What is the best split strategy?",
     "options": [
-      "Keep universal always-on standards in CLAUDE.md (or .claude/rules/ without path scoping) and put type-specific conventions in path-scoped .claude/rules/ files",
-      "Put everything into path-scoped rules with no CLAUDE.md",
-      "Put everything into one path-scoped rule matching **/*",
-      "Duplicate all conventions in every subdirectory"
+      "Universal standards stay in CLAUDE.md; type-specific ones move to path-scoped rules",
+      "All conventions move to path-scoped rules, and the CLAUDE.md file is then removed",
+      "All conventions move to one path-scoped rule whose glob is **/*, to match every file",
+      "All conventions are copied to a CLAUDE.md in every subdirectory, to keep them close"
     ],
     "correct": 0,
     "explanation": "Universal standards belong in always-loaded CLAUDE.md/rules, while type-specific conventions go in path-scoped .claude/rules/ files that load only when relevant. Forcing everything into path rules (B) can drop universal coverage, a **/* rule (C) defeats scoping, and duplication (D) is unmaintainable.",
@@ -1054,9 +1054,9 @@
     "question": "How should the script read the findings robustly?",
     "options": [
       "Parse the result field as free text and extract the findings with a regex",
-      "Read stdout line by line and take the last JSON object it finds",
-      "Read the structured_output field, checking that it exists first, since a run that ends without valid structured output omits it",
-      "Rely on exit code 0 to mean structured_output is always present"
+      "Read stdout line by line and take the last JSON object that it contains",
+      "Read the structured_output field, after checking that the field is present",
+      "Read structured_output whenever the exit code is 0, without further checks"
     ],
     "correct": 2,
     "explanation": "C is correct: with --output-format json plus --json-schema, the response carries metadata (session ID, usage) and puts the schema-conforming result in structured_output. The headless docs note that if a run ends without valid structured output, for example because Claude declined, the field is absent, so check for it before use. A is wrong because the point of the schema is to avoid parsing prose. B is wrong because json output is a single JSON object; scanning for 'the last object' is a stream-json habit and still ignores the missing-field case. D is wrong because the exit code reports whether the run failed, not whether a schema-valid payload was produced.",
@@ -1065,6 +1065,126 @@
       "json-schema",
       "structured-output",
       "headless-mode"
+    ],
+    "difficulty": "medium"
+  },
+  {
+    "domain": 2,
+    "id": "d2-052",
+    "scenario": "Your project CLAUDE.md says \"Never read .env files\". In two sessions this month Claude opened one anyway while debugging a connection error.",
+    "question": "What is the most reliable fix?",
+    "options": [
+      "Move the line to the top of CLAUDE.md and write it in capital letters",
+      "Repeat the line in every subdirectory CLAUDE.md, close to the code",
+      "Add a deny rule for the file to the permissions in project settings",
+      "Ask each developer to put the line in their user-level CLAUDE.md"
+    ],
+    "correct": 2,
+    "explanation": "C is correct: this is a prohibition, and permission rules are enforced by Claude Code rather than left to the model, so a deny rule such as Read(./.env) in .claude/settings.json holds whatever the conversation says. A and B are wrong because position, capitals and repetition still leave the rule as guidance. D is wrong because user-level files are guidance too, and each developer would have to keep their own copy.",
+    "tags": [
+      "claude-md",
+      "permissions",
+      "settings"
+    ],
+    "difficulty": "easy"
+  },
+  {
+    "domain": 2,
+    "id": "d2-053",
+    "scenario": "A team has three requirements for Claude Code: prefer small functions, never push to the main branch, and run the formatter after each file edit.",
+    "question": "Where should the three requirements go, in that order?",
+    "options": [
+      "A CLAUDE.md instruction, a permission deny rule, and a PostToolUse hook",
+      "A permission allow rule, a CLAUDE.md instruction, and a PreToolUse hook",
+      "A PostToolUse hook, a permission deny rule, and a CLAUDE.md instruction",
+      "A CLAUDE.md instruction for all three, grouped under separate headings"
+    ],
+    "correct": 0,
+    "explanation": "A is correct: small functions is a preference, so guidance fits; pushing to main is a prohibition, so a deny rule enforces it; formatting must happen every time after an edit, which is what a PostToolUse hook does. B is wrong because a style preference can't be expressed as an allow rule, and a PreToolUse hook runs before the edit exists. C is wrong because a style preference isn't an action to run, and CLAUDE.md can't guarantee the formatter runs. D is wrong because it leaves the prohibition and the formatter to the model's judgement.",
+    "tags": [
+      "claude-md",
+      "permissions",
+      "hooks"
+    ],
+    "difficulty": "medium"
+  },
+  {
+    "domain": 2,
+    "id": "d2-054",
+    "scenario": "Project settings deny Bash(git push *). One maintainer needs to push from Claude Code, so they add an allow rule, Bash(git push origin docs), to their own user settings. Claude Code still blocks the command.",
+    "question": "Why does this happen?",
+    "options": [
+      "User settings load only after the maintainer restarts Claude Code twice",
+      "Allow rules apply to file tools, and Bash commands need a hook instead",
+      "The allow rule is less specific than the deny rule, so it loses to it",
+      "Deny rules are checked before allow rules, from any settings level"
+    ],
+    "correct": 3,
+    "explanation": "D is correct: rules from every settings level are combined and checked in the order deny, ask, allow, so a matching deny wins and an allow rule can't carve out an exception. The team has to narrow the deny rule itself. A is wrong because no such restart rule exists. B is wrong because allow rules cover Bash commands as well. C is wrong because how specific a rule is doesn't change the order; here the allow rule is in fact the narrower one.",
+    "tags": [
+      "permissions",
+      "settings",
+      "precedence"
+    ],
+    "difficulty": "hard"
+  },
+  {
+    "domain": 2,
+    "id": "d2-055",
+    "scenario": "A nightly job runs claude -p to fix failing lint checks. Last night it kept trying the same fix for hours, and the API bill was ten times the usual amount.",
+    "question": "What should you add to the job?",
+    "options": [
+      "A line in the prompt asking Claude to stop early if it isn't making progress",
+      "The --max-turns and --max-budget-usd flags, with values above a normal run",
+      "The --bare flag, so that the job skips project configuration and runs faster",
+      "The --output-format json flag, so that a script can total the cost afterwards"
+    ],
+    "correct": 1,
+    "explanation": "B is correct: both flags limit a non-interactive run from outside the model, one by number of turns and one by estimated spend, and setting them above a normal run leaves room for real work. A is wrong because it relies on the looping agent to notice the loop. C is wrong because skipping configuration doesn't limit turns or spend. D is wrong because a total reported afterwards doesn't stop the run.",
+    "tags": [
+      "ci-cd",
+      "max-turns",
+      "budget"
+    ],
+    "difficulty": "easy"
+  },
+  {
+    "domain": 2,
+    "id": "d2-056",
+    "scenario": "Your CI job fixes failing tests. You want it to follow two extra rules for this job only: keep public function names unchanged, and write commit messages in German.",
+    "question": "How should you pass these rules?",
+    "options": [
+      "Use --system-prompt with the two rules as the complete new system prompt",
+      "Use --system-prompt with the two rules, and repeat them in CLAUDE.md too",
+      "Use --append-system-prompt with the two rules, and keep the default prompt",
+      "Use --json-schema with a field for each rule, so the output has to comply"
+    ],
+    "correct": 2,
+    "explanation": "C is correct: the job is still ordinary coding work, so appending adds the two rules and keeps Claude Code's tool guidance and safety instructions, and it applies to this job only. A is wrong because replacing the prompt drops all of that default guidance. B is wrong for the same reason, and CLAUDE.md would spread job-only rules to every session. D is wrong because a schema shapes the final output; it doesn't govern how code is edited or commits are written.",
+    "tags": [
+      "ci-cd",
+      "system-prompt",
+      "cli-flags"
+    ],
+    "difficulty": "medium"
+  },
+  {
+    "domain": 2,
+    "id": "d2-057",
+    "scenario": "Automated reviews of your pull requests are full of comments on generated files and naming style. Developers also use Claude Code all day to write code, and that guidance works well.",
+    "question": "Where should you put \"skip src/gen/ and report at most five minor comments\"?",
+    "options": [
+      "In REVIEW.md at the root of the repository, which applies to reviews only",
+      "In the project CLAUDE.md, so that every Claude Code session will follow it",
+      "In each developer's user-level CLAUDE.md, since they open the pull requests",
+      "In a path-scoped rule for src/gen/, so it loads when those files are opened"
+    ],
+    "correct": 0,
+    "explanation": "A is correct: REVIEW.md holds instructions for code review alone, such as what to skip and how many minor findings to report, so day-to-day coding sessions are untouched. B is wrong because CLAUDE.md is read for every task, so review rules would add noise to coding sessions. C is wrong because user-level files aren't shared with the automated review. D is wrong because a rule tied to one folder can't set a limit on comments across the whole review.",
+    "tags": [
+      "code-review",
+      "review-md",
+      "claude-md"
     ],
     "difficulty": "medium"
   }
