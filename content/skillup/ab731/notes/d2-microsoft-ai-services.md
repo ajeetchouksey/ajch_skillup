@@ -78,7 +78,7 @@ A company tells all staff "you have Copilot". Most have a Basic licence, and tic
 
 ### How it works
 
-- **Copilot Chat (Basic)**: web answers. It uses company content only when you upload it, paste it, have it open in Outlook or Teams, or use a pay-as-you-go agent that can reach it.
+- **Copilot Chat (Basic)**: web answers. It uses company content only when you upload it, paste it, have it open in Outlook or Teams, or use a pay-as-you-go agent that can reach it. Outlook is the exception: since July 2026, Copilot Chat there can also use your own inbox, calendar and meetings.
 - **Microsoft 365 Copilot (Basic)**: the same data rules, plus Copilot in Word, Excel, PowerPoint and OneNote.
 - **Microsoft 365 Copilot (Premium)**: web and work data automatically, the full in-app experience, and SharePoint Advanced Management for admins. People can turn Work IQ off for an answer without work data.
 - **Personal accounts** get a consumer Copilot without enterprise data protection, so signing in with the work account matters.
@@ -600,7 +600,7 @@ Larger models reason better over long or ambiguous input but cost more and respo
 
 **Think of choosing a vehicle**: you don't take a lorry to post a letter, or move house on a scooter.
 
-![Decision tree for choosing a Foundry model: proprietary for complex reasoning, Phi-3 for budget or edge, open source for cost control.](/content/skillup/ab731/images/ab731-d2-foundry-model-choice.svg)
+![Decision tree for choosing a Foundry model: proprietary for complex reasoning, Phi for budget or edge, open source for cost control.](/content/skillup/ab731/images/ab731-d2-foundry-model-choice.svg)
 
 ### Real use
 

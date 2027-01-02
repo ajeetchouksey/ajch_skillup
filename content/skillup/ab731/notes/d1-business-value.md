@@ -219,7 +219,7 @@ A hospital's discharge-summary assistant states a wrong dosage with full confide
 ### How it works
 
 - **Fabrication** (hallucination): plausible but false content. Microsoft's docs say "fabrication"; same thing. Mitigate with grounding and human review.
-- **Reliability**: the same input can give different output. **Temperature** controls randomness; 0 is deterministic, and most production use is low but non-zero.
+- **Reliability**: the same input can give different output. **Temperature** controls randomness; a low setting gives steadier answers, but even 0 doesn't guarantee the same output every time.
 - **Bias**: **historical** (past discrimination in the data), **representation** (groups or languages missing), **measurement** (data collected inconsistently).
 
 ### Choose when
