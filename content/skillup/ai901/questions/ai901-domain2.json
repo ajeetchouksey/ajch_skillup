@@ -5,7 +5,7 @@
     "scenario": "A developer wants every response from a support assistant to stay on Contoso products, use a friendly tone and decline unrelated requests.",
     "question": "Where should these instructions go?",
     "options": [
-      "In the system prompt",
+      "In the system prompt the app sends",
       "In each user prompt typed by the customer",
       "In the deployment's TPM rate limit",
       "In the max output tokens setting"
@@ -84,7 +84,7 @@
     "options": [
       "The model's temperature is too low to remember earlier messages",
       "The deployment type does not support conversations",
-      "Each request stands alone, so the app must include earlier turns or use a conversation",
+      "Each request stands alone, so the app must send the earlier turns",
       "The system prompt is too long, so the model drops earlier messages"
     ],
     "correct": 2,
@@ -100,13 +100,13 @@
     "id": "ai901-d2-006",
     "question": "In the Microsoft Foundry portal, which sequence gets a model ready for use in a client application?",
     "options": [
-      "Create a project, deploy a model from the catalog, test it in the playground, then call it from the app",
       "Write the client app, then fine-tune a model, then create a project to host it",
+      "Create a project, deploy a model, test it in the playground, then call it",
       "Create a Content Understanding analyzer, then deploy it as a chat model",
       "Test prompts in the playground, then create the project the playground will use"
     ],
-    "correct": 0,
-    "explanation": "A is correct: the documented workflow is to create a Foundry project, choose and deploy a model from the model catalog, experiment in the playground, and then use the deployment from your client app. B is wrong because you need a project and a deployed model before an app has anything to call, and fine-tuning is optional. C is wrong because analyzers are for information extraction and are not chat models. D is wrong because the playground runs inside a project, so the project must exist first.",
+    "correct": 1,
+    "explanation": "B is correct: the documented workflow is to create a Foundry project, choose and deploy a model from the model catalog, experiment in the playground, and then use the deployment from your client app. A is wrong because you need a project and a deployed model before an app has anything to call, and fine-tuning is optional. C is wrong because analyzers are for information extraction and are not chat models. D is wrong because the playground runs inside a project, so the project must exist first.",
     "tags": [
       "concept",
       "recall"
@@ -121,7 +121,7 @@
       "The model's weights are copied into your project so you can download them",
       "The model is retrained on the files stored in your project",
       "The model can only be used inside the portal playground",
-      "Capacity is allocated and an endpoint is created that apps call by deployment name"
+      "An endpoint is created that apps call by deployment name"
     ],
     "correct": 3,
     "explanation": "D is correct: deploying a model allocates capacity (with a token-per-minute rate limit), fixes the deployment's configuration, such as model version and deployment type, and exposes an endpoint that applications call using the deployment name. A is wrong because a standard deployment gives you an API, not a copy of the model weights. B is wrong because deployment does not train the model; fine-tuning is a separate process. C is wrong because the point of a deployment is that client applications can call it, not just the playground.",
@@ -158,8 +158,8 @@
     "options": [
       "Raise the temperature so the model responds faster",
       "Move the deployment to the Developer type, which has no limits",
-      "Raise the deployment's tokens-per-minute limit within quota, or cut max tokens and concurrency",
-      "Switch the chat app to Global Batch so that requests are queued"
+      "Raise the tokens-per-minute limit within quota, or cut concurrency",
+      "Switch the chat app to Global Batch so that all requests are queued"
     ],
     "correct": 2,
     "explanation": "C is correct: a 429 error means the deployment's rate limit has been exceeded. A higher tokens-per-minute (TPM) limit gives more capacity, and lowering max tokens or the number of concurrent requests reduces the tokens consumed. A is wrong because temperature affects randomness, not throughput. B is wrong because Developer deployments are for evaluating fine-tuned models and are not meant for production traffic. D is wrong because batch processing targets up to 24 hours, which is unusable for a live chat app.",
@@ -232,10 +232,10 @@
     "scenario": "A developer has created project = AIProjectClient(endpoint=..., credential=DefaultAzureCredential()) and wants to send a prompt to a deployed model.",
     "question": "Which code sends the prompt and reads the reply?",
     "options": [
-      "openai = project.get_openai_client(); r = openai.responses.create(model=deployment, input=prompt); print(r.output_text)",
-      "r = project.deployments.run(deployment, prompt); print(r.text)",
-      "r = project.agents.create_version(prompt); print(r.version)",
-      "openai = project.get_openai_client(); r = openai.images.generate(model=deployment, prompt=prompt); print(r)"
+      "r = project.get_openai_client().responses.create(model=deployment, input=prompt); print(r.output_text)",
+      "r = project.deployments.run(deployment_name=deployment, prompt=prompt); print(r.output_text)",
+      "r = project.agents.create_version(agent_name='chat', prompt=prompt); print(r.version)",
+      "r = project.get_openai_client().images.generate(model=deployment, prompt=prompt); print(r.data[0].url)"
     ],
     "correct": 0,
     "explanation": "A is correct: AIProjectClient.get_openai_client() returns an OpenAI-compatible client, and responses.create with the deployment name and input returns a response whose output_text property holds the generated text. B is wrong because the deployments operations manage deployments; they do not run prompts. C is wrong because create_version defines an agent, it does not chat with a model. D is wrong because images.generate is for image-generation models, not text chat.",
@@ -252,7 +252,7 @@
     "question": "What is the most likely fix?",
     "options": [
       "Pass the project API key as DefaultAzureCredential(api_key=...)",
-      "Sign in with az login as an identity that has access to the Foundry project",
+      "Sign in with az login as an identity with access to the project",
       "Replace the endpoint with the model deployment name",
       "Change the endpoint from https to http for local testing"
     ],
@@ -308,7 +308,7 @@
     "options": [
       "Code interpreter",
       "Web search",
-      "File search, with the manuals uploaded",
+      "File search",
       "Image generation"
     ],
     "correct": 2,
@@ -366,7 +366,7 @@
     "options": [
       "It retrains the agent's model on the test conversations",
       "It turns the agent into a managed Azure resource with a stable endpoint",
-      "It deletes the agent from the project and exports it as a file",
+      "It deletes the agent from the project and exports it as a single file",
       "It converts the agent into a Content Understanding analyzer"
     ],
     "correct": 1,
@@ -384,7 +384,7 @@
     "question": "What is the best next step before publishing the agent?",
     "options": [
       "Publish it immediately and collect feedback from end users",
-      "Increase the model deployment's TPM to the maximum quota",
+      "Increase the model deployment's tokens per minute to the maximum quota",
       "Chat with it in the agents playground, using expected and tricky questions",
       "Remove the instructions so the model can answer more freely"
     ],
@@ -403,9 +403,9 @@
     "question": "Which call sends the user's message to that agent?",
     "options": [
       "openai_client.responses.create(input=msgs, extra_body={'agent': {'name': agent.name, 'type': 'agent_reference'}})",
-      "openai_client.threads.runs.create(thread_id=t.id, assistant_id=agent.id)",
-      "project_client.deployments.get(agent.name).invoke(msgs)",
-      "openai_client.images.generate(model=agent.name, prompt=msgs)"
+      "openai_client.threads.runs.create(thread_id=t.id, assistant_id=agent.id, instructions=msgs, model=agent.model)",
+      "project_client.deployments.get(name=agent.name).invoke(messages=msgs, stream=False)",
+      "openai_client.images.generate(model=agent.name, prompt=msgs, size='1024x1024', n=1)"
     ],
     "correct": 0,
     "explanation": "A is correct: in the Foundry Agent Service, an app calls an agent through the Responses API and identifies the agent with an agent reference, which is the pattern shown in Microsoft's training. B is wrong because threads, runs and assistants belong to the older Assistants API; Foundry agents now use conversations, items and responses. C is wrong because deployments are model deployments, not agents, and have no invoke method. D is wrong because images.generate is for image models.",
@@ -498,7 +498,7 @@
     "scenario": "An app must remove names, phone numbers and other personal data from support tickets before they are stored.",
     "question": "Which Azure Language SDK call and result property give the cleaned text?",
     "options": [
-      "recognize_entities, then the entities' text values",
+      "recognize_entities, then the text values of all the entities",
       "extract_key_phrases, then the key_phrases list",
       "analyze_sentiment, then the sentiment label",
       "recognize_pii_entities, then the result's redacted_text"
@@ -517,7 +517,7 @@
     "scenario": "A team wants an agent in the Foundry portal to call Azure Language capabilities, such as PII detection, as a tool.",
     "question": "Which statement is correct?",
     "options": [
-      "They connect the Azure Language MCP server tool with their Foundry resource name; no separate Language resource is needed",
+      "They connect the Azure Language MCP server tool; no separate Language resource is needed",
       "They must first create a separate Azure Language resource and paste its key into the agent instructions",
       "Agents cannot use Azure Language; its features are only available through Language Studio",
       "They must fine-tune the agent's model on PII examples, because tools cannot do text analysis"
@@ -537,9 +537,9 @@
     "question": "How is the audio included in the chat request?",
     "options": [
       "As a public URL in an image_url content part",
-      "As base64-encoded data in an input_audio content part with format 'wav'",
-      "As raw bytes in the system prompt",
-      "As a file uploaded to the agent's vector store"
+      "As base64-encoded data in an input_audio content part",
+      "As raw bytes that are placed in the system prompt",
+      "As a file that is uploaded to the agent's vector store"
     ],
     "correct": 1,
     "explanation": "B is correct: in Chat Completions, audio is sent as a content part of type input_audio that holds the base64-encoded audio data and its format, such as wav, alongside any text parts. A is wrong because image_url parts are for images, not audio. C is wrong because prompts are text; binary audio must be encoded and sent as an audio content part. D is wrong because a vector store indexes documents for file search and does not pass a spoken prompt to the model.",
@@ -555,10 +555,10 @@
     "scenario": "A team wants users to ask questions out loud and get answers from a single deployed model, without a separate speech-to-text step.",
     "question": "Which kind of model deployment is required?",
     "options": [
-      "A text-embedding model",
+      "A text-embedding model for search",
       "A text-only small language model",
-      "A multimodal model that accepts audio input",
-      "An image-generation model"
+      "A multimodal model with audio input",
+      "An image-generation model with captions"
     ],
     "correct": 2,
     "explanation": "C is correct: to respond to a spoken prompt directly, the deployed model must accept audio as input. Audio-capable models in Foundry include gpt-audio models, the gpt-realtime family and Phi-4-multimodal-instruct. A is wrong because embedding models produce vectors and do not answer questions. B is wrong because a text-only model would need a separate speech-to-text step first. D is wrong because image-generation models produce images.",
@@ -574,10 +574,10 @@
     "scenario": "A developer wants an audio-capable chat model to reply with spoken audio as well as text.",
     "question": "What must the request include?",
     "options": [
-      "A higher temperature so the model chooses to speak",
-      "An SSML document in the system prompt",
-      "A stop sequence of 'audio'",
-      "modalities set to text and audio, plus an audio setting with a voice and format"
+      "A higher temperature, so that the model chooses to speak",
+      "An SSML document placed in the system prompt",
+      "A stop sequence with the value 'audio'",
+      "The text and audio modalities, plus a voice and format"
     ],
     "correct": 3,
     "explanation": "D is correct: audio-capable chat models return spoken output when the request asks for the text and audio modalities and gives audio settings such as the voice and output format. The response then holds the audio data and a transcript. A is wrong because temperature affects randomness, not output modality. B is wrong because SSML is the markup for Azure Speech text to speech, not a switch for chat-model audio output. C is wrong because a stop sequence ends text generation and has nothing to do with audio.",
@@ -593,7 +593,7 @@
     "scenario": "A company wants a real-time voice agent that responds with low latency and handles interruptions, noise and end-of-turn detection, without building its own speech pipeline.",
     "question": "Which option fits best?",
     "options": [
-      "The Voice Live API",
+      "The Voice Live API for speech-to-speech agents",
       "Batch transcription followed by a text-to-speech job",
       "A Content Understanding audio analyzer",
       "Speech translation with two target languages"
@@ -613,7 +613,7 @@
     "options": [
       "azure-ai-projects and AIProjectClient",
       "azure-ai-textanalytics and TextAnalyticsClient",
-      "azure-cognitiveservices-speech and SpeechConfig, using the Foundry resource key and endpoint",
+      "azure-cognitiveservices-speech and SpeechConfig",
       "openai and the OpenAI client's audio_url parameter"
     ],
     "correct": 2,
@@ -631,7 +631,7 @@
     "question": "What should the developer use instead?",
     "options": [
       "speak_text_async(), which processes longer audio",
-      "start_continuous_recognition() with handlers for recognized events",
+      "start_continuous_recognition() with event handlers",
       "A higher speech_synthesis_voice_name value",
       "recognize_once_async() called with a longer timeout argument"
     ],
@@ -650,9 +650,9 @@
     "question": "Which code pattern does this?",
     "options": [
       "Create a SpeechRecognizer and call recognize_once_async(text)",
-      "Call TextAnalyticsClient.analyze_sentiment([text]) and play the result",
+      "Call TextAnalyticsClient.analyze_sentiment([text]) and play back the result",
       "Send the text to images.generate with a voice parameter",
-      "Set speech_synthesis_voice_name, create a SpeechSynthesizer, call speak_text_async(text).get()"
+      "Set the voice name, create a SpeechSynthesizer, call speak_text_async(text)"
     ],
     "correct": 3,
     "explanation": "D is correct: to synthesise speech you set the voice on SpeechConfig with speech_synthesis_voice_name, create a SpeechSynthesizer with an audio output config, and call speak_text_async(text).get(). A result reason of SynthesizingAudioCompleted confirms success. A is wrong because a SpeechRecognizer converts speech to text, the opposite direction. B is wrong because sentiment analysis returns a score, not audio. C is wrong because images.generate produces images.",
@@ -668,10 +668,10 @@
     "scenario": "A broadcaster needs transcripts of 10,000 archived recordings stored in Azure Blob Storage. Results are needed within a few days, not in real time.",
     "question": "Which Azure Speech option fits best?",
     "options": [
-      "Batch transcription, pointing to the files with SAS URIs and collecting results asynchronously",
+      "Batch transcription, pointing to the files and collecting results later",
       "Real-time transcription streaming each file through the microphone input",
       "Fast transcription, sending each file synchronously from a single loop",
-      "Text to speech with batch synthesis"
+      "Text to speech, run as a batch synthesis job over the files"
     ],
     "correct": 0,
     "explanation": "A is correct: batch transcription is designed for large volumes of prerecorded audio. You point it at the files (for example with shared access signature URIs) and receive results asynchronously, with jobs scheduled on a best-effort basis. B is wrong because real-time transcription is for live audio and gives intermediate results, which is wasteful for an archive. C is wrong because fast transcription is synchronous with predictable latency, which suits single files such as voicemail rather than a huge archive. D is wrong because batch synthesis produces audio from text, the opposite direction.",
@@ -687,13 +687,13 @@
     "scenario": "A developer uses the Responses API to ask a vision-capable model what is in an image at a public URL.",
     "question": "How is the image included in the user message content?",
     "options": [
-      "As a content part of type input_image with the image URL",
-      "As an input_audio content part",
-      "As the system prompt text",
-      "As a separate file search tool"
+      "As part of the system prompt text",
+      "As an input_audio part with the image URL",
+      "As an input_image part with the image URL",
+      "As a file in a separate file search tool"
     ],
-    "correct": 0,
-    "explanation": "A is correct: in the Responses API, the user message content can hold an input_text part with the question and an input_image part with the image URL (or base64 data). B is wrong because input_audio is for audio. C is wrong because the system prompt is text that sets behaviour; it cannot hold an image. D is wrong because file search retrieves document passages and does not pass images to the model.",
+    "correct": 2,
+    "explanation": "C is correct: in the Responses API, the user message content can hold an input_text part with the question and an input_image part with the image URL (or base64 data). B is wrong because input_audio is for audio. A is wrong because the system prompt is text that sets behaviour; it cannot hold an image. D is wrong because file search retrieves document passages and does not pass images to the model.",
     "tags": [
       "configuration",
       "recall"
@@ -707,7 +707,7 @@
     "question": "What is the best fix?",
     "options": [
       "Increase the temperature so the model retries the download",
-      "Base64-encode each image and send it as a data URL in the request",
+      "Base64-encode each image and send it as a data URL",
       "Rename the files with a .png extension",
       "Put the file-share path in the system prompt"
     ],
@@ -725,8 +725,8 @@
     "scenario": "A Chat Completions request sends a photo of a dense printed spec sheet with the image detail setting at 'low'. The model misreads the small text.",
     "question": "Which change is most likely to help?",
     "options": [
-      "Set detail to 'high' so the model processes the image at higher resolution",
-      "Keep 'low' and raise max tokens",
+      "Set detail to 'high' for a higher resolution",
+      "Keep 'low' and raise the max tokens setting",
       "Convert the image to GIF, which is processed frame by frame",
       "Move the image into the system prompt"
     ],
@@ -746,7 +746,7 @@
     "options": [
       "Download the image from the URL in data[0].url",
       "Read output_text and save it with a .png extension",
-      "Decode the base64 string in data[0].b64_json and write the bytes to a file",
+      "Decode data[0].b64_json and write the bytes to a file",
       "Poll an Operation-Location URL until the image is ready"
     ],
     "correct": 2,
@@ -766,7 +766,7 @@
       "The video is returned immediately in the same response, like a chat answer",
       "The video is created by a chat model with the image_generation tool",
       "The prompt is sent to Azure Speech, which renders the video",
-      "The app creates a job, polls its status, then downloads the finished video"
+      "The app creates a job, polls its status, then downloads the video"
     ],
     "correct": 3,
     "explanation": "D is correct: video generation is asynchronous. You create a video job, poll its status until it completes (which can take minutes), and then download the content. A is wrong because a video takes far too long to render for a synchronous response. B is wrong because the image_generation tool produces still images, and Sora models are the video generation models in Foundry. C is wrong because Azure Speech handles audio, not video.",
@@ -803,7 +803,7 @@
     "question": "Which design is simplest?",
     "options": [
       "Train a custom image-classification model with thousands of labelled photos first",
-      "Deploy a vision-capable model and send the photo plus a text instruction in one request",
+      "Send the photo and an instruction to a vision-capable model",
       "Use speech to text on the photo's metadata",
       "Send the photo to an embeddings model and print the vector"
     ],
@@ -844,7 +844,7 @@
       "Image Analysis 4.0 is the recommended long-term choice for all new vision apps",
       "Image Analysis 4.0 custom models are the best way to add new labels",
       "Captions and tags are only available through Custom Vision",
-      "Image Analysis 4.0 is deprecated, so consider multimodal models or Content Understanding"
+      "It is deprecated, so consider multimodal models or Content Understanding"
     ],
     "correct": 3,
     "explanation": "D is correct: Image Analysis 4.0 is deprecated and will be retired on 25 September 2028. Microsoft's migration guidance points most image-understanding needs to GPT models or Content Understanding. A is wrong because a deprecated service is not the long-term recommendation. B is wrong because Image Analysis custom models were already retired in March 2025. C is wrong because Custom Vision is also scheduled for retirement, and captions were an Image Analysis feature.",
@@ -918,7 +918,7 @@
     "question": "What is the likely cause?",
     "options": [
       "prebuilt-invoice only accepts images, not PDFs",
-      "The analyzer needs a chat completion model and an embeddings model deployed and set as defaults",
+      "The analyzer needs chat and embeddings models set as defaults",
       "Content Understanding must be created as a separate hub-based project",
       "The API version must be changed to a Language Studio version"
     ],
@@ -938,7 +938,7 @@
     "options": [
       "Use an image analyzer with generate fields, because receipts are photos",
       "Use prebuilt-imageSearch and parse the description for numbers",
-      "Use a document analyzer (such as prebuilt-receipt), because extraction relies on the text",
+      "Use a document analyzer, because extraction relies on the text",
       "Use image generation to redraw the receipt more clearly first"
     ],
     "correct": 2,
@@ -956,9 +956,9 @@
     "question": "What is wrong?",
     "options": [
       "Integer fields are not supported in Content Understanding",
-      "Images must be converted to video before fields can be defined",
+      "Images must be converted to video before any fields can be defined",
       "The analyzer must use the prebuilt-invoice base analyzer",
-      "Extract is only supported for documents; image fields use generate or classify"
+      "Extract works only for documents; images use generate or classify"
     ],
     "correct": 3,
     "explanation": "D is correct: in Content Understanding the extract method is supported for documents only. Image, audio and video analyzers use generate (for values such as counts or descriptions) or classify. A is wrong because integer is a supported field type. B is wrong because images are a supported modality of their own. C is wrong because a custom image analyzer is based on prebuilt-image, not a document analyzer.",
@@ -975,8 +975,8 @@
     "scenario": "A retailer wants each store-shelf photo returned as JSON with a StockLevel value of 'Full', 'Partial' or 'Empty', plus a short description of any problem.",
     "question": "Which analyzer design fits?",
     "options": [
-      "A custom analyzer based on prebuilt-image with a classify field and a generate field",
-      "prebuilt-read, which reads all text on the shelf labels",
+      "A custom image analyzer with a classify and a generate field",
+      "prebuilt-read, which reads all of the text on the shelf labels",
       "prebuilt-audioSearch, with the photo converted to sound",
       "A GPT-image model prompted to draw the shelf as full"
     ],
@@ -1070,8 +1070,8 @@
     "question": "Which code analyses an invoice at a URL and reads the fields?",
     "options": [
       "result = client.analyze(text=url, analyzer='prebuilt-invoice'); print(result.sentiment)",
-      "poller = client.begin_analyze(analyzer_id='prebuilt-invoice', inputs=[{'url': url}]); result = poller.result(); print(result.contents[0].fields)",
-      "result = client.responses.create(model='prebuilt-invoice', input=[{'url': url}]); print(result.output_text)",
+      "r = client.begin_analyze(analyzer_id='prebuilt-invoice', inputs=[{'url': url}]).result(); print(r.contents[0].fields)",
+      "result = client.responses.create(model='prebuilt-invoice', input=[{'url': url}], stream=False); print(result.output_text)",
       "result = client.detect_language([url])[0]; print(result.primary_language.name, result.fields)"
     ],
     "correct": 1,
@@ -1090,7 +1090,7 @@
     "options": [
       "Lower the temperature of the image-generation model",
       "Only accept invoices with a single page",
-      "Send fields below a confidence threshold to human review",
+      "Send low-confidence fields to human review",
       "Increase the number of fields in the schema"
     ],
     "correct": 2,
@@ -1110,7 +1110,7 @@
       "Repeat the POST until a 200 response with fields is returned",
       "Switch to an image-generation model, which answers synchronously",
       "Switch the header from Ocp-Apim-Subscription-Key to a model name",
-      "Poll the Operation-Location URL from the response until the status is Succeeded"
+      "Poll the Operation-Location URL until the status is Succeeded"
     ],
     "correct": 3,
     "explanation": "D is correct: analysis is asynchronous. A 202 response means the job was accepted, and its Operation-Location header points to the analyzer result, which the client polls until the status changes from NotStarted or Running to Succeeded. A is wrong because repeating the POST starts new jobs and wastes tokens. B is wrong because image generation has nothing to do with extracting fields. C is wrong because the key header is correct for key-based authentication.",
@@ -1126,10 +1126,10 @@
     "scenario": "A company's travel agent in the Foundry portal answers from uploaded travel-policy PDFs using file search. Staff now ask about rail strikes happening this week at their destination, and the agent says it doesn't know.",
     "question": "What should the developer add?",
     "options": [
-      "More PDFs to the file search tool",
-      "A code interpreter tool",
+      "More travel-policy PDFs for file search",
+      "A code interpreter tool for analysis",
       "A higher temperature, so the agent answers more freely",
-      "A web search tool for current public information"
+      "A web search tool for current information"
     ],
     "correct": 3,
     "explanation": "D is correct: web search gets current public information, such as this week's rail strikes. File search stays in place for the private policy PDFs. A is wrong because file search answers from your own uploaded files; the company has no file about this week's strikes. B is wrong because code interpreter runs Python for calculations and charts, not for finding news. C is wrong because a higher temperature only makes output more varied; it doesn't give the agent new information and makes invented answers more likely.",
@@ -1166,7 +1166,7 @@
     "options": [
       "Train a Custom Vision model to count empty slots instead",
       "Switch the app to Image Analysis 4.0, which returns structured tags",
-      "Ask for a fixed JSON format, validate it in code and send unexpected replies to a person",
+      "Ask for fixed JSON, validate it and send odd replies to a person",
       "Put the path of the photo file in the text instruction"
     ],
     "correct": 2,
@@ -1184,7 +1184,7 @@
     "question": "What is the fix?",
     "options": [
       "Upload shelf.jpg to a file search tool so the model can retrieve it",
-      "Read and base64-encode the photo and send it in an input_image part as a data URL",
+      "Base64-encode the photo and send it in an input_image part",
       "Send the photo as an input_audio part, which accepts binary data",
       "Deploy a model trained specifically on shelf images"
     ],
@@ -1224,7 +1224,7 @@
       "A Content Understanding image analyzer with a fixed field schema",
       "A Content Understanding document analyzer such as prebuilt-receipt",
       "A Custom Vision model trained on each type of equipment",
-      "A vision-capable model deployment with the photo and the question in one prompt"
+      "A vision-capable model, with photo and question in one prompt"
     ],
     "correct": 3,
     "explanation": "D is correct: a multimodal model with a prompt suits flexible questions about images, which is what the technicians need; the app should still validate free-form output. A is wrong because an image analyzer returns the same fields from many images, and these questions change every time. B is wrong because document analyzers are for text-heavy images like receipts, not equipment scenes. C is wrong because Custom Vision is retiring and per-equipment training is unnecessary.",
@@ -1242,7 +1242,7 @@
     "options": [
       "The model deployment directly, with the question as the prompt",
       "The Speech service, then the model deployment",
-      "The published agent, through the Responses API with an agent reference",
+      "The published agent, through an agent reference",
       "The file search index directly, without a model"
     ],
     "correct": 2,
@@ -1278,10 +1278,10 @@
     "scenario": "A developer's client calls openai_client.responses.create(model=\"gpt-chat-deployment\", input=msgs). Replies arrive, but they never cite the manuals that the published agent's file search uses.",
     "question": "What is the problem?",
     "options": [
-      "File search must also be added to each request in the client",
+      "File search must also be added to each request that the client sends",
       "The client must use threads.runs.create to reach an agent",
       "DefaultAzureCredential blocks access to the agent's tools",
-      "The call goes to the model, not the agent; name the agent with extra_body={\"agent\": {..., \"type\": \"agent_reference\"}}"
+      "The call names the model, not the agent, so no agent tools run"
     ],
     "correct": 3,
     "explanation": "D is correct: passing only a model deployment calls the model directly, so the agent's tools and knowledge are never used. Naming the agent in extra_body with type agent_reference sends the request to the agent. A is wrong because the tools belong to the agent; the client only needs to reference it. B is wrong because threads.runs.create is the retired Assistants API. C is wrong because Entra ID through DefaultAzureCredential is what this code path requires; it doesn't block tools.",
@@ -1297,7 +1297,7 @@
     "scenario": "A team is adding spoken answers to an app. It needs custom speech recognition and SSML to control how product names are pronounced.",
     "question": "Which option fits?",
     "options": [
-      "Azure Speech with a text model",
+      "Azure Speech together with a text model",
       "An audio-capable model alone, sending input_audio",
       "An image-generation model",
       "A text-only model with the audio file path in the prompt"
@@ -1316,9 +1316,9 @@
     "scenario": "A marketing team likes one generated banner image but wants only its background changed. Everything else must stay the same.",
     "question": "What should they use?",
     "options": [
-      "A new images.generate call with the same prompt",
+      "A new images.generate call",
       "A Sora video job",
-      "Image edit with a mask over the background",
+      "An image edit with a mask",
       "A dall-e-3 deployment"
     ],
     "correct": 2,
@@ -1336,7 +1336,7 @@
     "question": "Which analyzer fits?",
     "options": [
       "prebuilt-receipt",
-      "A custom analyzer on prebuilt-image with extract fields",
+      "prebuilt-image with extract fields",
       "prebuilt-invoice",
       "prebuilt-imageSearch"
     ],
@@ -1354,9 +1354,9 @@
     "scenario": "A custom analyzer on prebuilt-image must return ParkingStatus (Full, Busy or Empty) and a short free-text Notes field from car-park photos.",
     "question": "Which field methods should the schema use?",
     "options": [
-      "classify for ParkingStatus with the three values, and generate for Notes",
-      "extract for both fields",
-      "classify for both fields",
+      "classify for ParkingStatus, and generate for Notes",
+      "extract for both of the fields, ParkingStatus and Notes",
+      "classify for both of the fields, ParkingStatus and Notes",
       "generate for ParkingStatus, and extract for Notes"
     ],
     "correct": 0,
@@ -1374,7 +1374,7 @@
     "question": "Which design fits best?",
     "options": [
       "One custom analyzer on prebuilt-image with DamageSeverity classified and InvoiceTotal extracted",
-      "Car photos to a custom prebuilt-image analyzer classifying DamageSeverity; invoice photos to prebuilt-invoice",
+      "A custom image analyzer for the cars, and prebuilt-invoice for the invoices",
       "prebuilt-imageSearch for both, then read the values from the descriptions",
       "A multimodal model prompt for both, with no schema"
     ],
