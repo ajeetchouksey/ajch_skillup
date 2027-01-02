@@ -1,142 +1,488 @@
 [
-{
-"domain": 3,
-"id": "ccdv-d3-001",
-"difficulty": "easy",
-"scenario": "A developer on a ride-dispatch app keeps personal style preferences in ~/.claude/CLAUDE.md. The repository root has a CLAUDE.md with the team's build and test commands. They launch Claude Code from the repository root.",
-"question": "What does Claude Code do with the two CLAUDE.md files at launch?",
-"options": [
-"It loads both files and concatenates them into the context",
-"It loads the repository file and discards the user file because the project is closer",
-"It loads the user file and ignores the repository file because personal settings win",
-"It asks the developer to choose one file before the session starts"
-],
-"correct": 0,
-"explanation": "A is correct: CLAUDE.md files found for the working directory are all loaded and concatenated, not overridden, so both the personal and the team guidance reach Claude. B is wrong because closeness does not discard the user file. C is wrong because personal files do not outrank project files. D is wrong because no choice prompt exists.",
-"tags": [
-"scenario-based",
-"comprehension",
-"claude-md-hierarchy"
-]
-},
-{
-"domain": 3,
-"id": "ccdv-d3-002",
-"difficulty": "easy",
-"scenario": "A recipe app repository already has a hand-written CLAUDE.md that the team has refined for months. A new colleague wants to run /init to see what it produces, and the tech lead worries it will wipe the file.",
-"question": "What does /init do when a CLAUDE.md already exists?",
-"options": [
-"It overwrites the file with a freshly generated starting version",
-"It refuses to run until the existing file is deleted or renamed",
-"It writes a second file named CLAUDE.local.md and loads both",
-"It suggests improvements and leaves the file in place"
-],
-"correct": 3,
-"explanation": "D is correct: when a CLAUDE.md exists, /init proposes improvements rather than replacing it, so the team's months of refinement are safe. A is wrong because overwriting is exactly what the tech lead feared and does not happen. B is wrong because no deletion is demanded. C is wrong because CLAUDE.local.md is a personal file, not an /init output.",
-"tags": [
-"scenario-based",
-"comprehension",
-"repo-initialisation"
-]
-},
-{
-"domain": 3,
-"id": "ccdv-d3-003",
-"difficulty": "medium",
-"scenario": "A school timetable tool runs a nightly CI job that calls claude -p to run the test suite and summarise failures. The job stalls because git diff needs approval and nobody is watching the pipeline.",
-"question": "How should the pipeline let the run use git diff without a person approving it?",
-"options": [
-"Add a CLAUDE.md line saying that git diff commands are approved",
-"Pass --allowedTools with the rule \"Bash(git diff *)\" on the command line",
-"Switch to --output-format json, which skips permission prompts",
-"Keep the job as it is and have an engineer approve each step in the log"
-],
-"correct": 1,
-"explanation": "B is correct: headless runs start in Manual mode, and --allowedTools pre-approves a specific rule such as Bash(git diff *), so the job needs no human. A is wrong because CLAUDE.md is guidance and grants no permission. C is wrong because the output format only changes the shape of the result. D is wrong because an unattended pipeline has no one to approve.",
-"tags": [
-"troubleshooting",
-"application",
-"headless-mode"
-]
-},
-{
-"domain": 3,
-"id": "ccdv-d3-004",
-"difficulty": "medium",
-"scenario": "A developer on a hotel booking engine spent a long session debugging a payment crash, and the context is full of stack traces. The bug is fixed and committed. They now start an unrelated task, adding a CSV export to the reports page.",
-"question": "Which session command suits the start of the unrelated CSV task?",
-"options": [
-"/compact, to keep a summary of the debugging session",
-"/resume, to reopen the earlier payment session",
-"/clear, to begin the new task with no old context",
-"/rewind, to step back to before the first stack trace"
-],
-"correct": 2,
-"explanation": "C is correct: /clear between unrelated tasks gives the CSV work a clean context free of stack traces. A is wrong because /compact keeps a summary of debugging that the new task does not need. B is wrong because /resume reopens a past session rather than starting fresh. D is wrong because /rewind undoes steps within the same task.",
-"tags": [
-"scenario-based",
-"application",
-"session-commands"
-]
-},
-{
-"domain": 3,
-"id": "ccdv-d3-005",
-"difficulty": "medium",
-"scenario": "A wine-club shop repository contains both .claude/commands/deploy.md and .claude/skills/deploy/SKILL.md. Each file was added by a different teammate, and both were meant to create a /deploy shortcut.",
-"question": "What happens when a developer types /deploy?",
-"options": [
-"The command file runs because commands came first",
-"Claude Code reports a duplicate-name error and runs neither",
-"Both run in sequence, command first and then the skill",
-"The skill runs, as it wins over a command of that name"
-],
-"correct": 3,
-"explanation": "D is correct: custom commands were merged into skills, both create /deploy, and when both exist the skill takes precedence. A is wrong because age of the format does not give a command priority. B is wrong because there is a defined winner, not an error. C is wrong because one definition runs, not both.",
-"tags": [
-"scenario-based",
-"application",
-"skills-commands"
-]
-},
-{
-"domain": 3,
-"id": "ccdv-d3-006",
-"difficulty": "hard",
-"scenario": "An e-bike retailer keeps generated pricing fixtures in a folder that must not be edited by hand. CLAUDE.md already says not to touch it, yet in a long session Claude edited a fixture file. The team now needs the edit blocked whatever Claude decides.",
-"question": "What should the team do to guarantee the folder is protected?",
-"options": [
-"Move the sentence to the top of CLAUDE.md and write it in capitals",
-"Add a deny rule for edits to that folder in the shared settings.json",
-"Put the sentence in a path-scoped rule file so it loads when fixtures are open",
-"Copy the sentence into each developer's user-level CLAUDE.md file"
-],
-"correct": 1,
-"explanation": "B is correct: the deciding constraint is enforcement, and deny rules in settings.json block the action in every mode, whatever Claude decides. A is wrong because stronger wording is still guidance Claude can drift from. C is wrong because rule files are context that loads, not a lock. D is wrong because user-level files are also only guidance.",
-"tags": [
-"best-practice",
-"evaluation",
-"settings-vs-claude-md"
-]
-},
-{
-"domain": 3,
-"id": "ccdv-d3-007",
-"difficulty": "hard",
-"scenario": "A municipal permit portal team repeats a review of every permit-form change. It reads dozens of files, produces long intermediate output and should read but not edit. Running it in the main conversation keeps flooding the developer's context.",
-"question": "Which setup fits this repeatable review best?",
-"options": [
-"A custom slash command holding the review prompt, run in the main conversation",
-"A section in CLAUDE.md listing the review steps for Claude to follow each time",
-"A subagent in .claude/agents/ with its own context and read-only tools",
-"A /compact run after each review to shrink the output that flooded the context"
-],
-"correct": 2,
-"explanation": "C is correct: a repeatable workflow needing its own context and restricted tools is a subagent, so the file reading stays out of the main conversation. A is wrong because a command is a prompt shortcut that still runs in the main context. B is wrong because CLAUDE.md steps add guidance to context and restrict nothing. D is wrong because /compact cleans up afterwards.",
-"tags": [
-"comparison",
-"evaluation",
-"subagents"
-]
-}
+  {
+    "domain": 3,
+    "id": "ccdv-d3-001",
+    "difficulty": "easy",
+    "scenario": "A developer on a ride-dispatch app keeps personal style preferences in ~/.claude/CLAUDE.md. The repository root has a CLAUDE.md with the team's build and test commands. They launch Claude Code from the repository root.",
+    "question": "What does Claude Code do with the two CLAUDE.md files at launch?",
+    "options": [
+      "It loads both files and concatenates them into the context",
+      "It loads the repository file and discards the user file because the project is closer",
+      "It loads the user file and ignores the repository file because personal settings win",
+      "It asks the developer to choose one file before the session starts"
+    ],
+    "correct": 0,
+    "explanation": "A is correct: CLAUDE.md files found for the working directory are all loaded and concatenated, not overridden, so both the personal and the team guidance reach Claude. B is wrong because closeness does not discard the user file. C is wrong because personal files do not outrank project files. D is wrong because no choice prompt exists.",
+    "tags": [
+      "scenario-based",
+      "comprehension",
+      "claude-md-hierarchy"
+    ]
+  },
+  {
+    "domain": 3,
+    "id": "ccdv-d3-002",
+    "difficulty": "easy",
+    "scenario": "A recipe app repository already has a hand-written CLAUDE.md that the team has refined for months. A new colleague wants to run /init to see what it produces, and the tech lead worries it will wipe the file.",
+    "question": "What does /init do when a CLAUDE.md already exists?",
+    "options": [
+      "It overwrites the file with a freshly generated starting version",
+      "It refuses to run until the existing file is deleted or renamed",
+      "It writes a second file named CLAUDE.local.md and loads both",
+      "It suggests improvements and leaves the file in place"
+    ],
+    "correct": 3,
+    "explanation": "D is correct: when a CLAUDE.md exists, /init proposes improvements rather than replacing it, so the team's months of refinement are safe. A is wrong because overwriting is exactly what the tech lead feared and does not happen. B is wrong because no deletion is demanded. C is wrong because CLAUDE.local.md is a personal file, not an /init output.",
+    "tags": [
+      "scenario-based",
+      "comprehension",
+      "repo-initialisation"
+    ]
+  },
+  {
+    "domain": 3,
+    "id": "ccdv-d2-052",
+    "difficulty": "easy",
+    "scenario": "A developer uses Claude Code for a hotfix, then for an unrelated report script, then for a data migration, all in one long session. Replies are drifting toward details of the first task.",
+    "question": "What habit would prevent this?",
+    "options": [
+      "Keep a single session so context builds up for the next task",
+      "Run /clear between unrelated tasks so old context does not carry over",
+      "Ask the model in a message to forget the earlier task and carry on in the same chat",
+      "Rename the session after each task so it is easy to find"
+    ],
+    "correct": 1,
+    "explanation": "B is correct: a fresh session per unrelated task removes stale context, and /clear does that. A is wrong because accumulated context is the cause of the drift. C is wrong because a request to forget does not remove tokens from context. D is wrong because a name changes no context.",
+    "tags": [
+      "best-practice",
+      "comprehension",
+      "session-hygiene"
+    ]
+  },
+  {
+    "domain": 3,
+    "id": "ccdv-d3-008",
+    "difficulty": "easy",
+    "scenario": "Isla Retail's developer wants to hand Claude Code a large, well-specified migration, close the laptop, and check progress later from a phone. She does not need to steer it while it runs.",
+    "question": "Which surface fits best?",
+    "options": [
+      "The desktop app, because its diff viewer lets her watch every change as it lands",
+      "Claude Code on the web, which runs in the cloud and keeps going after she disconnects",
+      "The VS Code extension, because the editor keeps the session alive when the lid is shut",
+      "A terminal session on the laptop, with Remote Control used to watch it from the phone"
+    ],
+    "correct": 1,
+    "explanation": "B is correct: web sessions run on Anthropic-managed cloud and continue when she is offline, and the phone can monitor them. A is wrong because the desktop app suits visual review, and she would have to stay present. C is wrong because the extension runs on the laptop and stops when it sleeps. D is wrong because Remote Control steers a session on her own machine, which has to stay awake.",
+    "tags": [
+      "scenario-based",
+      "application",
+      "surfaces"
+    ]
+  },
+  {
+    "domain": 3,
+    "id": "ccdv-d3-009",
+    "difficulty": "easy",
+    "scenario": "A developer at Northgate Payments must explore an unfamiliar codebase and agree a plan before Claude changes anything.",
+    "question": "Which permission mode fits?",
+    "options": [
+      "acceptEdits, so file changes go ahead without a prompt while Claude explores",
+      "bypassPermissions, so that exploring never stops to ask about anything at all",
+      "dontAsk, which denies anything not pre-approved and so keeps the run read-only",
+      "plan mode, where Claude reads and explores, then proposes a plan before any edit"
+    ],
+    "correct": 3,
+    "explanation": "D is correct: plan mode lets Claude read and explore, and ends in a plan for approval before it edits. A is wrong because acceptEdits approves edits automatically, the opposite of waiting. B is wrong because bypassPermissions skips checks and is meant for isolated containers. C is wrong because dontAsk is for locked-down CI; it denies prompts and produces no plan to review.",
+    "tags": [
+      "scenario-based",
+      "application",
+      "permission-modes"
+    ]
+  },
+  {
+    "domain": 3,
+    "id": "ccdv-d3-011",
+    "difficulty": "easy",
+    "scenario": "A developer at Thornbury Labs is 80 turns into one task. Replies are slowing and cite outdated details. She wants to see what fills the context, then free space while carrying on with the same task.",
+    "question": "Which commands fit?",
+    "options": [
+      "/memory to see what fills the window, then /clear to carry on with the same task",
+      "/resume to see what fills the window, then /rewind to summarise the history",
+      "/context to see what fills the window, then /compact to summarise and carry on",
+      "/context to see what fills the window, then /clear to keep the history and carry on"
+    ],
+    "correct": 2,
+    "explanation": "C is correct: /context shows what is consuming the window, and /compact replaces the history with a summary so the same conversation continues. A is wrong because /memory edits CLAUDE.md files, and /clear starts a new conversation with empty context. B is wrong because /resume opens another session and /rewind rolls back to a checkpoint rather than summarising. D is wrong because /clear empties the context, so the task's history would be lost.",
+    "tags": [
+      "scenario-based",
+      "application",
+      "session-commands",
+      "context-management"
+    ]
+  },
+  {
+    "domain": 3,
+    "id": "ccdv-d3-003",
+    "difficulty": "medium",
+    "scenario": "A school timetable tool runs a nightly CI job that calls claude -p to run the test suite and summarise failures. The job stalls because git diff needs approval and nobody is watching the pipeline.",
+    "question": "How should the pipeline let the run use git diff without a person approving it?",
+    "options": [
+      "Add a CLAUDE.md line saying that git diff commands are approved",
+      "Pass --allowedTools with the rule \"Bash(git diff *)\" on the command line",
+      "Switch to --output-format json, which skips permission prompts",
+      "Keep the job as it is and have an engineer approve each step in the log"
+    ],
+    "correct": 1,
+    "explanation": "B is correct: headless runs start in Manual mode, and --allowedTools pre-approves a specific rule such as Bash(git diff *), so the job needs no human. A is wrong because CLAUDE.md is guidance and grants no permission. C is wrong because the output format only changes the shape of the result. D is wrong because an unattended pipeline has no one to approve.",
+    "tags": [
+      "troubleshooting",
+      "application",
+      "headless-mode"
+    ]
+  },
+  {
+    "domain": 3,
+    "id": "ccdv-d3-004",
+    "difficulty": "medium",
+    "scenario": "A developer on a hotel booking engine spent a long session debugging a payment crash, and the context is full of stack traces. The bug is fixed and committed. They now start an unrelated task, adding a CSV export to the reports page.",
+    "question": "Which session command suits the start of the unrelated CSV task?",
+    "options": [
+      "/compact, to keep a summary of the debugging session",
+      "/resume, to reopen the earlier payment session",
+      "/clear, to begin the new task with no old context",
+      "/rewind, to step back to before the first stack trace"
+    ],
+    "correct": 2,
+    "explanation": "C is correct: /clear between unrelated tasks gives the CSV work a clean context free of stack traces. A is wrong because /compact keeps a summary of debugging that the new task does not need. B is wrong because /resume reopens a past session rather than starting fresh. D is wrong because /rewind undoes steps within the same task.",
+    "tags": [
+      "scenario-based",
+      "application",
+      "session-commands"
+    ]
+  },
+  {
+    "domain": 3,
+    "id": "ccdv-d2-060",
+    "difficulty": "medium",
+    "scenario": "A developer has corrected Claude Code twice in the same session on one task, and the replies are still wrong.",
+    "question": "What should the developer do next?",
+    "options": [
+      "Keep correcting in the same session, as the context keeps helping",
+      "Run /clear and restart with a better prompt that adds what was learned",
+      "Repeat the same correction again, this time in capital letters",
+      "Switch to another surface and paste the same prompt in there"
+    ],
+    "correct": 1,
+    "explanation": "B is correct: after two failed corrections the context is cluttered with misses, so a fresh start with a sharper prompt works better. A is wrong because more corrections add to the clutter. C is wrong because emphasis does not add information. D is wrong because the same prompt on another surface repeats the weak instruction.",
+    "tags": [
+      "best-practice",
+      "application",
+      "session-hygiene"
+    ]
+  },
+  {
+    "domain": 3,
+    "id": "ccdv-d6-017",
+    "difficulty": "medium",
+    "scenario": "A garden-centre team wants each Claude Code session on their repository to follow the same test style and run the linter. Developers currently type these instructions into each session.",
+    "question": "Where should the instructions go?",
+    "options": [
+      "In each developer's personal user-level CLAUDE.md file on their own machine",
+      "In the project CLAUDE.md, committed to the repository",
+      "In the description of a tool that wraps the linter script for the team",
+      "In a README that Claude Code is expected to find and read unprompted"
+    ],
+    "correct": 1,
+    "explanation": "B is correct: a committed project CLAUDE.md is loaded as context in each session and shared by the team. A is wrong because personal files differ between developers. C is wrong because a tool description covers one tool, not session conventions. D is wrong because a README is not loaded automatically.",
+    "tags": [
+      "scenario-based",
+      "application",
+      "claude-md",
+      "prompt-placement"
+    ]
+  },
+  {
+    "domain": 3,
+    "id": "ccdv-d3-010",
+    "difficulty": "medium",
+    "scenario": "A nightly script at Yarrow Energy runs Claude Code and needs a machine-readable object, matching a schema, that jq can read. Today it parses the prose reply with a regular expression and breaks whenever the wording changes.",
+    "question": "What should the script use?",
+    "options": [
+      "claude -p with --output-format json and --json-schema, then read structured_output",
+      "claude -p with --output-format stream-json, which returns one finished object at the end",
+      "claude -p with a prompt asking for JSON only, and a better regular expression",
+      "Interactive claude, with a script copying the result out of the terminal window"
+    ],
+    "correct": 0,
+    "explanation": "A is correct: --output-format json returns a result object, and --json-schema puts output that matches the schema in the structured_output field. B is wrong because stream-json emits newline-delimited events as they happen, not a single object. C is wrong because prose parsing is the brittle step the team wants to remove. D is wrong because scraping a terminal is not machine-readable.",
+    "tags": [
+      "scenario-based",
+      "application",
+      "headless-mode",
+      "structured-output"
+    ]
+  },
+  {
+    "domain": 3,
+    "id": "ccdv-d3-006",
+    "difficulty": "hard",
+    "scenario": "An e-bike retailer keeps generated pricing fixtures in a folder that must not be edited by hand. CLAUDE.md already says not to touch it, yet in a long session Claude edited a fixture file. The team now needs the edit blocked whatever Claude decides.",
+    "question": "What should the team do to guarantee the folder is protected?",
+    "options": [
+      "Move the sentence to the top of CLAUDE.md and write it in capitals",
+      "Add a deny rule for edits to that folder in the shared settings.json",
+      "Put the sentence in a path-scoped rule file so it loads when fixtures are open",
+      "Copy the sentence into each developer's user-level CLAUDE.md file"
+    ],
+    "correct": 1,
+    "explanation": "B is correct: the deciding constraint is enforcement, and deny rules in settings.json block the action in every mode, whatever Claude decides. A is wrong because stronger wording is still guidance Claude can drift from. C is wrong because rule files are context that loads, not a lock. D is wrong because user-level files are also only guidance.",
+    "tags": [
+      "best-practice",
+      "evaluation",
+      "settings-vs-claude-md"
+    ]
+  },
+  {
+    "domain": 3,
+    "id": "ccdv-d3-005",
+    "difficulty": "medium",
+    "scenario": "A wine-club shop repository contains both .claude/commands/deploy.md and .claude/skills/deploy/SKILL.md. Each file was added by a different teammate, and both were meant to create a /deploy shortcut.",
+    "question": "What happens when a developer types /deploy?",
+    "options": [
+      "The command file runs because commands came first",
+      "Claude Code reports a duplicate-name error and runs neither",
+      "Both run in sequence, command first and then the skill",
+      "The skill runs, as it wins over a command of that name"
+    ],
+    "correct": 3,
+    "explanation": "D is correct: custom commands were merged into skills, both create /deploy, and when both exist the skill takes precedence. A is wrong because age of the format does not give a command priority. B is wrong because there is a defined winner, not an error. C is wrong because one definition runs, not both.",
+    "tags": [
+      "scenario-based",
+      "application",
+      "skills-commands"
+    ]
+  },
+  {
+    "domain": 3,
+    "id": "ccdv-d2-061",
+    "difficulty": "medium",
+    "scenario": "A developer wants to install a plugin from an unfamiliar GitHub repository because its description matches a task. It contains hooks and an MCP server.",
+    "question": "What is the safest approach?",
+    "options": [
+      "Install it, since plugins run inside a sandbox that limits any harm",
+      "Install it at local scope, which isolates it from your own files",
+      "Review its hooks, scripts and server code, and pin a reviewed commit",
+      "Enable it and watch whether anything odd happens in the session"
+    ],
+    "correct": 2,
+    "explanation": "C is correct: an enabled plugin runs hooks and servers as the user, so its code needs review and a fixed commit so it cannot change unseen. A is wrong because plugins are not sandboxed. B is wrong because scope controls where it is installed, not what it can access. D is wrong because harm may not be visible.",
+    "tags": [
+      "best-practice",
+      "evaluation",
+      "plugins"
+    ]
+  },
+  {
+    "domain": 3,
+    "id": "ccdv-d2-062",
+    "difficulty": "medium",
+    "scenario": "A developer has enabled thirty plugins in one project. Sessions start slowly, and the context shows many skill descriptions that the work never uses.",
+    "question": "What is the right change?",
+    "options": [
+      "Raise the model's context window until the descriptions fit",
+      "Merge their descriptions into a single CLAUDE.md file to save space and startup time",
+      "Move the plugins to user scope so that they load less often",
+      "Disable plugins the project does not need to trim context and hooks"
+    ],
+    "correct": 3,
+    "explanation": "D is correct: each enabled plugin adds descriptions to context and can start servers and hooks in every session, so trimming the set reduces both. A is wrong because a larger window does not remove the clutter. B is wrong because merging keeps the same text. C is wrong because scope does not change loading cost.",
+    "tags": [
+      "troubleshooting",
+      "analysis",
+      "plugins"
+    ]
+  },
+  {
+    "domain": 3,
+    "id": "ccdv-d8-023",
+    "difficulty": "medium",
+    "scenario": "A colleague shares a Skill archive found online with the team's e-bike retailer workspace. It bundles several scripts and promises to speed up invoice checks.",
+    "question": "What should the team do first?",
+    "options": [
+      "Audit SKILL.md and every bundled script, since a malicious Skill can misuse tools",
+      "Trust it, because a Skill is only text and cannot cause harm to the workspace or its data",
+      "Skip the review, because Skills have no network access on any surface",
+      "Upload it to the whole organisation straight away, so that testing is shared"
+    ],
+    "correct": 0,
+    "explanation": "A is correct: Skills should come from trusted sources and every bundled file should be audited, because scripts and instructions can misuse tools or exfiltrate data. B is wrong because bundled scripts can run. C is wrong because network access depends on the surface, and Claude Code Skills have full access. D is wrong because spreading an unreviewed Skill widens the risk.",
+    "tags": [
+      "best-practice",
+      "application",
+      "skill-trust"
+    ]
+  },
+  {
+    "domain": 3,
+    "id": "ccdv-d8-024",
+    "difficulty": "medium",
+    "scenario": "A library catalogue team has a repeatable procedure for cataloguing donated books, plus a script that validates ISBNs. They want it available only when a cataloguing task comes up.",
+    "question": "Where should the procedure live?",
+    "options": [
+      "In the system prompt of each session, so that the procedure is present at the start",
+      "In an MCP server that hosts the script as a tool for other apps",
+      "In a Skill that bundles the instructions and the validation script",
+      "In a custom tool per step, each defined in the harness"
+    ],
+    "correct": 2,
+    "explanation": "C is correct: a Skill packages a procedure with its script and loads on demand, and the script's output, not its code, enters context. A is wrong because a standing prompt costs context in each session. B is wrong because a server adds hosting and upkeep for a procedure that no other app asked for. D is wrong because one tool per step needs harness code.",
+    "tags": [
+      "scenario-based",
+      "application",
+      "skills"
+    ]
+  },
+  {
+    "domain": 3,
+    "id": "ccdv-d7-019",
+    "difficulty": "medium",
+    "scenario": "A ride-dispatch developer clones a teammate's repository. Its .claude/settings.json defines several hooks that run shell commands, and the developer is about to open the project in Claude Code.",
+    "question": "What should the developer do first?",
+    "options": [
+      "Trust them without reading, because hooks are sandboxed away from the developer's files",
+      "Read the hook commands and scripts, because hooks run with the developer's own permissions",
+      "Skip the review, because hooks run just after the agent asks the developer to approve them",
+      "Delete the settings file, because a hook can be loaded from a user-level file alone"
+    ],
+    "correct": 1,
+    "explanation": "B is correct: hooks execute arbitrary commands with your permissions, so a hook from a repository you did not write is code to be reviewed before you run it. A is wrong because hooks are not sandboxed from your files. C is wrong because a project hook runs on its event without a per-run approval. D is wrong because project-level settings files are a normal hook location.",
+    "tags": [
+      "best-practice",
+      "application",
+      "hook-review"
+    ]
+  },
+  {
+    "domain": 3,
+    "id": "ccdv-d3-012",
+    "difficulty": "medium",
+    "scenario": "Calder Payments has API conventions that matter only for files under services/billing/. They sit in a 400-line CLAUDE.md that Claude follows patchily, and the team wants them in context only when billing files are being worked on.",
+    "question": "Where should they go?",
+    "options": [
+      "At the end of CLAUDE.md under a billing heading, so that they are easy to find",
+      "In a separate file imported into CLAUDE.md with @, so that they load only when needed",
+      "In each developer's user-level CLAUDE.md, so that the conventions follow them everywhere",
+      "In a file in .claude/rules/ whose paths field matches services/billing/**"
+    ],
+    "correct": 3,
+    "explanation": "D is correct: a path-scoped rule file loads when Claude works on a matching file, so the billing conventions appear only when relevant and the main file shrinks. A is wrong because the same file still loads every session and the length problem remains. B is wrong because imported files load together with the file that imports them. C is wrong because user-level files load everywhere and are not shared with the team.",
+    "tags": [
+      "scenario-based",
+      "application",
+      "rules-files",
+      "path-scoped"
+    ]
+  },
+  {
+    "domain": 3,
+    "id": "ccdv-d3-014",
+    "difficulty": "medium",
+    "scenario": "Kestrel Bank's security team wants a reviewer that scans diffs, reads files but never edits them, runs on a cheaper model, and is shared with everyone who clones the repository.",
+    "question": "Which setup fits?",
+    "options": [
+      "A personal file in ~/.claude/agents/ whose prompt says never to edit files",
+      "A Skill whose text says not to edit, run from the main conversation each time",
+      "A file in the repo's .claude/agents/ with tools limited to Read, Grep and Glob and a model set",
+      "A CLAUDE.md section describing the reviewer, which Claude reads at the start of each session"
+    ],
+    "correct": 2,
+    "explanation": "C is correct: a subagent file in the project's .claude/agents/ is shared through git, and its frontmatter can limit tools to read-only ones and set the model. A is wrong because a personal file is not shared with the team and a prompt does not remove edit tools. B is wrong because a written instruction does not remove edit tools. D is wrong because CLAUDE.md is context; it creates no separate worker and no tool limit.",
+    "tags": [
+      "scenario-based",
+      "application",
+      "subagents"
+    ]
+  },
+  {
+    "domain": 3,
+    "id": "ccdv-d3-007",
+    "difficulty": "hard",
+    "scenario": "A municipal permit portal team repeats a review of every permit-form change. It reads dozens of files, produces long intermediate output and should read but not edit. Running it in the main conversation keeps flooding the developer's context.",
+    "question": "Which setup fits this repeatable review best?",
+    "options": [
+      "A custom slash command holding the review prompt, run in the main conversation",
+      "A section in CLAUDE.md listing the review steps for Claude to follow each time",
+      "A subagent in .claude/agents/ with its own context and read-only tools",
+      "A /compact run after each review to shrink the output that flooded the context"
+    ],
+    "correct": 2,
+    "explanation": "C is correct: a repeatable workflow needing its own context and restricted tools is a subagent, so the file reading stays out of the main conversation. A is wrong because a command is a prompt shortcut that still runs in the main context. B is wrong because CLAUDE.md steps add guidance to context and restrict nothing. D is wrong because /compact cleans up afterwards.",
+    "tags": [
+      "comparison",
+      "evaluation",
+      "subagents"
+    ]
+  },
+  {
+    "domain": 3,
+    "id": "ccdv-d2-070",
+    "difficulty": "hard",
+    "scenario": "A security team requires that just reviewed plugins run in the company's repositories. Developers keep adding public ones at their own scope, and the rule must hold even if a developer disagrees.",
+    "question": "Where should the control be set?",
+    "options": [
+      "A note in the project CLAUDE.md that lists the approved plugins",
+      "A settings.local.json file, so each developer keeps their own list",
+      "Project scope, since project plugins block installs at user scope",
+      "Managed settings with an allowlist of approved marketplaces"
+    ],
+    "correct": 3,
+    "explanation": "D is correct: the deciding constraint is that the rule must hold against a developer's choice, and managed settings sit above user and project files. A is wrong because CLAUDE.md is advice. B is wrong because a developer controls their own local file. C is wrong because project installs do not block user ones.",
+    "tags": [
+      "scenario-based",
+      "evaluation",
+      "plugins"
+    ]
+  },
+  {
+    "domain": 3,
+    "id": "ccdv-d3-013",
+    "difficulty": "hard",
+    "scenario": "Alder Studios wants two things. First, a six-step release-notes procedure with a template, used when someone asks for release notes. Second, every commit message must carry a ticket number, and one without it must be refused.",
+    "question": "Which split fits?",
+    "options": [
+      "Hooks for both, since hooks are where a team writes its procedures and its rules",
+      "A Skill for the procedure, and a hook that refuses commits with no ticket number",
+      "A Skill for both, with the Skill text telling Claude to refuse a commit with no ticket",
+      "CLAUDE.md for both, since it is loaded at the start of every session and so is always obeyed"
+    ],
+    "correct": 1,
+    "explanation": "B is correct: a Skill packages a procedure and template that load when relevant, while a rule that must hold on every commit needs a hook, which runs code outside the model's choice. A is wrong because hooks run commands at lifecycle points and do not carry procedures. C is wrong because Skill text is guidance that Claude can skip, so the refusal is not guaranteed. D is wrong because CLAUDE.md is context, not enforcement.",
+    "tags": [
+      "scenario-based",
+      "evaluation",
+      "skills",
+      "hooks"
+    ]
+  },
+  {
+    "domain": 3,
+    "id": "ccdv-d3-015",
+    "difficulty": "hard",
+    "scenario": "Fennel Cloud uses the same three skills, two subagents and a hook in twelve repositories. The copies have drifted apart, and the team wants one versioned unit that each repository can install and update.",
+    "question": "How should it be packaged?",
+    "options": [
+      "As a plugin with a .claude-plugin/plugin.json manifest, published through a marketplace",
+      "As a .claude folder copied into each repository by a script that runs every week",
+      "As files in each developer's ~/.claude folder, installed by hand on every laptop",
+      "As a CLAUDE.md in each repository that lists the skills and agents to recreate"
+    ],
+    "correct": 0,
+    "explanation": "A is correct: a plugin packages skills, subagents and hooks as one unit with a manifest, and a marketplace gives installs and versioned updates. B is wrong because copying recreates the drift. C is wrong because user-level files are per machine, unversioned and not tied to the repositories. D is wrong because a list in CLAUDE.md is context, not an installable package.",
+    "tags": [
+      "scenario-based",
+      "evaluation",
+      "plugins",
+      "distribution"
+    ]
+  }
 ]

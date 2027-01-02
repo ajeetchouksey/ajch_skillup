@@ -1,320 +1,6 @@
 [
   {
     "domain": 2,
-    "id": "ccdv-d2-001",
-    "difficulty": "easy",
-    "scenario": "Tideway Energy's product owner asks for a meter-reading anomaly summariser that is 'fast and cheap', and the team has not yet chosen a model.",
-    "question": "What should the team do first?",
-    "options": [
-      "Agree a latency target, daily volume and monthly budget with stakeholders and write them down",
-      "Choose the fastest model tier straight away and measure the real latency once the first version is running",
-      "Build a quick prototype with default settings and gather the detailed requirements from its demonstration",
-      "Pick the model with the largest context window so that no meter data is cut from the prompt when readings run long"
-    ],
-    "correct": 0,
-    "explanation": "A is correct: 'fast' and 'cheap' are not testable, so numbers for latency, volume and budget guide the choice of tier and feature. B is wrong because it picks the model before the constraint is known. C is wrong because it finds constraints after design choices are made, forcing rework. D is wrong because window size is not the stated need and ignores latency and budget.",
-    "tags": [
-      "scenario-based",
-      "application",
-      "requirements-gathering"
-    ]
-  },
-  {
-    "domain": 2,
-    "id": "ccdv-d2-002",
-    "difficulty": "easy",
-    "scenario": "A municipal permit portal will use Claude to summarise permit applications. The sponsor's acceptance criterion reads: 'summaries should be accurate and useful'.",
-    "question": "Which rewrite turns this into a criterion the team can test?",
-    "options": [
-      "The sponsor reviews a sample of summaries each month and approves them if they read well to a busy clerk",
-      "The summaries are accurate enough that clerks rarely need to open the original application to check a detail",
-      "On 200 labelled applications, the summary states the correct fee and decision in at least 95% of cases",
-      "The summary prompt tells the model to be accurate and to include the details that clerks usually find useful"
-    ],
-    "correct": 2,
-    "explanation": "C is correct: a labelled set and a numeric threshold convert directly into eval cases that run on every change. A is wrong because subjective monthly approval cannot be repeated automatically. B is wrong because 'rarely' has no number and no baseline. D is wrong because a prompt instruction states intent and does not test the result.",
-    "tags": [
-      "concept",
-      "comprehension",
-      "acceptance-criteria",
-      "evals"
-    ]
-  },
-  {
-    "domain": 2,
-    "id": "ccdv-d2-003",
-    "difficulty": "medium",
-    "scenario": "A wine-club shop must keep customer data processing inside the United States under its contract. The monthly budget was set assuming standard per-token prices.",
-    "question": "How should the requirements sheet capture this?",
-    "options": [
-      "Record it as a preference, since the default global routing is acceptable when data is encrypted in transit",
-      "Record US-only processing as a hard constraint, then add the 1.1x residency multiplier to the cost estimate",
-      "Leave it to the security review after launch and keep the budget as originally set for now",
-      "Record it as a model-selection issue and pick the cheapest tier to absorb the extra cost of compliance"
-    ],
-    "correct": 1,
-    "explanation": "B is correct: residency changes where inference runs and what it costs: US-only inference carries a 1.1x multiplier on current models. A is wrong because global routing may process data outside the contract region, and encryption does not change location. C is wrong because finding the constraint after launch forces rework and a budget overrun. D is wrong because tier choice does not decide where processing happens.",
-    "tags": [
-      "scenario-based",
-      "application",
-      "residency",
-      "compliance"
-    ]
-  },
-  {
-    "domain": 2,
-    "id": "ccdv-d2-004",
-    "difficulty": "medium",
-    "scenario": "A ride-dispatch app will summarise incident notes for dispatchers. A missed safety issue is costly, but a clumsy summary of a routine delay is harmless.",
-    "question": "Which requirement should the team record about errors?",
-    "options": [
-      "Aim for a zero error rate overall by choosing the largest model, so that no review step is needed",
-      "Apply a single accuracy target to the whole feature and add a review step once dispatchers complain",
-      "Instruct the model to state just what it is certain of, which removes the need for human review",
-      "Set an error rate per class of mistake and route high-impact cases to a person for review"
-    ],
-    "correct": 3,
-    "explanation": "D is correct: tolerance differs by impact, so targets are set per mistake class and costly cases go to a human. A is wrong because no model reaches zero errors, and a bigger one does not remove review. B is wrong because one target hides the safety risk, and waiting for complaints means harm has happened. C is wrong because a prompt instruction cannot guarantee correctness or replace review.",
-    "tags": [
-      "best-practice",
-      "analysis",
-      "error-tolerance",
-      "human-review"
-    ]
-  },
-  {
-    "domain": 2,
-    "id": "ccdv-d2-005",
-    "difficulty": "medium",
-    "scenario": "A hotel booking engine's chat assistant must quote the correct cancellation terms. The team has a written acceptance criterion but no way to run it.",
-    "question": "How should they make the criterion testable?",
-    "options": [
-      "Write 100 guest questions with the expected terms and run them as an eval suite whenever a prompt or model changes",
-      "Ask two colleagues to read a handful of replies before launch and sign off if the replies look right",
-      "Add a line to the prompt asking the assistant to double-check the cancellation terms against the hotel policy before it answers",
-      "Track guest complaints for the first month and treat a low complaint count as evidence of accuracy"
-    ],
-    "correct": 0,
-    "explanation": "A is correct: labelled cases with expected answers turn the criterion into a repeatable test that guards every later change. B is wrong because a handful of reads is small, subjective and not repeatable. C is wrong because a prompt line is an instruction and does not measure whether the quote is right. D is wrong because complaints arrive after guests are affected and show just a fraction of the errors.",
-    "tags": [
-      "best-practice",
-      "application",
-      "acceptance-criteria",
-      "evals"
-    ]
-  },
-  {
-    "domain": 2,
-    "id": "ccdv-d2-006",
-    "difficulty": "medium",
-    "scenario": "A film-festival ticketing site expects a spike in traffic when the programme is released. Before agreeing a design, the team must check that its API rate limits can cope.",
-    "question": "Which figures belong on the requirements sheet for that check?",
-    "options": [
-      "The expected number of registered users and the monthly downloads of the festival app, as a measure of the size of the audience",
-      "Peak requests per minute, plus typical input and output tokens per request, to compare with the request and token limits",
-      "The model's context window size and the date it was released, as these set the limits on a request",
-      "The number of prompt templates in the repository and how often the team deploys, as a measure of load"
-    ],
-    "correct": 1,
-    "explanation": "B is correct: limits are measured in requests and tokens per minute, so peak rate and tokens per request are the inputs needed. A is wrong because audience size does not give a request or token rate. C is wrong because window size and release date do not describe load against rate limits. D is wrong because template count and deployment frequency describe the team, not traffic.",
-    "tags": [
-      "scenario-based",
-      "application",
-      "volume",
-      "rate-limits"
-    ]
-  },
-  {
-    "domain": 2,
-    "id": "ccdv-d2-007",
-    "difficulty": "hard",
-    "scenario": "A crop-sensor dashboard shows farmers an AI summary of the latest field readings. Farmers open it on phones in the field. Two designs are proposed: pre-generated summaries, or summaries made on demand. The requirement is that a summary of current readings appears within 3 seconds of opening the page.",
-    "question": "Which design meets the requirement?",
-    "options": [
-      "Summaries pre-generated by hourly batch jobs, which gives the 50% discount and a ready answer on opening the page",
-      "An on-demand realtime call on a fast tier, streaming the summary so text appears as it is generated",
-      "An on-demand call on the strongest tier at high effort, because summary quality is what farmers value most",
-      "A queued job for each page view, with the dashboard polling until the summary is ready to show"
-    ],
-    "correct": 1,
-    "explanation": "B is correct: the deciding constraint is 3 seconds with current readings, which only a streamed realtime call on a fast tier can meet. A is wrong because batch results can be an hour old or take up to 24 hours. C is wrong because the strongest tier at high effort is slower and risks the target. D is wrong because a queue with polling adds waiting and shows nothing until the job ends.",
-    "tags": [
-      "scenario-based",
-      "evaluation",
-      "latency",
-      "realtime-vs-batch"
-    ]
-  },
-  {
-    "domain": 2,
-    "id": "ccdv-d2-008",
-    "difficulty": "hard",
-    "scenario": "A recipe app's company buys its cloud services through Amazon Bedrock under a procurement rule. The team wants the 50% batch discount for a weekly job that rewrites 30,000 recipe descriptions, and the job is not time-critical.",
-    "question": "Which plan fits the procurement rule?",
-    "options": [
-      "Stay on Bedrock and submit the job through Message Batches, since Bedrock offers the same features as the first-party API",
-      "Move this one job to the first-party API for the batch discount, and keep the other work on Bedrock",
-      "Stay on Bedrock, run the job as ordinary realtime calls, and budget without the batch discount",
-      "Stay on Bedrock and hold the job until batch support arrives, then plan the budget around the discount"
-    ],
-    "correct": 2,
-    "explanation": "C is correct: the stated constraint is the Bedrock channel, and the docs list Message Batches as unsupported there, so the plan has to use realtime calls and a budget without the discount. A is wrong because it assumes feature parity that the docs do not provide. B is wrong because it breaks the procurement rule that the requirement fixes. D is wrong because it waits on an unannounced feature and leaves the job undone.",
-    "tags": [
-      "scenario-based",
-      "evaluation",
-      "vendor-channel",
-      "batch-api"
-    ]
-  },
-  {
-    "domain": 2,
-    "id": "ccdv-d2-009",
-    "difficulty": "easy",
-    "scenario": "Mossgate Insurance's claims-summary prompt leaves a few summaries with an awkward heading. A developer proposes editing the live prompt in the console to fix it quickly.",
-    "question": "What is the best way to make this change?",
-    "options": [
-      "Edit the live prompt in the console, because wording is configuration and not code, and record the change afterwards",
-      "Edit the live prompt in the console now and run the eval suite on the new text once it is in production",
-      "Try the edit in a chat window and, if the replies look good, paste it into production without a release",
-      "Edit the prompt file in the repository, run the eval suite and release the new version through the normal deployment path"
-    ],
-    "correct": 3,
-    "explanation": "D is correct: a prompt is a release artefact, so it is versioned, tested by evals and deployed in a way that can be rolled back. A is wrong because a live edit leaves no tested version to return to if quality drops. B is wrong because testing after release exposes customers to regressions before anyone knows about them. C is wrong because one chat window is not an eval and bypasses version control.",
-    "tags": [
-      "anti-pattern",
-      "comprehension",
-      "prompt-release",
-      "life-cycle"
-    ]
-  },
-  {
-    "domain": 2,
-    "id": "ccdv-d2-010",
-    "difficulty": "easy",
-    "scenario": "A school timetable tool's dashboard shows healthy servers, low latency and no errors. Teachers report that the AI-written clash explanations have become vaguer over the last month.",
-    "question": "What is missing from the monitoring?",
-    "options": [
-      "Quality checks that sample live outputs and score them against the eval criteria over time",
-      "More servers, because vaguer explanations show that the service is short of capacity under load",
-      "Tighter uptime alerts, since monitoring covers the infrastructure and output quality is out of its scope",
-      "A lower request rate limit, so that each request gets more of the model's attention and time per reply"
-    ],
-    "correct": 0,
-    "explanation": "A is correct: infrastructure metrics can stay green while quality drifts, so sampled outputs need scoring against the same criteria as the evals. B is wrong because capacity affects speed and errors, not how vague the wording is. C is wrong because uptime alerts would not have caught a change in quality. D is wrong because rate limits do not change the care a model gives each request.",
-    "tags": [
-      "troubleshooting",
-      "comprehension",
-      "monitoring",
-      "drift"
-    ]
-  },
-  {
-    "domain": 2,
-    "id": "ccdv-d2-011",
-    "difficulty": "medium",
-    "scenario": "A podcast transcript tool keeps its summary prompts in text files. A pull request changes one prompt file and touches no application code.",
-    "question": "What should the CI pipeline do for this pull request?",
-    "options": [
-      "Skip the checks, since unit tests cover code and a text file cannot break the build",
-      "Run the eval suite because the prompt file changed, and block the merge if scores fall below the agreed threshold",
-      "Run the eval suite on a nightly schedule after the merge and open a ticket if scores fall",
-      "Run the linter and unit tests and ask a reviewer to read the new prompt wording closely"
-    ],
-    "correct": 1,
-    "explanation": "B is correct: evals act as tests for prompts, so a changed prompt file triggers them before merge and a drop in score fails the check. A is wrong because a prompt change can alter behaviour even though the build passes. C is wrong because a nightly run finds the regression after it has merged and shipped. D is wrong because code tests and a read-through cannot measure output quality.",
-    "tags": [
-      "best-practice",
-      "application",
-      "evals-in-ci",
-      "prompt-release"
-    ]
-  },
-  {
-    "domain": 2,
-    "id": "ccdv-d2-012",
-    "difficulty": "medium",
-    "scenario": "A library catalogue service receives a notice that its pinned model is deprecated, with a replacement named and a retirement date 75 days away. The model still works today.",
-    "question": "How should the team treat the notice?",
-    "options": [
-      "As low priority, because a deprecated model keeps working and the team can act on the retirement day",
-      "As an urgent swap: point production at the replacement today, since models in the same family behave identically on any prompt",
-      "As a maintenance task: run the eval suite on the replacement, fix prompt differences and roll out before the retirement date",
-      "As unnecessary, because the vendor updates an existing model ID in place and the service will keep working"
-    ],
-    "correct": 2,
-    "explanation": "C is correct: deprecation is a dated warning and retired models fail requests, so migration is planned, evaluated and finished before that date. A is wrong because waiting for retirement means failed requests while the team tests. B is wrong because an untested swap can change behaviour, and families do not behave identically. D is wrong because an existing ID stays fixed, and updates arrive under a new ID.",
-    "tags": [
-      "scenario-based",
-      "application",
-      "deprecation",
-      "maintenance"
-    ]
-  },
-  {
-    "domain": 2,
-    "id": "ccdv-d2-013",
-    "difficulty": "medium",
-    "scenario": "An e-bike retailer's product-description generator has not changed in three months, yet the share of descriptions rejected by editors has crept up. Catalogue content and customer wording have shifted over that time.",
-    "question": "What practice should the team add?",
-    "options": [
-      "Rely on the pinned model ID, since a fixed ID means output quality cannot move over time",
-      "Watch the error rate and latency dashboards, which would reveal any change in output quality",
-      "Re-run the eval suite once a year when the contract renews and compare it with last year's result",
-      "Score a sample of live outputs on a schedule against a fixed baseline, and alert when the pass rate drops"
-    ],
-    "correct": 3,
-    "explanation": "D is correct: drift shows up as slowly falling quality on live inputs, so regular scoring of sampled traffic against a baseline catches it early. A is wrong because inputs change even when the model ID is fixed, and serving behaviour can shift slightly. B is wrong because error and latency charts say nothing about the quality of the text. C is wrong because an annual check finds a year of drift too late.",
-    "tags": [
-      "best-practice",
-      "analysis",
-      "monitoring",
-      "drift"
-    ]
-  },
-  {
-    "domain": 2,
-    "id": "ccdv-d2-014",
-    "difficulty": "hard",
-    "scenario": "An escape-room booking site's assistant sends refund-decision emails to customers. A revised prompt passes the offline evals, but a wrong email cannot be recalled once sent, and refunds are paid on its wording.",
-    "question": "Which release strategy fits?",
-    "options": [
-      "A canary release to a small share of traffic, with per-version monitoring and a quick switch back to the old prompt",
-      "A big-bang release at a quiet hour, with a rollback to the old prompt if complaints arrive",
-      "A blue-green cutover of the full traffic at once, keeping the old prompt live on standby so that rollback is instant",
-      "A release to the whole customer base after a second round of offline evals on a larger sample"
-    ],
-    "correct": 0,
-    "explanation": "A is correct: the deciding constraint is that sent emails cannot be undone, so exposure must be limited before it is known to be safe. B is wrong because a big-bang puts every customer at risk before any signal arrives. C is wrong because rollback is instant, but the emails already sent stay wrong. D is wrong because more offline evals cannot reveal how real customers' cases behave.",
-    "tags": [
-      "scenario-based",
-      "evaluation",
-      "staged-rollout",
-      "rollback"
-    ]
-  },
-  {
-    "domain": 2,
-    "id": "ccdv-d2-015",
-    "difficulty": "hard",
-    "scenario": "A hotel booking engine's assistant states a wrong cancellation window, and legal wants a fix within hours. The fix is a one-line prompt-file change. The full eval suite takes 40 minutes.",
-    "question": "What is the right way to get the fix out?",
-    "options": [
-      "Edit the live prompt now and add the change to the repository after the incident, because the fix is one line",
-      "Release it as a hotfix through the pipeline, running a fast eval subset on cancellation cases and keeping the old version for rollback",
-      "Skip the evals for this release, since a one-line change cannot affect other behaviour elsewhere in the prompt, and deploy straight away",
-      "Hold the fix for the next scheduled release in two weeks so that the full eval suite runs without time pressure"
-    ],
-    "correct": 1,
-    "explanation": "B is correct: urgency shortens the path but does not remove it: a targeted eval and a retained old version keep the fix tested and reversible. A is wrong because a live edit has no tested or revertible version. C is wrong because one line can still change other behaviour, and skipping evals removes the safety net. D is wrong because a two-week wait leaves customers with the wrong window.",
-    "tags": [
-      "best-practice",
-      "evaluation",
-      "hotfix",
-      "life-cycle"
-    ]
-  },
-  {
-    "domain": 2,
     "id": "ccdv-d2-016",
     "difficulty": "easy",
     "scenario": "Brindle Travel's itinerary chat answers the first question well, but when a traveller asks 'make day two shorter', the reply ignores the earlier plan. The code sends only the newest message on each call.",
@@ -399,6 +85,46 @@
   },
   {
     "domain": 2,
+    "id": "ccdv-d5-013",
+    "difficulty": "easy",
+    "scenario": "Ridgeway Fitness's mobile coach chat calls client.messages.create in Python. A teammate wants to reproduce the failing call with curl.",
+    "question": "Which raw request does that SDK call correspond to?",
+    "options": [
+      "A POST to the messages path with a JSON body of model, max_tokens and messages",
+      "A GET to the messages path with the whole prompt sent in the query string",
+      "A PUT to a per-conversation URL, since the server keeps the chat history for you",
+      "A websocket upgrade to a coach channel that carries each conversation turn as a frame"
+    ],
+    "correct": 0,
+    "explanation": "A is correct: the SDK wraps a POST to the v1 messages endpoint, with the key and version in headers and the conversation in the JSON body. B is wrong because prompts are not sent as query strings. C is wrong because the Messages API is stateless and takes the full history each time. D is wrong because the call is an ordinary HTTP request, not a websocket.",
+    "tags": [
+      "concept",
+      "comprehension",
+      "sdk-vs-http"
+    ]
+  },
+  {
+    "domain": 2,
+    "id": "ccdv-d5-016",
+    "difficulty": "easy",
+    "scenario": "A library catalogue chat should show words as they are generated, instead of waiting for the full answer.",
+    "question": "How does the Messages API deliver a streamed reply?",
+    "options": [
+      "Open a websocket to a separate streaming host and receive each token as a frame",
+      "Poll a job id each second and read the next chunk of text that is ready",
+      "Send several requests with small max_tokens values and join the pieces",
+      "Set stream to true and read server-sent events on the same HTTP response"
+    ],
+    "correct": 3,
+    "explanation": "D is correct: stream true returns a flow of message_start, content block deltas and message_stop over the original request. A is wrong because the API streams over HTTP, not a websocket. B is wrong because a normal streamed call has no job id to poll. C is wrong because chunked requests lose context and waste input tokens.",
+    "tags": [
+      "concept",
+      "comprehension",
+      "streaming"
+    ]
+  },
+  {
+    "domain": 2,
     "id": "ccdv-d2-020",
     "difficulty": "medium",
     "scenario": "A crop-sensor service stores every HTTP 200 reply as a finished summary. Some rows are empty or cut short, and the logs show stop_reason values of 'refusal' and 'max_tokens' on those calls.",
@@ -415,27 +141,6 @@
       "troubleshooting",
       "analysis",
       "stop-reasons",
-      "error-handling"
-    ]
-  },
-  {
-    "domain": 2,
-    "id": "ccdv-d2-021",
-    "difficulty": "medium",
-    "scenario": "A film-festival chat streams replies to the browser. Occasionally a reply stops half-way with no message, although the code already catches HTTP errors from the initial request.",
-    "question": "What is the most likely gap?",
-    "options": [
-      "The SDK drops streams that last longer than 30 seconds, so the handler should switch to non-streamed calls for longer answers",
-      "Streaming does not report failures, so the app should compare the final text length with the max_tokens value",
-      "A mid-reply stop means the model finished early, so the app can retry without reading the stop reason",
-      "Errors can arrive as events inside a stream that began with status 200, so the stream handler needs its own error handling"
-    ],
-    "correct": 3,
-    "explanation": "D is correct: once a 200 response has started, a failure such as an overloaded error is sent as a stream event that bypasses HTTP error handling. A is wrong because no 30-second cut-off is documented, and non-streamed calls bring back the blank wait. B is wrong because streams do report errors as events. C is wrong because an early stop is not normal completion.",
-    "tags": [
-      "troubleshooting",
-      "analysis",
-      "streaming",
       "error-handling"
     ]
   },
@@ -588,6 +293,87 @@
   },
   {
     "domain": 2,
+    "id": "ccdv-d5-022",
+    "difficulty": "medium",
+    "scenario": "A podcast transcript tool makes a non-streaming call with a very large max_tokens for a long edit. The SDK raises an error saying the request may exceed ten minutes.",
+    "question": "What is the right fix?",
+    "options": [
+      "Stream the response, or use the Batches API if no one is waiting",
+      "Lift the SDK timeout to an hour and keep the non-streaming call as it is",
+      "Drop max_retries to zero, since retries are what extend the expected time",
+      "Split the system prompt across two requests to halve the duration of each"
+    ],
+    "correct": 0,
+    "explanation": "A is correct: long requests should use streaming or Batches, because the SDK checks that a non-streaming call will finish inside its ten-minute window. B is wrong because the SDK rejects the call up front rather than waiting. C is wrong because retries are not what pushes the expected duration over. D is wrong because splitting the prompt loses shared context.",
+    "tags": [
+      "troubleshooting",
+      "application",
+      "timeouts"
+    ]
+  },
+  {
+    "domain": 2,
+    "id": "ccdv-d5-023",
+    "difficulty": "medium",
+    "scenario": "A school timetable backend in Python needs typed errors, automatic retries and stream helpers. One teammate proposes raw HTTP for every call, and another proposes a websocket per user.",
+    "question": "Which approach suits production code?",
+    "options": [
+      "Use raw HTTP everywhere, because the SDK adds hidden state to each call",
+      "Use a websocket per user, because it is the standard transport for chat",
+      "Use raw HTTP in production and the SDK in tests alone",
+      "Use the SDK, and keep a raw HTTP replay for debugging a failing call"
+    ],
+    "correct": 3,
+    "explanation": "D is correct: the SDK gives typed exceptions, retries and stream helpers, and knowing the wire request lets you reproduce failures. A is wrong because the SDK holds no hidden conversation state; the API is stateless. B is wrong because the Messages API streams over HTTP, so a websocket adds a layer without need. C is wrong because it drops those helpers where they matter most.",
+    "tags": [
+      "comparison",
+      "evaluation",
+      "sdk-vs-http"
+    ]
+  },
+  {
+    "domain": 2,
+    "id": "ccdv-d5-024",
+    "difficulty": "medium",
+    "scenario": "An e-bike retailer's shell script posts to the Messages endpoint with x-api-key and a content-type header, and the body is valid. The call is rejected.",
+    "question": "What is missing from the raw request?",
+    "options": [
+      "A beta header, which each request needs before the endpoint will respond",
+      "The anthropic-version header, which the SDKs add for you",
+      "The key repeated in the JSON body next to the model field and message list",
+      "A session id header so the server can find the earlier turns of the chat"
+    ],
+    "correct": 1,
+    "explanation": "B is correct: the version header is required on every request, and SDKs set it automatically, which is why hand-written scripts trip on it. A is wrong because beta headers enable specific features and are not general. C is wrong because the key belongs in a header. D is wrong because the API is stateless and has no session to look up.",
+    "tags": [
+      "troubleshooting",
+      "application",
+      "auth-headers"
+    ]
+  },
+  {
+    "domain": 2,
+    "id": "ccdv-d2-007",
+    "difficulty": "hard",
+    "scenario": "A crop-sensor dashboard shows farmers an AI summary of the latest field readings. Farmers open it on phones in the field. Two designs are proposed: pre-generated summaries, or summaries made on demand. The requirement is that a summary of current readings appears within 3 seconds of opening the page.",
+    "question": "Which design meets the requirement?",
+    "options": [
+      "Summaries pre-generated by hourly batch jobs, which gives the 50% discount and a ready answer on opening the page",
+      "An on-demand realtime call on a fast tier, streaming the summary so text appears as it is generated",
+      "An on-demand call on the strongest tier at high effort, because summary quality is what farmers value most",
+      "A queued job for each page view, with the dashboard polling until the summary is ready to show"
+    ],
+    "correct": 1,
+    "explanation": "B is correct: the deciding constraint is 3 seconds with current readings, which only a streamed realtime call on a fast tier can meet. A is wrong because batch results can be an hour old or take up to 24 hours. C is wrong because the strongest tier at high effort is slower and risks the target. D is wrong because a queue with polling adds waiting and shows nothing until the job ends.",
+    "tags": [
+      "scenario-based",
+      "evaluation",
+      "latency",
+      "realtime-vs-batch"
+    ]
+  },
+  {
+    "domain": 2,
     "id": "ccdv-d2-029",
     "difficulty": "hard",
     "scenario": "A film-festival site has a live programme-advice chat and a Sunday job that re-tags 25,000 catalogue entries, with results needed by Monday morning. One engineer proposes a single path for both to keep the code simple.",
@@ -620,7 +406,7 @@
       "Send thinking 'disabled' so that no thinking tokens are billed, and keep max_tokens high so that the answer has plenty of room to finish cleanly"
     ],
     "correct": 2,
-    "explanation": "C is correct: the deciding constraint is a hard ceiling, and max_tokens is the strict limit, while effort is soft guidance and thinking tokens count toward the limit. A is wrong because manual budget_tokens is deprecated and rejected on current models. B is wrong because effort guides depth but does not guarantee a cap. D is wrong because current Opus-tier models reject 'disabled', and a high max_tokens removes the ceiling.",
+    "explanation": "C is correct: the deciding constraint is a hard ceiling, and max_tokens is the strict limit, while effort is soft guidance and thinking tokens count toward the limit. A is wrong because manual budget_tokens is deprecated and rejected on current models. B is wrong because effort guides depth but does not guarantee a cap. D is wrong because some current models return a 400 for 'disabled', and a high max_tokens removes the ceiling.",
     "tags": [
       "configuration",
       "evaluation",
@@ -647,6 +433,1058 @@
       "evaluation",
       "prompt-caching",
       "effort"
+    ]
+  },
+  {
+    "domain": 2,
+    "id": "ccdv-d2-050",
+    "difficulty": "easy",
+    "scenario": "Verrin Telecom tested a support prompt in a chat app and it behaved well. After shipping the same text through the Messages API from a backend service, the answers changed.",
+    "question": "What is the most likely explanation?",
+    "options": [
+      "The API sees the request alone, so context the chat app supplied is missing",
+      "The API randomly ignores instructions that a chat app would follow in production calls",
+      "The API keeps session memory that overrides the newly sent prompt",
+      "The model was swapped overnight on one of the two surfaces"
+    ],
+    "correct": 0,
+    "explanation": "A is correct: the API sees what each request contains, so a prompt is not automatically portable across surfaces. B is wrong because the difference is in the context supplied, not random behaviour. C is wrong because the API is stateless. D is wrong because nothing in the scenario suggests a model swap.",
+    "tags": [
+      "scenario-based",
+      "comprehension",
+      "portability"
+    ]
+  },
+  {
+    "domain": 2,
+    "id": "ccdv-d2-051",
+    "difficulty": "easy",
+    "scenario": "A municipal permit portal pastes the text of citizen emails into a prompt that also holds the assistant's instructions. A citizen's email contains lines that look like new rules.",
+    "question": "Where should the email text go?",
+    "options": [
+      "Appended to the system prompt so the model weighs it as policy",
+      "Written inline with the instructions so the context stays together in one block",
+      "Placed in an assistant message so it reads as the model's own text",
+      "In a labelled data block in the user turn, rules kept in the system prompt"
+    ],
+    "correct": 3,
+    "explanation": "D is correct: separating trusted instructions from untrusted data with roles and labelled delimiters makes the boundary clear to the model. A is wrong because system text carries the most authority. B is wrong because mixing blurs the boundary. C is wrong because assistant turns are treated as the model's own words.",
+    "tags": [
+      "best-practice",
+      "application",
+      "content-boundaries"
+    ]
+  },
+  {
+    "domain": 2,
+    "id": "ccdv-d2-053",
+    "difficulty": "easy",
+    "scenario": "A ticket classifier returns a category that a router uses to pick a queue. The allowed categories are billing, outage and account, and any other value breaks the router.",
+    "question": "How should the output schema define the category field?",
+    "options": [
+      "Free text, with the allowed values described in prose in the field",
+      "An optional field, so the model can skip cases it is unsure about",
+      "A required field limited by an enum of the allowed values",
+      "Any string, validated with a regex later on inside the router"
+    ],
+    "correct": 2,
+    "explanation": "C is correct: an enum on a required field makes the allowed set explicit and keeps invalid values from reaching the router. A is wrong because prose invites spelling variants. B is wrong because a missing category also breaks routing. D is wrong because late validation finds errors after the model has finished.",
+    "tags": [
+      "configuration",
+      "application",
+      "schema-design"
+    ]
+  },
+  {
+    "domain": 2,
+    "id": "ccdv-d2-082",
+    "difficulty": "easy",
+    "scenario": "Quillon Couriers extracts a delivery date from customer emails into a schema. About one email in ten names no date, and a made-up date would lead to a wrong promise to a customer.",
+    "question": "Which schema design fits best?",
+    "options": [
+      "A required field that may be null, with null cases sent to a person to review",
+      "A required string field, so the model always supplies a date for the parser to use",
+      "An optional string that the code fills with today's date when the field is missing",
+      "A required string, with the prompt telling the model to write unknown when unsure"
+    ],
+    "correct": 0,
+    "explanation": "A is correct: allowing null gives the model an honest way to say that no date was given, and the route to a person keeps the gap visible. B is wrong because a required string pushes the model to invent a date. C is wrong because a default date is itself a made-up promise. D is wrong because the word unknown is not a date and breaks the parser.",
+    "tags": [
+      "scenario-based",
+      "application",
+      "schema-design",
+      "nullable-fields"
+    ]
+  },
+  {
+    "domain": 2,
+    "id": "ccdv-d2-003",
+    "difficulty": "medium",
+    "scenario": "A wine-club shop must keep customer data processing inside the United States under its contract. The monthly budget was set assuming standard per-token prices.",
+    "question": "How should the requirements sheet capture this?",
+    "options": [
+      "Record it as a preference, since the default global routing is acceptable when data is encrypted in transit",
+      "Record US-only processing as a hard constraint, then add the 1.1x residency multiplier to the cost estimate",
+      "Leave it to the security review after launch and keep the budget as originally set for now",
+      "Record it as a model-selection issue and pick the cheapest tier to absorb the extra cost of compliance"
+    ],
+    "correct": 1,
+    "explanation": "B is correct: residency changes where inference runs and what it costs: US-only inference carries a 1.1x multiplier on current models. A is wrong because global routing may process data outside the contract region, and encryption does not change location. C is wrong because finding the constraint after launch forces rework and a budget overrun. D is wrong because tier choice does not decide where processing happens.",
+    "tags": [
+      "scenario-based",
+      "application",
+      "residency",
+      "compliance"
+    ]
+  },
+  {
+    "domain": 2,
+    "id": "ccdv-d2-056",
+    "difficulty": "medium",
+    "scenario": "A team keeps its tone and formatting rules in CLAUDE.md. A new backend calls the Messages API directly, and its answers ignore those rules.",
+    "question": "How should the rules reach the backend's calls?",
+    "options": [
+      "Put them in the system field of each request that is sent",
+      "Commit CLAUDE.md to the repo root so the API picks it up on each call",
+      "Send them once in the first call so the API keeps them",
+      "Set a request header that names the path of CLAUDE.md"
+    ],
+    "correct": 0,
+    "explanation": "A is correct: a raw API call has no filesystem loading, so the rules must travel in the request itself. B is wrong because the API cannot read a repository. C is wrong because the API is stateless and keeps nothing between calls. D is wrong because no such header exists to load a file.",
+    "tags": [
+      "troubleshooting",
+      "application",
+      "statelessness"
+    ]
+  },
+  {
+    "domain": 2,
+    "id": "ccdv-d2-057",
+    "difficulty": "medium",
+    "scenario": "A multi-user assistant server keeps one global list of messages and sends it with every call. Users are starting to see references to other people's questions.",
+    "question": "What is the correct fix?",
+    "options": [
+      "Add a system rule telling the model not to mention other users",
+      "Share one history but trim it to the most recent 20 turns",
+      "Keep a separate history per user and send just that one",
+      "Issue a separate API key per user so histories separate themselves"
+    ],
+    "correct": 2,
+    "explanation": "C is correct: the API is stateless and replies to what is sent, so isolation has to come from the history your server builds for each call. A is wrong because the data is still in the prompt. B is wrong because trimming still mixes users. D is wrong because keys do not partition history.",
+    "tags": [
+      "troubleshooting",
+      "application",
+      "session-hygiene"
+    ]
+  },
+  {
+    "domain": 2,
+    "id": "ccdv-d2-058",
+    "difficulty": "medium",
+    "scenario": "A scheduling tool has a date parameter. The model keeps filling it with values such as tomorrow or next Friday, and the booking code rejects them.",
+    "question": "Which schema change helps most?",
+    "options": [
+      "Make the field optional so the model can leave the date out when unsure",
+      "Shorten the tool name so the model attends to it more closely",
+      "Add a general reminder to be careful to the system prompt",
+      "Describe the expected date format, with an example, in the field"
+    ],
+    "correct": 3,
+    "explanation": "D is correct: the field description is where the model learns the expected format, and an example makes it concrete. A is wrong because an omitted date still fails booking. B is wrong because the tool name does not describe the format. C is wrong because a vague reminder gives no format.",
+    "tags": [
+      "configuration",
+      "application",
+      "schema-design"
+    ]
+  },
+  {
+    "domain": 2,
+    "id": "ccdv-d2-081",
+    "difficulty": "medium",
+    "scenario": "Corvane Bank's requirements sheet says three things: the first words of a reply must appear within two seconds; customer data must be processed only in the EU; prompts containing customer data must not be logged for more than 30 days. The proposed design streams replies, uses the default global routing and keeps full prompts in its logs for 90 days.",
+    "question": "Which statement about the design is correct?",
+    "options": [
+      "It meets all three, because streaming shows the first words and encryption covers the rest",
+      "It meets none, because a streamed reply cannot begin within two seconds of the request",
+      "It meets only the speed need, because global routing and 90-day logs break the other two",
+      "It meets the speed and residency needs, and only the log period has to be shortened"
+    ],
+    "correct": 2,
+    "explanation": "C is correct: streaming serves the two-second need, but default global routing may process data outside the EU and 90-day logs exceed 30 days, so two requirements fail. A is wrong because encryption does not change where processing happens or how long logs are kept. B is wrong because streaming is the choice that lets first words appear early. D is wrong because global routing does not guarantee EU-only processing.",
+    "tags": [
+      "scenario-based",
+      "evaluation",
+      "requirements-check",
+      "residency"
+    ]
+  },
+  {
+    "domain": 2,
+    "id": "ccdv-d2-067",
+    "difficulty": "hard",
+    "scenario": "Verrin's assistant rules (tone, refusal policy) live in CLAUDE.md. The same assistant will also run from a backend using the raw API and from an Agent SDK service. Behaviour must be identical on every surface.",
+    "question": "Where should the rules live?",
+    "options": [
+      "CLAUDE.md alone, because the other surfaces read that file too",
+      "The first user message of each session, repeated as the history grows",
+      "The system prompt your code sends, plus hooks or deny rules for blocks",
+      "The settings.local.json file, which each surface would read"
+    ],
+    "correct": 2,
+    "explanation": "C is correct: the deciding constraint is identical behaviour across surfaces, and what your code sends is what arrives, with hooks or deny rules covering enforcement. A is wrong because the raw API reads no files. B is wrong because that message can be trimmed away or ignored. D is wrong because the API does not read that file either.",
+    "tags": [
+      "comparison",
+      "evaluation",
+      "portability"
+    ]
+  },
+  {
+    "domain": 2,
+    "id": "ccdv-d2-068",
+    "difficulty": "hard",
+    "scenario": "A triage schema returns a priority that a router uses to choose a queue. The business adds a new priority roughly monthly. A wrong or missing priority sends tickets to the wrong queue without any alert.",
+    "question": "Which schema approach is best?",
+    "options": [
+      "Loosen it to free text and map the spellings inside the router",
+      "Keep a required enum and change the schema and router together",
+      "Make it optional with a default value of medium priority",
+      "Add an other string that the router treats as medium priority"
+    ],
+    "correct": 1,
+    "explanation": "B is correct: the deciding constraint is that bad values misroute silently, so a strict enum fails loudly and forces the router to be updated alongside it. A is wrong because spelling variants slip through. C is wrong because defaults hide missing data. D is wrong because an escape hatch also misroutes quietly.",
+    "tags": [
+      "comparison",
+      "evaluation",
+      "schema-design"
+    ]
+  },
+  {
+    "domain": 2,
+    "id": "ccdv-d2-069",
+    "difficulty": "hard",
+    "scenario": "A support agent server could reuse one long-lived conversation for all customers to save on tokens. Privacy rules forbid one customer's data reaching another's prompt, but cost still matters.",
+    "question": "What design meets both constraints?",
+    "options": [
+      "Per-customer histories, plus a shared cached prefix free of customer data",
+      "Reuse one conversation and tell the system prompt to hide other customers",
+      "Reuse one conversation but clear it at midnight to start fresh",
+      "Issue a separate API key per customer to keep the histories apart"
+    ],
+    "correct": 0,
+    "explanation": "A is correct: the deciding constraint is no cross-customer data, so histories stay separate while a shared static prefix still earns caching savings. B is wrong because the data is still in the prompt. C is wrong because customers overlap during the day. D is wrong because keys do not partition history.",
+    "tags": [
+      "scenario-based",
+      "evaluation",
+      "session-hygiene"
+    ]
+  },
+  {
+    "domain": 2,
+    "id": "ccdv-d2-009",
+    "difficulty": "easy",
+    "scenario": "Mossgate Insurance's claims-summary prompt leaves a few summaries with an awkward heading. A developer proposes editing the live prompt in the console to fix it quickly.",
+    "question": "What is the best way to make this change?",
+    "options": [
+      "Edit the live prompt in the console, because wording is configuration and not code, and record the change afterwards",
+      "Edit the live prompt in the console now and run the eval suite on the new text once it is in production",
+      "Try the edit in a chat window and, if the replies look good, paste it into production without a release",
+      "Edit the prompt file in the repository, run the eval suite and release the new version through the normal deployment path"
+    ],
+    "correct": 3,
+    "explanation": "D is correct: a prompt is a release artefact, so it is versioned, tested by evals and deployed in a way that can be rolled back. A is wrong because a live edit leaves no tested version to return to if quality drops. B is wrong because testing after release exposes customers to regressions before anyone knows about them. C is wrong because one chat window is not an eval and bypasses version control.",
+    "tags": [
+      "anti-pattern",
+      "comprehension",
+      "prompt-release",
+      "life-cycle"
+    ]
+  },
+  {
+    "domain": 2,
+    "id": "ccdv-d2-035",
+    "difficulty": "easy",
+    "scenario": "A developer on a recipe app changes the system prompt, adds a tool and renames six files, then proposes one 2,000-line commit pushed straight to the main branch.",
+    "question": "Which practice fits version control for this change?",
+    "options": [
+      "Push to main now, since users get the improved prompt sooner that way",
+      "Split it into small commits and open a pull request",
+      "Keep one large commit so the project history stays short and tidy",
+      "Email the prompt text to a reviewer and merge after they reply"
+    ],
+    "correct": 1,
+    "explanation": "B is correct: small commits on a branch make each change reviewable and revertable, and a pull request puts the prompt diff in front of a reviewer. A is wrong because it skips review and CI. C is wrong because one big commit hides which change broke things. D is wrong because email leaves no auditable record.",
+    "tags": [
+      "best-practice",
+      "comprehension",
+      "version-control"
+    ]
+  },
+  {
+    "domain": 2,
+    "id": "ccdv-d2-054",
+    "difficulty": "easy",
+    "scenario": "A team wants every developer on one repository to have the same plugin, but not on their personal projects.",
+    "question": "Which install scope fits?",
+    "options": [
+      "User scope, installed on each developer's own laptop one by one",
+      "Local scope, which the repository shares with the team through git as part of its normal files",
+      "A copy of its files placed in each developer's home folder",
+      "Project scope, which declares it in the repository's shared settings"
+    ],
+    "correct": 3,
+    "explanation": "D is correct: project scope is recorded in the committed project settings, so the team shares it for that repository alone. A is wrong because user scope applies to every project on the machine. B is wrong because local scope is kept out of git. C is wrong because copied files give no shared declaration or version.",
+    "tags": [
+      "configuration",
+      "comprehension",
+      "plugins"
+    ]
+  },
+  {
+    "domain": 2,
+    "id": "ccdv-d2-071",
+    "difficulty": "easy",
+    "scenario": "Kestrel Logistics saw its extraction outputs change overnight. The production code names a short model alias that moves to each newer snapshot of a model line.",
+    "question": "What should the team do?",
+    "options": [
+      "Keep the alias, because following it is the stable choice for production",
+      "Pin one specific model id and move to a new id after the evals pass",
+      "Add a retry so the output corrects itself on a second try",
+      "Ask the vendor to freeze the alias for the whole account"
+    ],
+    "correct": 1,
+    "explanation": "B is correct: a pinned id gives the same model until you choose to change it, and evals show whether a new one is safe. A is wrong because the alias moves without notice. C is wrong because a retry repeats the new behaviour. D is wrong because aliases are shared pointers that an individual account cannot freeze.",
+    "tags": [
+      "scenario-based",
+      "application",
+      "model-pinning"
+    ]
+  },
+  {
+    "domain": 2,
+    "id": "ccdv-d2-072",
+    "difficulty": "easy",
+    "scenario": "A team wants build commands and coding conventions in CLAUDE.md that every developer on the repository gets, and the file should be reviewed like code.",
+    "question": "Which level fits?",
+    "options": [
+      "The user-level file in each developer's home directory",
+      "CLAUDE.local.md, which is kept out of git by design",
+      "The managed policy file on each developer's machine",
+      "The project CLAUDE.md in the repository, committed to git"
+    ],
+    "correct": 3,
+    "explanation": "D is correct: a committed project file is shared with the team and goes through pull requests. A is wrong because home-directory files are personal and differ per developer. B is wrong because the local file is gitignored. C is wrong because the managed policy file is for organisation-wide guidance set by administrators.",
+    "tags": [
+      "configuration",
+      "comprehension",
+      "claude-md"
+    ]
+  },
+  {
+    "domain": 2,
+    "id": "ccdv-d2-011",
+    "difficulty": "medium",
+    "scenario": "A podcast transcript tool keeps its summary prompts in text files. A pull request changes one prompt file and touches no application code.",
+    "question": "What should the CI pipeline do for this pull request?",
+    "options": [
+      "Skip the checks, since unit tests cover code and a text file cannot break the build",
+      "Run the eval suite on the changed prompt, and block the merge if scores drop",
+      "Run the eval suite on a nightly schedule after the merge and open a ticket if scores fall",
+      "Run the linter and unit tests and ask a reviewer to read the new prompt wording closely"
+    ],
+    "correct": 1,
+    "explanation": "B is correct: evals act as tests for prompts, so a changed prompt file triggers them before merge and a drop in score fails the check. A is wrong because a prompt change can alter behaviour even though the build passes. C is wrong because a nightly run finds the regression after it has merged and shipped. D is wrong because code tests and a read-through cannot measure output quality.",
+    "tags": [
+      "best-practice",
+      "application",
+      "evals-in-ci",
+      "prompt-release"
+    ]
+  },
+  {
+    "domain": 2,
+    "id": "ccdv-d2-041",
+    "difficulty": "medium",
+    "scenario": "A pull request changes the system prompt of a school timetable assistant and adds a function that parses the model's reply. The author says it works in one manual chat.",
+    "question": "Which review check matters most before approving?",
+    "options": [
+      "Check that the prompt reads well in one chat, since wording is subjective",
+      "Check eval results for the prompt diff, secrets, and tests for the parser",
+      "Check that the code matches the style guide and leave the rest to taste",
+      "Check that the prompt is as long as possible so it covers more cases"
+    ],
+    "correct": 1,
+    "explanation": "B is correct: a prompt change is a behaviour change, so review looks for eval evidence, secret leaks and tested parsing code. A is wrong because one manual chat is not a test. C is wrong because formatting ignores behaviour and security. D is wrong because length is not quality and adds cost.",
+    "tags": [
+      "best-practice",
+      "evaluation",
+      "code-review"
+    ]
+  },
+  {
+    "domain": 2,
+    "id": "ccdv-d2-073",
+    "difficulty": "medium",
+    "scenario": "A setting is set to different values in the user settings file, the shared project .claude/settings.json and the project local .claude/settings.local.json. No managed settings exist.",
+    "question": "Which value applies for a single-value setting?",
+    "options": [
+      "The shared project file, since it is committed with the repository",
+      "The user file, since the setting belongs to the developer",
+      "The project local file, since it ranks above shared project and user",
+      "The three values are merged together into one result"
+    ],
+    "correct": 2,
+    "explanation": "C is correct: precedence runs managed, command line, project local, shared project, then user. A is wrong because the local file outranks the shared one. B is wrong because user is the lowest of these scopes. D is wrong because a single-value setting takes one winning value, not a merge.",
+    "tags": [
+      "comprehension",
+      "application",
+      "settings-precedence"
+    ]
+  },
+  {
+    "domain": 2,
+    "id": "ccdv-d2-074",
+    "difficulty": "medium",
+    "scenario": "The user settings file allows the Bash tool for git commands. The shared project settings file allows a test runner. A developer asks which of the two permission lists is used in the project.",
+    "question": "What is the correct answer?",
+    "options": [
+      "Both, since array settings are combined across scopes",
+      "The project list alone, since a higher scope replaces the lower",
+      "The user list alone, since that one was set first",
+      "Neither, because the two lists conflict and cause an error"
+    ],
+    "correct": 0,
+    "explanation": "A is correct: array settings like permissions.allow merge across scopes rather than override each other. B is wrong because replacement applies to a few model keys. C is wrong because order of creation does not matter. D is wrong because merging is expected behaviour, not a conflict.",
+    "tags": [
+      "comprehension",
+      "application",
+      "settings-precedence"
+    ]
+  },
+  {
+    "domain": 2,
+    "id": "ccdv-d2-075",
+    "difficulty": "medium",
+    "scenario": "A CI run behaves differently from a laptop. The settings file names one model, but the CI image exports the ANTHROPIC_MODEL environment variable with another.",
+    "question": "Which model is used?",
+    "options": [
+      "The project settings file, as it is committed with the repo",
+      "The user settings file, as it belongs to the developer",
+      "Whichever model the Claude Code version uses as its default",
+      "The environment variable, which overrides the model key in any file"
+    ],
+    "correct": 3,
+    "explanation": "D is correct: ANTHROPIC_MODEL overrides the model key set in any settings file, so CI should unset it or set the model deliberately. A is wrong because files rank below it. B is wrong because the user file is lower still. C is wrong because an explicit value exists and defaults apply when nothing is set.",
+    "tags": [
+      "troubleshooting",
+      "analysis",
+      "model-selection"
+    ]
+  },
+  {
+    "domain": 2,
+    "id": "ccdv-d2-076",
+    "difficulty": "medium",
+    "scenario": "A team edits its production prompt in an admin web page, and a recent edit made quality drop. Nobody can say what the previous version was.",
+    "question": "What practice would have prevented this?",
+    "options": [
+      "The admin page, so that edits take effect immediately for users",
+      "A versioned file in the repo, with a changelog and eval results",
+      "A shared chat document holding the newest prompt text",
+      "One file that is overwritten, backed up by the cloud provider"
+    ],
+    "correct": 1,
+    "explanation": "B is correct: versioned files give history, review, a changelog and an easy revert, with evals showing the effect. A is wrong because live edits have no history or review. C is wrong because a chat document records no change reasons or versions. D is wrong because a backup is not a release history.",
+    "tags": [
+      "anti-pattern",
+      "application",
+      "prompt-versioning"
+    ]
+  },
+  {
+    "domain": 2,
+    "id": "ccdv-d2-077",
+    "difficulty": "medium",
+    "scenario": "A team installs a plugin from a marketplace that tracks a branch. After a maintainer pushes a change, behaviour differs between two laptops.",
+    "question": "How should the plugin source be set?",
+    "options": [
+      "Pin it to a full commit sha or version tag in the entry",
+      "Point it at the branch head so everyone gets the newest version",
+      "Point it at a branch name that the maintainer controls",
+      "Load it from each laptop's downloads folder on its own"
+    ],
+    "correct": 0,
+    "explanation": "A is correct: a sha or tag fixes the code, so every laptop runs the same reviewed version until the pin is changed on purpose. B is wrong because the head moves. C is wrong because a branch name also moves. D is wrong because local folders differ between laptops.",
+    "tags": [
+      "configuration",
+      "application",
+      "plugin-pinning"
+    ]
+  },
+  {
+    "domain": 2,
+    "id": "ccdv-d2-078",
+    "difficulty": "medium",
+    "scenario": "A model id in production is listed as deprecated, with a retirement date six weeks away and a recommended replacement.",
+    "question": "What is the right plan?",
+    "options": [
+      "Wait for retirement and switch when requests start failing",
+      "Swap to the replacement now, untested, since quality is the same",
+      "Run the eval suite on the replacement, then migrate before retirement",
+      "Move to a short alias so that the switch happens automatically"
+    ],
+    "correct": 2,
+    "explanation": "C is correct: deprecation is a maintenance event, so evals on the replacement show any change before the old id fails. A is wrong because retired ids fail requests. B is wrong because behaviour can differ between ids. D is wrong because aliases move without notice and untested.",
+    "tags": [
+      "best-practice",
+      "application",
+      "deprecation"
+    ]
+  },
+  {
+    "domain": 2,
+    "id": "ccdv-d2-014",
+    "difficulty": "hard",
+    "scenario": "An escape-room booking site's assistant sends refund-decision emails to customers. A revised prompt passes the offline evals, but a wrong email cannot be recalled once sent, and refunds are paid on its wording.",
+    "question": "Which release strategy fits?",
+    "options": [
+      "A canary release to a small share of traffic, with per-version monitoring and a quick switch back to the old prompt",
+      "A big-bang release at a quiet hour, with a rollback to the old prompt if complaints arrive",
+      "A blue-green cutover of the full traffic at once, keeping the old prompt live on standby so that rollback is instant",
+      "A release to the whole customer base after a second round of offline evals on a larger sample"
+    ],
+    "correct": 0,
+    "explanation": "A is correct: the deciding constraint is that sent emails cannot be undone, so exposure must be limited before it is known to be safe. B is wrong because a big-bang puts every customer at risk before any signal arrives. C is wrong because rollback is instant, but the emails already sent stay wrong. D is wrong because more offline evals cannot reveal how real customers' cases behave.",
+    "tags": [
+      "scenario-based",
+      "evaluation",
+      "staged-rollout",
+      "rollback"
+    ]
+  },
+  {
+    "domain": 2,
+    "id": "ccdv-d2-015",
+    "difficulty": "hard",
+    "scenario": "A hotel booking engine's assistant states a wrong cancellation window, and legal wants a fix within hours. The fix is a one-line prompt-file change. The full eval suite takes 40 minutes.",
+    "question": "What is the right way to get the fix out?",
+    "options": [
+      "Edit the live prompt now and add the change to the repository after the incident, because the fix is one line",
+      "Release it as a hotfix through the pipeline, running a fast eval subset on cancellation cases and keeping the old version for rollback",
+      "Skip the evals for this release, since a one-line change cannot affect other behaviour elsewhere in the prompt, and deploy straight away",
+      "Hold the fix for the next scheduled release in two weeks so that the full eval suite runs without time pressure"
+    ],
+    "correct": 1,
+    "explanation": "B is correct: urgency shortens the path but does not remove it: a targeted eval and a retained old version keep the fix tested and reversible. A is wrong because a live edit has no tested or revertible version. C is wrong because one line can still change other behaviour, and skipping evals removes the safety net. D is wrong because a two-week wait leaves customers with the wrong window.",
+    "tags": [
+      "best-practice",
+      "evaluation",
+      "hotfix",
+      "life-cycle"
+    ]
+  },
+  {
+    "domain": 2,
+    "id": "ccdv-d2-079",
+    "difficulty": "hard",
+    "scenario": "Kestrel's extraction feeds invoicing with a tight schema. A manager asks to follow a floating alias so security and quality fixes arrive automatically, and says the evals can run later.",
+    "question": "What is the better policy?",
+    "options": [
+      "Follow the alias, because fixes arrive sooner and evals can follow",
+      "Pin the id and evaluate each new id in CI first",
+      "Pin the id and skip evals, since the weights do not change",
+      "Pin the id and stay on it until retirement, then switch"
+    ],
+    "correct": 1,
+    "explanation": "B is correct: the deciding constraint is that invoicing needs reproducible output, and changes arrive under a new id, so adoption can be gated by evals. A is wrong because silent changes can break the schema. C is wrong because new ids still need checking. D is wrong because waiting for retirement gives no time to test.",
+    "tags": [
+      "comparison",
+      "evaluation",
+      "model-pinning"
+    ]
+  },
+  {
+    "domain": 2,
+    "id": "ccdv-d2-080",
+    "difficulty": "hard",
+    "scenario": "An organisation needs a rule that blocks reading a secrets directory. Some developers have local settings that allow broad reads, and no developer must be able to switch the rule off.",
+    "question": "Where should the rule be placed?",
+    "options": [
+      "A managed settings deny rule, which outranks local and project files",
+      "Shared project settings, relying on code review to protect the rule",
+      "Each developer's user settings file, kept in sync by hand",
+      "CLAUDE.md, written as a plain instruction to follow"
+    ],
+    "correct": 0,
+    "explanation": "A is correct: the deciding constraint is that no developer can disable it, and managed settings rank above every file a developer controls. B is wrong because a developer can still edit their branch or local file. C is wrong because user files are developer-controlled. D is wrong because CLAUDE.md is context, not enforcement.",
+    "tags": [
+      "scenario-based",
+      "evaluation",
+      "settings-precedence"
+    ]
+  },
+  {
+    "domain": 2,
+    "id": "ccdv-d2-032",
+    "difficulty": "easy",
+    "scenario": "Penrose Games launches a player-support backend. At launch, 400 chats start within seconds and the logs fill with rate-limit errors while some replies are dropped.",
+    "question": "Which change best keeps the burst within the limits without dropping requests?",
+    "options": [
+      "Raise max_tokens so each call finishes with fewer round trips and frees capacity sooner",
+      "Create a new client for each request so each one gets its own separate limit",
+      "Cap in-flight calls with a semaphore so extra requests wait their turn",
+      "Switch the calls to streaming so that rate limits no longer apply to them"
+    ],
+    "correct": 2,
+    "explanation": "C is correct: a semaphore bounds concurrency, so the burst queues instead of tripping limits. A is wrong because output length does not change how many requests start at once. B is wrong because limits attach to the account, not the client object. D is wrong because streaming still counts against the same limits.",
+    "tags": [
+      "scenario-based",
+      "application",
+      "concurrency"
+    ]
+  },
+  {
+    "domain": 2,
+    "id": "ccdv-d2-033",
+    "difficulty": "easy",
+    "scenario": "A ride-dispatch app wraps its model call. The logs show an occasional 500 server error and, after a template edit, a 400 invalid request error on every call to one route.",
+    "question": "Which behaviour should the retry wrapper have for these two errors?",
+    "options": [
+      "Retry the 500 with a short backoff and leave the 400 alone",
+      "Retry the 400 too, because a second attempt may parse the body differently",
+      "Retry both three times in a tight loop, to be safe against failures",
+      "Retry neither, because any failed call needs manual review by an engineer"
+    ],
+    "correct": 0,
+    "explanation": "A is correct: a 500 is often transient, while a 400 describes a request that will fail identically each time. B is wrong because resending the same malformed body just repeats the failure. C is wrong because a tight loop adds load without waiting for recovery. D is wrong because it discards recoverable calls.",
+    "tags": [
+      "best-practice",
+      "comprehension",
+      "retries"
+    ]
+  },
+  {
+    "domain": 2,
+    "id": "ccdv-d2-086",
+    "difficulty": "easy",
+    "scenario": "Redfern Estates uploads an .xlsx rent roll through the Files API and references its file_id in a document block. The call fails. No code execution tool is enabled, and Claude only has to summarise the rent roll.",
+    "question": "What is the fix?",
+    "options": [
+      "Convert the spreadsheet to text or PDF first, then send it in a document block",
+      "Send the same file_id in an image block, which accepts any type of uploaded file",
+      "Re-upload the file as application/octet-stream so that a document block accepts it",
+      "Raise the file's size limit with a beta header, since the fault is a size problem"
+    ],
+    "correct": 0,
+    "explanation": "A is correct: document blocks take PDF and plain text, and an .xlsx file is not read directly, so it must be converted to text or PDF first. B is wrong because image blocks take images only. C is wrong because relabelling the type does not change the content. D is wrong because the Files limit is 500 MB and nothing points to size.",
+    "tags": [
+      "troubleshooting",
+      "application",
+      "files-api",
+      "document-blocks"
+    ]
+  },
+  {
+    "domain": 2,
+    "id": "ccdv-d2-021",
+    "difficulty": "medium",
+    "scenario": "A film-festival chat streams replies to the browser. Occasionally a reply stops half-way with no message, although the code already catches HTTP errors from the initial request.",
+    "question": "What is the most likely gap?",
+    "options": [
+      "The SDK drops streams that last longer than 30 seconds, so the handler should switch to non-streamed calls for longer answers",
+      "Streaming does not report failures, so the app should compare the final text length with the max_tokens value",
+      "A mid-reply stop means the model finished early, so the app can retry without reading the stop reason",
+      "Errors can arrive as events inside a stream that began with status 200, so the stream handler needs its own error handling"
+    ],
+    "correct": 3,
+    "explanation": "D is correct: once a 200 response has started, a failure such as an overloaded error is sent as a stream event that bypasses HTTP error handling. A is wrong because no 30-second cut-off is documented, and non-streamed calls bring back the blank wait. B is wrong because streams do report errors as events. C is wrong because an early stop is not normal completion.",
+    "tags": [
+      "troubleshooting",
+      "analysis",
+      "streaming",
+      "error-handling"
+    ]
+  },
+  {
+    "domain": 2,
+    "id": "ccdv-d2-036",
+    "difficulty": "medium",
+    "scenario": "A job runs 200 workers against the API. When a 429 arrives, each worker waits exactly 2 seconds and retries, so the workers collide again and the errors repeat in waves.",
+    "question": "What change breaks the repeating waves?",
+    "options": [
+      "Shorten the fixed wait to one second so the queue clears sooner",
+      "Add random jitter to exponential backoff so retries spread out",
+      "Add more workers so some of them succeed while the others wait",
+      "Retry straight away in a loop until a response finally arrives"
+    ],
+    "correct": 1,
+    "explanation": "B is correct: identical waits keep the workers synchronised, and jitter on a growing backoff spreads their retries. A is wrong because a shorter fixed wait still synchronises them and adds pressure. C is wrong because more workers add load to a limited service. D is wrong because tight loops hammer the limit.",
+    "tags": [
+      "troubleshooting",
+      "application",
+      "backoff"
+    ]
+  },
+  {
+    "domain": 2,
+    "id": "ccdv-d2-037",
+    "difficulty": "medium",
+    "scenario": "A support tool receives a 429 whose response carries a retry-after header of 20 seconds. The wrapper currently retries after a fixed one second.",
+    "question": "What should the wrapper do on this response?",
+    "options": [
+      "Ignore the header and keep the fixed one-second delay between attempts",
+      "Retry at once, since a 429 usually means a brief network blip",
+      "Treat the 429 as a permanent failure and drop the request",
+      "Wait at least the retry-after period, then back off"
+    ],
+    "correct": 3,
+    "explanation": "D is correct: retry-after states when capacity is expected back, so waiting at least that long avoids wasted attempts. A is wrong because retrying early burns attempts and may extend the limit. B is wrong because a 429 is a rate limit, not a network blip. C is wrong because rate limits are transient and the request is recoverable.",
+    "tags": [
+      "configuration",
+      "application",
+      "rate-limits"
+    ]
+  },
+  {
+    "domain": 2,
+    "id": "ccdv-d2-038",
+    "difficulty": "medium",
+    "scenario": "A film-festival ticketing backend allows 20 calls at a time. A few model calls hang for several minutes, and after a while the 20 slots are all taken by hung calls and nothing moves.",
+    "question": "What fixes the stall most directly?",
+    "options": [
+      "Set a per-request timeout so a hung call frees its slot for a retry",
+      "Raise the concurrency limit until a few hung calls no longer matter",
+      "Remove the limit entirely so hung calls cannot block other work",
+      "Retry hung calls without cancelling the first, so one of them finishes"
+    ],
+    "correct": 0,
+    "explanation": "A is correct: a timeout bounds how long any call can hold a slot, so the pool keeps moving and the call can be retried. B is wrong because a higher limit only delays the same stall. C is wrong because unbounded calls bring rate-limit errors back. D is wrong because duplicates add load and still hold slots.",
+    "tags": [
+      "troubleshooting",
+      "analysis",
+      "timeouts"
+    ]
+  },
+  {
+    "domain": 2,
+    "id": "ccdv-d2-039",
+    "difficulty": "medium",
+    "scenario": "A wine-club shop lets the model call a create-order tool. After a network timeout the wrapper retried the call, and the customer was charged twice because the first call had succeeded.",
+    "question": "Which design change prevents duplicate orders on retry?",
+    "options": [
+      "Lengthen the timeout so that retries do not need to happen, which keeps the order flow simple",
+      "Delete the duplicate orders found by a nightly cleanup job",
+      "Send an idempotency key with the write so a repeat has no second effect",
+      "Change the order call to a GET so it is safe to repeat"
+    ],
+    "correct": 2,
+    "explanation": "C is correct: with an idempotency key, the service recognises the repeat and returns the original result instead of acting again. A is wrong because any timeout can still fire. B is wrong because the customer has already been charged. D is wrong because a GET should not change state.",
+    "tags": [
+      "troubleshooting",
+      "application",
+      "idempotency"
+    ]
+  },
+  {
+    "domain": 2,
+    "id": "ccdv-d2-040",
+    "difficulty": "medium",
+    "scenario": "A backoff loop has run for hours against the API. Every response is a 429 with no retry-after header and an error code saying a spend limit was enforced.",
+    "question": "What should the team change?",
+    "options": [
+      "Raise the backoff ceiling so that a later retry eventually succeeds",
+      "Add jitter to the waits, which clears this kind of 429 response",
+      "Hand the retries to the SDK's built-in retry setting instead",
+      "Stop retrying, alert the owner, and resume once the limit is raised"
+    ],
+    "correct": 3,
+    "explanation": "D is correct: a spend-limit 429 does not clear by waiting briefly, so retries fail until access resumes and a person must act. A is wrong because longer waits only delay the same refusal. B is wrong because jitter fixes collisions, not caps. C is wrong because SDK retries fail the same way.",
+    "tags": [
+      "troubleshooting",
+      "analysis",
+      "rate-limits"
+    ]
+  },
+  {
+    "domain": 2,
+    "id": "ccdv-d2-044",
+    "difficulty": "medium",
+    "scenario": "A crop-sensor dashboard summarises 300 readings each time a user presses Refresh, and the user waits on the page. A sequential loop takes several minutes, and the 300 calls are independent.",
+    "question": "Which pattern fits this interactive refresh?",
+    "options": [
+      "Async calls bounded by a semaphore so that the 300 run in parallel",
+      "The batch API, because its discount lowers the cost of 300 calls",
+      "A sequential loop, with a longer timeout to cover the whole run",
+      "An unbounded async gather that starts the 300 calls at the same time"
+    ],
+    "correct": 0,
+    "explanation": "A is correct: independent calls can run in parallel, and the bound keeps them inside rate limits while the user waits. B is wrong because batch results can take up to a day, which fits no interactive page. C is wrong because the wait stays at minutes. D is wrong because an unbounded burst trips limits.",
+    "tags": [
+      "comparison",
+      "analysis",
+      "concurrency"
+    ]
+  },
+  {
+    "domain": 2,
+    "id": "ccdv-d2-045",
+    "difficulty": "medium",
+    "scenario": "A podcast transcript tool streams its summaries. Sometimes the stream stops with an overloaded error event after an HTTP 200, and the code shows the half-finished summary as complete.",
+    "question": "What should the code add?",
+    "options": [
+      "Treat a 200 as success, since the status code on the request is the final word",
+      "Turn streaming off, because streams cannot report errors",
+      "Handle error events inside the stream, then retry or surface them",
+      "Raise max_tokens so the stream ends before any errors occur"
+    ],
+    "correct": 2,
+    "explanation": "C is correct: an error can arrive inside the stream after the 200, so the status code alone cannot show success. A is wrong because the headers were sent before the failure. B is wrong because non-streamed calls are not the cure and lose latency benefits. D is wrong because output length does not cause overload.",
+    "tags": [
+      "troubleshooting",
+      "analysis",
+      "streaming-errors"
+    ]
+  },
+  {
+    "domain": 2,
+    "id": "ccdv-d5-017",
+    "difficulty": "medium",
+    "scenario": "A ride-dispatch dashboard parses Claude's streamed events with a switch statement. After an API update it throws an exception on an event type it has not seen before.",
+    "question": "How should the parser treat an unrecognised event type?",
+    "options": [
+      "Close the stream and retry, since an unknown type signals a corrupt response",
+      "Raise an error, because the event list is frozen for each API version",
+      "Skip or log it and keep reading, because new event types may be added",
+      "Convert it to a text delta so the user still sees something"
+    ],
+    "correct": 2,
+    "explanation": "C is correct: the docs say new event types may be added within a version, and ping events can appear anywhere, so unknown events are handled gracefully. A is wrong because an unknown type is not corruption and a retry repeats the cost. B is wrong because a version keeps existing fields but may add new outputs. D is wrong because invented text would show garbage to users.",
+    "tags": [
+      "best-practice",
+      "application",
+      "streaming"
+    ]
+  },
+  {
+    "domain": 2,
+    "id": "ccdv-d5-019",
+    "difficulty": "medium",
+    "scenario": "A crop-sensor service wraps each SDK call in its own loop of three retries with a fixed one-second pause, after seeing intermittent 429 and 529 responses.",
+    "question": "What does the SDK already do for transient failures?",
+    "options": [
+      "It makes no retries unless you pass a retry policy when you create the client",
+      "It retries three times with a fixed pause and ignores any retry-after header it receives",
+      "It retries any failed status, including 400 and 401, until the request succeeds",
+      "It retries transient errors twice with exponential backoff, honouring retry-after"
+    ],
+    "correct": 3,
+    "explanation": "D is correct: the default is two retries with exponential backoff, tunable with max_retries, so a hand-written loop multiplies attempts. A is wrong because retries are on by default. B is wrong because the count is two and retry-after is honoured. C is wrong because 400 and 401 are request or credential faults that a retry cannot fix.",
+    "tags": [
+      "concept",
+      "application",
+      "sdk-retries"
+    ]
+  },
+  {
+    "domain": 2,
+    "id": "ccdv-d5-020",
+    "difficulty": "medium",
+    "scenario": "A hotel booking engine hits a 429 whose body shows error_code enforced_spend_limit_reached and carries no retry-after header. The SDK's retries all fail.",
+    "question": "Why do the retries keep failing?",
+    "options": [
+      "A burst of requests tripped the token bucket, and a short pause will refill it soon",
+      "A monthly spend cap blocks access until it resets, so a short wait will not help",
+      "The client sent large images, so the request is over the size limit for the call",
+      "The retry count is too low, so raising max_retries will get a request through in time"
+    ],
+    "correct": 1,
+    "explanation": "B is correct: this 429 is a tier spend cap with no retry-after, so retries, SDK ones included, fail until access resumes. A is wrong because a bucket refill would show retry-after and recover quickly. C is wrong because oversized requests return 413. D is wrong because more retries repeat the same refusal.",
+    "tags": [
+      "troubleshooting",
+      "analysis",
+      "rate-limits"
+    ]
+  },
+  {
+    "domain": 2,
+    "id": "ccdv-d5-021",
+    "difficulty": "medium",
+    "scenario": "A wine-club backend catches a BadRequestError from the SDK. The message is vague, and the developer cannot tell which field the API rejected.",
+    "question": "What is the best way to diagnose the failure?",
+    "options": [
+      "Avoid raw HTTP, because the SDK already exposes everything the API returned to you",
+      "Match on the exception message text and branch on the wording",
+      "Replay the call as raw HTTP, then read the error body and log the request-id",
+      "Raise max_retries so the SDK reveals the hidden reason on a later attempt"
+    ],
+    "correct": 2,
+    "explanation": "C is correct: the wire request shows the exact headers and body, the error body names the problem, and the request-id lets support trace the call. A is wrong because the SDK wraps the response and can hide fields. B is wrong because message text is brittle; catch typed exceptions instead. D is wrong because a 400 repeats identically and retries add nothing.",
+    "tags": [
+      "troubleshooting",
+      "application",
+      "sdk-vs-http"
+    ]
+  },
+  {
+    "domain": 2,
+    "id": "ccdv-d2-084",
+    "difficulty": "medium",
+    "scenario": "On a busy morning Ostara Health's intake service gets a run of 529 overloaded_error responses. A staging job run by a colleague gets 401 authentication_error on every call after a key rotation.",
+    "question": "Which reaction fits each?",
+    "options": [
+      "529: retry with backoff; 401: retry with backoff too, since both are temporary faults",
+      "529: retry with backoff and jitter; 401: stop retrying and fix the key in the job",
+      "529: stop and correct the request; 401: retry with backoff until the key works",
+      "529: move the work to the Batch API at once; 401: wait for the retry-after header"
+    ],
+    "correct": 1,
+    "explanation": "B is correct: 529 means the service is overloaded and usually clears, so backoff with jitter suits it, while a 401 comes from the credentials and cannot succeed until the key is fixed. A is wrong because retrying a 401 repeats the same failure. C is wrong because it swaps the classes: the request is fine in a 529, and the key is the problem in a 401. D is wrong because a batch is not an immediate answer and a 401 carries no retry-after.",
+    "tags": [
+      "scenario-based",
+      "application",
+      "error-classes",
+      "retries"
+    ]
+  },
+  {
+    "domain": 2,
+    "id": "ccdv-d2-046",
+    "difficulty": "hard",
+    "scenario": "After a deploy, a summariser logs a burst of failures: some are 429 responses with retry-after, others are 400 invalid-request errors from a broken template. The wrapper retries every error three times, and the queue is growing.",
+    "question": "Which change best clears the backlog?",
+    "options": [
+      "Retry both with a longer backoff, since both errors signal overload",
+      "Retry the 429s with backoff and fix the template causing the 400s",
+      "Drop the 429s and retry the 400s, since rate limits are permanent",
+      "Keep three retries on each error but add jitter to the waits"
+    ],
+    "correct": 1,
+    "explanation": "B is correct: the deciding constraint is that a 400 fails identically each time, while a 429 clears with waiting. A is wrong because a 400 is not overload. C is wrong because it reverses the two classes. D is wrong because jitter helps collisions, not requests that can never succeed.",
+    "tags": [
+      "troubleshooting",
+      "evaluation",
+      "retries"
+    ]
+  },
+  {
+    "domain": 2,
+    "id": "ccdv-d2-048",
+    "difficulty": "hard",
+    "scenario": "A hotel booking engine jumps from no traffic to 400 simultaneous model calls at 09:00 and receives 429 errors, although its daily volume is far below the quota for its tier.",
+    "question": "What is the best fix?",
+    "options": [
+      "Retry the 429s at once, since quota is clearly not exhausted and the spike will pass",
+      "Request a higher tier, because the quota is plainly too low",
+      "Ramp concurrency up gradually, since a sharp spike can hit limits",
+      "Add a daily request counter that halts calls near the limit"
+    ],
+    "correct": 2,
+    "explanation": "C is correct: the deciding fact is that volume is low yet the spike is sharp, and a sudden jump can produce 429s even under quota. A is wrong because immediate retries repeat the spike. B is wrong because quota is not the problem. D is wrong because a daily counter does not address a sudden burst.",
+    "tags": [
+      "troubleshooting",
+      "analysis",
+      "rate-limits"
+    ]
+  },
+  {
+    "domain": 2,
+    "id": "ccdv-d2-049",
+    "difficulty": "hard",
+    "scenario": "A refund tool call times out after 30 seconds, and it is unknown whether the payment provider processed it. The provider supports idempotency keys, and a duplicate refund is a financial loss.",
+    "question": "What should the wrapper do?",
+    "options": [
+      "Retry with a fresh key so the provider treats it as a new attempt",
+      "Retry with the same idempotency key so a first success is returned",
+      "Skip the retry and mark the refund as failed for the customer",
+      "Ask the model whether the first call looks successful, then decide"
+    ],
+    "correct": 1,
+    "explanation": "B is correct: the deciding constraint is an unknown outcome plus a costly duplicate, and the same key makes a retry safe either way. A is wrong because a fresh key could refund twice. C is wrong because it may tell the customer a refund failed when it succeeded. D is wrong because the model has no knowledge of the provider state.",
+    "tags": [
+      "scenario-based",
+      "evaluation",
+      "idempotency"
+    ]
+  },
+  {
+    "domain": 2,
+    "id": "ccdv-d5-026",
+    "difficulty": "hard",
+    "scenario": "Two nightly jobs fail with 429 after the SDK's retries. Job A's response has a retry-after header and rate-limit headers showing no requests remaining. Job B's body shows error_code enforced_spend_limit_reached and has no retry-after.",
+    "question": "What is the right handling for each job?",
+    "options": [
+      "Job A: back off and ramp up gradually; job B: stop retrying until the cap resets",
+      "Both jobs: raise max_retries so the SDK keeps waiting until quota returns",
+      "Job A: pause for the month as a spend cap; job B: retry at once since no wait is advised",
+      "Both jobs: switch to streaming so the 429 appears as an in-stream error that can be ignored"
+    ],
+    "correct": 0,
+    "explanation": "A is correct: A hit a token-bucket limit, so slowing down recovers it, while B hit a monthly cap that retries cannot beat. B is wrong because more retries repeat B's refusal. C is wrong because it swaps the two diagnoses and hammers a capped account. D is wrong because streaming removes neither limit.",
+    "tags": [
+      "scenario-based",
+      "analysis",
+      "rate-limits"
+    ]
+  },
+  {
+    "domain": 2,
+    "id": "ccdv-d5-027",
+    "difficulty": "hard",
+    "scenario": "A recipe app streams a long plain-text answer from a current model. The connection drops 800 tokens in, and the team wants to keep the text already received instead of regenerating it.",
+    "question": "Which recovery fits?",
+    "options": [
+      "Resend the history with the partial text as a final assistant message for Claude to extend",
+      "Reopen the stream with the old message id so the server resumes from the last event",
+      "Send a new request with the partial text in a user message and a continue instruction",
+      "Restart with the same request, since partial text cannot be reused in any form"
+    ],
+    "correct": 2,
+    "explanation": "C is correct: on current models the documented recovery puts the partial response in a user message with a continue instruction. A is wrong because a prefilled final assistant turn returns 400 on these models. B is wrong because the documented recovery is a fresh request, not a resume. D is wrong because only tool_use and thinking blocks cannot be partly recovered.",
+    "tags": [
+      "troubleshooting",
+      "analysis",
+      "streaming-errors"
+    ]
+  },
+  {
+    "domain": 2,
+    "id": "ccdv-d2-083",
+    "difficulty": "hard",
+    "scenario": "Lantern Media's stream handler stops reading at the first message_delta event and saves its usage figures. On long replies the recorded output tokens are lower than the invoice.",
+    "question": "What should the handler do?",
+    "options": [
+      "Keep the first message_delta's figures, since usage is complete once it arrives",
+      "Add up the usage in every message_delta, since each one reports only its own part",
+      "Request the usage again with a separate call, since the stream does not report it",
+      "Read to message_stop and take the usage from the last message_delta, as it is cumulative"
+    ],
+    "correct": 3,
+    "explanation": "D is correct: a stream can carry more than one message_delta, each reporting cumulative usage, and message_stop is the terminal event, so the handler reads to the end and takes the last figures. A is wrong because an early delta may hold a partial total. B is wrong because adding cumulative figures counts tokens twice. C is wrong because the stream does report usage.",
+    "tags": [
+      "troubleshooting",
+      "analysis",
+      "streaming",
+      "terminal-event"
+    ]
+  },
+  {
+    "domain": 2,
+    "id": "ccdv-d2-085",
+    "difficulty": "hard",
+    "scenario": "Sundial Tax lets customers attach a receipt in its web app. The backend takes a file_id from the request body and puts it into a document block for Claude. Files belong to the whole workspace, not to one customer.",
+    "question": "How should the backend change?",
+    "options": [
+      "Check that the id matches the expected format before it goes into a document block",
+      "Rotate the workspace API key every night so that guessed ids expire quickly",
+      "Upload on the server, record which ids each customer owns, and never accept an id from a user",
+      "Tell Claude in the system prompt to refuse any document that is not the customer's own"
+    ],
+    "correct": 2,
+    "explanation": "C is correct: the deciding constraint is that files are shared across the workspace, so an id from a user could point to another customer's receipt; the server must own the mapping. A is wrong because a well-formed id can still belong to someone else. B is wrong because rotating the key does not stop a valid id being used by the app's own key. D is wrong because Claude cannot tell whose file it has been given.",
+    "tags": [
+      "scenario-based",
+      "evaluation",
+      "files-api",
+      "authorisation"
     ]
   }
 ]

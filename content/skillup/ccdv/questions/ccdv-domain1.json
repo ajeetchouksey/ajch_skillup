@@ -61,6 +61,27 @@
   },
   {
     "domain": 1,
+    "id": "ccdv-d1-037",
+    "difficulty": "easy",
+    "scenario": "Halden Insurance pays out motor claims. Its auditors require every claim to pass the same five checks in the same order, with a record of each step. An engineer proposes an agent that chooses which checks to run.",
+    "question": "Which design fits, and what decides it?",
+    "options": [
+      "An agent, because skipping checks that look unnecessary gets claims paid sooner",
+      "A fixed workflow in code, because the auditors need the same steps in the same order",
+      "An agent, because its transcript can be used to rebuild the audit record afterwards",
+      "A supervisor with subagents, because each subagent can log the checks it chooses to run"
+    ],
+    "correct": 1,
+    "explanation": "B is correct: the deciding constraint is the audit rule, which fixes the steps and their order, so code should enforce them and write the record. A is wrong because an agent that may skip checks breaks the rule. C is wrong because a transcript of free choices is not a record of a required sequence. D is wrong because each subagent would still pick its own checks.",
+    "tags": [
+      "scenario-based",
+      "evaluation",
+      "audit-constraint",
+      "workflow-vs-agent"
+    ]
+  },
+  {
+    "domain": 1,
     "id": "ccdv-d1-004",
     "difficulty": "medium",
     "scenario": "A hotel booking engine's assistant must check room availability with four partner systems before replying. None of the four checks needs another's result.",
@@ -161,6 +182,47 @@
   },
   {
     "domain": 1,
+    "id": "ccdv-d1-016",
+    "difficulty": "medium",
+    "scenario": "A small shop team with no platform engineers needs an agent that works for hours on background tasks and keeps its sessions between runs. It has no special sandbox or data-location rules.",
+    "question": "Which deployment fits best?",
+    "options": [
+      "An Anthropic-hosted agent, where the harness and sandbox run on managed infrastructure",
+      "A self-run service built on the Agent SDK, where the team provisions and patches the sandbox itself",
+      "A hand-written loop on the Messages API, run on servers that the team builds and maintains",
+      "A routing workflow of short single calls scheduled by a cron job on a server the team runs"
+    ],
+    "correct": 0,
+    "explanation": "A is correct: with no sandbox or residency rule and no operations staff, hosting the harness and sandbox with Anthropic minimises work, and sessions persist server-side. B is wrong because self-running means provisioning and patching a sandbox. C is wrong because the team would also write and operate the loop. D is wrong because short calls do not suit hours-long work.",
+    "tags": [
+      "scenario-based",
+      "evaluation",
+      "hosted-agents"
+    ]
+  },
+  {
+    "domain": 1,
+    "id": "ccdv-d1-038",
+    "difficulty": "medium",
+    "scenario": "Tarn Robotics wants an agent that edits code and runs tests for its developers. The platform team is two people. Builds and tests must run inside the company's own network under its own network policy. The team accepts that the model runs at Anthropic and sees what the tools return.",
+    "question": "Which runtime fits?",
+    "options": [
+      "A Managed Agents cloud environment, because Anthropic then runs the sandbox for the team",
+      "A hand-built loop on the Messages API, because that alone keeps all data inside the network",
+      "A cloud environment with a prompt telling the agent to keep its commands inside the network",
+      "Managed Agents with a self-hosted sandbox, so the tools run on the company's own machines"
+    ],
+    "correct": 3,
+    "explanation": "D is correct: the deciding constraint is that tools must run on the company's machines under its own network policy, and a self-hosted sandbox does that while Anthropic keeps running the agent loop, so the team operates only the workers. A is wrong because the cloud sandbox runs on Anthropic's infrastructure. B is wrong because a hand-built loop still sends each request to Anthropic and leaves the team to build the harness. C is wrong because a prompt cannot enforce network policy.",
+    "tags": [
+      "scenario-based",
+      "evaluation",
+      "managed-agents",
+      "self-hosted"
+    ]
+  },
+  {
+    "domain": 1,
     "id": "ccdv-d1-009",
     "difficulty": "hard",
     "scenario": "A wine-club shop corrects billing errors in four fixed steps: verify the order, compute the refund, post to the ledger, notify the customer. A wrong ledger posting costs real money, and auditors expect the same order each time.",
@@ -217,6 +279,47 @@
       "scenario-based",
       "analysis",
       "subagent-context"
+    ]
+  },
+  {
+    "domain": 1,
+    "id": "ccdv-d1-022",
+    "difficulty": "hard",
+    "scenario": "A hotel chain's agent runs generated scripts. Security requires execution inside the company's own network under its own egress rules, and the platform team is small.",
+    "question": "Which setup fits, and what decides it?",
+    "options": [
+      "A self-hosted sandbox on company infrastructure, because fixed network rules outweigh the operations cost",
+      "An Anthropic-managed cloud sandbox, because minimal operations matters more than the location where the generated scripts run",
+      "An Anthropic-managed cloud sandbox plus a system prompt that forbids outbound requests from the scripts",
+      "A run with no sandbox, relying on the script review that the model performs before execution"
+    ],
+    "correct": 0,
+    "explanation": "A is correct: the deciding constraint is that code must run inside the company's network under its own egress rules, which a self-hosted sandbox provides at the price of operating it. B is wrong because it ignores the stated rule. C is wrong because a prompt cannot enforce network policy. D is wrong because model review is not isolation.",
+    "tags": [
+      "scenario-based",
+      "evaluation",
+      "self-hosted"
+    ]
+  },
+  {
+    "domain": 1,
+    "id": "ccdv-d1-039",
+    "difficulty": "hard",
+    "scenario": "Bramble Pay releases salary advances. A wrong advance is paid out at once and cannot be recalled, while an extra approval step costs only a short delay. An engineer wants the agent to decide freely how to handle unusual requests.",
+    "question": "Which design matches the error tolerance?",
+    "options": [
+      "A workflow with fixed checks and a human approval before payout, because mistakes cannot be undone",
+      "A free-running agent told to double-check its own work before any payout is made",
+      "A free-running agent with a turn cap, because the cap limits the harm one run can do",
+      "A single model call with a detailed prompt, because fewer steps leave fewer chances to err"
+    ],
+    "correct": 0,
+    "explanation": "A is correct: the deciding constraint is that errors cannot be recalled while delay is cheap, so fixed checks and a human gate should stand before the irreversible step. B is wrong because self-checking relies on the same model that made the error. C is wrong because a turn cap bounds cost and length, not the correctness of a payout. D is wrong because a detailed prompt is still unchecked and adds no gate before the payout.",
+    "tags": [
+      "scenario-based",
+      "evaluation",
+      "error-tolerance",
+      "workflow-vs-agent"
     ]
   },
   {
@@ -281,6 +384,47 @@
   },
   {
     "domain": 1,
+    "id": "ccdv-d7-016",
+    "difficulty": "easy",
+    "scenario": "A developer on a recipe app team wants a Claude Code hook that runs a check whenever the agent uses the Bash tool. They are unsure where hooks are configured.",
+    "question": "Where is a Claude Code hook configured?",
+    "options": [
+      "In the project's README, under a heading that names the tool and the command to run",
+      "In CLAUDE.md, as a one-line rule beginning with the word hook followed by the command",
+      "In a .gitignore entry that lists the commands that the agent should be blocked from running",
+      "In settings.json under a hooks key, with a Bash matcher and a command to run"
+    ],
+    "correct": 3,
+    "explanation": "D is correct: hooks live in a settings file such as .claude/settings.json, grouped by event with a matcher on the tool name and a handler command. A is wrong because a README is documentation that nothing reads or executes. B is wrong because CLAUDE.md is context the model may follow, not enforced configuration. C is wrong because .gitignore controls version control and has no effect on tool calls.",
+    "tags": [
+      "configuration",
+      "comprehension",
+      "hooks"
+    ]
+  },
+  {
+    "domain": 1,
+    "id": "ccdv-d1-040",
+    "difficulty": "easy",
+    "scenario": "Kilburn Software wants every file its coding agent edits to be formatted automatically, without relying on the model to remember to do it.",
+    "question": "Which setup does this?",
+    "options": [
+      "A PreToolUse hook on Edit and Write that runs the formatter before each change is applied",
+      "A line in CLAUDE.md asking the agent to run the formatter after every edit it makes",
+      "A PostToolUse hook matching Edit and Write, running the formatter on the changed file",
+      "A SessionStart hook that formats the whole repository once when the session opens"
+    ],
+    "correct": 2,
+    "explanation": "C is correct: PostToolUse fires after a tool call succeeds, and a matcher on the edit tools runs the formatter on each changed file whatever the model remembers. A is wrong because PreToolUse runs before the change, so the formatter would see the old file. B is wrong because CLAUDE.md is context the model may skip. D is wrong because SessionStart fires when the session begins, before any edit exists.",
+    "tags": [
+      "scenario-based",
+      "application",
+      "hooks",
+      "agent-construction"
+    ]
+  },
+  {
+    "domain": 1,
     "id": "ccdv-d1-015",
     "difficulty": "medium",
     "scenario": "A podcast transcript tool uses the Agent SDK to tidy transcripts, with a maximum of 20 turns. One run reaches the cap.",
@@ -297,26 +441,6 @@
       "scenario-based",
       "application",
       "turn-caps"
-    ]
-  },
-  {
-    "domain": 1,
-    "id": "ccdv-d1-016",
-    "difficulty": "medium",
-    "scenario": "A small shop team with no platform engineers needs an agent that works for hours on background tasks and keeps its sessions between runs. It has no special sandbox or data-location rules.",
-    "question": "Which deployment fits best?",
-    "options": [
-      "An Anthropic-hosted agent, where the harness and sandbox run on managed infrastructure",
-      "A self-run service built on the Agent SDK, where the team provisions and patches the sandbox itself",
-      "A hand-written loop on the Messages API, run on servers that the team builds and maintains",
-      "A routing workflow of short single calls scheduled by a cron job on a server the team runs"
-    ],
-    "correct": 0,
-    "explanation": "A is correct: with no sandbox or residency rule and no operations staff, hosting the harness and sandbox with Anthropic minimises work, and sessions persist server-side. B is wrong because self-running means provisioning and patching a sandbox. C is wrong because the team would also write and operate the loop. D is wrong because short calls do not suit hours-long work.",
-    "tags": [
-      "scenario-based",
-      "evaluation",
-      "hosted-agents"
     ]
   },
   {
@@ -421,22 +545,42 @@
   },
   {
     "domain": 1,
-    "id": "ccdv-d1-022",
-    "difficulty": "hard",
-    "scenario": "A hotel chain's agent runs generated scripts. Security requires execution inside the company's own network under its own egress rules, and the platform team is small.",
-    "question": "Which setup fits, and what decides it?",
+    "id": "ccdv-d2-055",
+    "difficulty": "medium",
+    "scenario": "A service built on the Agent SDK in Python works well from the terminal because CLAUDE.md holds its coding rules. In production the rules are ignored.",
+    "question": "What is the likely fix?",
     "options": [
-      "A self-hosted sandbox on company infrastructure, because fixed network rules outweigh the operations cost",
-      "An Anthropic-managed cloud sandbox, because minimal operations matters more than the location where the generated scripts run",
-      "An Anthropic-managed cloud sandbox plus a system prompt that forbids outbound requests from the scripts",
-      "A run with no sandbox, relying on the script review that the model performs before execution"
+      "Rename the file to AGENTS.md so that the SDK can find it",
+      "Add the project source to the SDK's setting sources",
+      "Copy the rules into the README so the SDK reads them there",
+      "Raise the maximum number of turns allowed for each run"
     ],
-    "correct": 0,
-    "explanation": "A is correct: the deciding constraint is that code must run inside the company's network under its own egress rules, which a self-hosted sandbox provides at the price of operating it. B is wrong because it ignores the stated rule. C is wrong because a prompt cannot enforce network policy. D is wrong because model review is not isolation.",
+    "correct": 1,
+    "explanation": "B is correct: the Python SDK loads CLAUDE.md only when the project setting source is included, unlike the terminal. A is wrong because AGENTS.md is read only when no CLAUDE.md exists. C is wrong because a README is not loaded as instructions. D is wrong because turns do not control file loading.",
     "tags": [
-      "scenario-based",
-      "evaluation",
-      "self-hosted"
+      "troubleshooting",
+      "application",
+      "claude-md"
+    ]
+  },
+  {
+    "domain": 1,
+    "id": "ccdv-d7-017",
+    "difficulty": "medium",
+    "scenario": "A school timetable team wrote a PreToolUse hook script. When it sees a recursive delete it prints a reason to stderr and exits with code 1, yet the agent's delete commands still run.",
+    "question": "What is the most likely fix?",
+    "options": [
+      "Move the script to a PostToolUse hook so that it can see the command's result",
+      "Print the reason to stdout instead of stderr so that the agent can read it directly",
+      "Change the exit code to 2, because exit code 2 is the one that blocks the call",
+      "Widen the matcher to an asterisk so that the hook fires for a larger set of tools"
+    ],
+    "correct": 2,
+    "explanation": "C is correct: for a blockable event such as PreToolUse, exit code 2 signals a blocking error with stderr as the reason, while any other non-zero code, including 1, is a non-blocking error and the action proceeds. A is wrong because PostToolUse runs after the tool and cannot prevent it. B is wrong because the output stream does not change whether it blocks. D is wrong because the hook already fires.",
+    "tags": [
+      "troubleshooting",
+      "application",
+      "hooks"
     ]
   },
   {
@@ -661,6 +805,48 @@
   },
   {
     "domain": 1,
+    "id": "ccdv-d1-041",
+    "difficulty": "medium",
+    "scenario": "Log from Linden Bank's support agent:\nturn 1 search_kb('reset card pin') -> 3 articles\nturn 2 search_kb('reset card pin') -> 3 articles\nturn 3 search_kb('pin reset card') -> 3 articles\n...\nturn 48 search_kb('card pin reset') -> 3 articles\nThe run ended only when the provider's rate limit was hit.",
+    "question": "Which pattern is missing?",
+    "options": [
+      "Subagent isolation, so each search runs in a fresh context and returns a summary",
+      "Memory, so the agent can recall what it learned in a session from last week",
+      "Context management, so old search results are cleared as the window fills up",
+      "Loop termination, with a turn cap and a stop rule for repeated calls with the same result"
+    ],
+    "correct": 3,
+    "explanation": "D is correct: the same call returns the same three articles 48 times, so nothing in the harness ends the loop; a turn cap and a stop rule for repeats would have. A is wrong because isolation protects the parent's context and does not stop repeats. B is wrong because nothing here depends on an earlier session. C is wrong because results this small do not fill the window, and clearing them would not stop the repeats.",
+    "tags": [
+      "scenario-based",
+      "analysis",
+      "loop-termination",
+      "trace-diagnosis"
+    ]
+  },
+  {
+    "domain": 1,
+    "id": "ccdv-d1-043",
+    "difficulty": "medium",
+    "scenario": "Log from Corvin Labs' review agent, which sends three independent code reviews to subagents:\nlead context 12,000 tokens\nsubagent 1 returned 45,000 tokens of raw file contents -> lead context 57,000\nsubagent 2 returned 46,000 tokens -> lead context 103,000\nsubagent 3 returned 44,000 tokens -> lead context 147,000; the lead starts dropping its own instructions.",
+    "question": "Which pattern is missing from this design?",
+    "options": [
+      "Summary-only returns, so each subagent hands back a short finding, not its raw reading",
+      "Loop termination, so the lead stops once the second subagent has reported back",
+      "Memory, so the lead stores each finding in an external store between sessions",
+      "Parallel calls, so the three subagents run at once and the review finishes sooner"
+    ],
+    "correct": 0,
+    "explanation": "A is correct: a subagent's isolation only helps if it returns a short result; here raw readings flow back, so the lead's context grows almost as if it had read everything itself. B is wrong because the loop ends normally and the problem is size. C is wrong because storing findings between sessions does not shrink what returns now. D is wrong because running in parallel speeds the work, but the same bulky results would still land in the lead's context.",
+    "tags": [
+      "scenario-based",
+      "analysis",
+      "subagent-context",
+      "trace-diagnosis"
+    ]
+  },
+  {
+    "domain": 1,
     "id": "ccdv-d1-034",
     "difficulty": "hard",
     "scenario": "Six services at a wine-club shop each run a three-tool agent that must return a nested, typed order object. Each team hand-wrote the same validation and retry-on-invalid code, with small differences.",
@@ -717,6 +903,27 @@
       "scenario-based",
       "evaluation",
       "raw-loop"
+    ]
+  },
+  {
+    "domain": 1,
+    "id": "ccdv-d1-042",
+    "difficulty": "hard",
+    "scenario": "Log from Harbour Lane's invoice-checking agent, one task of 90 dependent steps:\nturn 5 read_file('ledger.csv') -> 38,000 tokens\nturn 8 read_file('ledger.csv') -> 38,000 tokens (after an edit)\nturn 12 read_file('ledger.csv') -> 38,000 tokens (after an edit)\nturn 70: request size 171,000 tokens; the agent quotes a total from turn 5 that was corrected at turn 8.\nEach step needs the result of the one before, so the work cannot be split.",
+    "question": "Which pattern is missing?",
+    "options": [
+      "Loop termination, so the agent stops once it has read the file a first time",
+      "Context management, so superseded file reads are cleared and only current data stays",
+      "Memory, so the agent can recall the corrected total in a later session",
+      "Subagent isolation, with each file read done in a subagent that returns a summary"
+    ],
+    "correct": 1,
+    "explanation": "B is correct: stale copies of the same file sit in the context, so the agent quotes outdated data; clearing superseded reads keeps the window current. A is wrong because re-reading after an edit is needed, so stopping early would lose the task. C is wrong because the fault happens within one session. D is wrong because steps that depend on each other cannot be split out, and the main agent still needs the current file.",
+    "tags": [
+      "scenario-based",
+      "analysis",
+      "context-management",
+      "trace-diagnosis"
     ]
   }
 ]

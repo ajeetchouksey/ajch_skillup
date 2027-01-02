@@ -41,6 +41,27 @@
   },
   {
     "domain": 6,
+    "id": "ccdv-d6-027",
+    "difficulty": "easy",
+    "scenario": "Three hours ago a developer at Mossgate Apps started a Claude Code session to debug the billing module. The context now holds many failed attempts and long test logs. The developer has just moved to an unrelated task, adding a CSV export to the reports page.",
+    "question": "What is the best way to handle the new task?",
+    "options": [
+      "Carry on in the same session and let automatic compaction tidy the old debugging away",
+      "Start a fresh session for the CSV work, keeping lasting project rules in CLAUDE.md",
+      "Tell Claude to forget the billing work, and then describe the CSV task in the same chat",
+      "Run /compact once, so that the billing history is summarised into the new task's context"
+    ],
+    "correct": 1,
+    "explanation": "B is correct: unrelated work gains nothing from old debugging, so a clean context starts sharp and the shared rules reload from CLAUDE.md. A is wrong because compaction keeps a summary of work that the new task does not need. C is wrong because the old text is still in the window and still competes for attention. D is wrong because a summary still carries billing detail into the new task.",
+    "tags": [
+      "scenario-based",
+      "application",
+      "fresh-session",
+      "claude-code"
+    ]
+  },
+  {
+    "domain": 6,
     "id": "ccdv-d6-003",
     "difficulty": "medium",
     "scenario": "A podcast transcript agent was told at the start to leave out guests' phone numbers. After the application compacts a long session, the new summary omits that instruction and phone numbers appear.",
@@ -141,6 +162,27 @@
       "analysis",
       "compaction",
       "configuration"
+    ]
+  },
+  {
+    "domain": 6,
+    "id": "ccdv-d6-028",
+    "difficulty": "medium",
+    "scenario": "Tern Analytics' advisory chatbot runs 90-turn conversations made of short messages, with no tool calls. The window is 85 percent full, and the agreed plan and the customer's stated goals are spread across the whole conversation.",
+    "question": "Which mechanism fits this situation?",
+    "options": [
+      "Tool-result clearing, which removes the oldest results by rule and keeps the recent ones",
+      "A larger context limit, since the plan and goals then stay in the window in full",
+      "Hand each future turn to a fresh subagent and drop the main conversation history",
+      "Compaction, which summarises the conversation and keeps the plan and the goals in the summary"
+    ],
+    "correct": 3,
+    "explanation": "D is correct: there are no bulky tool results to remove, so a summary that names the plan and the goals is the tool that shrinks the context. A is wrong because tool-result clearing has nothing to clear here. B is wrong because extra room does not stop recall from degrading as context grows. C is wrong because a fresh subagent would lose the plan held in the main history.",
+    "tags": [
+      "comparison",
+      "analysis",
+      "compaction",
+      "context-editing"
     ]
   },
   {
@@ -309,48 +351,6 @@
   },
   {
     "domain": 6,
-    "id": "ccdv-d6-016",
-    "difficulty": "medium",
-    "scenario": "A crop-sensor assistant receives about 60,000 tokens of field reports plus a short question. The question comes first, then the reports, and answers often miss details in the reports.",
-    "question": "Which restructuring should help most?",
-    "options": [
-      "Keep the question first so the model knows the goal while reading",
-      "Cut each report to its first page so the prompt stays short",
-      "Put the reports first in tagged documents and the question last",
-      "Repeat the question after each report to keep the model focused"
-    ],
-    "correct": 2,
-    "explanation": "C is correct: for long inputs, documents at the top with the query last can improve quality. A is wrong because a leading question is the layout that gave poor answers. B is wrong because trimming discards details the answers depend on. D is wrong because repeating the question bloats the prompt and splits the reports.",
-    "tags": [
-      "scenario-based",
-      "application",
-      "long-context",
-      "xml-tags"
-    ]
-  },
-  {
-    "domain": 6,
-    "id": "ccdv-d6-017",
-    "difficulty": "medium",
-    "scenario": "A garden-centre team wants each Claude Code session on their repository to follow the same test style and run the linter. Developers currently type these instructions into each session.",
-    "question": "Where should the instructions go?",
-    "options": [
-      "In each developer's personal user-level CLAUDE.md file on their own machine",
-      "In the project CLAUDE.md, committed to the repository",
-      "In the description of a tool that wraps the linter script for the team",
-      "In a README that Claude Code is expected to find and read unprompted"
-    ],
-    "correct": 1,
-    "explanation": "B is correct: a committed project CLAUDE.md is loaded as context in each session and shared by the team. A is wrong because personal files differ between developers. C is wrong because a tool description covers one tool, not session conventions. D is wrong because a README is not loaded automatically.",
-    "tags": [
-      "scenario-based",
-      "application",
-      "claude-md",
-      "prompt-placement"
-    ]
-  },
-  {
-    "domain": 6,
     "id": "ccdv-d6-018",
     "difficulty": "hard",
     "scenario": "A cottage-booking assistant's tone and refund policy change about once a quarter, while each request carries a different guest name and booking reference. Reviewers want to edit the policy in one place.",
@@ -413,6 +413,27 @@
   },
   {
     "domain": 6,
+    "id": "ccdv-d6-029",
+    "difficulty": "hard",
+    "scenario": "Elmwood Invoicing's eval has 50 cases. Seven fail, and all seven are invoices in a currency other than pounds, a case the prompt never mentions. The pass rate is 86 percent and the target is 95.",
+    "question": "What is the best revision?",
+    "options": [
+      "Add a rule and an example for foreign-currency invoices, then rerun all 50 cases",
+      "Rewrite the whole prompt from scratch and rerun only the seven failing cases",
+      "Paste the seven failing invoices into the prompt as examples and ship the result",
+      "Add a line telling the model to be extra careful with any invoice that looks unusual"
+    ],
+    "correct": 0,
+    "explanation": "A is correct: the eval shows a gap in one class, so a targeted rule with an example closes it, and rerunning all 50 cases shows whether anything else moved. B is wrong because a full rewrite risks new failures, and checking seven cases cannot reveal them. C is wrong because copying test cases into the prompt inflates the score without fixing the class. D is wrong because 'be extra careful' gives no currency rule to follow.",
+    "tags": [
+      "scenario-based",
+      "evaluation",
+      "prompt-iteration",
+      "regression-cases"
+    ]
+  },
+  {
+    "domain": 6,
     "id": "ccdv-d6-021",
     "difficulty": "easy",
     "scenario": "Garnet Finance extracts invoice fields with Claude. The JSON parses and matches the schema, so the developer plans to post each result straight to the ledger.",
@@ -454,6 +475,26 @@
   },
   {
     "domain": 6,
+    "id": "ccdv-d2-034",
+    "difficulty": "easy",
+    "scenario": "A library catalogue service reads tool arguments from the model with string matching. After a model change, titles containing quotation marks started breaking the parser.",
+    "question": "What is the most robust fix for reading those arguments?",
+    "options": [
+      "Add another matching pattern for each escape style seen so far in the logs",
+      "Add a prompt rule asking the model to avoid quotation marks in titles",
+      "Strip the quotation marks from titles before the call is made",
+      "Parse the arguments with a real JSON parser, not string matching"
+    ],
+    "correct": 3,
+    "explanation": "D is correct: tool arguments are JSON, and the escaping of strings can differ between models, so a real parser handles any valid form. A is wrong because patterns chase variants one at a time. B is wrong because a prompt rule cannot fix the output form. C is wrong because it corrupts titles.",
+    "tags": [
+      "troubleshooting",
+      "application",
+      "json-handling"
+    ]
+  },
+  {
+    "domain": 6,
     "id": "ccdv-d6-023",
     "difficulty": "medium",
     "scenario": "A language-school tool asks for a 40-field JSON lesson plan. Some responses stop mid-object, and the response's stop_reason is max_tokens.",
@@ -471,27 +512,6 @@
       "application",
       "truncation",
       "stop-reason"
-    ]
-  },
-  {
-    "domain": 6,
-    "id": "ccdv-d6-024",
-    "difficulty": "medium",
-    "scenario": "A lettings tool asks Claude whether a lease allows pets. It answers confidently that clause 9 permits them, and staff plan to tell the tenant.",
-    "question": "Which step best reduces the risk of acting on a wrong claim?",
-    "options": [
-      "Accept it, because a confident tone signals the claim is grounded",
-      "Add a line to the system prompt against inventing facts and skip further checks",
-      "Ask the model to repeat the answer with a one-line confidence score",
-      "Require a verbatim quote and check in code that it appears in the lease"
-    ],
-    "correct": 3,
-    "explanation": "D is correct: a quote verified against the source grounds the claim; prompts reduce errors but critical facts still need validating. A is wrong because confidence is not correctness. B is wrong because a prompt line lowers the risk but does not remove it. C is wrong because a score is the model's own opinion, not evidence.",
-    "tags": [
-      "scenario-based",
-      "application",
-      "verification",
-      "hallucination"
     ]
   },
   {
@@ -517,6 +537,46 @@
   },
   {
     "domain": 6,
+    "id": "ccdv-d2-063",
+    "difficulty": "medium",
+    "scenario": "A nightly job asks for JSON output through a schema. Occasionally the response does not contain the expected object, and its stop reason is refusal.",
+    "question": "What should the code do?",
+    "options": [
+      "Check the stop reason before parsing and route refusals to review",
+      "Make each field optional so that any response passes validation",
+      "Retry the same request three times in a loop until it parses",
+      "Add a line to the system prompt asking the model to be helpful"
+    ],
+    "correct": 0,
+    "explanation": "A is correct: a schema does not rule out a refusal, so code should read the stop reason first and handle it separately. B is wrong because an empty response would pass validation silently. C is wrong because the same request tends to give the same refusal. D is wrong because a vague plea does not change policy.",
+    "tags": [
+      "troubleshooting",
+      "application",
+      "structured-output"
+    ]
+  },
+  {
+    "domain": 6,
+    "id": "ccdv-d2-064",
+    "difficulty": "medium",
+    "scenario": "An extraction schema has a confidence field with a minimum of 0 and a maximum of 100. Now and then a stored value is 105, and the model's output is trusted as already valid.",
+    "question": "What should the team add?",
+    "options": [
+      "A longer system prompt that repeats the allowed range five times",
+      "A larger max_tokens so that the number is not cut off mid-reply",
+      "Range checks in application code, not just in the schema",
+      "A second model call that rewrites the value so it looks valid"
+    ],
+    "correct": 2,
+    "explanation": "C is correct: some numeric constraints are handled by SDK transformation rather than enforced on the wire, so your own validation is the safeguard. A is wrong because repetition does not enforce a bound. B is wrong because 105 is not a truncation. D is wrong because a rewrite hides the defect.",
+    "tags": [
+      "configuration",
+      "application",
+      "schema-design"
+    ]
+  },
+  {
+    "domain": 6,
     "id": "ccdv-d6-026",
     "difficulty": "hard",
     "scenario": "A catering firm's extraction output passes its JSON schema each time, yet some line items add up to 412.50 while the stated total reads 421.50. A colleague suggests retrying with the message 'invalid JSON'.",
@@ -534,6 +594,257 @@
       "analysis",
       "validation",
       "business-rules"
+    ]
+  },
+  {
+    "domain": 6,
+    "id": "ccdv-d6-030",
+    "difficulty": "easy",
+    "scenario": "Ferndale Council's planning assistant answers from a supplied set of policy documents. When a resident asks about a topic the documents do not cover, it gives a confident answer drawn from general knowledge.",
+    "question": "Which prompt instruction best fixes this?",
+    "options": [
+      "Answer every question as fully as you can, and use general knowledge to fill any gap",
+      "Keep answers short, so that there is less room to include anything unsupported",
+      "Use only the documents; if they do not cover it, say so and point to the planning team",
+      "Answer in a cautious tone, and add that the resident should verify the reply themselves"
+    ],
+    "correct": 2,
+    "explanation": "C is correct: explicit permission to say the documents do not cover a topic, plus a restriction to the supplied text, removes the pressure to guess. A is wrong because it invites the behaviour being fixed. B is wrong because a short invented answer is still invented. D is wrong because a cautious tone still delivers unsupported content.",
+    "tags": [
+      "scenario-based",
+      "application",
+      "grounding",
+      "not-found"
+    ]
+  },
+  {
+    "domain": 6,
+    "id": "ccdv-d6-031",
+    "difficulty": "easy",
+    "scenario": "Rookwood Lettings asks Claude questions about 120-page tenancy agreements, about 60,000 tokens each. Answers sometimes state clauses that are not in the agreement.",
+    "question": "Which prompt structure reduces this most?",
+    "options": [
+      "Extract exact quotes first, or say none were found; then answer using the quotes only",
+      "Answer first, and then add a sentence saying how confident you are in the answer",
+      "Summarise the whole agreement in your own words first, and then answer from the summary",
+      "Answer in one line and keep the reply short, so that there is less to get wrong"
+    ],
+    "correct": 0,
+    "explanation": "A is correct: for long documents, extracting quotes first grounds the answer in the text, and 'none found' gives a safe way out. B is wrong because a confidence note is the model's opinion, not evidence. C is wrong because a paraphrased summary is where unsupported claims creep in. D is wrong because a short answer can still be invented.",
+    "tags": [
+      "best-practice",
+      "application",
+      "grounding",
+      "quote-first"
+    ]
+  },
+  {
+    "domain": 6,
+    "id": "ccdv-d6-016",
+    "difficulty": "medium",
+    "scenario": "A crop-sensor assistant receives about 60,000 tokens of field reports plus a short question. The question comes first, then the reports, and answers often miss details in the reports.",
+    "question": "Which restructuring should help most?",
+    "options": [
+      "Keep the question first so the model knows the goal while reading",
+      "Cut each report to its first page so the prompt stays short",
+      "Put the reports first in tagged documents and the question last",
+      "Repeat the question after each report to keep the model focused"
+    ],
+    "correct": 2,
+    "explanation": "C is correct: for long inputs, documents at the top with the query last can improve quality. A is wrong because a leading question is the layout that gave poor answers. B is wrong because trimming discards details the answers depend on. D is wrong because repeating the question bloats the prompt and splits the reports.",
+    "tags": [
+      "scenario-based",
+      "application",
+      "long-context",
+      "xml-tags"
+    ]
+  },
+  {
+    "domain": 6,
+    "id": "ccdv-d6-024",
+    "difficulty": "medium",
+    "scenario": "A lettings tool asks Claude whether a lease allows pets. It answers confidently that clause 9 permits them, and staff plan to tell the tenant.",
+    "question": "Which step best reduces the risk of acting on a wrong claim?",
+    "options": [
+      "Accept it, because a confident tone signals the claim is grounded",
+      "Add a line to the system prompt against inventing facts and skip further checks",
+      "Ask the model to repeat the answer with a one-line confidence score",
+      "Require a verbatim quote and check in code that it appears in the lease"
+    ],
+    "correct": 3,
+    "explanation": "D is correct: a quote verified against the source grounds the claim; prompts reduce errors but critical facts still need validating. A is wrong because confidence is not correctness. B is wrong because a prompt line lowers the risk but does not remove it. C is wrong because a score is the model's own opinion, not evidence.",
+    "tags": [
+      "scenario-based",
+      "application",
+      "verification",
+      "hallucination"
+    ]
+  },
+  {
+    "domain": 6,
+    "id": "ccdv-d2-065",
+    "difficulty": "medium",
+    "scenario": "A contracts assistant receives three documents in one prompt. The model sometimes quotes a clause from the wrong document.",
+    "question": "Which prompt design change helps most?",
+    "options": [
+      "Join the documents with blank lines to save a few tokens",
+      "Wrap each document in its own labelled tag",
+      "Move the three documents into the system prompt for more weight",
+      "Sort the documents alphabetically before they are sent"
+    ],
+    "correct": 1,
+    "explanation": "B is correct: labelled delimiters give each source a clear identity the question can cite. A is wrong because blank lines give no source markers. C is wrong because it adds no labels and gives untrusted text system authority. D is wrong because order does not tell the model which clause came from where.",
+    "tags": [
+      "best-practice",
+      "application",
+      "content-boundaries"
+    ]
+  },
+  {
+    "domain": 6,
+    "id": "ccdv-d6-032",
+    "difficulty": "medium",
+    "scenario": "Tamarind Legal sends three contract PDFs in one request. To save input tokens, the developer sets citations to enabled on two of the documents and leaves it off on the third.",
+    "question": "What should the developer expect?",
+    "options": [
+      "Only the two enabled documents can be cited, and the third is read but never cited",
+      "All three can be cited, because the setting on any one document applies to the request",
+      "The request succeeds, and the third document is ignored when the model builds its answer",
+      "The request fails; citations must be enabled on every document in the request, or on none"
+    ],
+    "correct": 3,
+    "explanation": "D is correct: a request cannot mix cited and uncited documents, so the setting goes on all three or on none. A is wrong because the API does not split a request that way. B is wrong because the setting belongs to each document and does not spread. C is wrong because nothing in the API silently drops a document.",
+    "tags": [
+      "scenario-based",
+      "application",
+      "citations",
+      "configuration"
+    ]
+  },
+  {
+    "domain": 6,
+    "id": "ccdv-d6-033",
+    "difficulty": "medium",
+    "scenario": "Quillon Media stores meeting transcripts as plain text and wants each answer linked to the exact speaker turn. With citations enabled on plain-text documents, the links often point to half of a turn or to several turns.",
+    "question": "Which change gives turn-level citations?",
+    "options": [
+      "Switch the transcripts to PDFs, because PDF citations always point to whole paragraphs",
+      "Supply each turn as its own block in a custom content document, so that nothing is re-chunked",
+      "Ask the model to quote the speaker's name and the minute in the text of its reply",
+      "Enable citations a second time on each document, so that chunks are finer each pass"
+    ],
+    "correct": 1,
+    "explanation": "B is correct: plain text is split into sentences, while a custom content document uses your blocks as they are, so each turn becomes one citable unit. A is wrong because PDFs are also chunked into sentences and cite page ranges. C is wrong because a quote written in prose is not a guaranteed valid pointer. D is wrong because the setting is simply on or off, and repeating it changes nothing.",
+    "tags": [
+      "scenario-based",
+      "application",
+      "citations",
+      "chunk-granularity"
+    ]
+  },
+  {
+    "domain": 6,
+    "id": "ccdv-d6-034",
+    "difficulty": "medium",
+    "scenario": "Harlow Hospital Trust's guidance assistant must answer from 12,000 documents, about 40 million tokens in total, and clinical leads update around 50 of them every hour.",
+    "question": "Which design fits?",
+    "options": [
+      "Put every document in the prompt and cache it, since cache reads are cheap and fast",
+      "Summarise each document once a day and send all the summaries with every question",
+      "Retrieve the few relevant documents per question, and pass only those with citations enabled",
+      "Split the corpus across several requests, and merge the separate answers afterwards"
+    ],
+    "correct": 2,
+    "explanation": "C is correct: 40 million tokens cannot fit in a window, and hourly edits would keep invalidating a cached prefix, so retrieval per question is the fit. A is wrong because the corpus exceeds the window by far and the edits would break the cache. B is wrong because daily summaries lag the hourly updates and lose detail. D is wrong because splitting across requests multiplies the cost and leaves the merge to guess.",
+    "tags": [
+      "scenario-based",
+      "analysis",
+      "grounding",
+      "retrieval"
+    ]
+  },
+  {
+    "domain": 6,
+    "id": "ccdv-d6-037",
+    "difficulty": "medium",
+    "scenario": "Farrow Estates holds 4,000 surveyor reports as scanned images saved as PDFs, with no text layer. The team enables citations and asks questions, but no answers come back with citations.",
+    "question": "What is the most direct fix?",
+    "options": [
+      "Switch to a larger model, since bigger models can cite text inside scanned pages",
+      "Run OCR to get text, then supply it as text documents with citations enabled",
+      "Ask the model to write page numbers in its replies instead of using the feature",
+      "Convert each page to an image block and enable citations on the image blocks"
+    ],
+    "correct": 1,
+    "explanation": "B is correct: citations need text to point into, and images cannot be cited, so extract the text first. A is wrong because model size does not add a text layer. C is wrong because page numbers typed in prose are not guaranteed valid pointers. D is wrong because images cannot be cited at all.",
+    "tags": [
+      "troubleshooting",
+      "application",
+      "citations",
+      "scanned-documents"
+    ]
+  },
+  {
+    "domain": 6,
+    "id": "ccdv-d6-035",
+    "difficulty": "hard",
+    "scenario": "Brackley Insurance's helpdesk answers 3,000 questions a day from one 25,000-token policy manual that changes about twice a year. Input costs $3 per million tokens, and cache reads cost a tenth of that. The team is weighing a retrieval pipeline against sending the manual each time.",
+    "question": "Which design is best?",
+    "options": [
+      "Send the whole manual as a cached, cited prefix: about $22.50 a day in reads, and no retrieval step to miss",
+      "Build retrieval, since sending the full manual uncached costs $225 a day and caching cannot lower it",
+      "Send the whole manual uncached each time, as the $225 a day is small and avoids any setup",
+      "Build retrieval, since a 25,000-token manual is too long for any model to read accurately"
+    ],
+    "correct": 0,
+    "explanation": "A is correct: 75 million tokens a day at $3 per million is $225 uncached and $22.50 as cache reads, and a stable manual gives a retrieval step nothing to add but a chance to miss. B is wrong because caching cuts the cost by 90 percent. C is wrong because it pays ten times the price for no benefit. D is wrong because 25,000 tokens sits far inside the window.",
+    "tags": [
+      "scenario-based",
+      "evaluation",
+      "grounding",
+      "cost-formula"
+    ]
+  },
+  {
+    "domain": 6,
+    "id": "ccdv-d6-036",
+    "difficulty": "hard",
+    "scenario": "Trace excerpt from Thistle Retail's policy bot. Retrieved chunk 3 reads: 'Returns are accepted within 30 days of delivery.' The bot's answer is: 'You can return items within 14 days.' Chunks 1, 2, 4 and 5 are unrelated to returns.",
+    "question": "Where should the team fix this?",
+    "options": [
+      "The retriever; raise top-k and re-embed the policy, because the right passage was not found",
+      "The chunk size; split the policy into shorter passages so that the right one ranks first",
+      "The document store; re-index the policy, since the bot must have read an out-of-date copy",
+      "The generation step; require a verbatim quote, check it against the chunk, and cite it"
+    ],
+    "correct": 3,
+    "explanation": "D is correct: the right passage was retrieved and the model misreported it, so the fault is in generation, and a quote checked in code catches the slip. A is wrong because retrieval found chunk 3. B is wrong because the chunk that mattered was already in the results. C is wrong because the chunk shows the current 30-day figure, so the copy was fine.",
+    "tags": [
+      "troubleshooting",
+      "analysis",
+      "grounding",
+      "retrieval-vs-generation"
+    ]
+  },
+  {
+    "domain": 6,
+    "id": "ccdv-d6-038",
+    "difficulty": "hard",
+    "scenario": "Dunmore Finance's review screen shows a PDF lender agreement and a plain-text email chain side by side. Each claim in the answer must link to the right document and position: a page for the PDF, and a place in the text for the email.",
+    "question": "Which location does each citation carry?",
+    "options": [
+      "Character ranges for both documents, because both were supplied as text",
+      "Page ranges for both documents, because pages are the universal unit",
+      "A page range for the PDF and a character range for the plain-text email",
+      "Block indexes for both, as every document is split into content blocks"
+    ],
+    "correct": 2,
+    "explanation": "C is correct: PDFs cite by page range and plain text by character range, and each citation also names its document. A is wrong because PDF citations give pages. B is wrong because plain text has no pages. D is wrong because block indexes belong to custom content documents.",
+    "tags": [
+      "scenario-based",
+      "analysis",
+      "citations",
+      "multi-document"
     ]
   }
 ]
