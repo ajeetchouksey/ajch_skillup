@@ -37,10 +37,10 @@
       "id": "ghc-s1-q1",
       "question": "Derek wants to protect `core-platform/` from being used as Copilot context for ALL 1,200 developers without requiring individual configuration. What is the MOST effective and scalable configuration approach?",
       "options": [
-        "Send an organization-wide email asking all developers to add `core-platform/**` to their local VS Code settings",
-        "Set up a CODEOWNERS file that restricts read access to `core-platform/` — Copilot respects CODEOWNERS access controls",
-        "Create a `.copilotignore` file in the `core-platform/` directory root",
-        "Configure an organization-level content exclusion with the glob pattern `core-platform/**` in Organization Settings → GitHub Copilot → Content Exclusion"
+        "Email all developers and ask them to add `core-platform/**` to their local VS Code settings",
+        "Set up a CODEOWNERS file that restricts read access to `core-platform/`, which Copilot respects",
+        "Create a `.copilotignore` file in the root of the `core-platform/` directory for everyone",
+        "Configure a content exclusion for `core-platform/**` in the organization's Copilot settings"
       ],
       "correct": 3,
       "explanation": "Organization-level content exclusions apply automatically to all repositories and all developers in the organization without any per-developer or per-repository configuration. This is the only scalable approach that guarantees consistent protection."
@@ -49,10 +49,10 @@
       "id": "ghc-s1-q2",
       "question": "Raj asks what determines whether GitHub will defend Stellar DevOps against a third-party IP claim about Copilot output. What is the correct answer today?",
       "options": [
-        "The defence-of-claims terms in their agreement, which GitHub's Generative AI Services Terms apply to Copilot outputs; blocking public-code matches is optional since April 3, 2026",
-        "Buying individual Copilot Pro licenses for all 1,200 developers",
-        "Filing a legal attestation with GitHub's legal team for each repository",
-        "Configuring repository-level content exclusions for all repositories before enabling Copilot"
+        "The defence-of-claims terms in their agreement, which also apply to Copilot outputs",
+        "The purchase of individual Copilot Pro licenses for all 1,200 of the developers",
+        "The filing of a legal attestation with GitHub's legal team for each repository",
+        "The use of repository-level content exclusions everywhere before enabling Copilot"
       ],
       "correct": 0,
       "explanation": "A is correct: the GitHub Generative AI Services Terms (March 2026) say that if your agreement provides for the defence of third-party claims, that provision applies to Copilot outputs. Microsoft's Customer Copyright Commitment page states that as of April 3, 2026 there are no additional required mitigations for GitHub offerings and the duplicate detection filter is no longer required, so setting 'Suggestions matching public code' to Blocked is now a risk-reduction choice, not a condition. B is wrong because individual plans are not an enterprise agreement. C is wrong because no attestation process exists. D is wrong because content exclusion controls what Copilot reads; it has nothing to do with IP defence."
@@ -61,10 +61,10 @@
       "id": "ghc-s1-q3",
       "question": "Priya needs to assign Copilot seats to all 1,200 developers programmatically as part of the automated onboarding pipeline. What is the correct method?",
       "options": [
-        "Use `gh copilot assign-seats --count 1200` from the CLI",
-        "Manually assign seats one-by-one through the GitHub web UI Organization Settings page",
-        "Use the GitHub REST API: `POST /orgs/{org}/copilot/billing/selected_users` with the list of usernames to add",
-        "Send a GitHub Actions workflow trigger that auto-assigns all new user accounts"
+        "Run `gh copilot assign-seats --count 1200` from the GitHub command line tool",
+        "Assign the seats one by one on the Organization Settings page in the GitHub web UI",
+        "Call `POST /orgs/{org}/copilot/billing/selected_users` with the list of usernames",
+        "Trigger a GitHub Actions workflow that assigns seats to all new user accounts"
       ],
       "correct": 2,
       "explanation": "Programmatic seat assignment uses the GitHub REST API endpoint `POST /orgs/{org}/copilot/billing/selected_users`. This supports bulk operations and can be integrated into the onboarding automation pipeline."
@@ -109,10 +109,10 @@
       "id": "ghc-s1-q7",
       "question": "After configuring org-level content exclusions, three developers on the platform team report that Copilot is still suggesting content from `core-platform/` files. What should Priya ask them to do FIRST?",
       "options": [
-        "Uninstall and reinstall the GitHub Copilot extension",
-        "Reload or restart their IDE — content exclusion configuration changes require the IDE to refresh its Copilot configuration",
-        "Sign out and back in to their GitHub account in the IDE",
-        "Verify the glob pattern by creating a test file in `core-platform/` and checking if it's suggested"
+        "Uninstall and reinstall the GitHub Copilot extension in their IDE",
+        "Reload or restart their IDE, so that it picks up the new settings",
+        "Sign out of their GitHub account in the IDE and then back in again",
+        "Create a test file in `core-platform/` and check if it's suggested"
       ],
       "correct": 1,
       "explanation": "B is correct: GitHub says exclusion changes can take up to 30 minutes to reach IDEs that have already loaded the settings, and reloading (Developer: Reload Window in VS Code, restarting JetBrains or Visual Studio) applies them sooner. If the problem persists, check the path pattern, and remember exclusions aren't supported in VS Code's Edit and Agent modes. A is wrong because reinstalling is slower and unnecessary. C is wrong because signing out isn't the documented way to refresh exclusion settings. D is wrong because it tests the pattern before ruling out the propagation delay."
@@ -121,10 +121,10 @@
       "id": "ghc-s1-q8",
       "question": "Raj asks whether Stellar DevOps's code prompts (code context sent to Copilot) and suggestions are used to train future GitHub Copilot models. With Copilot Enterprise, what is the correct answer?",
       "options": [
-        "Yes — all prompts are anonymized and used for model improvement after 90 days",
-        "No — GitHub Copilot Enterprise never uses customer code (prompts or suggestions) to train or improve Copilot models",
-        "Only suggestions that developers explicitly accept are used for training",
-        "Training data usage depends on the organization's geographic region and data residency settings"
+        "Yes, all prompts are anonymized and used for model improvement after 90 days",
+        "No, GitHub doesn't use the prompts or suggestions of Enterprise customers for training",
+        "Partly, as only suggestions that developers explicitly accept are used for training",
+        "It depends on the organization's geographic region and data residency settings"
       ],
       "correct": 1,
       "explanation": "B is correct: GitHub's Generative AI Services Terms say GitHub will not use inputs or outputs to train generative AI models, and the April 2026 interaction-data update (which made training opt-out for Free, Pro and Pro+) states that Copilot Business and Enterprise users are not affected. A, C and D are wrong because none of those training paths exists for Business or Enterprise data."

@@ -5,13 +5,13 @@
     "scenario": "Priya, a senior developer at Meridian Analytics is running a Copilot onboarding workshop for the engineering team. The goal is to establish team-wide prompting standards so developers get consistent, high-quality code suggestions without writing overly verbose prompts.",
     "question": "Which of the following is NOT a valid example of an effective prompt for GitHub Copilot Chat?",
     "options": [
-      "Optimize the sorting algorithm used in the ProductList class to improve performance.",
-      "Enhance data encryption in the UserCredentials class to protect user passwords.",
-      "Suggest refactoring updates to enhance the modularity of the User class.",
-      "Improve the code."
+      "Optimize the sorting algorithm in the ProductList class.",
+      "Encrypt user passwords in the UserCredentials class.",
+      "Refactor the User class to make it more modular.",
+      "Improve the code so that it is better overall."
     ],
     "correct": 3,
-    "explanation": "D. Improve the code. This is NOT a valid example of an effective prompt for GitHub Copilot Chat. The request “Improve the code” is excessively vague and lacks any specific direction. It fails to inform Copilot: What code to improve: Is it the currently selected code, the entire file, or a specific function? How to improve it: Does the user want performance optimization, refactoring for readability, security enhancements, bug fixes, or something else? The desired outcome: What specific metric or quality should be enhanced? Without this crucial context, Copilot would have to guess the user's intent, leading to irrelevant, unhelpful, or potentially undesirable suggestions. Effective AI interaction requires precise communication of intent. Incorrect: A. Optimize the sorting algorithm used in the ProductList class to improve performance. This is a highly effective prompt. It clearly specifies the target (sorting algorithm), its location (ProductList class), and the desired outcome (improve performance). This level of detail allows Copilot to focus its suggestions on relevant algorithmic changes. B. Enhance data encryption in the UserCredentials class to protect user passwords. This is an effective prompt. It precisely identifies the area of concern (data encryption), the specific code context (UserCredentials class), and the clear objective (protect user passwords). Copilot can then suggest relevant encryption methods or security best practices. C. Suggest refactoring updates to enhance the modularity of the User class. This is an effective prompt. It provides a clear action (suggest refactoring updates), a specific goal (enhance the modularity), and the target (User class). This guides Copilot to provide suggestions related to breaking down components, improving separation of concerns, or redesigning class structure.",
+    "explanation": "D. Improve the code so that it is better overall. This is NOT a valid example of an effective prompt for GitHub Copilot Chat. The request “Improve the code” is excessively vague and lacks any specific direction. It fails to inform Copilot: What code to improve: Is it the currently selected code, the entire file, or a specific function? How to improve it: Does the user want performance optimization, refactoring for readability, security enhancements, bug fixes, or something else? The desired outcome: What specific metric or quality should be enhanced? Without this crucial context, Copilot would have to guess the user's intent, leading to irrelevant, unhelpful, or potentially undesirable suggestions. Effective AI interaction requires precise communication of intent. Incorrect: A. Optimize the sorting algorithm in the ProductList class. This is a highly effective prompt. It clearly specifies the target (sorting algorithm), its location (ProductList class), and the desired outcome (a faster sort). This level of detail allows Copilot to focus its suggestions on relevant algorithmic changes. B. Encrypt user passwords in the UserCredentials class. This is an effective prompt. It precisely identifies the area of concern (data encryption), the specific code context (UserCredentials class), and the clear objective (protect user passwords). Copilot can then suggest relevant encryption methods or security best practices. C. Refactor the User class to make it more modular. This is an effective prompt. It provides a clear action (suggest refactoring updates), a specific goal (enhance the modularity), and the target (User class). This guides Copilot to provide suggestions related to breaking down components, improving separation of concerns, or redesigning class structure.",
     "tags": [
       "copilot-chat",
       "ide-integration",
@@ -25,13 +25,13 @@
     "scenario": "The engineering team at Apex Systems uses GitHub Copilot CLI to accelerate shell scripting and Git workflows. During a knowledge-sharing session, the team debates which CLI capabilities are available by default versus those requiring additional configuration.",
     "question": "What does GitHub Copilot CLI offer in the terminal?",
     "options": [
-      "An agent that can answer questions, write and debug code, run commands with your approval, and work with GitHub.com",
-      "Only AI-generated text for pull request descriptions",
-      "A way to manage Copilot Spaces membership",
-      "Read-only explanations of shell commands, with no ability to edit files"
+      "A generator of text for pull request descriptions, and nothing else",
+      "An agent that can write code and run commands with your approval",
+      "A tool to manage the membership of your team's Copilot Spaces",
+      "Read-only explanations of shell commands, without editing files"
     ],
-    "correct": 0,
-    "explanation": "A is correct: GitHub describes Copilot CLI as bringing the Copilot agent to the terminal to answer questions, write and debug code, and work with GitHub.com, for example making changes and opening a pull request, with tools approved by you. B is wrong because PR description text is a GitHub.com feature. C is wrong because Spaces are managed on GitHub.com or through the Spaces API. D is wrong because that describes the retired gh-copilot extension, not the current CLI, which can edit files.",
+    "correct": 1,
+    "explanation": "B is correct: GitHub describes Copilot CLI as bringing the Copilot agent to the terminal to answer questions, write and debug code, and work with GitHub.com, for example making changes and opening a pull request, with tools approved by you. A is wrong because PR description text is a GitHub.com feature. C is wrong because Spaces are managed on GitHub.com or through the Spaces API. D is wrong because that describes the retired gh-copilot extension, not the current CLI, which can edit files.",
     "tags": [
       "enterprise",
       "ide-integration",
@@ -48,10 +48,10 @@
     "scenario": "A developer at Cascade Digital is establishing prompting guidelines for the development team. During a code review, a debate arises about what constitutes an effective Copilot Chat prompt and how to structure requests for optimal results.",
     "question": "How does GitHub Copilot identify matching code when the public code filter is enabled?",
     "options": [
-      "It compares the suggestion plus about 150 characters of surrounding code against an index of public GitHub code",
-      "It hashes the whole file and compares it with hashed public files",
+      "It compares the suggestion and its surrounding code with an index of public code",
+      "It hashes the whole file and compares the result with hashes of public files",
       "It runs semantic similarity on the developer's natural-language comment",
-      "It compares abstract syntax trees of the suggestion and the user's private repositories"
+      "It compares syntax trees of the suggestion and the user's private repositories"
     ],
     "correct": 0,
     "explanation": "A is correct: GitHub's code referencing docs say Copilot compares the potential suggestion and about 150 characters of surrounding code against an index of public repositories on GitHub.com. B is wrong because the check works on the suggestion and nearby code, not on hashes of whole files. C is wrong because the comparison is against code, not the meaning of comments. D is wrong because private repositories are not searched.",
@@ -71,8 +71,8 @@
     "options": [
       "Copilot can block or annotate suggestions that match public code on GitHub",
       "Copilot gathers context from the code being edited and related open files",
-      "Copilot uses HTTPS to protect prompts and responses in transit",
-      "Copilot Business and Enterprise prompts are used to train GitHub's models unless an admin opts out"
+      "Copilot uses HTTPS to protect prompts and responses while in transit",
+      "Copilot Business prompts train GitHub's models unless an admin opts out"
     ],
     "correct": 3,
     "explanation": "D is the false statement: GitHub's April 2026 interaction-data update applies to Copilot Free, Pro and Pro+ (individuals can opt out), and it states that Copilot Business and Enterprise users are not affected. A is true because matching suggestions can be blocked or shown with a reference. B is true because the prompt is built from the file you're editing and context such as open tabs. C is true because prompts travel over HTTPS.",
@@ -90,13 +90,13 @@
     "scenario": "The AI pair-programming team at Vertex Labs is establishing prompting guidelines for the development team. During a code review, a debate arises about what constitutes an effective Copilot Chat prompt and how to structure requests for optimal results.",
     "question": "How does Copilot interpret comments within your code?",
     "options": [
-      "It analyzes comments to understand the context and purpose of the code.",
-      "It translates comments into different programming languages.",
+      "It analyzes comments to understand the code's context and purpose.",
+      "It translates comments into several different programming languages.",
       "It uses comments to identify potential errors or bugs in the code.",
-      "It ignores comments, focusing solely on the code itself."
+      "It ignores comments and focuses solely on the code itself."
     ],
     "correct": 0,
-    "explanation": "How GitHub Copilot Interprets Comments within Your Code GitHub Copilot leverages advanced AI models to understand the context of the code being written. Comments play a crucial role in providing this context and indicating the developer's intent. Correct: A. It analyzes comments to understand the context and purpose of the code. This is the core functionality. Comments are a direct way for developers to express their thoughts, intentions, and the logic they are trying to implement. GitHub Copilot processes these comments alongside the surrounding code to build a comprehensive understanding of the desired outcome, enabling it to generate relevant and accurate code suggestions. For example, a comment like # Calculate the total price including tax will guide Copilot to suggest code related to tax calculations. Incorrect: B. It translates comments into different programming languages. This is incorrect. GitHub Copilot’s primary function is to generate code suggestions in the current programming language based on the context. It does not act as a language translator for human-readable comments into code in different programming languages. C. It uses comments to identify potential errors or bugs in the code. This is incorrect. While comments might describe complex or potentially problematic logic, Copilot's main mechanism for identifying errors is through analyzing the code’s syntax and structure, not by interpreting comments as direct indicators of bugs. Dedicated static analysis tools and linters are designed for robust error and bug detection. D. It ignores comments, focusing solely on the code itself. This is incorrect. Ignoring comments would significantly diminish Copilot’s effectiveness. Comments provide invaluable semantic information and intent, which are critical for the AI to generate intelligent and contextually appropriate code. Without considering comments, Copilot's suggestions would be far less accurate and helpful.",
+    "explanation": "How GitHub Copilot Interprets Comments within Your Code GitHub Copilot leverages advanced AI models to understand the context of the code being written. Comments play a crucial role in providing this context and indicating the developer's intent. Correct: A. It analyzes comments to understand the code's context and purpose. This is the core functionality. Comments are a direct way for developers to express their thoughts, intentions, and the logic they are trying to implement. GitHub Copilot processes these comments alongside the surrounding code to build a comprehensive understanding of the desired outcome, enabling it to generate relevant and accurate code suggestions. For example, a comment like # Calculate the total price including tax will guide Copilot to suggest code related to tax calculations. Incorrect: B. It translates comments into several different programming languages. This is incorrect. GitHub Copilot’s primary function is to generate code suggestions in the current programming language based on the context. It does not act as a language translator for human-readable comments into code in different programming languages. C. It uses comments to identify potential errors or bugs in the code. This is incorrect. While comments might describe complex or potentially problematic logic, Copilot's main mechanism for identifying errors is through analyzing the code’s syntax and structure, not by interpreting comments as direct indicators of bugs. Dedicated static analysis tools and linters are designed for robust error and bug detection. D. It ignores comments and focuses solely on the code itself. This is incorrect. Ignoring comments would significantly diminish Copilot’s effectiveness. Comments provide invaluable semantic information and intent, which are critical for the AI to generate intelligent and contextually appropriate code. Without considering comments, Copilot's suggestions would be far less accurate and helpful.",
     "tags": [
       "ide-integration",
       "github-copilot"
@@ -127,15 +127,15 @@
     "id": "ghc-d4-007",
     "domain": 4,
     "scenario": "The DevOps team at Summit Tech is running a Copilot onboarding workshop for the engineering team. The goal is to establish team-wide prompting standards so developers get consistent, high-quality code suggestions without writing overly verbose prompts.",
-    "question": "What is the primary purpose of preprocessing user prompts in the GitHub Copilot data pipeline?",
+    "question": "Before a prompt leaves the editor, what is the main purpose of the way GitHub Copilot prepares it?",
     "options": [
-      "To check the prompt for any potential malicious intent or attempts to manipulate the model",
-      "To translate the user’s natural language query into a format understandable by the language model",
-      "To remove any sensitive information that might compromise user privacy",
-      "To optimize the prompt for efficient processing by the language model and improve the quality of code suggestions"
+      "To check the prompt for malicious intent or attempts to manipulate the model",
+      "To translate the natural language request into a format the model understands",
+      "To remove sensitive information that might compromise the user's privacy",
+      "To refine the prompt with useful context so the model returns better suggestions"
     ],
-    "correct": 0,
-    "explanation": "Primary Purpose of Preprocessing User Prompts in GitHub Copilot The preprocessing stage in any AI data pipeline is crucial for optimizing the input provided to the core AI model. In the context of GitHub Copilot, which aims to generate high-quality code suggestions, prompt preprocessing plays a vital role in enhancing the efficiency and effectiveness of the underlying language model. Correct: D. To optimize the prompt for efficient processing by the language model and improve the quality of code suggestions. This is the primary purpose. Preprocessing involves a series of steps to refine the raw user prompt before it’s fed into Copilot’s large language model. This optimization can include: Tokenization: Breaking down the prompt into smaller units (tokens) that the model can understand. Normalization: Standardizing text (e.g., lowercasing, handling punctuation, removing redundant spaces). Contextualization: Incorporating relevant surrounding code, file names, or open tabs to enrich the prompt's context, making suggestions more accurate. Feature Engineering: Extracting specific signals or features from the prompt that can guide the model's generation process. Filtering (minor): While not the primary purpose, some basic filtering might occur to clean up noise, contributing to better efficiency. By making the prompt more precise and efficient for the model to consume, preprocessing directly contributes to faster response times and, crucially, higher quality, more relevant code suggestions. Incorrect: A. To check the prompt for any potential malicious intent or attempts to manipulate the model. While security and safety are critical considerations for AI systems, and some form of safety filtering might occur at various stages, prompt preprocessing’s primary purpose is not malicious intent detection. Dedicated safety filters and moderation layers are typically implemented separately or as specific components within a broader safety pipeline, rather than being the overarching goal of general prompt optimization. B. To translate the user's natural language query into a format understandable by the language model. This describes a component of preprocessing (like tokenization), but it’s not the primary purpose in its entirety. The language model already understands natural language. Preprocessing refines and optimizes that natural language, often by adding context and preparing it into a specific tokenized format, rather than merely “translating” it into something fundamentally different. The goal is enhancement for better output, not just basic comprehension. C. To remove any sensitive information that might compromise user privacy. Privacy protection is indeed a critical aspect of GitHub Copilot’s design, and measures are in place to handle sensitive data. However, the primary purpose of prompt preprocessing as a general step in the data pipeline is not solely privacy scrubbing. Privacy filters and data governance policies would handle sensitive information, often upstream or as a distinct security layer, rather than being the defining characteristic of “prompt preprocessing” for model optimization.",
+    "correct": 3,
+    "explanation": "Correct: D. To refine the prompt with useful context so the model returns better suggestions. Before a prompt leaves the editor, Copilot gathers the code around the cursor, the file name and type, open tabs and project structure, and assembles them with the request. A clearer, better-supplied prompt is what leads to more relevant code. Incorrect: A. Attempts to manipulate the model are blocked later, by the proxy that receives the prompt in GitHub's Azure tenant. B. The model already understands natural language, so the request isn't translated for it. C. Filtering for personal data also happens at the proxy, after the prompt has been built.",
     "tags": [
       "privacy",
       "ide-integration",
@@ -169,12 +169,12 @@
     "question": "What is a key requirement for effectively using GitHub Copilot Chat for code improvements?",
     "options": [
       "The ability to write complex code in a single line.",
-      "The ability to write code without any errors.",
-      "The ability to clearly communicate desired outcomes through prompts.",
-      "The ability to implement code improvements without any testing."
+      "The ability to write code without making any errors.",
+      "The ability to state the desired outcome clearly.",
+      "The ability to skip testing for code improvements."
     ],
     "correct": 2,
-    "explanation": "Key Requirement for Effectively Using GitHub Copilot Chat for Code Improvements GitHub Copilot Chat, as a conversational AI tool, operates on the principle of effective human-AI interaction. Its ability to provide valuable code improvements is directly tied to how well the user communicates their needs and expectations. This emphasizes the importance of clear prompting, a fundamental skill for the GitHub Copilot Certification. Correct: C. The ability to clearly communicate desired outcomes through prompts. This is the most critical requirement. GitHub Copilot Chat relies heavily on the user's input to understand the context, the existing code, and the specific improvements or refactorings desired. If the prompt is vague, ambiguous, or lacks crucial details, the AI's suggestions will likely be inaccurate, irrelevant, or suboptimal. Developers must articulate their intent precisely, providing context, constraints, examples, or specific areas of the code they want to improve (e.g., \"Make this function more efficient,” “Refactor this loop using a higher-order function,” “Add error handling to this API call”). Effective prompting is the bridge between the developer's thought process and Copilot’s generative capabilities. Incorrect: A. The ability to write complex code in a single line. This is incorrect and unrelated to effectively using Copilot Chat for improvements. Copilot is meant to assist with writing code, including complex code, not to require the user to condense complex logic into single lines. In fact, clear, well-structured prompts (even if multi-line) are often more effective than attempting to cram everything into one line. B. The ability to write code without any errors. This is incorrect. Developers are human and make mistakes; Copilot is designed to help reduce errors, not to require error-free input from the user. Its utility comes precisely from assisting with code generation and improvement, which includes identifying potential issues. Expecting error-free input from the user contradicts the very purpose of using such a tool. D. The ability to implement code improvements without any testing. This is incorrect and a highly irresponsible practice. Regardless of whether code improvements are made manually or suggested by an AI, thorough testing (unit tests, integration tests, etc.) is absolutely essential to ensure that the changes work as intended, introduce no regressions, and do not create new bugs or vulnerabilities. Relying on Copilot’s suggestions does not negate the need for rigorous testing; in fact, it underscores the importance of human oversight and quality assurance.",
+    "explanation": "Key Requirement for Effectively Using GitHub Copilot Chat for Code Improvements GitHub Copilot Chat, as a conversational AI tool, operates on the principle of effective human-AI interaction. Its ability to provide valuable code improvements is directly tied to how well the user communicates their needs and expectations. This emphasizes the importance of clear prompting, a fundamental skill for the GitHub Copilot Certification. Correct: C. The ability to state the desired outcome clearly. This is the most critical requirement. GitHub Copilot Chat relies heavily on the user's input to understand the context, the existing code, and the specific improvements or refactorings desired. If the prompt is vague, ambiguous, or lacks crucial details, the AI's suggestions will likely be inaccurate, irrelevant, or suboptimal. Developers must articulate their intent precisely, providing context, constraints, examples, or specific areas of the code they want to improve (e.g., \"Make this function more efficient,” “Refactor this loop using a higher-order function,” “Add error handling to this API call”). Effective prompting is the bridge between the developer's thought process and Copilot’s generative capabilities. Incorrect: A. The ability to write complex code in a single line. This is incorrect and unrelated to effectively using Copilot Chat for improvements. Copilot is meant to assist with writing code, including complex code, not to require the user to condense complex logic into single lines. In fact, clear, well-structured prompts (even if multi-line) are often more effective than attempting to cram everything into one line. B. The ability to write code without making any errors. This is incorrect. Developers are human and make mistakes; Copilot is designed to help reduce errors, not to require error-free input from the user. Its utility comes precisely from assisting with code generation and improvement, which includes identifying potential issues. Expecting error-free input from the user contradicts the very purpose of using such a tool. D. The ability to skip testing for code improvements. This is incorrect and a highly irresponsible practice. Regardless of whether code improvements are made manually or suggested by an AI, thorough testing (unit tests, integration tests, etc.) is absolutely essential to ensure that the changes work as intended, introduce no regressions, and do not create new bugs or vulnerabilities. Relying on Copilot’s suggestions does not negate the need for rigorous testing; in fact, it underscores the importance of human oversight and quality assurance.",
     "tags": [
       "copilot-chat",
       "ide-integration",
@@ -213,13 +213,13 @@
     "scenario": "A developer at Cascade Digital is establishing prompting guidelines for the development team. During a code review, a debate arises about what constitutes an effective Copilot Chat prompt and how to structure requests for optimal results.",
     "question": "Which statement BEST describes GitHub Copilot Chat's ability to generate code?",
     "options": [
-      "It predicts and suggests code based on the context of the code being written, sometimes producing matches with existing code.",
-      "It generates entirely novel code with no resemblance to any existing code.",
-      "It relies solely on the developer's input and doesn’t use any internal knowledge or data.",
-      "It exclusively copies and pastes code from its training data."
+      "It relies solely on the developer's input, without any knowledge of its own.",
+      "It generates entirely novel code that never resembles any existing code.",
+      "It predicts code from the context, and can sometimes match existing code.",
+      "It copies code from its training data and pastes it without changes."
     ],
-    "correct": 0,
-    "explanation": "A. It predicts and suggests code based on the context of the code being written, sometimes producing matches with existing code. This is the most accurate description. Copilot Chat (and Copilot in general) uses large language models trained on a vast corpus of public code. Based on the context you provide (your prompt, surrounding code, open files), it predicts what code you are most likely to write next or what code would best fulfill your request. Because its training data includes a huge amount of existing public code, it’s natural and expected that some of its suggestions might closely resemble or even be identical to existing snippets found in that training data, especially for common patterns or boilerplate. Incorrect: B. It generates entirely novel code with no resemblance to any existing code. This is incorrect. While Copilot can synthesize and combine concepts to create seemingly new code, its core mechanism is pattern recognition from existing code. It cannot truly generate “entirely novel” code in the sense of groundbreaking, never-before-seen algorithms without any learned resemblance. Its “creativity” is recombinatorial. C. It relies solely on the developer's input and doesn’t use any internal knowledge or data. ( This is incorrect. Copilot's power comes precisely from its vast “internal knowledge” (the patterns and structures learned from its training data) which it then applies based on the developer's input and current code context. It doesn’t generate from a blank slate based only on the current prompt. D. It exclusively copies and pastes code from its training data. This is incorrect. While it can sometimes generate code identical to its training data (which is why the public code filter exists), its primary function is generation and prediction, not mere copy-pasting. It learns patterns, syntax, and semantics, and then generates new code based on those learned rules, often combining elements in new ways to fit the context. It's a generative model, not a simple search-and-paste tool.",
+    "correct": 2,
+    "explanation": "C. It predicts code from the context, and can sometimes match existing code. This is the most accurate description. Copilot Chat (and Copilot in general) uses large language models trained on a vast corpus of public code. Based on the context you provide (your prompt, surrounding code, open files), it predicts what code you are most likely to write next or what code would best fulfill your request. Because its training data includes a huge amount of existing public code, it’s natural and expected that some of its suggestions might closely resemble or even be identical to existing snippets found in that training data, especially for common patterns or boilerplate. Incorrect: B. It generates entirely novel code that never resembles any existing code. This is incorrect. While Copilot can synthesize and combine concepts to create seemingly new code, its core mechanism is pattern recognition from existing code. It cannot truly generate “entirely novel” code in the sense of groundbreaking, never-before-seen algorithms without any learned resemblance. Its “creativity” is recombinatorial. A. It relies solely on the developer's input, without any knowledge of its own. This is incorrect. Copilot's power comes precisely from its vast “internal knowledge” (the patterns and structures learned from its training data) which it then applies based on the developer's input and current code context. It doesn’t generate from a blank slate based only on the current prompt. D. It copies code from its training data and pastes it without changes. This is incorrect. While it can sometimes generate code identical to its training data (which is why the public code filter exists), its primary function is generation and prediction, not mere copy-pasting. It learns patterns, syntax, and semantics, and then generates new code based on those learned rules, often combining elements in new ways to fit the context. It's a generative model, not a simple search-and-paste tool.",
     "tags": [
       "copilot-chat",
       "ide-integration",
@@ -240,7 +240,7 @@
       "To monitor the performance of Copilot in real-time."
     ],
     "correct": 0,
-    "explanation": "A. To troubleshoot Copilot-related errors in the IDE. Logs are essentially a record of events, operations, and status messages generated by a software application. When you encounter unexpected behavior, non- functioning suggestions, or explicit error messages from Copilot within your IDE (like Visual Studio Code or Visual Studio), inspecting the Copilot-specific logs is the first and most direct step to understand what went wrong. These logs often contain details about network issues, authentication problems, errors during suggestion generation, or conflicts with other extensions, which are invaluable for debugging and resolving issues. Incorrect: B. To analyze code patterns and improve coding practices. While you might infer some patterns from how Copilot interacts with your code, the logs themselves are not designed for deep analysis of your coding patterns or for directly improving your coding practices. They are technical records of the extension’s operation, not a code analysis tool. C. To track code suggestions provided by Copilot. Copilot logs might record that a suggestion was made or accepted, but they are not a comprehensive historical record of every suggestion generated. Their primary purpose isn't to track or review the content of 3/57 ( 3. past suggestions. Other metrics or features might track suggestion acceptance rates at an aggregate level, but not detailed logs for review. D. To monitor the performance of Copilot in real-time. While logs might contain timestamps that can be used to infer performance (e.g., latency of suggestions), they are not a dedicated real-time performance monitoring dashboard. Dedicated performance monitoring tools or aggregate metrics APIs would serve this purpose better. Logs are primarily for detailed, post- mortem diagnostics of specific issues. Question Which of the following is NOT a feature of GitHub Copilot Chat? Providing real-time collaboration tools for developers Generating summaries of the entire workspace Generating explanations of code blocks Generating inline documentation Unattempted Correct: A. Providing real-time collaboration tools for developers GitHub Copilot Chat is an AI assistant that helps individual developers with coding tasks, explanations, and code generation. It integrates into IDEs and facilitates interaction with the AI. However, it does not provide real-time collaboration tools like shared whiteboards, simultaneous code editing, or integrated voice/video chat. These functionalities are typically handled by other specialized tools (e.g., Live Share in VS Code, specific collaboration platforms, or GitHub’s own PR review features), not Copilot Chat itself. Incorrect: B. Generating summaries of the entire workspace Copilot Chat, especially with the @workspace participant, is designed to understand and summarize aspects of your entire codebase, helping you navigate large projects or get an overview of file contents. This is a recognized capability. C. Generating explanations of code blocks This is a core feature of Copilot Chat. Users can highlight code and ask Copilot to explain its functionality, purpose, and how it works in natural language. D. Generating inline documentation AIST Copilot Chat can generate various forms of documentation, including inline comments and docstrings for functions, classes, and methods, directly within your code. This helps improve code readability and maintainability.",
+    "explanation": "A. To troubleshoot Copilot-related errors in the IDE. Logs are essentially a record of events, operations, and status messages generated by a software application. When you encounter unexpected behavior, non-functioning suggestions, or explicit error messages from Copilot within your IDE (like Visual Studio Code or Visual Studio), inspecting the Copilot-specific logs is the first and most direct step to understand what went wrong. These logs often contain details about network issues, authentication problems, errors during suggestion generation, or conflicts with other extensions, which are invaluable for debugging and resolving issues. Incorrect: B. To analyze code patterns and improve coding practices. While you might infer some patterns from how Copilot interacts with your code, the logs themselves are not designed for deep analysis of your coding patterns or for directly improving your coding practices. They are technical records of the extension’s operation, not a code analysis tool. C. To track code suggestions provided by Copilot. Copilot logs might record that a suggestion was made or accepted, but they are not a comprehensive historical record of every suggestion generated. Their primary purpose isn't to track or review the content of past suggestions. Other metrics or features might track suggestion acceptance rates at an aggregate level, but not detailed logs for review. D. To monitor the performance of Copilot in real-time. While logs might contain timestamps that can be used to infer performance (e.g., latency of suggestions), they are not a dedicated real-time performance monitoring dashboard. Dedicated performance monitoring tools or aggregate metrics APIs would serve this purpose better. Logs are primarily for detailed, post-mortem diagnostics of specific issues.",
     "tags": [
       "copilot-chat",
       "plans",
@@ -263,7 +263,7 @@
       "It focuses on providing Copilot with extensive background information about the project."
     ],
     "correct": 1,
-    "explanation": "B. It involves a back-and-forth exchange, refining the prompt and code suggestions iteratively. This is the core of how prompt engineering is conversational. You start with an initial prompt (your first “turn\"). Copilot provides a suggestion (its “response”). Based on that response, you might: Accept it as is. Refine your prompt to be more specific, provide more context, or correct a misunderstanding (your next “turn”. Ask a follow-up question related to the previous suggestion. This iterative process of prompting, getting a response, and then adjusting your prompt based on that response (or the need for further detail) mirrors a natural conversation where ideas are refined and understood over multiple exchanges. Incorrect: A. It involves training Copilot with a large dataset before getting any code suggestions. Training Copilot with a large dataset is part of how GitHub develops the underlying AI model. Prompt engineering is what you do as a user after the model has been trained. It doesn’t involve you training the model. C. It requires using natural language only, avoiding any code snippets in the prompt. This is incorrect. Effective prompt engineering often involves combining natural language descriptions with 8/57 code snippets (e.g., providing existing code context, desired function signatures, or example inputs/outputs). Avoiding code snippets would severely limit Copilot's ability to provide relevant suggestions. D. It focuses on providing Copilot with extensive background information about the project. While providing relevant context is crucial for effective prompt engineering, “extensive background information about the project” (like full design docs or architectural diagrams) isn’t typically put directly into every prompt. Instead, prompt engineering focuses on providing just enough precise and concise context relevant to the immediate task to guide Copilot effectively. Overloading prompts with unnecessary background can be counterproductive.",
+    "explanation": "B. It involves a back-and-forth exchange, refining the prompt and code suggestions iteratively. This is the core of how prompt engineering is conversational. You start with an initial prompt (your first “turn\"). Copilot provides a suggestion (its “response”). Based on that response, you might: Accept it as is. Refine your prompt to be more specific, provide more context, or correct a misunderstanding (your next “turn”. Ask a follow-up question related to the previous suggestion. This iterative process of prompting, getting a response, and then adjusting your prompt based on that response (or the need for further detail) mirrors a natural conversation where ideas are refined and understood over multiple exchanges. Incorrect: A. It involves training Copilot with a large dataset before getting any code suggestions. Training Copilot with a large dataset is part of how GitHub develops the underlying AI model. Prompt engineering is what you do as a user after the model has been trained. It doesn’t involve you training the model. C. It requires using natural language only, avoiding any code snippets in the prompt. This is incorrect. Effective prompt engineering often involves combining natural language descriptions with code snippets (e.g., providing existing code context, desired function signatures, or example inputs/outputs). Avoiding code snippets would severely limit Copilot's ability to provide relevant suggestions. D. It focuses on providing Copilot with extensive background information about the project. While providing relevant context is crucial for effective prompt engineering, “extensive background information about the project” (like full design docs or architectural diagrams) isn’t typically put directly into every prompt. Instead, prompt engineering focuses on providing just enough precise and concise context relevant to the immediate task to guide Copilot effectively. Overloading prompts with unnecessary background can be counterproductive.",
     "tags": [
       "prompt-engineering",
       "ide-integration",
@@ -279,11 +279,11 @@
     "options": [
       "It encourages providing Copilot with a broad overview of the entire project.",
       "It suggests limiting the prompt to a single line of code for clarity.",
-      "It highlights the value of surrounding the prompt with relevant context and code.",
-      "It emphasizes the importance of using concise language in prompts."
+      "It highlights the value of placing the prompt near relevant context and code.",
+      "It emphasizes the importance of using concise language in all prompts."
     ],
     "correct": 2,
-    "explanation": "C. It highlights the value of surrounding the prompt with relevant context and code. The “Surround” principle (sometimes referred to as “Contextual Prompting”) in prompt engineering for AI coding assistants like Copilot emphasizes providing the AI with the code and textual context that surrounds your point of interaction or your explicit prompt. This includes: The code above and below your current cursor position. Related functions, classes, or variables in the same file. Relevant comments, docstrings, or function signatures. Open files in your editor or even files within your workspace (especially for Copilot Chat). By “surrounding” your specific query or desired completion with this relevant context, you give Copilot a much richer understanding of your intent, the data structures in play, the coding style, and the overall problem you're trying to solve. This leads to more accurate, relevant, and useful suggestions. Incorrect: A. It encourages providing Copilot with a broad overview of the entire project. While Copilot Chat can gain some understanding of the overall workspace (e.g., via @workspace), the “Surround” principle is more focused on the immediate, relevant context around the specific point of interaction, rather than a broad, high-level project overview. Overloading the AI with too much irrelevant “broad overview\" in every prompt can dilute its focus. B. It suggests limiting the prompt to a single line of code for clarity. This is incorrect. The “Surround” principle advocates for more context, not less. Limiting a prompt to a single line would strip away crucial surrounding information that Copilot needs to provide intelligent suggestions. Clarity comes from well-chosen context, not from minimal input. D. It emphasizes the importance of using concise language in prompts. Using concise language is indeed a good prompt engineering practice, but it's a separate principle (often related to “Clarity” or “Directness”). The \"Surround\" principle specifically focuses on the contextual information provided alongside or around the core prompt, not the conciseness of the prompt itself.",
+    "explanation": "C. It highlights the value of placing the prompt near relevant context and code. The “Surround” principle (sometimes referred to as “Contextual Prompting”) in prompt engineering for AI coding assistants like Copilot emphasizes providing the AI with the code and textual context that surrounds your point of interaction or your explicit prompt. This includes: The code above and below your current cursor position. Related functions, classes, or variables in the same file. Relevant comments, docstrings, or function signatures. Open files in your editor or even files within your workspace (especially for Copilot Chat). By “surrounding” your specific query or desired completion with this relevant context, you give Copilot a much richer understanding of your intent, the data structures in play, the coding style, and the overall problem you're trying to solve. This leads to more accurate, relevant, and useful suggestions. Incorrect: A. It encourages providing Copilot with a broad overview of the entire project. While Copilot Chat can gain some understanding of the overall workspace (e.g., via @workspace), the “Surround” principle is more focused on the immediate, relevant context around the specific point of interaction, rather than a broad, high-level project overview. Overloading the AI with too much irrelevant “broad overview\" in every prompt can dilute its focus. B. It suggests limiting the prompt to a single line of code for clarity. This is incorrect. The “Surround” principle advocates for more context, not less. Limiting a prompt to a single line would strip away crucial surrounding information that Copilot needs to provide intelligent suggestions. Clarity comes from well-chosen context, not from minimal input. D. It emphasizes the importance of using concise language in all prompts. Using concise language is indeed a good prompt engineering practice, but it's a separate principle (often related to “Clarity” or “Directness”). The \"Surround\" principle specifically focuses on the contextual information provided alongside or around the core prompt, not the conciseness of the prompt itself.",
     "tags": [
       "prompt-engineering",
       "copilot-chat",
@@ -297,10 +297,10 @@
     "domain": 4,
     "question": "What is a documented limitation of content exclusion in Copilot Chat in Visual Studio Code?",
     "options": [
-      "It is not supported in the Edit and Agent modes of Copilot Chat",
-      "It only works for inline suggestions, never for Ask-mode chat",
-      "It only works for files outside Git repositories",
-      "There are no limitations; it applies in every chat mode"
+      "It isn't supported in Copilot Chat's Edit and Agent modes",
+      "It only works for inline suggestions, never in Ask mode",
+      "It only works for files that are outside Git repositories",
+      "It has no limitations, and applies in every chat mode"
     ],
     "correct": 0,
     "explanation": "A is correct: GitHub's content exclusion docs say exclusion is currently not supported in the Edit and Agent modes of Copilot Chat in VS Code, though it is supported for inline suggestions and chat. B is wrong because chat does respect exclusions. C is wrong because exclusions target repository paths, and org-level `\"*\"` rules also cover non-Git files. D is wrong because the Edit and Agent mode gap is a documented limitation.",
@@ -342,11 +342,11 @@
     "options": [
       "By rewriting the code in a simpler and more readable format.",
       "By executing the code and showing the step-by-step results.",
-      "By generating natural language descriptions of the code’s functionality and purpose.",
+      "By describing in natural language what the code does and why.",
       "By providing links to relevant documentation and resources."
     ],
     "correct": 2,
-    "explanation": "C. By generating natural language descriptions of the code’s functionality and purpose. This is the primary way Copilot Chat explains code. When you select a piece of code and ask it to explain, it leverages its understanding of programming patterns, syntax, and common practices to provide a human-readable summary of what the code does, why it might be there, and how it works. This is incredibly useful for understanding unfamiliar or complex code. Incorrect: A. By rewriting the code in a simpler and more readable format. While Copilot can assist with refactoring code to be simpler or more readable if you explicitly ask for it, its primary method of explanation is through natural language. Rewriting is a separate action from explaining. B. By executing the code and showing the step-by-step results. Copilot Chat is a language model; it does not have the capability to execute code or simulate its runtime behavior step-by-step. Its explanations are based on static analysis of the code text and its training data, not dynamic execution. Debuggers and integrated development environments (IDEs) are tools for code execution and step-by-step debugging. D. By providing links to relevant documentation and resources. While Copilot Chat might sometimes reference common libraries or technologies, its primary mode of explanation for selected code is generating its own natural language description. It generally does not act as a search engine that provides external links to documentation. For documentation retrieval, you'd typically use a search engine or specific IDE features.",
+    "explanation": "C. By describing in natural language what the code does and why. This is the primary way Copilot Chat explains code. When you select a piece of code and ask it to explain, it leverages its understanding of programming patterns, syntax, and common practices to provide a human-readable summary of what the code does, why it might be there, and how it works. This is incredibly useful for understanding unfamiliar or complex code. Incorrect: A. By rewriting the code in a simpler and more readable format. While Copilot can assist with refactoring code to be simpler or more readable if you explicitly ask for it, its primary method of explanation is through natural language. Rewriting is a separate action from explaining. B. By executing the code and showing the step-by-step results. Copilot Chat is a language model; it does not have the capability to execute code or simulate its runtime behavior step-by-step. Its explanations are based on static analysis of the code text and its training data, not dynamic execution. Debuggers and integrated development environments (IDEs) are tools for code execution and step-by-step debugging. D. By providing links to relevant documentation and resources. While Copilot Chat might sometimes reference common libraries or technologies, its primary mode of explanation for selected code is generating its own natural language description. It generally does not act as a search engine that provides external links to documentation. For documentation retrieval, you'd typically use a search engine or specific IDE features.",
     "tags": [
       "copilot-chat",
       "ide-integration",
@@ -366,7 +366,7 @@
       "Provide a vague description of the desired code, allowing Copilot creative freedom."
     ],
     "correct": 0,
-    "explanation": "A. Use concise and direct language, clearly stating the intended outcome. This is a fundamental principle of effective prompt engineering for any AI, including Copilot. Concise and direct language: Avoid ambiguity and unnecessary words. Get straight to the point. Clearly stating the intended outcome: Explicitly tell Copilot what you want it to generate or achieve. This helps the AI focus its generation on your specific goal. For example, instead of “code for numbers,” use “Python function to sum two numbers.” Incorrect: B. Avoid any context or examples, as they can confuse Copilot. This is incorrect. For complex tasks, providing context and examples is crucial for guiding Copilot. Context (like surrounding code, comments, or function signatures) helps Copilot understand the environment. Examples (like input-output pairs or desired patterns) show Copilot the specific format or behavior you expect. Avoiding them would often lead to less accurate or relevant suggestions. 36/57 C. Include multiple tasks in a single prompt to maximize efficiency. While tempting for efficiency, this often leads to poorer results. AI models, especially for code generation, perform best when prompts are focused on a single, well-defined task. Overloading a prompt with multiple, disparate tasks can confuse the model, leading to incomplete or inaccurate suggestions for some or all parts of the request. It’s generally better to break down complex problems into smaller, more manageable prompts. D. Provide a vague description of the desired code, allowing Copilot creative freedom. This is incorrect. While “creative freedom” might sound appealing in some contexts, for code generation, vagueness leads to irrelevant or incorrect code. Copilot works best when it has clear constraints and a precise understanding of what you want. A vague prompt will result in generic or off-topic suggestions that require more effort to fix than if the prompt had been precise initially.",
+    "explanation": "A. Use concise and direct language, clearly stating the intended outcome. This is a fundamental principle of effective prompt engineering for any AI, including Copilot. Concise and direct language: Avoid ambiguity and unnecessary words. Get straight to the point. Clearly stating the intended outcome: Explicitly tell Copilot what you want it to generate or achieve. This helps the AI focus its generation on your specific goal. For example, instead of “code for numbers,” use “Python function to sum two numbers.” Incorrect: B. Avoid any context or examples, as they can confuse Copilot. This is incorrect. For complex tasks, providing context and examples is crucial for guiding Copilot. Context (like surrounding code, comments, or function signatures) helps Copilot understand the environment. Examples (like input-output pairs or desired patterns) show Copilot the specific format or behavior you expect. Avoiding them would often lead to less accurate or relevant suggestions. C. Include multiple tasks in a single prompt to maximize efficiency. While tempting for efficiency, this often leads to poorer results. AI models, especially for code generation, perform best when prompts are focused on a single, well-defined task. Overloading a prompt with multiple, disparate tasks can confuse the model, leading to incomplete or inaccurate suggestions for some or all parts of the request. It’s generally better to break down complex problems into smaller, more manageable prompts. D. Provide a vague description of the desired code, allowing Copilot creative freedom. This is incorrect. While “creative freedom” might sound appealing in some contexts, for code generation, vagueness leads to irrelevant or incorrect code. Copilot works best when it has clear constraints and a precise understanding of what you want. A vague prompt will result in generic or off-topic suggestions that require more effort to fix than if the prompt had been precise initially.",
     "tags": [
       "prompt-engineering",
       "ide-integration",
@@ -380,13 +380,13 @@
     "scenario": "A developer at Cascade Digital is establishing prompting guidelines for the development team. During a code review, a debate arises about what constitutes an effective Copilot Chat prompt and how to structure requests for optimal results.",
     "question": "In the context of LoRA fine-tuning, what does the term ‘LoRA’ stand for?",
     "options": [
-      "Low-rank adaptation",
+      "Low-rank adaptation of large language models",
       "Layered Optimization for Reinforced Adaptation",
       "Linguistic Ordering and Response Alignment",
       "Latent Optimization for Response Augmentation"
     ],
     "correct": 0,
-    "explanation": "A. Low-rank adaptation LoRA stands for Low-Rank Adaptation of Large Language Models. It's a parameter- efficient fine-tuning technique that aims to reduce the number of trainable parameters for downstream tasks. Instead of fine-tuning all parameters of a large pre-trained model, LoRA injects trainable rank decomposition matrices into existing layers. This significantly reduces the computational cost and memory footprint during fine-tuning, making it more efficient to adapt large models to specific tasks or datasets without suffering from catastrophic forgetting. Incorrect: B. Layered Optimization for Reinforced Adaptation This sounds plausible as a technical term, but it is not what LoRA stands for. LoRA’s core mechanism is about low-rank decomposition. C. Linguistic Ordering and Response Alignment This phrase relates more to general natural language processing and alignment concepts, not the specific fine-tuning technique of LoRA. D. Latent Optimization for Response Augmentation Again, this sounds like a technical term, but it does not represent the acronym LoRA in the context of AI model fine-tuning. LoRA’s novelty lies in its “low-rank” approach to adaptation.",
+    "explanation": "A. Low-rank adaptation of large language models. It's a parameter-efficient fine-tuning technique that aims to reduce the number of trainable parameters for downstream tasks. Instead of fine-tuning all parameters of a large pre-trained model, LoRA injects trainable rank decomposition matrices into existing layers. This significantly reduces the computational cost and memory footprint during fine-tuning, making it more efficient to adapt large models to specific tasks or datasets without suffering from catastrophic forgetting. Incorrect: B. Layered Optimization for Reinforced Adaptation This sounds plausible as a technical term, but it is not what LoRA stands for. LoRA’s core mechanism is about low-rank decomposition. C. Linguistic Ordering and Response Alignment This phrase relates more to general natural language processing and alignment concepts, not the specific fine-tuning technique of LoRA. D. Latent Optimization for Response Augmentation Again, this sounds like a technical term, but it does not represent the acronym LoRA in the context of AI model fine-tuning. LoRA’s novelty lies in its “low-rank” approach to adaptation.",
     "tags": [
       "fine-tuning",
       "github-copilot"
@@ -402,10 +402,10 @@
       "Reduces the need for iteration",
       "Helps Copilot understand the desired task",
       "Leads to more tailored code suggestions",
-      "Guarantees the generated code will be error-free"
+      "Guarantees error-free generated code"
     ],
     "correct": 3,
-    "explanation": "D. Guarantees the generated code will be error-free This is the incorrect statement and thus the correct answer to the question. While providing good context significantly improves the quality and relevance of Copilot’s suggestions, no AI model can guarantee that the code it generates will be completely error-free. AI models are probabilistic and can still make mistakes, introduce subtle bugs, or produce code that doesn't perfectly align with complex system requirements. Human review, testing, and debugging remain essential. Incorrect: A. Reduces the need for iteration This is a significant benefit. When you provide clear and sufficient context (e.g., surrounding code, comments, specific requirements), Copilot is more likely to generate a useful suggestion on the first attempt, reducing the back-and-forth “iteration” of refining prompts or correcting suggestions. B. Helps Copilot understand the desired task This is fundamental. Context provides the AI with the necessary information to grasp your intent, the environment your code operates in, and the specific problem you're trying to solve. Without context, Copilot's suggestions would be generic and often irrelevant. C. Leads to more tailored code suggestions By understanding the context, Copilot can generate suggestions that are highly specific and relevant to your current codebase, naming conventions, architectural patterns, and project needs, rather than generic snippets. Tailored suggestions are much more likely to be accepted and useful.",
+    "explanation": "D. Guarantees error-free generated code. This is the incorrect statement and thus the correct answer to the question. While providing good context significantly improves the quality and relevance of Copilot’s suggestions, no AI model can guarantee that the code it generates will be completely error-free. AI models are probabilistic and can still make mistakes, introduce subtle bugs, or produce code that doesn't perfectly align with complex system requirements. Human review, testing, and debugging remain essential. Incorrect: A. Reduces the need for iteration This is a significant benefit. When you provide clear and sufficient context (e.g., surrounding code, comments, specific requirements), Copilot is more likely to generate a useful suggestion on the first attempt, reducing the back-and-forth “iteration” of refining prompts or correcting suggestions. B. Helps Copilot understand the desired task This is fundamental. Context provides the AI with the necessary information to grasp your intent, the environment your code operates in, and the specific problem you're trying to solve. Without context, Copilot's suggestions would be generic and often irrelevant. C. Leads to more tailored code suggestions By understanding the context, Copilot can generate suggestions that are highly specific and relevant to your current codebase, naming conventions, architectural patterns, and project needs, rather than generic snippets. Tailored suggestions are much more likely to be accepted and useful.",
     "tags": [
       "ide-integration",
       "github-copilot"
@@ -421,10 +421,10 @@
       "/fix add error handling to this function",
       "/errorHandling add to this function",
       "@workspace add error handling to #file",
-      "add error handling to this function (with the function highlighted)"
+      "add error handling (function highlighted)"
     ],
     "correct": 3,
-    "explanation": "D. add error handling to this function (with the function highlighted) This is the most direct and intuitive way to achieve the desired outcome with Copilot Chat. Highlighting the function: By selecting the specific code snippet (the function) in your editor, you provide Copilot Chat with the precise context it needs. This is crucial for it to understand which function you are referring to. Natural language prompt: “add error handling to this function” is a clear and concise natural language instruction that tells Copilot exactly what modification you want. Copilot Chat is designed to understand and respond to such conversational prompts, especially when combined with selected code context. Incorrect: A. /fix add error handling to this function While /fix is a valid slash command, it’s typically used to ask Copilot to fix identified problems or bugs. While adding error handling can \"fix\" robustness issues, the prompt structure here is a bit redundant or less common for simply adding a feature. The core mechanism for modifying selected code is often just highlighting and prompting. B. /errorHandling add to this function /errorHandling is not a standard or documented slash command for Copilot Chat. Using non-existent commands will not yield the desired result. C. @workspace add error handling to #file @workspace is used to give Copilot Chat context from your entire workspace, and #file refers to the current file. While this provides broad context, it's less precise than highlighting the exact function you want to modify. If you don’t specify which function within the file, Copilot might make assumptions or ask for clarification, making it less efficient than simply highlighting. The most efficient way to target a specific code block for modification is usually direct selection.",
+    "explanation": "D. add error handling (function highlighted). This is the most direct and intuitive way to achieve the desired outcome with Copilot Chat. Highlighting the function: By selecting the specific code snippet (the function) in your editor, you provide Copilot Chat with the precise context it needs. This is crucial for it to understand which function you are referring to. Natural language prompt: “add error handling to this function” is a clear and concise natural language instruction that tells Copilot exactly what modification you want. Copilot Chat is designed to understand and respond to such conversational prompts, especially when combined with selected code context. Incorrect: A. /fix add error handling to this function While /fix is a valid slash command, it’s typically used to ask Copilot to fix identified problems or bugs. While adding error handling can \"fix\" robustness issues, the prompt structure here is a bit redundant or less common for simply adding a feature. The core mechanism for modifying selected code is often just highlighting and prompting. B. /errorHandling add to this function /errorHandling is not a standard or documented slash command for Copilot Chat. Using non-existent commands will not yield the desired result. C. @workspace add error handling to #file @workspace is used to give Copilot Chat context from your entire workspace, and #file refers to the current file. While this provides broad context, it's less precise than highlighting the exact function you want to modify. If you don’t specify which function within the file, Copilot might make assumptions or ask for clarification, making it less efficient than simply highlighting. The most efficient way to target a specific code block for modification is usually direct selection.",
     "tags": [
       "slash-commands",
       "copilot-chat",
@@ -439,10 +439,10 @@
     "scenario": "Ananya, a backend developer at Harbor Cloud, notices that Copilot occasionally offers nothing at a point where she expected a completion. Her organization's Copilot policy is set to block suggestions that match public code.",
     "question": "With that policy enabled, what happens when a suggestion matches public code?",
     "options": [
-      "Copilot shows the suggestion but displays a notification telling the user it was flagged as matching public code",
-      "Copilot stops providing code suggestions for the whole file once any match against public code is detected",
-      "The suggestion is not shown; Copilot checks it, with about 150 characters of surrounding code, against public code on GitHub.com",
-      "Copilot only offers suggestions derived from the organization's own private repositories, never from its general model"
+      "Copilot shows the suggestion with a notification that it was flagged as matching public code",
+      "Copilot stops giving suggestions for the whole file once it detects any match with public code",
+      "Copilot doesn't show that suggestion, and everything else continues to work as it did before",
+      "Copilot only offers suggestions that come from the organization's own private repositories"
     ],
     "correct": 2,
     "explanation": "C is correct: when the policy blocks matches, Copilot checks each suggestion together with about 150 characters of surrounding code against public code on GitHub.com, and a suggestion that matches is simply not displayed. Everything else keeps working.\n\nA is wrong because blocked suggestions are not shown at all; no notification is documented.\n\nB is wrong because only the matching suggestion is suppressed, not all suggestions for the file.\n\nD is wrong because the policy filters matches against public code; it doesn't restrict Copilot to suggestions derived from the organization's private code.",
@@ -459,12 +459,12 @@
     "question": "What is the primary purpose of providing context through prompts to GitHub Copilot Chat?",
     "options": [
       "To teach Copilot Chat new programming languages and coding styles.",
-      "To help Copilot Chat understand the developer's intentions and desired code modifications.",
-      "To enable Copilot Chat to execute the code and identify any runtime errors automatically.",
-      "To allow Copilot Chat to automatically generate the entire codebase based on a single prompt."
+      "To help Copilot Chat understand the developer's intentions and desired changes.",
+      "To enable Copilot Chat to execute the code and identify any runtime errors.",
+      "To allow Copilot Chat to generate the entire codebase from a single prompt."
     ],
     "correct": 1,
-    "explanation": "B. To help Copilot Chat understand the developer's intentions and desired code modifications. This is the fundamental reason for providing context. GitHub Copilot Chat, like any large language model, relies heavily on the input context to generate relevant and accurate responses. By giving it: Existing code (via selection, #file, #selection) Surrounding comments Specific instructions in natural language Information about the workspace (@workspace) You are essentially giving the AI clues about what you are trying to achieve, what your current code looks like, what patterns you follow, and what modifications you expect. This allows Copilot Chat to align its suggestions and explanations much more closely with your specific needs, rather than providing generic or irrelevant responses. Incorrect: A. To teach Copilot Chat new programming languages and coding styles. While aggregated, anonymized usage data might inform future model improvements (if privacy settings allow), the act of providing context in a prompt is not primarily for teaching Copilot Chat new programming languages or fundamentally altering its core coding styles. Its knowledge base is pre-trained. Your prompt helps it apply its existing knowledge to your specific situation, not learn new knowledge. C. To enable Copilot Chat to execute the code and identify any runtime errors automatically. Copilot Chat is a generative AI model; it does not have the capability to execute code. It analyzes code text and predicts based on patterns. Identifying runtime errors requires a runtime environment, a debugger, or specific static analysis tools, which are separate from Copilot Chat's core function. D. To allow Copilot Chat to automatically generate the entire codebase based on a single prompt. While Copilot Chat can generate substantial amounts of code, it’s not designed to automatically generate an entire codebase from a single, high-level prompt for a complex application. Building a full codebase still requires iterative development, architectural design, and human oversight. Copilot is an assistant, not an autonomous full-stack developer.",
+    "explanation": "B. To help Copilot Chat understand the developer's intentions and desired changes. This is the fundamental reason for providing context. GitHub Copilot Chat, like any large language model, relies heavily on the input context to generate relevant and accurate responses. By giving it: Existing code (via selection, #file, #selection) Surrounding comments Specific instructions in natural language Information about the workspace (@workspace) You are essentially giving the AI clues about what you are trying to achieve, what your current code looks like, what patterns you follow, and what modifications you expect. This allows Copilot Chat to align its suggestions and explanations much more closely with your specific needs, rather than providing generic or irrelevant responses. Incorrect: A. To teach Copilot Chat new programming languages and coding styles. While aggregated, anonymized usage data might inform future model improvements (if privacy settings allow), the act of providing context in a prompt is not primarily for teaching Copilot Chat new programming languages or fundamentally altering its core coding styles. Its knowledge base is pre-trained. Your prompt helps it apply its existing knowledge to your specific situation, not learn new knowledge. C. To enable Copilot Chat to execute the code and identify any runtime errors. Copilot Chat is a generative AI model; it does not have the capability to execute code. It analyzes code text and predicts based on patterns. Identifying runtime errors requires a runtime environment, a debugger, or specific static analysis tools, which are separate from Copilot Chat's core function. D. To allow Copilot Chat to generate the entire codebase from a single prompt. While Copilot Chat can generate substantial amounts of code, it’s not designed to automatically generate an entire codebase from a single, high-level prompt for a complex application. Building a full codebase still requires iterative development, architectural design, and human oversight. Copilot is an assistant, not an autonomous full-stack developer.",
     "tags": [
       "copilot-chat",
       "privacy",
@@ -486,7 +486,7 @@
       "It saves time and improves the accuracy of documentation."
     ],
     "correct": 3,
-    "explanation": "D. It saves time and improves the accuracy of documentation. Time-saving: Manually writing docstrings, comments, and other inline documentation can be a tedious and time-consuming task. Copilot Chat can quickly generate boilerplate documentation based on the function‘s signature, logic, and surrounding context. This significantly speeds up the documentation process. Improved Accuracy: Because Copilot Chat analyzes the actual code, it can generate documentation that is consistent with the code's functionality, parameters, and return types. This reduces the likelihood of human errors or outdated documentation that often occurs when documentation isn’t updated alongside code changes. The AI can infer the intent and reflect it in the generated comments. Incorrect: A. lt automatically generates comprehensive external project documentation. Copilot Chat specializes in inline documentation (comments, docstrings within code files). While it can help explain code, it’s not designed to automatically generate comprehensive external project documentation like user manuals, architectural diagrams, or extensive API reference guides, which typically require higher-level reasoning and human curation. B. It ensures that all code is thoroughly documented. While Copilot Chat facilitates documentation, it doesn’t ensure that all code is thoroughly documented. The developer still needs to explicitly prompt it for documentation in specific places and review the generated content. It’s a tool to assist, not an autonomous enforcer or completer of documentation across an entire codebase without explicit developer action. C. It eliminates the need for manual documentation review. This is incorrect. Just like with code, documentation generated by AI should always be reviewed by a human developer. Copilot might misunderstand context, make assumptions, or miss nuances, leading to incorrect or incomplete documentation. Manual review is crucial for accuracy, clarity, and adherence to project standards.",
+    "explanation": "D. It saves time and improves the accuracy of documentation. Time-saving: Manually writing docstrings, comments, and other inline documentation can be a tedious and time-consuming task. Copilot Chat can quickly generate boilerplate documentation based on the function‘s signature, logic, and surrounding context. This significantly speeds up the documentation process. Improved Accuracy: Because Copilot Chat analyzes the actual code, it can generate documentation that is consistent with the code's functionality, parameters, and return types. This reduces the likelihood of human errors or outdated documentation that often occurs when documentation isn’t updated alongside code changes. The AI can infer the intent and reflect it in the generated comments. Incorrect: A. It automatically generates comprehensive external project documentation. Copilot Chat specializes in inline documentation (comments, docstrings within code files). While it can help explain code, it’s not designed to automatically generate comprehensive external project documentation like user manuals, architectural diagrams, or extensive API reference guides, which typically require higher-level reasoning and human curation. B. It ensures that all code is thoroughly documented. While Copilot Chat facilitates documentation, it doesn’t ensure that all code is thoroughly documented. The developer still needs to explicitly prompt it for documentation in specific places and review the generated content. It’s a tool to assist, not an autonomous enforcer or completer of documentation across an entire codebase without explicit developer action. C. It eliminates the need for manual documentation review. This is incorrect. Just like with code, documentation generated by AI should always be reviewed by a human developer. Copilot might misunderstand context, make assumptions, or miss nuances, leading to incorrect or incomplete documentation. Manual review is crucial for accuracy, clarity, and adherence to project standards.",
     "tags": [
       "copilot-chat",
       "ide-integration",
@@ -525,7 +525,7 @@
       "Previous questions and responses in Copilot Chat"
     ],
     "correct": 1,
-    "explanation": "B. User's Browse history GitHub Copilot focuses on providing context-aware code suggestions and assistance within your development environment. Its data collection is primarily centered around the code and related activities within your IDE and GitHub. It explicitly does not collect your general web Browse history. This would be a significant privacy violation and is not necessary for its function. Incorrect: A. Repository URLs When you're working within a Git repository (especially one hosted on GitHub), the repository’s URL (or other identifying information) is often part of the context sent to Copilot. This helps Copilot understand if the code is public or private, and can be used for features like content exclusions or when integrating with GitHub-specific features. C. Content in the file being edited This is a fundamental contextual element. Copilot continuously analyzes the code you are writing in the active file, including surrounding code, comments, and the file type, to provide relevant inline suggestions and to understand your intent for chat interactions. D. Previous questions and responses in Copilot Chat When using Copilot Chat, the conversational history (your previous questions and Copilot's responses within that session) is a crucial contextual element. This allows Copilot to maintain coherence, understand follow-up questions, and provide more relevant assistance throughout the ongoing dialogue.",
+    "explanation": "B. User’s browsing history. GitHub Copilot focuses on providing context-aware code suggestions and assistance within your development environment. Its data collection is primarily centered around the code and related activities within your IDE and GitHub. It explicitly does not collect your general web browsing history. This would be a significant privacy violation and is not necessary for its function. Incorrect: A. Repository URLs When you're working within a Git repository (especially one hosted on GitHub), the repository’s URL (or other identifying information) is often part of the context sent to Copilot. This helps Copilot understand if the code is public or private, and can be used for features like content exclusions or when integrating with GitHub-specific features. C. Content in the file being edited This is a fundamental contextual element. Copilot continuously analyzes the code you are writing in the active file, including surrounding code, comments, and the file type, to provide relevant inline suggestions and to understand your intent for chat interactions. D. Previous questions and responses in Copilot Chat When using Copilot Chat, the conversational history (your previous questions and Copilot's responses within that session) is a crucial contextual element. This allows Copilot to maintain coherence, understand follow-up questions, and provide more relevant assistance throughout the ongoing dialogue.",
     "tags": [
       "copilot-chat",
       "inline-suggestions",
@@ -566,10 +566,10 @@
     "domain": 4,
     "question": "A team scripts GitHub Copilot CLI with `copilot -p`. Which statement about tool approval flags is correct?",
     "options": [
-      "`--deny-tool` takes precedence over `--allow-tool` and `--allow-all-tools`",
-      "`--allow-all-tools` overrides any `--deny-tool` rule",
+      "`--deny-tool` takes precedence over both of the allow options",
+      "`--allow-all-tools` overrides every `--deny-tool` rule you set",
       "Programmatic mode never runs tools, so approval flags are ignored",
-      "Approvals granted for a session automatically carry over to future sessions"
+      "Approvals granted for one session carry over to future sessions"
     ],
     "correct": 0,
     "explanation": "A is correct: GitHub's Copilot CLI docs say `--deny-tool` blocks specific tools and takes precedence over both allow options, so you can allow all tools while still denying `shell(rm)`. B is wrong because deny rules win over allow rules. C is wrong because programmatic mode does run tools, which is why pre-approval is needed. D is wrong because session-wide approvals do not carry over to new or resumed sessions.",
@@ -610,12 +610,12 @@
     "question": "What is the role of the ‘toxicity filter’ in the GitHub Copilot data pipeline?",
     "options": [
       "To identify and remove potentially harmful or offensive language from code comments",
-      "To filter out prompts and responses that contain inappropriate or offensive content, including hate speech",
-      "To ensure that the generated code adheres to established coding style guidelines and best practices",
+      "To filter out prompts and responses with offensive content, including hate speech",
+      "To ensure that the generated code follows the team's established style guidelines",
       "To prevent the model from generating code that could be used for malicious purposes"
     ],
     "correct": 1,
-    "explanation": "B. To filter out prompts and responses that contain inappropriate or offensive content, including hate speech The term “toxicity filter” directly implies a mechanism designed to detect and block or flag content that is harmful, abusive, or offensive. In the context of AI tools like Copilot, this means actively scanning the natural language prompts provided by users and the code/text generated by the AI for elements like hate speech, discriminatory language, harassment, or other forms of inappropriate content. The goal is to prevent the propagation of such harmful material through the AI's interactions. Incorrect: A. To identify and remove potentially harmful or offensive language from code comments While code comments can contain offensive language, and a toxicity filter could theoretically apply to them, the primary role of a toxicity filter in the data pipeline of an AI is typically focused on the interactive inputs (prompts) and AI-generated outputs (responses) to ensure the immediate interaction is safe and appropriate. Removing offensive language from existing comments in a user’s codebase would usually be a separate linter or code scanning function, not the direct role of an AI's toxicity filter in its real-time pipeline. C. To ensure that the generated code adheres to established coding style guidelines and best practices This describes the role of a “linter” or “style checker,\" not a “toxicity filter.” Coding style and best practices relate to code quality, readability, and maintainability, not the ethical or harmful nature of the content. D. To prevent the model from generating code that could be used for malicious purposes While preventing malicious code generation is a critical aspect of AI safety and responsible AI, a “toxicity filter\" is typically more narrowly focused on language and textual content (e.g., hate speech, offensive remarks) rather than the functional intent of code that could be exploited for malicious purposes (e.g., vulnerabilities, malware). Preventing malicious functional code often involves different types of security filters or vulnerability detection mechanisms, not just toxicity.",
+    "explanation": "B. To filter out prompts and responses with offensive content, including hate speech. The term “toxicity filter” directly implies a mechanism designed to detect and block or flag content that is harmful, abusive, or offensive. In the context of AI tools like Copilot, this means actively scanning the natural language prompts provided by users and the code/text generated by the AI for elements like hate speech, discriminatory language, harassment, or other forms of inappropriate content. The goal is to prevent the propagation of such harmful material through the AI's interactions. Incorrect: A. To identify and remove potentially harmful or offensive language from code comments While code comments can contain offensive language, and a toxicity filter could theoretically apply to them, the primary role of a toxicity filter in the data pipeline of an AI is typically focused on the interactive inputs (prompts) and AI-generated outputs (responses) to ensure the immediate interaction is safe and appropriate. Removing offensive language from existing comments in a user’s codebase would usually be a separate linter or code scanning function, not the direct role of an AI's toxicity filter in its real-time pipeline. C. To ensure that the generated code follows the team's established style guidelines. This describes the role of a “linter” or “style checker,\" not a “toxicity filter.” Coding style and best practices relate to code quality, readability, and maintainability, not the ethical or harmful nature of the content. D. To prevent the model from generating code that could be used for malicious purposes While preventing malicious code generation is a critical aspect of AI safety and responsible AI, a “toxicity filter\" is typically more narrowly focused on language and textual content (e.g., hate speech, offensive remarks) rather than the functional intent of code that could be exploited for malicious purposes (e.g., vulnerabilities, malware). Preventing malicious functional code often involves different types of security filters or vulnerability detection mechanisms, not just toxicity.",
     "tags": [
       "ide-integration",
       "responsible-ai",
@@ -630,9 +630,9 @@
     "question": "What is the purpose of chat participants such as `@vscode` and `@terminal` in VS Code Copilot Chat?",
     "options": [
       "To specify the programming language for code generation",
-      "To indicate the type of request, such as code generation or testing",
+      "To indicate the type of request, such as generation or testing",
       "To direct the question to a specific context or domain",
-      "To reference specific code snippets or files"
+      "To reference specific code snippets or files in the prompt"
     ],
     "correct": 2,
     "explanation": "C is correct: a participant directs the question to a domain with its own context; `@vscode` knows VS Code commands and features and `@terminal` knows the terminal shell and its contents. VS Code now marks `@` participants as deprecated and unsupported in the Copilot harness, though they remain in the Local harness. A is wrong because the language comes from your files and prompt. B is wrong because slash commands such as `/tests` indicate the type of request. D is wrong because `#` references attach files, symbols and selections.",
@@ -693,13 +693,13 @@
     "scenario": "The engineering team at Apex Systems is establishing prompting guidelines for the development team. During a code review, a debate arises about what constitutes an effective Copilot Chat prompt and how to structure requests for optimal results.",
     "question": "Which statement best reflects the limitations of Copilot Chat’s understanding?",
     "options": [
-      "Copilot Chat’s knowledge is limited to the code and files within your current workspace.",
-      "Copilot Chat may not always grasp the nuances of human language or the specific intent behind your questions.",
-      "Copilot Chat is unable to provide assistance with tasks beyond code generation, such as debugging or testing.",
-      "Copilot Chat has a limited vocabulary and can only understand simple coding-related terms."
+      "Copilot Chat’s knowledge is limited to the code and files in your current workspace.",
+      "Copilot Chat may miss the nuances of language or the intent behind your question.",
+      "Copilot Chat can't help with tasks beyond code generation, such as debugging.",
+      "Copilot Chat has a limited vocabulary and only understands coding-related terms."
     ],
     "correct": 1,
-    "explanation": "B. Copilot Chat may not always grasp the nuances of human language or the specific intent behind your questions. This is the most accurate description of a fundamental limitation of all Large Language Models (LLMs), including the one powering Copilot Chat. While LLMs are highly skilled at processing and generating human- like text, they operate based on patterns and probabilities learned from their training data. They don't possess true understanding, consciousness, or common sense in the human sense. Therefore, they can misinterpret: Nuances: Subtle meanings, irony, sarcasm, or implicit assumptions that a human would easily pick up. Ambiguity: If a question can be interpreted in multiple ways, Copilot Chat might choose a less intended interpretation. Specific intent: Even with seemingly clear language, the AI might not fully grasp the precise underlying goal or the broader context of your project's architecture, leading to suggestions that are technically correct but not aligned with your actual specific need. This requires users to be explicit, precise, and often iterate on their prompts. Incorrect: A. Copilot Chat's knowledge is limited to the code and files within your current workspace. This is incorrect. Copilot Chat is powered by a pre-trained LLM that has vast general knowledge from its training data (which includes public code, text, etc.). While it uses your workspace for context, its knowledge extends far beyond your local files. It can answer general programming questions, explain concepts, or even discuss topics outside your current project (though its primary utility is coding assistance). The @workspace participant helps it apply its general knowledge to your specific local context. C. Copilot Chat is unable to provide assistance with tasks beyond code generation, such as debugging or testing. This is incorrect. Copilot Chat is designed to assist with a much broader range of tasks. It can: Explain code: Help you understand existing code. Refactor code: Suggest improvements for readability, performance, or maintainability. Debug: Help diagnose issues by explaining error messages or suggesting potential fixes. Generate tests: Write unit tests for your code. Generate documentation: Create comments and docstrings. Its utility extends well beyond just generating new code. D. Copilot Chat has a limited vocabulary and can only understand simple coding-related terms. This is incorrect. LLMs are known for their extensive vocabulary and ability to understand complex natural language, including technical jargon, idiomatic expressions, and various programming concepts. Their training on massive text datasets equips them with a very broad linguistic capability.",
+    "explanation": "B. Copilot Chat may miss the nuances of language or the intent behind your question. This is the most accurate description of a fundamental limitation of all Large Language Models (LLMs), including the one powering Copilot Chat. While LLMs are highly skilled at processing and generating human- like text, they operate based on patterns and probabilities learned from their training data. They don't possess true understanding, consciousness, or common sense in the human sense. Therefore, they can misinterpret: Nuances: Subtle meanings, irony, sarcasm, or implicit assumptions that a human would easily pick up. Ambiguity: If a question can be interpreted in multiple ways, Copilot Chat might choose a less intended interpretation. Specific intent: Even with seemingly clear language, the AI might not fully grasp the precise underlying goal or the broader context of your project's architecture, leading to suggestions that are technically correct but not aligned with your actual specific need. This requires users to be explicit, precise, and often iterate on their prompts. Incorrect: A. Copilot Chat’s knowledge is limited to the code and files in your current workspace. This is incorrect. Copilot Chat is powered by a pre-trained LLM that has vast general knowledge from its training data (which includes public code, text, etc.). While it uses your workspace for context, its knowledge extends far beyond your local files. It can answer general programming questions, explain concepts, or even discuss topics outside your current project (though its primary utility is coding assistance). The @workspace participant helps it apply its general knowledge to your specific local context. C. Copilot Chat can't help with tasks beyond code generation, such as debugging. This is incorrect. Copilot Chat is designed to assist with a much broader range of tasks. It can: Explain code: Help you understand existing code. Refactor code: Suggest improvements for readability, performance, or maintainability. Debug: Help diagnose issues by explaining error messages or suggesting potential fixes. Generate tests: Write unit tests for your code. Generate documentation: Create comments and docstrings. Its utility extends well beyond just generating new code. D. Copilot Chat has a limited vocabulary and only understands coding-related terms. This is incorrect. LLMs are known for their extensive vocabulary and ability to understand complex natural language, including technical jargon, idiomatic expressions, and various programming concepts. Their training on massive text datasets equips them with a very broad linguistic capability.",
     "tags": [
       "copilot-chat",
       "ide-integration",
@@ -735,12 +735,12 @@
     "question": "In the context of prompt engineering, what is “zero-shot learning”?",
     "options": [
       "Presenting Copilot with several examples to balance unpredictability and precision",
-      "Fine-tuning Copilot with a large dataset for a specific task",
-      "Copilot generating code based solely on its foundational training, without any specific examples",
-      "Providing Copilot with a single example to guide code generation"
+      "Fine-tuning Copilot with a large dataset so that it can do a specific task",
+      "Copilot generating code from its foundational training, without any examples",
+      "Providing Copilot with one single example to guide its code generation"
     ],
     "correct": 2,
-    "explanation": "C. Copilot generating code based solely on its foundational training, without any specific examples Zero-shot learning refers to the ability of a large language model (LLM) like Copilot to perform a task it has not been explicitly trained for or shown any examples of during the current interaction. It relies purely on the general knowledge and patterns it acquired during its initial, massive foundational training. You provide a prompt describing the task, and the model attempts to complete it based on its general understanding, without needing any in-context examples from you. This is the baseline capability of a well-trained LLM. Incorrect: A. Presenting Copilot with several examples to balance unpredictability and precision This describes few-shot learning (or in-context learning with multiple examples). When you provide several examples within your prompt, you're guiding the model with specific patterns and desired outputs, which helps it balance creativity (unpredictability) with adherence to your specified format (precision). B. Fine-tuning Copilot with a large dataset for a specific task This describes fine-tuning or transfer learning, which is a separate training process that adapts a pre-trained model to a new, specific task or dataset. It's not a prompt engineering technique used by the end-user in real-time. D. Providing Copilot with a single example to guide code generation This describes one-shot learning (a specific instance of few-shot learning). You give the model one example of an input-output pair, and then ask it to generate another output based on a new input, following the pattern of the single example.",
+    "explanation": "C. Copilot generating code from its foundational training, without any examples. Zero-shot learning refers to the ability of a large language model (LLM) like Copilot to perform a task it has not been explicitly trained for or shown any examples of during the current interaction. It relies purely on the general knowledge and patterns it acquired during its initial, massive foundational training. You provide a prompt describing the task, and the model attempts to complete it based on its general understanding, without needing any in-context examples from you. This is the baseline capability of a well-trained LLM. Incorrect: A. Presenting Copilot with several examples to balance unpredictability and precision This describes few-shot learning (or in-context learning with multiple examples). When you provide several examples within your prompt, you're guiding the model with specific patterns and desired outputs, which helps it balance creativity (unpredictability) with adherence to your specified format (precision). B. Fine-tuning Copilot with a large dataset so that it can do a specific task. This describes fine-tuning or transfer learning, which is a separate training process that adapts a pre-trained model to a new, specific task or dataset. It's not a prompt engineering technique used by the end-user in real-time. D. Providing Copilot with one single example to guide its code generation. This describes one-shot learning (a specific instance of few-shot learning). You give the model one example of an input-output pair, and then ask it to generate another output based on a new input, following the pattern of the single example.",
     "tags": [
       "prompt-engineering",
       "privacy",
@@ -777,10 +777,10 @@
     "domain": 4,
     "question": "Which statement about choosing models in GitHub Copilot is accurate?",
     "options": [
-      "Models differ in strengths and cost; you can pick one in the model picker (or with `/model` in Copilot CLI), and organizations can control which models are available",
+      "Models differ in strengths and cost, and organizations can limit the choice",
       "All available models have identical capabilities and the same usage cost",
       "Model choice is available only to organizations, never on individual plans",
-      "Model selection is limited to Copilot Chat on GitHub.com"
+      "Model selection is limited to Copilot Chat on GitHub.com, not the IDE"
     ],
     "correct": 0,
     "explanation": "A is correct: Copilot offers several models; Copilot CLI switches with `/model` or `--model`, usage is measured in GitHub AI Credits that vary by model, and organization owners manage availability on the Models settings page. B is wrong because models differ in capability, context window and credit cost. C is wrong because individual plans such as Pro and Pro+ include model choice (Copilot Free offers Auto model selection only). D is wrong because model choice is also available in IDEs and Copilot CLI.",
@@ -797,10 +797,10 @@
     "domain": 4,
     "question": "How does GitHub Copilot use the existing code in your project when making suggestions?",
     "options": [
-      "It extracts reusable snippets and pastes them unchanged",
-      "It overwrites the existing code with its own version",
+      "It extracts reusable snippets and pastes them in unchanged",
+      "It overwrites the existing code with its own new version",
       "It ignores existing code and generates entirely new code",
-      "It analyzes the existing code as context to make suggestions relevant"
+      "It uses the code as context for more relevant suggestions"
     ],
     "correct": 3,
     "explanation": "D is correct: Copilot builds its prompt from context such as code before and after the cursor, the file type and open tabs, so suggestions fit the surrounding code. A is wrong because Copilot generates new code from context rather than copying snippets. B is wrong because suggestions are applied only when you accept them. C is wrong because surrounding code is the main context for inline suggestions.",
@@ -816,10 +816,10 @@
     "domain": 4,
     "question": "In Copilot Chat, what does 'multi-turn conversation' mean?",
     "options": [
-      "Asking follow-up questions in an extended dialogue that keeps the earlier context",
-      "Using several chat participants in one session",
-      "Letting Chat read several files in the workspace",
-      "Getting several alternative suggestions for one prompt"
+      "Asking follow-up questions that build on the earlier context",
+      "Using several chat participants in one and the same session",
+      "Letting Copilot Chat read several files in the workspace",
+      "Getting several alternative suggestions for a single prompt"
     ],
     "correct": 0,
     "explanation": "A is correct: in a multi-turn conversation Copilot Chat uses the earlier messages in the session as context, so you can refine a request step by step. B is wrong because participants route a question but don't define a conversation. C is wrong because reading files is context gathering, not conversation turns. D is wrong because alternative suggestions are a completion feature.",
@@ -835,10 +835,10 @@
     "domain": 4,
     "question": "When you want Copilot to understand a specific coding task better, which practice is most useful in the file?",
     "options": [
-      "Declaring precise import and include statements for the libraries you use",
+      "Adding precise import statements for the libraries you use",
       "Using unconventional coding patterns to challenge the model",
-      "Disabling Copilot while writing the first lines",
-      "Enabling every available Copilot setting"
+      "Disabling Copilot while you write the first lines of code",
+      "Enabling every one of the Copilot settings that is available"
     ],
     "correct": 0,
     "explanation": "A is correct: imports tell Copilot which libraries are in scope, so it can suggest calls to the right APIs instead of generic or invented ones. B is wrong because unusual patterns make the intent harder to infer. C is wrong because turning Copilot off provides no context. D is wrong because settings don't describe the task.",
@@ -854,10 +854,10 @@
     "domain": 4,
     "question": "When is few-shot prompting most useful?",
     "options": [
-      "For a simple, very common task",
-      "When you need output that follows a specific format or pattern that the model wouldn't guess",
+      "When the task is simple and very common",
+      "When the output must follow a specific pattern",
       "When the output is already highly predictable",
-      "When you want Copilot to work with no guidance at all"
+      "When Copilot should work with no guidance at all"
     ],
     "correct": 1,
     "explanation": "B is correct: few-shot prompting gives a few examples of input and output so the model can copy a specific pattern, such as a house style or an unusual format. A and C are wrong because simple, predictable tasks usually work zero-shot. D is wrong because examples are guidance, so this describes zero-shot prompting.",
@@ -894,10 +894,10 @@
     "type": "single",
     "question": "Which of the following BEST describes an effective GitHub Copilot prompt structure?",
     "options": [
-      "A single one-word command telling Copilot what to generate",
-      "A formal API specification written in YAML or OpenAPI format",
-      "A context-rich description including the goal, relevant constraints, expected input/output format, and examples where helpful",
-      "Any text typed before pressing Tab to accept a suggestion"
+      "A single one-word command that tells Copilot what to generate",
+      "A formal API specification in YAML or in the OpenAPI format",
+      "A description of the goal, its constraints and the expected output",
+      "Any text that's typed before pressing Tab to accept a suggestion"
     ],
     "correct": 2,
     "explanation": "Effective prompts include: context (what you're working on), intent (what you want), clarifications (constraints, requirements), and optionally examples. This gives the model sufficient information to generate accurate, relevant suggestions.",
@@ -914,10 +914,10 @@
     "type": "single",
     "question": "A developer writes the comment `// Function to process data` as a Copilot prompt. Why will this likely produce poor results?",
     "options": [
-      "Comments are not processed by GitHub Copilot's context-building system",
+      "Comments aren't processed by GitHub Copilot's context-building system",
       "GitHub Copilot only reads docstrings, not single-line comments",
-      "The comment is too vague — it lacks specifics about what data type, what processing logic, and what the expected output format is",
-      "The comment uses incorrect syntax for triggering Copilot suggestions"
+      "It doesn't say what data, what processing or what output is expected",
+      "It uses the wrong comment syntax for triggering Copilot suggestions"
     ],
     "correct": 2,
     "explanation": "Vague prompts produce generic, often unusable suggestions. Effective prompts specify: exact data type (List[Dict]), transformation required (filter by date, aggregate by category), return type, and any edge cases to handle.",
@@ -933,9 +933,9 @@
     "type": "single",
     "question": "What is 'zero-shot prompting' when applied to GitHub Copilot?",
     "options": [
-      "Asking the model to perform a task without providing any examples, relying entirely on the model's pre-trained knowledge",
+      "Asking the model to do a task without giving it any examples first",
       "Prompting Copilot before any code has been written in the current file",
-      "Using Copilot without an internet connection via a local model",
+      "Using Copilot without an internet connection through a local model",
       "Sending an empty prompt to trigger Copilot's default suggestion mode"
     ],
     "correct": 0,
@@ -952,10 +952,10 @@
     "type": "single",
     "question": "What is 'few-shot prompting' and when is it most effective with GitHub Copilot?",
     "options": [
-      "Using Copilot for only a few files within a larger project",
+      "Using Copilot for only a few of the files in a larger project",
       "Sending prompts with fewer than 10 words to maximize model focus",
       "Limiting Copilot usage to short code snippets under 10 lines",
-      "Providing 2–5 concrete examples of the desired input/output pattern before requesting a new completion"
+      "Giving 2–5 examples of the desired pattern before the request"
     ],
     "correct": 3,
     "explanation": "Few-shot prompting provides concrete examples (2–5 input/output pairs) before asking for a new completion. Most effective when the pattern is non-standard, domain-specific, or when zero-shot produces inconsistent results.",
@@ -972,10 +972,10 @@
     "type": "single",
     "question": "A developer at Meridian Analytics wants Copilot to generate a function that transforms financial transaction records. Which prompt approach yields the BEST results?",
     "options": [
-      "`// transform data`",
-      "`// Transform List[Dict{amount: float, currency: str, date: str}] to USD using daily rates. Return Dict[str, float] mapping date to total USD. Raise ValueError for unsupported currencies.`",
-      "`// financial transformation function for the analytics team`",
-      "Just starting to type the function signature with no comment"
+      "`// transform the transaction data so that the finance team can use it in their reports`",
+      "`// Sum List[Dict{amount, currency, date}] in USD per date; ValueError if currency unknown`",
+      "`// financial transformation function for the analytics team, written in clean Python code`",
+      "No comment at all, and just start typing the function signature to see what Copilot offers"
     ],
     "correct": 1,
     "explanation": "The detailed prompt specifies the exact input data structure (List[Dict] with typed fields), transformation logic (currency conversion), return type (Dict[str, float]), and error handling (ValueError for unsupported currencies) — leaving no ambiguity for Copilot.",
@@ -991,10 +991,10 @@
     "type": "single",
     "question": "How does GitHub Copilot use content from other open editor tabs when building suggestions?",
     "options": [
-      "Copilot only ever uses the currently focused tab for building prompts",
-      "Content from open tabs is included as 'neighboring tab' context, providing Copilot knowledge of codebase style, types, and patterns",
-      "Open tabs are only used for suggesting import statements, nothing else",
-      "Tabs must be explicitly pinned and marked before Copilot uses them as context"
+      "It doesn't use them, as only the currently focused tab goes into a prompt",
+      "It includes their content as context to learn the codebase's style and types",
+      "It uses them only to suggest import statements, and for nothing else",
+      "It uses them only after they have been explicitly pinned and marked"
     ],
     "correct": 1,
     "explanation": "Copilot includes content from other open editor tabs as 'neighboring tab' context in its prompt, enabling it to understand codebase patterns, type definitions, naming conventions, and function signatures from across the project.",
@@ -1030,10 +1030,10 @@
     "type": "single",
     "question": "A developer writes detailed JSDoc comments before a function signature. How does this benefit GitHub Copilot's suggestions?",
     "options": [
-      "It slows Copilot because it must process more tokens before generating a suggestion",
-      "JSDoc comments are completely ignored by GitHub Copilot's prompt builder",
-      "It provides Copilot with structured information about parameters, return types, and purpose, improving suggestion accuracy",
-      "JSDoc only helps in JavaScript files; TypeScript files with interfaces are preferred"
+      "It slows Copilot down, because it has more tokens to process before each suggestion",
+      "It has no effect, because GitHub Copilot's prompt builder ignores JSDoc comments",
+      "It tells Copilot about the parameters, return type and purpose of the function",
+      "It only helps in JavaScript files, as TypeScript files need interfaces instead"
     ],
     "correct": 2,
     "explanation": "JSDoc, Python docstrings, and type annotations provide Copilot with structured context about expected behavior, parameter types, and return values — leading to significantly more accurate and correctly-typed suggestions.",
@@ -1050,12 +1050,12 @@
     "type": "single",
     "question": "Which of the following is a prompt engineering BEST practice for getting high-quality Copilot suggestions?",
     "options": [
-      "Use single-character variable names to minimize tokens consumed by the context",
-      "Write all prompts in UPPERCASE to signal importance to the model",
+      "Use single-character variable names to minimize the tokens in the context",
+      "Use descriptive variable and function names that convey their purpose",
       "Always start prompts with a greeting to establish conversational context",
-      "Use meaningful, descriptive variable and function names that clearly convey intent and purpose"
+      "Write all of your prompts in UPPERCASE to signal importance to the model"
     ],
-    "correct": 3,
+    "correct": 1,
     "explanation": "Meaningful, descriptive names (e.g., `calculateCompoundInterest()` vs `calc()`) are one of the most impactful prompt engineering practices. Names provide Copilot with strong semantic signals about the function's purpose and expected behavior.",
     "tags": [
       "prompt-engineering",
@@ -1070,10 +1070,10 @@
     "type": "single",
     "question": "What is 'chat history' in the context of GitHub Copilot Chat prompt engineering?",
     "options": [
-      "A persistent log of all Copilot conversations stored in GitHub's servers",
+      "A persistent log of all Copilot conversations stored on GitHub's servers",
       "A markdown file that stores frequently used prompts for reuse across sessions",
-      "The developer's chat history across all repositories and sessions on all devices",
-      "The conversation context from earlier in the current chat session that Copilot uses to maintain coherence and continuity across the conversation"
+      "A record of the developer's chats across all repositories and all devices",
+      "The earlier messages in the current session, which Copilot uses as context"
     ],
     "correct": 3,
     "explanation": "Chat history is the conversation context from the current session. Copilot Chat uses previous messages to maintain coherence, remember established context, and provide relevant follow-up responses — each new conversation starts fresh without prior session history.",
@@ -1091,10 +1091,10 @@
     "type": "single",
     "question": "A developer asks Copilot: 'Fix the bug in my code.' What critical information is MISSING from this prompt?",
     "options": [
-      "The word 'please' to maintain conversational politeness",
-      "Specific context: which function/code has the bug, what the expected behavior is, what the actual wrong behavior is, and any error messages",
-      "The programming language being used (assumed from context)",
-      "The file name and exact line number in GitHub-compatible format"
+      "The word 'please', which keeps the conversation with Copilot polite",
+      "Which code has the bug, and how its behavior differs from what's expected",
+      "The programming language that's being used in the currently open file",
+      "The file name and exact line number in a GitHub-compatible format"
     ],
     "correct": 1,
     "explanation": "Effective debugging prompts need: (1) which code has the issue, (2) what the expected behavior should be, (3) what the actual/wrong behavior is, and (4) any error messages. Without this, Copilot cannot provide targeted assistance.",
@@ -1111,10 +1111,10 @@
     "type": "single",
     "question": "Which approach BEST leverages GitHub Copilot's context-awareness for generating unit tests?",
     "options": [
-      "Keeping the implementation file open alongside the test file so Copilot has context about function signatures, parameters, return types, and behavior",
-      "Opening a separate test file without the implementation file and asking Copilot for tests",
-      "Copy-pasting the entire implementation code into the Copilot Chat message",
-      "Using `/tests` with no additional context or open files"
+      "Keeping the implementation file open next to the test file, as context for Copilot",
+      "Opening a separate test file without the implementation file and asking for tests",
+      "Copying the entire implementation into the message in Copilot Chat each time",
+      "Using the `/tests` command with no additional context or other open files"
     ],
     "correct": 0,
     "explanation": "Having the implementation file open alongside the test file provides Copilot with function signatures, types, and implementation context — enabling it to generate tests that correctly match the actual function contracts.",
@@ -1132,10 +1132,10 @@
     "type": "single",
     "question": "A developer at TechNova asks Copilot: 'Using our repository's existing error handling pattern, add error handling to the fetchUserProfile function.' What prompt engineering technique is demonstrated?",
     "options": [
-      "Zero-shot prompting with minimal context",
-      "Context-aware prompting that references existing codebase conventions to ensure consistent output",
-      "Chain-of-thought prompting with explicit reasoning steps",
-      "Role prompting where Copilot is assigned the role of a senior developer"
+      "Zero-shot prompting, with only a minimal amount of context",
+      "Context-aware prompting, which refers to existing conventions",
+      "Chain-of-thought prompting, with explicit reasoning steps",
+      "Role prompting, with Copilot acting as a senior developer"
     ],
     "correct": 1,
     "explanation": "This prompt explicitly references existing codebase conventions ('our repository's existing error handling pattern'), directing Copilot to generate code consistent with established patterns rather than using a generic approach.",
@@ -1151,10 +1151,10 @@
     "type": "single",
     "question": "What does 'prompt process flow' describe in GitHub Copilot Chat?",
     "options": [
-      "The technical pipeline: user input → context collection → prompt construction → model inference → response delivery back to the IDE",
-      "The order in which developers should compose their prompts for best results",
-      "A flowchart that must be created before using Copilot on a new project",
-      "The process of saving and cataloging prompts in the `.github/prompts/` directory"
+      "The steps from user input through context and model to the response",
+      "The order in which developers should compose prompts for best results",
+      "The flowchart you have to create before using Copilot on a new project",
+      "The process of saving prompts in the `.github/prompts/` directory"
     ],
     "correct": 0,
     "explanation": "The prompt process flow is the technical pipeline: user types a message → Copilot collects context (open files, chat history, workspace) → constructs the full prompt → sends to model → model generates response → response returned to the IDE.",
@@ -1172,10 +1172,10 @@
     "type": "single",
     "question": "Which prompt engineering principle suggests breaking complex implementation tasks into smaller, sequential Copilot prompts?",
     "options": [
-      "Zero-shot decomposition into parallel tasks",
-      "Parallel prompting — submitting multiple prompts simultaneously in separate chat sessions",
-      "Batch processing — combining all subtasks into one comprehensive prompt",
-      "Single-responsibility prompting — asking Copilot to do one specific, well-defined thing at a time"
+      "Zero-shot decomposition, with the work split into parallel tasks",
+      "Parallel prompting, with several prompts sent at once in separate chats",
+      "Batch processing, with all subtasks combined into one larger prompt",
+      "Single-responsibility prompting, with one well-defined task at a time"
     ],
     "correct": 3,
     "explanation": "Single-responsibility prompting breaks complex tasks into focused, one-at-a-time requests. Instead of 'build a complete authentication system', prompt sequentially: 'generate the User model', then 'generate the JWT middleware', etc. This produces higher quality output.",
@@ -1191,12 +1191,12 @@
     "type": "single",
     "question": "A developer at NovaBuild wants Copilot to follow their team's snake_case naming conventions across all sessions. Which combination is MOST effective?",
     "options": [
-      "Mention the convention in each individual Copilot Chat message",
-      "Configure naming conventions in VS Code's settings.json editor preferences",
-      "Add naming convention documentation to the project README",
-      "Create `.github/copilot-instructions.md` defining the conventions and open representative example files as neighboring context"
+      "Mention the convention in each individual Copilot Chat message, and repeat it when needed",
+      "Configure naming conventions in VS Code's settings.json, and share the file with the team",
+      "Define it in `.github/copilot-instructions.md`, and keep example files open as context",
+      "Add naming convention documentation to the README, and link to it from each source file"
     ],
-    "correct": 3,
+    "correct": 2,
     "explanation": "Combining `copilot-instructions.md` (defines conventions system-level for all Chat interactions) with opening representative example files as neighboring context (demonstrates the pattern concretely) provides both explicit instruction and few-shot exemplars.",
     "tags": [
       "prompt-engineering",
@@ -1212,10 +1212,10 @@
     "type": "single",
     "question": "What is 'role prompting' in the context of GitHub Copilot Chat?",
     "options": [
-      "Asking Copilot to adopt a specific expert persona (e.g., 'Act as a security engineer reviewing this code for OWASP Top 10 vulnerabilities')",
-      "Configuring Copilot's user role and permissions in the organization's admin settings",
+      "Asking Copilot to take on an expert persona, such as a security engineer",
+      "Configuring Copilot's user role and permissions in the organization's settings",
       "Assigning Copilot to specific files or directories in the CODEOWNERS file",
-      "Using the hidden `/role` command to switch Copilot's operating mode between generation and review"
+      "Using the hidden `/role` command to switch Copilot into its review mode"
     ],
     "correct": 0,
     "explanation": "Role prompting instructs Copilot to adopt a specific expert perspective — security engineer, performance specialist, accessibility auditor. This frames the request from an expert viewpoint, producing more domain-specific and targeted feedback.",
@@ -1234,11 +1234,11 @@
     "question": "A developer needs Copilot to generate a new function that exactly matches an existing function's style — same error handling, same logging pattern, same variable naming. What is the MOST effective approach?",
     "options": [
       "Describe the desired style characteristics in a detailed natural language paragraph",
-      "Use the `/style` slash command to lock Copilot into the existing file's style",
-      "Copy the existing function into the Copilot Chat message and ask Copilot to modify it",
-      "Open an example of the existing function in a neighboring editor tab and write a specific comment describing only the new function's unique logic"
+      "Keep the existing function open in a tab and describe only the new logic",
+      "Copy the existing function into the chat message and ask Copilot to modify it",
+      "Use the `/style` slash command to lock Copilot into the existing file's style"
     ],
-    "correct": 3,
+    "correct": 1,
     "explanation": "Opening the exemplar function in a neighboring tab provides direct few-shot context. A focused comment on only the new function's unique logic lets Copilot infer style from the example, producing the most style-consistent result.",
     "tags": [
       "prompt-engineering",
@@ -1254,9 +1254,9 @@
     "question": "In VS Code Copilot Chat, when should you attach a specific file with `#` instead of using `#codebase`?",
     "options": [
       "Always, because `#` file references are faster than `#codebase`",
-      "Only in VS Code, because `#codebase` works in every IDE",
+      "Only in VS Code, because `#codebase` works in every other IDE",
       "Only offline, because `#codebase` needs an internet connection",
-      "When you know which file holds the relevant context; use `#codebase` when Copilot needs to search the workspace for it"
+      "When you already know which file holds the relevant context"
     ],
     "correct": 3,
     "explanation": "D is correct: attaching a known file (type `#` and the file name) gives Copilot precise context, while `#codebase` asks it to search the workspace for relevant code when you don't know where the answer lives. A is wrong because the choice depends on what you know, not speed. B is wrong because both are VS Code chat features. C is wrong because both need Copilot's cloud service. The older `@workspace` participant is deprecated in the Copilot harness.",
@@ -1274,10 +1274,10 @@
     "type": "single",
     "question": "Why is including type information (TypeScript interfaces, Python type hints) important for GitHub Copilot prompt engineering?",
     "options": [
-      "Type information is only relevant for statically typed languages and has no measurable impact on Copilot suggestions",
-      "Types provide Copilot explicit information about data structures, enabling type-safe code, correct method usage, and accurate transformations",
-      "Type annotations consume tokens that reduce the amount of business logic Copilot can process",
-      "Copilot ignores type annotations when generating code and uses only variable names"
+      "Types matter only for statically typed languages, and don't affect Copilot's suggestions",
+      "Types tell Copilot the shape of the data, so it generates correct and type-safe code",
+      "Types consume tokens, which reduces the business logic that Copilot can process",
+      "Types are ignored when Copilot generates code, as it uses only variable names"
     ],
     "correct": 1,
     "explanation": "Type annotations tell Copilot the exact shape of data structures, enabling it to generate correctly typed code, use appropriate methods, and perform valid transformations without having to guess the underlying data model.",
@@ -1293,12 +1293,12 @@
     "type": "single",
     "question": "A developer writes: `// TODO: This function should validate email addresses.` What single improvement would MOST enhance this prompt?",
     "options": [
-      "Remove the `TODO:` prefix and restructure as an imperative command",
-      "Add the developer's GitHub username as context for personalized suggestions",
-      "Translate the comment into multiple languages to improve model comprehension",
-      "Add specifics: validation rule (RFC 5321 format), return type (bool), and error handling behavior (return False vs. raise ValueError)"
+      "Remove the `TODO:` prefix and restructure it as an imperative command",
+      "Add the developer's GitHub username as context for personal suggestions",
+      "Add the validation rule, the return type and the error handling behavior",
+      "Translate the comment into several languages to improve comprehension"
     ],
-    "correct": 3,
+    "correct": 2,
     "explanation": "Adding specifics transforms vague intent into an actionable specification: validation standard (RFC 5321), expected return type (bool), and error handling behavior (False vs. exception). This gives Copilot enough information to generate an accurate implementation.",
     "tags": [
       "prompt-engineering",
@@ -1312,10 +1312,10 @@
     "type": "single",
     "question": "Why do shorter, focused prompts often outperform long multi-task prompts in GitHub Copilot?",
     "options": [
-      "Shorter prompts consume fewer tokens, directly reducing API cost per request",
-      "Long prompts cause network timeouts because they exceed GitHub's request payload limit",
-      "GitHub Copilot has a strict maximum prompt length of 100 characters enforced server-side",
-      "Focused prompts reduce context noise — the model can allocate its attention fully to one specific task without confusion from multiple competing instructions"
+      "Shorter prompts consume fewer tokens, which reduces the API cost of each request",
+      "Long prompts cause network timeouts, as they exceed GitHub's request payload limit",
+      "Copilot enforces a strict maximum prompt length of 100 characters on the server",
+      "Focused prompts let the model work on one task without competing instructions"
     ],
     "correct": 3,
     "explanation": "Focused, single-task prompts reduce context noise and allow the model to allocate attention effectively. Multi-task prompts cause attention diffusion across competing instructions, leading to lower quality or incomplete responses for each subtask.",
@@ -1332,10 +1332,10 @@
     "type": "single",
     "question": "How does including relevant import statements in the current file improve GitHub Copilot's suggestions?",
     "options": [
-      "Import statements are stripped from the prompt context to reduce token count",
-      "Imports only improve suggestions when they appear on the same line as the cursor position",
-      "Import statements signal which libraries are in scope, allowing Copilot to generate API-compatible suggestions for those specific libraries",
-      "Only type imports (import type) are used by Copilot; runtime imports are ignored"
+      "They don't, as import statements are stripped from the context to save tokens",
+      "They only help when they're on the same line as the cursor position",
+      "They show which libraries are in scope, so suggestions use the right APIs",
+      "They only help as type imports, because runtime imports are ignored"
     ],
     "correct": 2,
     "explanation": "Import statements tell Copilot which libraries are available in scope, enabling it to generate correct API calls for those specific libraries rather than suggesting generic implementations or using unknown/unavailable APIs.",
@@ -1350,10 +1350,10 @@
     "type": "single",
     "question": "A prompt engineering trainer at NovaBuild is teaching junior developers Copilot best practices. Which guideline set is MOST comprehensive?",
     "options": [
-      "Use minimum words to avoid confusing the model",
-      "Avoid natural language — use only code comments and type annotations",
-      "Provide context, be specific about inputs/outputs, use descriptive names, give examples for non-standard patterns, and iterate when results are unsatisfactory",
-      "Use Copilot Chat exclusively for complex tasks; never use inline suggestions for anything beyond simple completions"
+      "Use as few words as possible, and never give examples, to avoid confusing the model",
+      "Avoid natural language, and use only code comments and type annotations as prompts",
+      "Give context, be specific about inputs and outputs, and iterate on weak results",
+      "Use Copilot Chat for all tasks, and accept its first answer to keep the context short"
     ],
     "correct": 2,
     "explanation": "Comprehensive best practices: provide context → be specific (inputs/outputs/constraints) → use descriptive naming → provide examples for non-standard patterns → iterate on unsatisfactory results. This covers all key dimensions of effective prompt engineering.",
@@ -1371,12 +1371,12 @@
     "type": "single",
     "question": "What happens to Copilot Chat context when a developer starts a 'New Conversation'?",
     "options": [
-      "All previous conversations are permanently deleted from GitHub's global servers",
-      "Chat history is archived automatically to `.github/copilot-history/` before being cleared",
-      "Starting a new conversation counts as a new usage session and increments subscription billing",
-      "The previous chat history is cleared and Copilot starts fresh without prior context — useful for avoiding context pollution when switching tasks"
+      "All of the previous conversations are permanently deleted from GitHub's servers",
+      "Copilot starts fresh, without the context of the previous conversation",
+      "A new usage session starts, which is charged to the subscription separately",
+      "The chat history is archived automatically to `.github/copilot-history/`"
     ],
-    "correct": 3,
+    "correct": 1,
     "explanation": "Starting a new conversation clears the session chat history context. This is useful when switching to an unrelated task, as previous conversation context can pollute new requests. Use new conversations for clean, focused assistance on different topics.",
     "tags": [
       "prompt-engineering",
