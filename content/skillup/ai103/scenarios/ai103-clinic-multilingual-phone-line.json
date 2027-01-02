@@ -1,0 +1,108 @@
+{
+  "schemaVersion": "2.0",
+  "id": "ai103-scenario-004",
+  "title": "Multilingual Clinic Phone Line Agent",
+  "description": "A clinic builds a phone line that takes calls in many languages and handles health information. The team must translate speech, recognise medication names, protect personal data in records and traces, and make urgent transfers dependable.",
+  "examId": "ai103",
+  "difficulty": "hard",
+  "estimatedMinutes": 18,
+  "domains": [
+    2,
+    4
+  ],
+  "taskIds": [
+    "4.8",
+    "4.6",
+    "4.2",
+    "2.14",
+    "2.15"
+  ],
+  "scenario": {
+    "background": "A missed word on this phone line can mean a patient with chest pain waits in a queue, and every call carries health data. Riverside Road Clinic takes about 300 calls a day in at least nine languages, and callers often switch language halfway through. The plan has two services: translated calls for the English-speaking reception desk, and a cascaded voice agent that books and changes appointments out of hours. The voice agent keeps store set to false, and the clinic may keep written summaries but not audio.",
+    "characters": [
+      {
+        "name": "Dr Ngozi Eze",
+        "role": "Clinical Lead",
+        "concern": "Any sign of an emergency must reach a nurse every time, whatever language the caller uses."
+      },
+      {
+        "name": "Paul Reyes",
+        "role": "Practice Manager",
+        "concern": "He wants shorter queues and an agent that gets names of medicines right first time."
+      },
+      {
+        "name": "Ingrid Solberg",
+        "role": "Data Protection Lead",
+        "concern": "Patient identifiers must not turn up in reporting stores or developer logs."
+      }
+    ]
+  },
+  "questions": [
+    {
+      "id": "ai103-scenario-004-q1",
+      "stem": "For daytime calls, the receptionist speaks English and the caller's language is not known in advance and may change. Which speech option fits the live conversation?",
+      "options": [
+        "Standard speech translation with the recognition language set to en-US",
+        "Batch transcription of each recording, followed by text translation",
+        "Fast transcription with several candidate locales listed for each call",
+        "Live Interpreter, which detects the language and follows a switch"
+      ],
+      "correct": 3,
+      "explanation": "D is correct: Live Interpreter needs no source language to be set and handles callers who change language during a call. A is wrong because the standard option needs the correct source language, so other languages would be recognised badly. B is wrong because batch works on stored files later and cannot support a live conversation. C is wrong because fast transcription processes a finished file, not a live two-way call. In practice, check that the languages your callers use are covered before launch."
+    },
+    {
+      "id": "ai103-scenario-004-q2",
+      "stem": "The voice agent often mishears medication names. Paul has a list of the 120 most prescribed. What should the team try first, and how should it judge the result?",
+      "options": [
+        "Add the names to the agent's instructions and count how many calls complete",
+        "Add the names as a phrase list and compare word error rate on test calls",
+        "Fine-tune the text model on the list and compare its answers with today's",
+        "Train a custom voice on the names and compare listeners' ratings of it"
+      ],
+      "correct": 1,
+      "explanation": "B is correct: the fault is in recognition, and a phrase list is the lightest way to bias it towards known terms before training a custom speech model. A is wrong because the text model sees the words only after recognition has already got them wrong. C is wrong because training the reasoning model does not change what the speech recogniser hears. D is wrong because custom voice affects how the agent speaks, not how it listens. In practice, move to custom speech with clinic audio and transcripts if the phrase list is not enough."
+    },
+    {
+      "id": "ai103-scenario-004-q3",
+      "stem": "After each call, a written summary goes to a reporting store that managers query. Ingrid requires names, phone numbers and health service numbers to be masked before it is written. What should the pipeline do?",
+      "options": [
+        "Run Content Safety text analysis and store the summary if severity is zero",
+        "Apply a guardrail at Medium to the model that writes the call summaries",
+        "Run Azure Language PII detection and store the redacted text it returns",
+        "Run opinion mining and drop the sentences that mention a person by name"
+      ],
+      "correct": 2,
+      "explanation": "C is correct: PII detection finds personal data and returns redacted_text, which can be written in place of the original. A is wrong because Content Safety scores harm categories and does not find or mask identifiers. B is wrong because the default harm filters do not mask names or numbers before you store them. D is wrong because opinion mining links opinions to targets and is not a way to detect identifiers. In practice, test redaction on real phrasing in each language, because it can miss and over-match."
+    },
+    {
+      "id": "ai103-scenario-004-q4",
+      "stem": "Ingrid finds NHS numbers in Application Insights. Content capture for client-side tracing is off. The code reads: @trace_function() def find_appointment(nhs_number, date_of_birth). What should the developer change?",
+      "options": [
+        "Remove that decorator and trace the step without recording patient values",
+        "Set the message content capture variable to false explicitly in production",
+        "Redact the call summaries before they are written to the reporting store",
+        "Give developers a narrower role so they can't open the Log Analytics logs"
+      ],
+      "correct": 0,
+      "explanation": "A is correct: trace_function records parameters and return values even when message content capture is off. B is wrong because it is already off, and it does not govern what the function decorator records. C is wrong because this protects a different path and leaves the values in the traces. D is wrong because the numbers would still be collected and stored, and someone could still read them. In practice, check traces for personal data before go-live, and set return values under the same care as parameters."
+    },
+    {
+      "id": "ai103-scenario-004-q5",
+      "stem": "Dr Eze requires that chest pain, breathing difficulty or heavy bleeding always transfers the caller to a nurse, and that the decision can be audited. Which design is most dependable?",
+      "options": [
+        "Tell the agent in its instructions to transfer whenever a call sounds serious",
+        "Deploy model router in quality mode so the strongest model judges each call",
+        "Use the self-harm guardrail to block the reply and end the call for a nurse",
+        "Have the model fill a symptom checklist, then let code decide the transfer"
+      ],
+      "correct": 3,
+      "explanation": "D is correct: the model does the part that needs language understanding, while a fixed rule in code applies the policy the same way every time and can be audited. A is wrong because this leaves a safety rule to the model's judgement, with no guarantee and little to audit. B is wrong because a router picks a model and does not enforce business rules. C is wrong because harm filters do not detect chest pain or bleeding, and blocking is not a transfer. In practice, test the checklist step in every supported language and transfer when it is unsure."
+    }
+  ],
+  "keyLearnings": [
+    "Use Live Interpreter when the caller's language is unknown or changes.",
+    "Fix misheard terms on the recognition side: phrase list first, then custom speech.",
+    "Redact before storing, and remember that a traced function records its arguments.",
+    "Let the model read the caller and let code apply the rule that must never bend."
+  ]
+}

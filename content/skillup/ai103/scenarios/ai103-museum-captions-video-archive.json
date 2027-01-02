@@ -1,0 +1,104 @@
+{
+  "schemaVersion": "2.0",
+  "id": "ai103-scenario-003",
+  "title": "Museum Captions and Video Archive",
+  "description": "A museum wants alt text for its collection website, a searchable archive of recorded curator talks and a safe wall of visitor photos. The team must choose deployments, analyzers and checks for each.",
+  "examId": "ai103",
+  "difficulty": "medium",
+  "estimatedMinutes": 15,
+  "domains": [
+    1,
+    3,
+    5
+  ],
+  "taskIds": [
+    "3.6",
+    "1.6",
+    "3.8",
+    "5.1",
+    "3.10"
+  ],
+  "scenario": {
+    "background": "The Harrowgate Museum of Trade has until April to make its collection website usable with a screen reader, or a major grant lapses. It has 90,000 object photographs with no alt text, and its contract requires processing to stay within the European Union. It also holds 400 recorded curator talks, mostly 40 to 90 minutes long, in the same Blob Storage container as its catalogue PDFs. A new online wall will show photographs that visitors upload.",
+    "characters": [
+      {
+        "name": "Helen Marsh",
+        "role": "Accessibility Officer",
+        "concern": "She wants descriptions that help a screen reader user, not a flood of words, and nothing harmful on the public wall."
+      },
+      {
+        "name": "Tomasz Wrona",
+        "role": "Digital Archivist",
+        "concern": "He wants the whole backlog processed cheaply and researchers able to jump to the moment an object is discussed."
+      }
+    ]
+  },
+  "questions": [
+    {
+      "id": "ai103-scenario-003-q1",
+      "stem": "Helen tests one exhibit page with three images: a decorative scroll used as a divider, a bar chart of trade volumes by decade and a photograph of a porcelain jar. Which instruction should the captioning app follow?",
+      "options": [
+        "Empty alt for the divider, a long description for the chart and short alt for the jar",
+        "A detailed paragraph for each of the three images, so that nothing is left out",
+        "The file name as alt text for the divider and the jar, and a caption for the chart",
+        "Short alt of one sentence for all three, so that every image is treated alike"
+      ],
+      "correct": 0,
+      "explanation": "A is correct: decoration should be skipped by screen readers, a chart needs its values and trend set out, and a supporting photo needs a brief, meaningful line. B is wrong because more words are not more accessible, and describing decoration gets in the reader's way. C is wrong because a file name is not a description, and a caption does not carry the chart's data. D is wrong because one sentence cannot carry a chart, and the divider should have no description. In practice, pass the surrounding page text to the model and have a person review the drafts."
+    },
+    {
+      "id": "ai103-scenario-003-q2",
+      "stem": "Tomasz wants alt text drafted for all 90,000 photographs. Nobody is waiting on any single result, cost matters and the EU requirement applies. Which model deployment type fits?",
+      "options": [
+        "Global Batch, which gives the same discount with a larger quota",
+        "Global Standard, which offers the highest default quota for the job",
+        "Data Zone Batch, which processes within the zone at lower cost",
+        "Data Zone Standard, which keeps the work in the EU and replies at once"
+      ],
+      "correct": 2,
+      "explanation": "C is correct: batch work costs about half and targets completion within 24 hours, and a Data Zone type keeps processing inside the EU zone. A is wrong because global deployments can process the data anywhere, which breaks the contract. B is wrong because it may process outside the EU and has no batch discount. D is wrong because it meets the location rule but pays for interactive replies that nobody needs. In practice, settle where data may be processed first, then choose on timing and price."
+    },
+    {
+      "id": "ai103-scenario-003-q3",
+      "stem": "A researcher should be able to search for \"the Canton tea chest\" and jump to the part of a talk where a curator discusses it. Each talk covers a dozen or so objects. Which design fits?",
+      "options": [
+        "A custom video analyzer with enableSegment off and a list field naming all the objects",
+        "A custom video analyzer with segmentation by object and fields for each segment",
+        "An image analyzer run on the first frame of each talk to name the objects shown",
+        "A blob indexer with image extraction and OCR pointed at the recorded video files"
+      ],
+      "correct": 1,
+      "explanation": "B is correct: with segmentation enabled and the split described in contentCategories, fields are filled for each segment, and every segment has start and end times to index. A is wrong because the whole talk becomes one segment, so there is no time range to jump to. C is wrong because one frame cannot cover a dozen objects or what the curator says about them. D is wrong because the blob indexer does not read video, and OCR would not capture speech. In practice, send long files by URL and test the segmentation rule on a few talks before the full run."
+    },
+    {
+      "id": "ai103-scenario-003-q4",
+      "stem": "The catalogue indexer has started failing. Its log reads: Error processing 'talks/spice-routes.mp4': unsupported content type 'video/mp4'. What should Tomasz change?",
+      "options": [
+        "Set imageAction to generateNormalizedImages so the indexer can read video frames",
+        "Change parsingMode to json so that the video file is read as structured data",
+        "Run the indexer every five minutes so the failed files are picked up on retry",
+        "Exclude .mp4 from the indexer, and push the video analysis results to the index"
+      ],
+      "correct": 3,
+      "explanation": "D is correct: search indexers do not ingest video natively, so the indexer should skip those files while Content Understanding turns them into text that your code pushes. A is wrong because image extraction works on images and on pictures inside documents, not on video files. B is wrong because a video is not JSON, and the parsing mode does not add support for it. C is wrong because an unsupported content type is not a passing fault, so every retry fails again. In practice, the setting is excludedFileNameExtensions; review the other media formats in the container too."
+    },
+    {
+      "id": "ai103-scenario-003-q5",
+      "stem": "Helen wants no violent, hateful or sexual pictures on the visitor wall. Uploads are stored and displayed as they are, and no model processes them. What should the team build?",
+      "options": [
+        "A call to Analyze Image on each upload, with thresholds and a review queue",
+        "A stricter guardrail on the caption model's deployment, set to High blocking",
+        "A Prompt Shields check on each upload, treating the picture as a document",
+        "A Content Credentials check that hides any upload lacking signed metadata"
+      ],
+      "correct": 0,
+      "explanation": "A is correct: Content Safety scores the four harm categories for any image you send it, and your code decides whether to show, hold or reject. B is wrong because a guardrail covers calls to that model, and these uploads never pass through it. C is wrong because Prompt Shields analyses supplied text for attacks and does not judge pictures for harm. D is wrong because credentials indicate origin, not safety, and most visitor photos would have none. In practice, tune thresholds on real samples; a museum may hold historical images that need a person's judgement."
+    }
+  ],
+  "keyLearnings": [
+    "Write alt text for the reader: nothing for decoration, a line for a photo, more for a chart.",
+    "Data Zone Batch suits a large, patient job that must stay inside a zone.",
+    "Segment video when answers need a time range, and push the results because indexers do not read video.",
+    "A model's guardrail does not check content that never reaches the model."
+  ]
+}

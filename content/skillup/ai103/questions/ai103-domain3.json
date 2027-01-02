@@ -1,0 +1,562 @@
+[
+  {
+    "domain": 3,
+    "id": "ai103-d3-001",
+    "scenario": "A museum app sends a curator's description to client.images.generate. Curators now attach two photos of the exhibit hall and expect the poster draft to look like that room. The deployment is a GPT image model.",
+    "question": "How should the app use the photos?",
+    "options": [
+      "Upload both photos to blob storage and paste their links into the prompt text of the generate call",
+      "Call the image edit route with both photos as input images, and the description as the text prompt",
+      "Keep the generate call and raise n to 10, so that one of the drafts is likely to match the hall",
+      "Switch to a DALL-E 3 deployment and attach the two photos as style references"
+    ],
+    "correct": 1,
+    "explanation": "B is correct: GPT image models accept image input as well as text, and the edit route takes one or more source images together with a prompt, so the real room can steer the result. A is wrong because a link written inside a prompt is just text. The generate call does not open it as a reference image. C is wrong because more drafts are still drawn from the words alone, so none of them has seen the room. D is wrong because DALL-E 3 is retired, so its deployments no longer work. In practice, send reference media as actual input files and say in the prompt what to take from each one.",
+    "tags": [
+      "multimodal",
+      "scenario-based",
+      "image-generation"
+    ],
+    "difficulty": "medium"
+  },
+  {
+    "domain": 3,
+    "id": "ai103-d3-002",
+    "scenario": "A developer moves a poster tool to a GPT image deployment. The call succeeds, but the page shows a broken image. The code saves result.data[0].url to the database and uses it as the image source.",
+    "question": "What is the fix?",
+    "options": [
+      "Add response_format=\"url\" to the generate call so that the service returns a hosted link",
+      "Wait about a minute before reading the url field, because complex prompts take longer",
+      "Set output_format to \"jpeg\", because the url field is filled in for compressed images",
+      "Decode result.data[0].b64_json and store the image bytes yourself"
+    ],
+    "correct": 3,
+    "explanation": "D is correct: GPT image models return the picture as base64 data in data[].b64_json, not as a link. The app decodes it and saves the file where it wants to serve it from. A is wrong because response_format is not supported by these models, so it cannot turn the output into a link. B is wrong because the call has already returned its result. Waiting does not fill in a field that this model does not supply. C is wrong because output_format chooses the encoding of the image data and does not change how it is delivered. In practice, treat the response as a file you own, and plan its storage and serving as part of the feature.",
+    "tags": [
+      "troubleshooting",
+      "application",
+      "image-generation"
+    ],
+    "difficulty": "easy"
+  },
+  {
+    "domain": 3,
+    "id": "ai103-d3-003",
+    "scenario": "A support team adds the image generation tool (preview) to a Foundry agent that runs on a gpt-5 deployment. The project has no other model deployments, and requests for a picture fail.",
+    "question": "What is missing?",
+    "options": [
+      "An image model deployment in the project, named in the image deployment header",
+      "A second gpt-5 deployment reserved for drawing, so that chat traffic does not use up its quota",
+      "A storage account connection on the agent, so that finished images have somewhere to be written",
+      "A function tool wrapping the edit route, because agents cannot produce images by themselves"
+    ],
+    "correct": 0,
+    "explanation": "A is correct: the agent tool needs two deployments in the same project: the orchestrating model that decides when to draw and an image model that draws. The x-ms-oai-image-generation-deployment header names the latter. B is wrong because a chat model does not become an image generator by having its own deployment. C is wrong because the tool returns the image as base64 in the response, so no storage connection is needed to generate it. D is wrong because the built-in tool can produce images. A custom function is a choice for cases such as mask edits, not a fix for this setup. In practice, check both deployments and the header before looking at the prompt or the agent instructions.",
+    "tags": [
+      "agent-service",
+      "configuration",
+      "image-generation"
+    ],
+    "difficulty": "medium"
+  },
+  {
+    "domain": 3,
+    "id": "ai103-d3-004",
+    "scenario": "A furniture maker wants to change the fabric on one chair. The edit call sends a 1024x1024 photo and a 512x512 black and white PNG in which the chair seat is white.",
+    "question": "How should the mask be changed?",
+    "options": [
+      "Make it 1024x1024 and keep the white seat on black, because white marks the editable region",
+      "Keep it at 512x512 but make the seat fully transparent, since the service scales masks to fit",
+      "Make it 1024x1024, with the seat fully transparent and the rest opaque",
+      "Save it as a 1024x1024 JPEG with a black seat, because black areas are treated as empty"
+    ],
+    "correct": 2,
+    "explanation": "C is correct: the mask must be a PNG with the same dimensions as the input image, and fully transparent pixels (alpha zero) mark the area to be repainted. A is wrong because colour does not mark the region. The edit route reads transparency, so a solid white seat is not selected. B is wrong because the mask has to match the input size. A smaller mask is not stretched for you. D is wrong because JPEG has no transparency channel, and black pixels are not the same as transparent ones. In practice, generate masks in code from the source image size, so the two cannot drift apart.",
+    "tags": [
+      "troubleshooting",
+      "configuration",
+      "inpainting"
+    ],
+    "difficulty": "medium"
+  },
+  {
+    "domain": 3,
+    "id": "ai103-d3-005",
+    "scenario": "A clothing brand edits model photos to change the colour of a scarf. Using a prompt alone, the scarf changes, but the model's face and the studio backdrop also shift noticeably.",
+    "question": "What should the team change first?",
+    "options": [
+      "Add \"do not change anything else\" to the prompt and request ten variations to choose from",
+      "Mask the scarf area and raise input_fidelity, using a model deployment that supports that setting",
+      "Raise quality to the highest level so that the model copies the original face more exactly",
+      "Generate a new image from a detailed written description of the model, scarf and backdrop"
+    ],
+    "correct": 1,
+    "explanation": "B is correct: a mask limits repainting to the scarf, and input_fidelity controls how closely the result keeps the faces and style of the input. Together they suit a small change that must leave the rest alone. A is wrong because wording helps a little but does not bound the region, and picking from ten drifting results is slow and unreliable. C is wrong because quality affects how finely the output is rendered, not which parts of the input are preserved. D is wrong because a fresh generation has no original pixels to keep, so the face would differ even more. In practice, use prompt-only edits for global changes such as lighting, and masks when one region must change.",
+    "tags": [
+      "application",
+      "scenario-based",
+      "image-editing"
+    ],
+    "difficulty": "medium"
+  },
+  {
+    "domain": 3,
+    "id": "ai103-d3-006",
+    "scenario": "A language school wants short clips guided by reference pictures of its mascot and a reference audio clip. Its legal team has approved sending this material to a partner service outside Microsoft.",
+    "question": "Which video model should it deploy (preview)?",
+    "options": [
+      "Kling v3 Pro, passing the mascot pictures and audio clip to its image-to-video route",
+      "LTX v2.5 Fast, because it produces synced audio and the longest clips",
+      "Sora 2 in Azure OpenAI, passing the mascot picture as input_reference to videos.create",
+      "MiniMax H3 Max, sending the pictures and audio clip to its reference-to-video route"
+    ],
+    "correct": 3,
+    "explanation": "D is correct: among the fal partner models on Foundry, reference-to-video is offered on MiniMax H3 Max, which accepts image, video and audio reference files. A is wrong because image-to-video takes a start image and, optionally, an end image. It is not a route for a set of references that includes audio. B is wrong because synced audio is sound that the model generates. It does not mean the model takes your audio as a reference. C is wrong because Sora 2 is retired, even though a concept page still describes this call. In practice, check which route a model offers before designing around reference media, and record the approval for data leaving Microsoft.",
+    "tags": [
+      "model-selection",
+      "multimodal",
+      "video-generation"
+    ],
+    "difficulty": "medium"
+  },
+  {
+    "domain": 3,
+    "id": "ai103-d3-007",
+    "scenario": "A script posts a prompt to a fal video model's text-to-video route and at once reads video.url from the reply. It fails with a missing key, although the POST succeeded.",
+    "question": "What should the script do?",
+    "options": [
+      "Keep the request_id, poll its status until COMPLETED, then fetch the result",
+      "Send the same POST again every few seconds until the reply contains a video URL",
+      "Add stream=True to the POST so that the video arrives in parts as it is rendered",
+      "Ask for a shorter duration and lower resolution so that the POST returns the video"
+    ],
+    "correct": 0,
+    "explanation": "A is correct: video generation is an asynchronous job. The POST returns a request_id, and the video URL appears in the result after the status reaches COMPLETED. B is wrong because each POST starts a new job, which costs money and runs into the low rate limit without returning the first video. C is wrong because partial streaming is an image API control. The video route is a submit and poll job. D is wrong because smaller jobs may finish sooner, but the POST still answers with a request id before the video exists. In practice, add a timeout and handling for failed jobs and 429 responses around the polling loop.",
+    "tags": [
+      "troubleshooting",
+      "application",
+      "async-job"
+    ],
+    "difficulty": "easy"
+  },
+  {
+    "domain": 3,
+    "id": "ai103-d3-008",
+    "scenario": "A studio's old app called client.videos.remix to change the weather in a finished Sora clip. The app now uses a fal video model (preview) on Foundry, and a producer asks for the same change to an approved clip.",
+    "question": "What should the app do?",
+    "options": [
+      "Call client.videos.remix with the new model's deployment name and the stored video ID",
+      "Send the finished clip's URL to the image edit route with a prompt describing the weather",
+      "Submit a new generation with a revised prompt and the same references, then review it",
+      "POST the change to the completed request_id so the model repaints that existing job"
+    ],
+    "correct": 2,
+    "explanation": "C is correct: the fal page documents no remix or edit call for a finished video. The practical route is a new generation with an adjusted prompt or references, checked afterwards because the new clip can differ from the old one. A is wrong because remix belonged to the retired Sora API, and an ID from that service means nothing to a fal model. B is wrong because the image edit route works on still PNG or JPG inputs, not on video. D is wrong because a completed request holds a result to download. No call to alter it is documented. In practice, tell producers that a change means a new take, and keep prompts and references so that takes stay close.",
+    "tags": [
+      "scenario-based",
+      "solution-design",
+      "video-editing"
+    ],
+    "difficulty": "hard"
+  },
+  {
+    "domain": 3,
+    "id": "ai103-d3-009",
+    "scenario": "A design chat app creates pictures through a Foundry agent's image tool (preview). Users complain of staring at a spinner, and the product owner wants rough previews to appear while each image builds.",
+    "question": "What should the team do?",
+    "options": [
+      "Keep the agent image tool and set partial_images to 3 in the tool's own settings",
+      "Call the image API for these requests, with stream=True and partial_images set",
+      "Keep the agent image tool and stream the agent's text reply to fill the waiting time",
+      "Set n to 3 on the image request and show each finished picture as a preview"
+    ],
+    "correct": 1,
+    "explanation": "B is correct: partial image streaming is a control of the image API. The agent tool page directs you to use the image API directly when you need it. A is wrong because the agent tool does not offer partial image streaming, so the setting does not give previews there. C is wrong because streaming words may soften the wait, but it shows no preview of the picture. D is wrong because n asks for several finished images. It does not show one image while it is still being drawn. In practice, choose the image API when the interface needs control over editing or previews, and the agent tool when a model should decide to draw.",
+    "tags": [
+      "agent-service",
+      "solution-design",
+      "streaming"
+    ],
+    "difficulty": "medium"
+  },
+  {
+    "domain": 3,
+    "id": "ai103-d3-010",
+    "scenario": "A news site needs a wide 3:1 banner from a gpt-image-2.5 deployment. The size must be one that the model accepts.",
+    "question": "Which size value should the request use?",
+    "options": [
+      "\"960x320\"",
+      "\"1500x500\"",
+      "\"2048x512\"",
+      "\"1536x512\""
+    ],
+    "correct": 3,
+    "explanation": "D is correct: both edges are multiples of 16, the ratio is exactly 3:1 and the total of 786,432 pixels is above the minimum of 655,360. A is wrong because although it is 3:1 with multiples of 16, its 307,200 pixels fall below the minimum total. B is wrong because neither 1500 nor 500 is a multiple of 16. C is wrong because its ratio is 4:1, which is wider than the 3:1 limit. In practice, validate custom sizes in code against multiples, ratio, edge length and total pixels before calling the model.",
+    "tags": [
+      "configuration",
+      "validation",
+      "image-size"
+    ],
+    "difficulty": "hard"
+  },
+  {
+    "domain": 3,
+    "id": "ai103-d3-011",
+    "scenario": "A repair firm asks a vision model to read wear markings on brake parts from sharp photos. The request sets \"detail\": \"low\", and small markings are often missed.",
+    "question": "Which change should be tried first?",
+    "options": [
+      "Set detail to high on the image input, and accept the extra tokens that this uses",
+      "Send the same low detail photo three times in one request so the model sees it better",
+      "Rename each file to describe the part, so the model knows which markings to expect",
+      "Raise the maximum output tokens so that the model has room to examine the photo"
+    ],
+    "correct": 0,
+    "explanation": "A is correct: detail controls the resolution the model works with. Low is faster and cheaper but can miss fine features, while high sees finer detail at a higher token cost. B is wrong because copies carry no extra resolution, so the small markings remain unreadable. C is wrong because vision models do not read file names, and a description would not add visual detail. D is wrong because the output limit controls how long the answer may be, not how closely the image is seen. In practice, measure accuracy at both settings on real photos, and crop to the area of interest if text is still too small.",
+    "tags": [
+      "vision",
+      "configuration",
+      "multimodal"
+    ],
+    "difficulty": "easy"
+  },
+  {
+    "domain": 3,
+    "id": "ai103-d3-012",
+    "scenario": "An insurer's app asks a vision model whether a car's rear light is cracked. Some customers upload photos of the front of the car, and the model still answers confidently about the rear light.",
+    "question": "What is the best fix?",
+    "options": [
+      "Set detail to high so that the model can work out the condition of the parts out of view",
+      "Ask the model to give its most likely answer together with a percentage of confidence",
+      "Instruct it to answer from what is visible, and to ask for another photo when it cannot see the part",
+      "Lower the maximum output tokens so that the model has less room to invent details"
+    ],
+    "correct": 2,
+    "explanation": "C is correct: a grounded design tells the model to rest its answer on what it can see and gives it a clear way to say that the evidence is not there. A is wrong because extra resolution sharpens what is in the photo. It cannot reveal the side of the car that was not photographed. B is wrong because a self-reported percentage is not evidence, and this still invites a guess about something unseen. D is wrong because a shorter reply can be just as unfounded, and a tight limit may cut answers off. In practice, include photos that cannot answer the question in your test set and check that the model declines them.",
+    "tags": [
+      "grounding",
+      "scenario-based",
+      "vision"
+    ],
+    "difficulty": "medium"
+  },
+  {
+    "domain": 3,
+    "id": "ai103-d3-013",
+    "scenario": "A property firm uploads photos named like flat12-kitchen.jpg and asks a vision model to list damage by room. The reports often assign the wrong flat and room.",
+    "question": "How should the request be changed?",
+    "options": [
+      "Keep the descriptive file names and tell the model in the instructions to use them",
+      "Put a short text part before each image that states its flat number and the room shown",
+      "Write the flat number into each photo's EXIF metadata before uploading it to the model",
+      "Send the photos in flat order with detail set to high so that the model infers each room"
+    ],
+    "correct": 1,
+    "explanation": "B is correct: vision models do not read file names or metadata. Facts the model needs must be passed as text, placed next to the image they describe. A is wrong because the model does not receive the file name, so an instruction cannot make it available. C is wrong because metadata is not read either, so the model would still not see the number. D is wrong because order and resolution do not tell the model which flat a kitchen belongs to. In practice, pass identifiers from your own records as labels, and keep the mapping in code so reports can be checked.",
+    "tags": [
+      "vision",
+      "troubleshooting",
+      "multimodal"
+    ],
+    "difficulty": "medium"
+  },
+  {
+    "domain": 3,
+    "id": "ai103-d3-014",
+    "scenario": "A council web page holds a purely decorative divider graphic and a line chart of five years of recycling rates. An app generates the text alternatives with a multimodal model.",
+    "question": "What should the app produce?",
+    "options": [
+      "One sentence of alt text for each image, so that screen reader users miss nothing on the page",
+      "Empty alt text for the divider, and the chart's file name and type as its alt text",
+      "A detailed paragraph in the alt attribute of both images, listing colours and shapes",
+      "Empty alt text for the divider; brief alt text and a longer description for the chart"
+    ],
+    "correct": 3,
+    "explanation": "D is correct: decoration should have empty alt text so screen readers skip it, while a complex image such as a chart needs alt text and also a long description of its values and trend. A is wrong because describing decoration adds noise, and one sentence cannot carry the data in a five year chart. B is wrong because a file name is not a description and does not give the reader what the chart shows. C is wrong because alt text should be brief and carry the meaning, not a long visual inventory, least of all for decoration. In practice, give the model the page context and the image's role, and have a person check the result before publishing.",
+    "tags": [
+      "accessibility",
+      "application",
+      "alt-text"
+    ],
+    "difficulty": "medium"
+  },
+  {
+    "domain": 3,
+    "id": "ai103-d3-015",
+    "scenario": "A library app sends six event photos in one request and asks for a caption for each. The captions come back merged and are hard to match to the photos.",
+    "question": "What should the developer change?",
+    "options": [
+      "Label each image with a short text part before it, and ask for one numbered caption per image",
+      "Move the photos to the Image Analysis captioning feature, which returns one caption each",
+      "Set detail to low on the images so that the model keeps each picture separate from the rest",
+      "Join the six photos into one collage and ask for a single caption that covers each of them"
+    ],
+    "correct": 0,
+    "explanation": "A is correct: several images can go in one request. A label such as \"Image 3:\" before each one, with a defined output format, lets code match every caption to its photo. B is wrong because those captioning features are deprecated and due to shut down, so they are a poor base for changes now. C is wrong because detail changes the resolution and token use, not how the answer is organised. D is wrong because a collage shrinks every photo and still produces text that has to be split by guesswork. In practice, state the caption length and audience in the instructions, and check that the number of entries matches the number of images.",
+    "tags": [
+      "multimodal",
+      "application",
+      "captioning"
+    ],
+    "difficulty": "easy"
+  },
+  {
+    "domain": 3,
+    "id": "ai103-d3-016",
+    "scenario": "A water company builds a custom analyser on prebuilt-image. A SealState field must hold exactly one of intact, broken or not visible, so that a work order system can read it.",
+    "question": "How should the field be defined?",
+    "options": [
+      "A string field with method extract, describing the three values in its description",
+      "A string field with method generate, naming the three values in its description",
+      "A string field with method classify and the three values in enum",
+      "A boolean field with method generate that is true when the seal is intact"
+    ],
+    "correct": 2,
+    "explanation": "C is correct: classify picks a value from the enum you supply, which gives the downstream system a fixed set of answers. A is wrong because extract copies text from documents. A seal's condition is not written in the photo. B is wrong because generate writes free text, so a description encourages those words but does not restrict the output to them. D is wrong because two values cannot separate a broken seal from one that is not visible. In practice, include a value such as not visible, so the analyser is not pushed into guessing.",
+    "tags": [
+      "content-understanding",
+      "configuration",
+      "extraction"
+    ],
+    "difficulty": "medium"
+  },
+  {
+    "domain": 3,
+    "id": "ai103-d3-017",
+    "scenario": "A lender's pipeline used Content Understanding pro mode (2025-05-01-preview) to compare a payslip photo, a bank statement and a contract in one request. That API is retired, and the team plans to try agentic mode (preview).",
+    "question": "Which point must the migration plan allow for?",
+    "options": [
+      "Agentic mode is pro mode under a new name, so changing config.workflow keeps the three file request",
+      "Agentic mode takes one file per request, so the comparison needs a new design",
+      "Standard mode took over pro mode's reasoning across files, so the request needs no workflow setting",
+      "Agentic mode runs on image analysers, so the payslip photo should be moved to prebuilt-image"
+    ],
+    "correct": 1,
+    "explanation": "B is correct: agentic mode works on a single input file and document analysers. It is not a drop-in swap for pro mode, so reasoning across several files has to be arranged another way, such as analysing each and comparing the results. A is wrong because the two differ: agentic mode accepts one file and also drops the extract method and labelled samples, so the old request does not carry over. C is wrong because standard mode is the ordinary one-input task and does not add that cross-file reasoning. D is wrong because agentic mode is for document analysers, not image analysers. In practice, test accuracy, token use and latency again, and keep a person reviewing lending decisions.",
+    "tags": [
+      "content-understanding",
+      "solution-design",
+      "agentic-mode"
+    ],
+    "difficulty": "hard"
+  },
+  {
+    "domain": 3,
+    "id": "ai103-d3-018",
+    "scenario": "A wholesaler photographs delivery notes that are almost entirely printed text. Reviewers want each extracted value with a confidence score and its location on the page.",
+    "question": "How should the analyser be built?",
+    "options": [
+      "On prebuilt-image, with returnDetails turned on to add a score and location to each field",
+      "On prebuilt-image, with an extra generate field in which the model rates its own certainty",
+      "On prebuilt-imageSearch, indexing its one paragraph description of each delivery note",
+      "On a document base analyser, with source and confidence estimation turned on"
+    ],
+    "correct": 3,
+    "explanation": "D is correct: confidence scores and source grounding are available for document analysers, and pictures that are mainly text should use a document schema. A is wrong because image analysers support returnDetails but not field confidence or grounding. B is wrong because a written rating is not the service's confidence score, gives no location and uses an analyser not tuned for text. C is wrong because a short description yields no named values, scores or positions. In practice, send low confidence values to review and show the reviewer the highlighted source.",
+    "tags": [
+      "content-understanding",
+      "model-selection",
+      "grounding"
+    ],
+    "difficulty": "hard"
+  },
+  {
+    "domain": 3,
+    "id": "ai103-d3-019",
+    "scenario": "A driving school's custom video analyser must label each manoeuvre in a lesson recording and report when it starts and ends. At present it returns one label for the whole file.",
+    "question": "What change is needed?",
+    "options": [
+      "Set enableSegment to true, and describe how the video should be split in contentCategories",
+      "Add a ManoeuvreList field of type array and leave enableSegment set to false as it is",
+      "Add one contentCategories object for each manoeuvre type, with enableSegment left false",
+      "Turn on returnDetails so that camera shot times are returned as the manoeuvre boundaries"
+    ],
+    "correct": 0,
+    "explanation": "A is correct: with enableSegment false the whole video is one segment. Turning it on and describing how to split in contentCategories makes fields be filled per segment, each with its own time range. B is wrong because a list may name manoeuvres, but the file is still one segment, so the segment times do not mark each one. C is wrong because video supports a single contentCategories object, and with segmentation off nothing is split. D is wrong because shot times mark camera cuts. A lesson filmed from one dashboard camera has manoeuvres that no cut reveals. In practice, test the split rule on several recordings, since segmentation quality depends on how it is worded.",
+    "tags": [
+      "content-understanding",
+      "configuration",
+      "video-analysis"
+    ],
+    "difficulty": "medium"
+  },
+  {
+    "domain": 3,
+    "id": "ai103-d3-020",
+    "scenario": "A broadcaster must detect a banned logo that may flash on screen for a fifth of a second. A custom Content Understanding video analyser passes a test advert that contains such a flash.",
+    "question": "What should the team do?",
+    "options": [
+      "Set enableSegment to true with a category describing logo flashes, so that short scenes are isolated",
+      "Turn on returnDetails so that key frames and shot times cover each frame of the advert",
+      "Sample frames at a higher rate in its own code and run a logo check on them",
+      "Upload a higher resolution master, so that the logo is clearer when the frames are analysed"
+    ],
+    "correct": 2,
+    "explanation": "C is correct: Content Understanding samples about one frame per second, so a brief flash can fall between samples. A separate frame step lets the team choose a rate that fits the shortest event. A is wrong because segmentation organises what was sampled. It does not make the service look at more frames. B is wrong because returnDetails adds extraction details to the output but does not raise the sampling to every frame. D is wrong because frames are resized to 512 by 512, and resolution does not help a frame that was never sampled. In practice, work out the sampling rate from the shortest thing you must catch, and verify it with planted test clips.",
+    "tags": [
+      "content-understanding",
+      "scenario-based",
+      "video-analysis"
+    ],
+    "difficulty": "hard"
+  },
+  {
+    "domain": 3,
+    "id": "ai103-d3-021",
+    "scenario": "A wind farm operator needs the outline of each corroded patch on blade photos, to estimate its area. It has engineers who can label examples of this damage.",
+    "question": "Which approach fits?",
+    "options": [
+      "Train an AutoML object detection model and use the area of each box as the patch area",
+      "Train an AutoML instance segmentation model on labelled images",
+      "Ask a vision chat model to return polygon coordinates for each patch in the photo",
+      "Use Image Analysis object detection, which returns pixel boxes for common objects"
+    ],
+    "correct": 1,
+    "explanation": "B is correct: instance segmentation returns the outline of each object, and AutoML in Azure Machine Learning can train it on the operator's own labelled data. A is wrong because a box around an irregular patch includes sound surface, so it overstates the area. C is wrong because vision language models are weak at precise spatial localisation, so tidy looking numbers may be wrong. D is wrong because it does not learn this kind of damage, gives boxes rather than outlines and is being retired. In practice, label a varied set, then measure on photos the model has not seen before trusting area figures.",
+    "tags": [
+      "model-selection",
+      "scenario-based",
+      "object-detection"
+    ],
+    "difficulty": "medium"
+  },
+  {
+    "domain": 3,
+    "id": "ai103-d3-022",
+    "scenario": "A stadium operator wants to search recorded footage for when people appear, with a bounding box and timestamps for each person seen. It has no need to name anyone.",
+    "question": "Which service should it use?",
+    "options": [
+      "A vision chat model given one frame a minute and asked for the position of each person",
+      "A Content Understanding video analyser with a field that describes where people stand",
+      "Content Safety image analysis run on frames sampled from the recorded footage",
+      "Azure Video Indexer, using its observed people detection across the recorded footage"
+    ],
+    "correct": 3,
+    "explanation": "D is correct: Video Indexer detects observed people in video and returns bounding boxes with timestamps. A is wrong because sparse frames miss most appearances, and chat models are rough on positions. B is wrong because segment fields give descriptions over time ranges, not a box for each person. C is wrong because it scores harm categories and does not locate people. In practice, check results on crowded and distant scenes, where very small figures can be missed.",
+    "tags": [
+      "tool-selection",
+      "application",
+      "video-analysis"
+    ],
+    "difficulty": "easy"
+  },
+  {
+    "domain": 3,
+    "id": "ai103-d3-023",
+    "scenario": "A hobby forum has strict guardrails on its chat model deployment. Members also upload photos that are stored and shown to others without being sent to any model.",
+    "question": "How should the uploads be screened?",
+    "options": [
+      "Call Content Safety image analysis on upload and act on the severities",
+      "Raise the deployment's guardrail to its strictest blocking level so that uploads are covered",
+      "Enable Prompt Shields on the deployment and pass each photo's file name as a document",
+      "Call Content Safety image analysis and rely on it to remove the harmful files from storage"
+    ],
+    "correct": 0,
+    "explanation": "A is correct: guardrails cover model calls, so content that never reaches a model needs its own check. The analyse call returns severities, and the application decides whether to block or hold. B is wrong because a stored photo does not pass through the model, whatever level its guardrail is set to. C is wrong because Prompt Shields looks for attacks in text, and a file name says nothing about what a photo shows. D is wrong because the API returns scores and does not block or delete anything. Your code has to act. In practice, run the check before the photo becomes visible and send borderline scores to a moderator.",
+    "tags": [
+      "content-safety",
+      "solution-design",
+      "image-moderation"
+    ],
+    "difficulty": "easy"
+  },
+  {
+    "domain": 3,
+    "id": "ai103-d3-024",
+    "scenario": "A community site is adding short video uploads. It already screens still photos with Content Safety and wants to screen the videos for the same harm categories.",
+    "question": "What design should it use?",
+    "options": [
+      "Send each video file's blob URL to the image analyse route and read the severity scores",
+      "Convert each video to an animated GIF and send that to the image analyse route",
+      "Score sampled frames with image analysis, and run the speech transcript through text analysis",
+      "Score the thumbnail chosen by the uploader and the video title as representative samples"
+    ],
+    "correct": 2,
+    "explanation": "C is correct: there is no direct video moderation API. Sampled frames go to image analysis and the transcript to text analysis, so both picture and speech are covered. A is wrong because the image route accepts still image formats, not video files. B is wrong because animated images are judged on the first frame, so the rest of the clip is not checked. D is wrong because an uploader can pick a harmless thumbnail and title for a harmful video. In practice, choose the sampling interval from the risk involved, and hold the video until screening finishes.",
+    "tags": [
+      "content-safety",
+      "scenario-based",
+      "video-moderation"
+    ],
+    "difficulty": "medium"
+  },
+  {
+    "domain": 3,
+    "id": "ai103-d3-025",
+    "scenario": "A travel agency's agent reads uploaded booking screenshots with a vision model and can issue refunds. A tester hides an instruction to refund the full fare in small text on one screenshot.",
+    "question": "Which detection step should be added before the agent acts?",
+    "options": [
+      "Send the screenshot to Content Safety image analysis and block any severity above zero",
+      "Send your system prompt and the screenshot's bytes to Prompt Shields as the userPrompt",
+      "Turn on the default guardrail's user prompt attack check and leave document checking off",
+      "Extract the image text with OCR and send it to Prompt Shields as a document"
+    ],
+    "correct": 3,
+    "explanation": "D is correct: Prompt Shields analyses supplied text, and words from an uploaded file are third party content, so they belong in the documents field to be checked for document attacks. A is wrong because harm categories score violence, hate and similar content. A polite request for a refund scores nothing. B is wrong because Prompt Shields takes text rather than image bytes, and the system prompt should be kept out of it. C is wrong because the hidden text is a document attack, and document attack detection is off until you enable it. In practice, block or route to a person when an attack is detected, and test in the languages your customers use.",
+    "tags": [
+      "indirect-prompt-injection",
+      "prompt-injection",
+      "security"
+    ],
+    "difficulty": "medium"
+  },
+  {
+    "domain": 3,
+    "id": "ai103-d3-026",
+    "scenario": "An accounts agent reads scanned invoices and has tools to look up suppliers, change bank details and release payments. OCR text already goes through Prompt Shields, yet a risk review asks what happens if an attack slips through.",
+    "question": "Which change best limits the damage?",
+    "options": [
+      "Add a strongly worded instruction that text inside images is data and must not be obeyed",
+      "Restrict the allowed tools, and require a person to approve bank detail changes and payments",
+      "Run Prompt Shields twice on the OCR text and proceed when both results show no attack",
+      "Lower the harm filter thresholds on the deployment so that more invoice text is blocked"
+    ],
+    "correct": 1,
+    "explanation": "B is correct: no detector catches everything, so the design assumes some attacks succeed. Least privilege and approval stop a fooled model from completing a harmful action by itself. A is wrong because this helps the model behave but is easy to get round and does not stop a tool call. C is wrong because the same detector on the same text is likely to miss the same attack again. D is wrong because harm filters judge categories such as violence and hate, not hidden instructions about payments. In practice, treat invoice content as untrusted input and show the approver the source document beside the proposed action.",
+    "tags": [
+      "indirect-prompt-injection",
+      "least-privilege",
+      "human-in-the-loop"
+    ],
+    "difficulty": "hard"
+  },
+  {
+    "domain": 3,
+    "id": "ai103-d3-027",
+    "scenario": "A publisher requires a clearly visible \"Made with AI\" mark on each generated poster. A developer says the Content Credentials on GPT image output already meet the rule.",
+    "question": "What should the team do?",
+    "options": [
+      "Draw the mark onto the image in code, then check which provenance signals survive",
+      "Rely on the Content Credentials, since readers see them printed on the corner of each poster",
+      "Rely on the invisible watermark, and run provenance detection before publishing each one",
+      "Ask in the prompt for a visible \"Made with AI\" mark and publish what the model returns"
+    ],
+    "correct": 0,
+    "explanation": "A is correct: Content Credentials are signed metadata and the built-in watermark is invisible, so neither shows a mark to readers. Your own code has to draw it, and re-saving the file can remove provenance signals, so verify the final output. B is wrong because they are metadata that a verification tool reads, not visible text on the picture. C is wrong because detection confirms a signal to a program but puts nothing in front of the reader. D is wrong because a model may misplace, misspell or omit requested text, so a mandatory mark should not depend on it. In practice, add the mark as the last processing step and keep the original generated file for audit.",
+    "tags": [
+      "provenance",
+      "compliance",
+      "watermarking"
+    ],
+    "difficulty": "hard"
+  },
+  {
+    "domain": 3,
+    "id": "ai103-d3-028",
+    "scenario": "A sports league must flag sponsor artwork that shows dice or betting chips, or that lacks the league shield. The team currently runs Content Safety, which passes such artwork.",
+    "question": "What should be added?",
+    "options": [
+      "Lower the Content Safety severity threshold so that betting imagery is flagged as harmful",
+      "Use provenance detection to reject artwork in which no league signal is detected",
+      "Custom Content Understanding fields that test each league rule, with unsure cases sent to a person",
+      "Create a rapid custom category with image examples of dice and chips as a long term filter"
+    ],
+    "correct": 2,
+    "explanation": "C is correct: harm categories are not a brand or symbol rule engine. Fields such as a boolean for the shield and a classify verdict turn each league rule into a testable check, with review for doubtful cases. A is wrong because the four categories do not cover gambling symbols or a missing logo, whatever threshold is chosen. B is wrong because provenance detection looks for Microsoft origin signals and knows nothing about a league shield. D is wrong because rapid custom categories are due to retire in 2027, and this would not check that the shield is present. In practice, test the rules on known good and bad artwork and keep each image with its verdict.",
+    "tags": [
+      "responsible-ai",
+      "content-understanding",
+      "brand-policy"
+    ],
+    "difficulty": "hard"
+  }
+]

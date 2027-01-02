@@ -1,0 +1,103 @@
+{
+  "schemaVersion": "2.0",
+  "id": "ai103-scenario-002",
+  "title": "Repairs Agent That Books Jobs Safely",
+  "description": "A housing association wants an agent that books repair visits. The team must give the web app and the agent no more access than they need, put approvals on costly actions, run function calls correctly and keep tenants' details apart.",
+  "examId": "ai103",
+  "difficulty": "medium",
+  "estimatedMinutes": 15,
+  "domains": [
+    1,
+    2
+  ],
+  "taskIds": [
+    "1.11",
+    "2.10",
+    "2.7",
+    "1.15",
+    "1.4"
+  ],
+  "scenario": {
+    "background": "A wrongly cancelled boiler visit can leave a tenant without heating for a week, so Larkfield Homes wants limits on what its new repairs agent can do alone. The agent will answer 900 enquiries a week from a web app on Azure App Service. It reaches the jobs system through an MCP server that offers get_slots, book_job, cancel_job, order_part and delete_property, and it also has a function tool, check_rent_account, that the web app's own code must carry out. The prototype sends a resource API key from an app setting.",
+    "characters": [
+      {
+        "name": "Dean Holloway",
+        "role": "Repairs Manager",
+        "concern": "He wants tenants to book a visit at midnight without anyone on his team touching it."
+      },
+      {
+        "name": "Samira Qureshi",
+        "role": "Data Protection and Security Lead",
+        "concern": "She will not sign off unless every identity has the least access and a person approves anything that cancels work or spends money."
+      }
+    ]
+  },
+  "questions": [
+    {
+      "id": "ai103-scenario-002-q1",
+      "stem": "The production web app must call the agent's endpoint, and it needs nothing else in Foundry. The prototype's API key is rejected there. What should the team set up?",
+      "options": [
+        "The app's managed identity, with the Contributor role on the resource",
+        "A new API key for the resource, kept in Key Vault and read at start-up",
+        "The app's managed identity, with the Foundry Agent Consumer role",
+        "The app's managed identity, with the Foundry Account Owner role"
+      ],
+      "correct": 2,
+      "explanation": "C is correct: agent endpoints take Microsoft Entra ID rather than API keys, and Foundry Agent Consumer allows interaction with the agent without build rights. A is wrong because Contributor manages Azure resources and gives no Foundry data actions. B is wrong because API keys are not supported on agent endpoints, wherever the key is kept. D is wrong because that role manages resources and models and cannot interact with agents, besides being far too broad. In practice, give calling apps the consumer role and keep build roles for developers."
+    },
+    {
+      "id": "ai103-scenario-002-q2",
+      "stem": "The current tool definition has require_approval set to \"never\" and no allowed_tools. Samira's policy: looking up slots and booking are automatic, cancelling and ordering parts need an officer, and nothing else is available. Which configuration fits?",
+      "options": [
+        "allowed_tools with the four job tools, and require_approval {\"never\": [\"get_slots\", \"book_job\"]}",
+        "No allowed_tools, and require_approval \"always\" so that every call is checked by an officer",
+        "allowed_tools empty, and an instruction to ask an officer before cancelling or ordering",
+        "allowed_tools with all five tools, and require_approval \"never\" with task adherence switched on"
+      ],
+      "correct": 0,
+      "explanation": "A is correct: allowed_tools removes delete_property from the agent's reach, and naming only the two safe tools as exempt leaves cancel_job and order_part waiting for approval. B is wrong because delete_property stays available, and midnight bookings would wait for a person. C is wrong because an empty list allows every tool, and an instruction is not an approval control. D is wrong because task adherence flags actions that do not match the request; it neither removes the delete tool nor provides the officer's approval. In practice, limit the tool list first, then decide which of the remaining calls need a person."
+    },
+    {
+      "id": "ai103-scenario-002-q3",
+      "stem": "In testing, the agent says it is checking the rent account, then nothing happens. The response holds a function_call item for check_rent_account with a call_id, and the web app only reads output_text. What is missing?",
+      "options": [
+        "The agent needs an allowed_tools entry so the service can run the function itself",
+        "The function must be moved into a toolbox so that Foundry can execute it for the app",
+        "The app must poll the response until the service adds the function's result to it",
+        "The app must run the function and return function_call_output with that call_id"
+      ],
+      "correct": 3,
+      "explanation": "D is correct: with function calling the model only asks; your code executes the function and sends the result back under the same call_id before the run expires. A is wrong because allowed_tools restricts an MCP server's tools, and the service does not run your functions. B is wrong because function tools cannot go in a toolbox and are executed by your application. C is wrong because no result will appear, because nothing on the service side is running the function. In practice, treat the arguments as untrusted and check that this tenant may see that account."
+    },
+    {
+      "id": "ai103-scenario-002-q4",
+      "stem": "Samira wants an assurance that no developer can give this project's agents web search, and that older agent versions which already have it cannot use it either. Which control meets this?",
+      "options": [
+        "An Azure Policy with the Deny effect on agent definitions that use unapproved tools",
+        "A project tool allow list that denies unlisted tools when they are called",
+        "A line in the shared agent instructions forbidding any use of web search by the agent",
+        "Removing the Foundry User role from developers once the first agent has been published"
+      ],
+      "correct": 1,
+      "explanation": "B is correct: the allow list (preview) is enforced at run time, so it covers existing agent versions and inline tools as well as new ones. A is wrong because the policy checks definitions when they are created or updated and does not stop an existing version from calling a tool. C is wrong because instructions guide the model but enforce nothing, and a developer can change them. D is wrong because this stops legitimate work and does not stop an existing version from using the tool. In practice, pair the allow list with Azure Policy if you also want bad definitions refused, and remember both are preview."
+    },
+    {
+      "id": "ai103-scenario-002-q5",
+      "stem": "Dean wants the agent to remember access needs, such as \"ring twice, I use a wheelchair\". The memory tool uses scope \"{{$userId}}\", and every request comes from the web app's managed identity. Samira asks how tenants are kept apart. What must the app do?",
+      "options": [
+        "Nothing, because the scope placeholder already gives every tenant a separate store",
+        "Start a new conversation for each tenant, which keeps their memories separate too",
+        "Send an x-memory-user-id header that identifies the signed-in tenant",
+        "Put the tenant's name in the agent instructions so the model filters the memories"
+      ],
+      "correct": 2,
+      "explanation": "C is correct: the scope resolves from that header, and without it the caller's Entra identity is used, which here is the same web app for every tenant. A is wrong because the caller is the app, so all tenants would fall into one scope. B is wrong because a conversation holds short-term context; long-term memory is separated by scope. D is wrong because a model is not an access control, and other tenants' memories could still be retrieved. In practice, set the header from the signed-in session, keep sensitive data out where possible and offer deletion."
+    }
+  ],
+  "keyLearnings": [
+    "Applications that only call an agent need the consumer role and Entra ID, not a key or a build role.",
+    "Restrict the tool list before deciding which calls need approval.",
+    "A function call is a request for your code to act; the service does not run it.",
+    "When one app identity serves many people, pass the user's identity so memory stays separate."
+  ]
+}
