@@ -6,7 +6,8 @@
   "type": "module",
   "scripts": {
     "validate": "node scripts/validate-content.mjs content/skillup/catalog.json content/skillup/*/index.json content/skillup/*/task-statements.json content/skillup/*/questions/*.json content/skillup/*/notes/*.md",
-    "catalog": "python3 scripts/generate-catalog.py"
+    "catalog": "python3 scripts/generate-catalog.py",
+    "syllabus": "node scripts/check-syllabus.mjs"
   },
   "dependencies": {
     "sharp": "^0.35.2"
