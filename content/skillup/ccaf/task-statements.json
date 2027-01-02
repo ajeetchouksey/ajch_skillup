@@ -1,7 +1,7 @@
 {
   "schemaVersion": "1.0",
   "examCode": "CCAR-F",
-  "source": "Claude Certified Architect – Foundations Exam Guide v1.0 (July 2026)",
+  "source": "Claude Certified Architect – Foundations Exam Guide v1.2 (December 2026)",
   "domains": [
     {
       "id": 1,
@@ -213,13 +213,15 @@
             "The CLAUDE.md configuration hierarchy: user-level (~/.claude/CLAUDE.md), project-level (./CLAUDE.md), and directory-level (subdirectory CLAUDE.md files)",
             "That user-level settings apply only to that user — instructions in ~/.claude/CLAUDE.md are not shared with teammates via version control",
             "The @import syntax for referencing external files to keep CLAUDE.md modular",
-            ".claude/rules/ directory for organising topic-specific rule files as an alternative to a monolithic CLAUDE.md"
+            ".claude/rules/ directory for organising topic-specific rule files as an alternative to a monolithic CLAUDE.md",
+            "Permission rules in Claude Code settings files and Claude Code hooks as enforced configuration"
           ],
           "skills": [
             "Diagnosing configuration hierarchy issues (e.g., a new team member not receiving instructions because they're in user-level rather than project-level configuration)",
             "Using @import to selectively include relevant standards files in each package's CLAUDE.md",
             "Splitting large CLAUDE.md files into focused topic-specific files in .claude/rules/",
-            "Using the /memory command to verify which memory files are loaded and diagnose inconsistent behaviour across sessions"
+            "Using the /memory command to verify which memory files are loaded and diagnose inconsistent behaviour across sessions",
+            "Choosing among CLAUDE.md instructions, settings permission rules, and hooks based on whether a requirement is a preference, a prohibition, or an action that must run every time"
           ],
           "questionIds": [
             "d2-001",
@@ -241,7 +243,10 @@
             "d2-041",
             "d2-045",
             "d2-048",
-            "d2-050"
+            "d2-050",
+            "d2-052",
+            "d2-053",
+            "d2-054"
           ]
         },
         {
@@ -353,21 +358,29 @@
             "The -p (or --print) flag for running Claude Code in non-interactive mode in automated pipelines",
             "--output-format json and --json-schema CLI flags for enforcing structured output in CI contexts",
             "CLAUDE.md as the mechanism for providing project context (testing standards, fixture conventions, review criteria) to CI-invoked Claude Code",
-            "Session context isolation: why the same Claude session that generated code is less effective at reviewing its own changes compared to an independent review instance"
+            "Session context isolation: why the same Claude session that generated code is less effective at reviewing its own changes compared to an independent review instance",
+            "The --max-turns and --max-budget-usd flags for limiting a non-interactive run",
+            "The --system-prompt and --append-system-prompt flags: replacing the default prompt versus adding to it",
+            "REVIEW.md as repository instructions for code review only"
           ],
           "skills": [
             "Running Claude Code in CI with the -p flag to prevent interactive input hangs",
             "Using --output-format json with --json-schema to produce machine-parseable structured findings for automated posting as inline PR comments",
             "Including prior review findings in context when re-running reviews after new commits, instructing Claude to report only new or still-unaddressed issues to avoid duplicate comments",
             "Providing existing test files in context so test generation avoids suggesting duplicate scenarios already covered by the test suite",
-            "Documenting testing standards, valuable test criteria, and available fixtures in CLAUDE.md to improve test generation quality"
+            "Documenting testing standards, valuable test criteria, and available fixtures in CLAUDE.md to improve test generation quality",
+            "Setting turn and budget limits for unattended runs",
+            "Placing review-only rules in repository review instructions rather than in CLAUDE.md"
           ],
           "questionIds": [
             "d2-003",
             "d2-009",
             "d2-010",
             "d2-017",
-            "d2-051"
+            "d2-051",
+            "d2-055",
+            "d2-056",
+            "d2-057"
           ]
         }
       ]
@@ -712,7 +725,8 @@
             "Progressive summarisation risks: condensing numerical values, percentages, dates, and customer-stated expectations into vague summaries",
             "The 'lost in the middle' effect: models reliably process information at the beginning and end of long inputs but may omit findings from middle sections",
             "How tool results accumulate in context and consume tokens disproportionately to their relevance",
-            "The importance of passing complete conversation history in subsequent API requests to maintain conversational coherence"
+            "The importance of passing complete conversation history in subsequent API requests to maintain conversational coherence",
+            "Sliding windows over conversation history and retrieved results, and the context that tool definitions consume"
           ],
           "skills": [
             "Extracting transactional facts (amounts, dates, order numbers, statuses) into a persistent 'case facts' block included in each prompt, outside summarised history",
@@ -739,7 +753,10 @@
             "d5-030",
             "d5-031",
             "d5-033",
-            "d5-036"
+            "d5-036",
+            "d5-049",
+            "d5-050",
+            "d5-051"
           ]
         },
         {
@@ -872,5 +889,6 @@
       ]
     }
   ],
-  "domainNumbering": "domains[].id follows this exam's index.json numbering so objectives group under the right domain; task ids (e.g. \"2.4\") keep the official exam-guide numbering (guide: 1 Agentic, 2 Tool Design, 3 Claude Code, 4 Prompt Engineering, 5 Context)."
+  "domainNumbering": "domains[].id follows this exam's index.json numbering so objectives group under the right domain; task ids (e.g. \"2.4\") keep the official exam-guide numbering (guide: 1 Agentic, 2 Tool Design, 3 Claude Code, 4 Prompt Engineering, 5 Context).",
+  "sourceUrl": "https://cc.sj-cdn.net/instructor/34hhd92iyp94a0gtbr15cy5jk/public/1798161298/Claude_Certified_Architect_-_Foundations_Exam_Guide_v1.2.pdf"
 }

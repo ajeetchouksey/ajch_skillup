@@ -7,7 +7,7 @@
     "question": "Which change to the prompt would most improve the next result?",
     "options": [
       "Add \"please\" and \"be creative\" so that Claude puts more effort into the piece",
-      "State the goal, audience (existing customers), format (120-word section) and the programme's key details",
+      "State the goal, the audience, the 120-word format and the programme's key details",
       "Ask the same question again and keep whichever of the two answers reads better",
       "Switch to a more capable model so it can work out what the newsletter needs"
     ],
@@ -18,6 +18,27 @@
       "application",
       "prompt-structure",
       "context"
+    ]
+  },
+  {
+    "domain": 1,
+    "id": "ccao-d7-007",
+    "difficulty": "easy",
+    "scenario": "A recruiter sends Claude ten separate short messages about each candidate's CV, one question at a time.",
+    "question": "What is a more efficient approach?",
+    "options": [
+      "Keep the messages short so each reply comes back faster",
+      "Put each candidate's questions together in one message",
+      "Send each question in a new chat so answers stay focused",
+      "Use a more capable model so fewer follow-ups are needed"
+    ],
+    "correct": 1,
+    "explanation": "B is correct: batching related questions about one candidate cuts the number of messages and the repeated context. A is wrong because many short messages are exactly what multiplies usage. C is wrong because each new chat loses the CV context and still multiplies messages. D is wrong because a heavier model uses more of the limit without reducing the message count.",
+    "tags": [
+      "best-practice",
+      "application",
+      "efficiency",
+      "batching"
     ]
   },
   {
@@ -64,194 +85,6 @@
   },
   {
     "domain": 1,
-    "id": "ccao-d1-004",
-    "difficulty": "easy",
-    "scenario": "A project manager pastes a 40-page tender into Claude and asks, in one message, for a summary, a risk register, a bid/no-bid recommendation and a draft cover letter. The answer skims each part.",
-    "question": "What is the best way to restructure the request?",
-    "options": [
-      "Ask for the same four outputs again, adding \"be thorough\" to the message",
-      "Ask for the cover letter first, since it is the deliverable the client will actually read",
-      "Work in steps: summary, then risks, then a recommendation from both, then the letter",
-      "Ask for the four outputs at once but in a longer, more detailed message"
-    ],
-    "correct": 2,
-    "explanation": "C is correct: four outputs in one message each got shallow attention, and ordered steps give each one full attention while the recommendation builds on a checked summary and risk register. A is wrong because \"be thorough\" doesn't stop four tasks competing in one answer. B is wrong because the letter depends on analysis not yet done. D is wrong because a longer message still packs everything into one shallow pass.",
-    "tags": [
-      "best-practice",
-      "application",
-      "decomposition"
-    ]
-  },
-  {
-    "domain": 1,
-    "id": "ccao-d1-005",
-    "difficulty": "medium",
-    "scenario": "A communications lead is turning interview notes into a customer case study in two steps. Step one has extracted the key quotes and facts; reviewing them, she sees the customer's job title is wrong.",
-    "question": "What should she do before running step two?",
-    "options": [
-      "Fix the job title in step one's output, then run step two",
-      "Run step two now and correct the job title when she edits the final draft",
-      "Restart and combine both steps into one prompt so the error can't happen again",
-      "Run step two with an instruction telling Claude to ignore any errors it finds"
-    ],
-    "correct": 0,
-    "explanation": "A is correct: the case study will be written on top of step one's facts, so fixing the error at the checkpoint stops it spreading into each paragraph that mentions her role. B is wrong because the wrong title may appear in several places, and one could be missed. C is wrong because merging the steps removes the checkpoint that caught the error. D is wrong because Claude can't tell which extracted facts are wrong.",
-    "tags": [
-      "best-practice",
-      "application",
-      "decomposition",
-      "chaining"
-    ]
-  },
-  {
-    "domain": 1,
-    "id": "ccao-d1-006",
-    "difficulty": "medium",
-    "scenario": "An analyst must recommend one of three independent vendor proposals to a buying panel. The panel will want to see that each vendor was judged fairly on price, support and delivery.",
-    "question": "Which structure is most effective?",
-    "options": [
-      "Ask Claude to recommend a vendor first, then write up the justification for it",
-      "Assess each proposal separately on the same criteria, then compare the three",
-      "Assess the three proposals and pick one in a single short prompt to save time",
-      "Compare the three in one table first, then write each vendor's assessment"
-    ],
-    "correct": 1,
-    "explanation": "B is correct: separate assessments on the same three criteria give each vendor equal attention, and a final comparison step produces the fair, traceable judgement the panel expects. A is wrong because deciding first turns the write-up into rationalisation, not analysis. C is wrong because one short prompt gives a shallow, uneven comparison. D is wrong because comparing first means the assessments get written to fit a ranking already formed.",
-    "tags": [
-      "best-practice",
-      "application",
-      "decomposition",
-      "parallel-steps"
-    ]
-  },
-  {
-    "domain": 1,
-    "id": "ccao-d1-007",
-    "difficulty": "easy",
-    "scenario": "Claude's first draft of a policy summary is accurate, but the front-line staff who will read it have no policy background and will find it too technical.",
-    "question": "What is the most effective next prompt?",
-    "options": [
-      "Tell Claude the draft is wrong and ask it to try again from scratch",
-      "Ask Claude to make it better without saying which part needs to change",
-      "Start a new chat and paste the original prompt again, unchanged",
-      "Rewrite it for front-line staff: plain words, under 200 words, top three actions first"
-    ],
-    "correct": 3,
-    "explanation": "D is correct: the draft is accurate but pitched wrongly, so naming the audience, language, length and focus changes exactly what needs changing and keeps the accurate content. A is wrong because calling an accurate draft wrong gives no direction. B is wrong because \"better\" doesn't say in what way, so Claude changes something at random. C is wrong because the same prompt will produce the same technical pitch.",
-    "tags": [
-      "best-practice",
-      "application",
-      "iteration",
-      "feedback"
-    ]
-  },
-  {
-    "domain": 1,
-    "id": "ccao-d1-008",
-    "difficulty": "medium",
-    "scenario": "After four rounds of feedback, a sales manager finally gets the meeting-summary format she wants. She'll need the same kind of summary from different meetings each week.",
-    "question": "What should she do next?",
-    "options": [
-      "Save the refined prompt as a template to start from each week",
-      "Repeat the same four rounds of feedback each week to get the format back",
-      "Ask Claude to remember the format and use this one chat from now on",
-      "Accept Claude's first draft each week and fix the format by hand"
-    ],
-    "correct": 0,
-    "explanation": "A is correct: the four rounds of feedback are now built into the refined prompt, so saving it as a template means next week starts from the version that works. B is wrong because it repeats work already done, every week. C is wrong because one endless chat grows long and drifts from the format. D is wrong because the first draft didn't meet the need, so she'd spend time correcting it each week.",
-    "tags": [
-      "best-practice",
-      "application",
-      "iteration",
-      "templates"
-    ]
-  },
-  {
-    "domain": 1,
-    "id": "ccao-d1-009",
-    "difficulty": "hard",
-    "scenario": "A trainer has refined a quiz-generation prompt and got one excellent quiz from it. Next week she will hand the prompt to 12 colleagues, each using different source texts.",
-    "question": "What should she do before sharing the prompt?",
-    "options": [
-      "Share it as a template now, since the excellent result shows the wording works",
-      "Ask Claude to rate how reliable the prompt is and fix whatever it flags",
-      "Run it on several different source texts and check each against one checklist",
-      "Make the prompt longer so it covers more of the cases colleagues might meet"
-    ],
-    "correct": 2,
-    "explanation": "C is correct: the deciding constraint is that colleagues will use different source texts, so the prompt needs proof on varied inputs against fixed criteria before reuse. A is wrong because saving a template is the right move only after testing; one good result can be luck. B is wrong because Claude's opinion of its own prompt isn't evidence. D is wrong because extra length without testing proves nothing about reliability.",
-    "tags": [
-      "scenario-based",
-      "evaluation",
-      "iteration",
-      "testing"
-    ]
-  },
-  {
-    "domain": 1,
-    "id": "ccao-d1-010",
-    "difficulty": "easy",
-    "scenario": "A product team wants a new name for a feature and asks Claude for \"the best name\". They get one safe, forgettable suggestion and want a wider set to discuss.",
-    "question": "How should the prompt change for this brainstorming task?",
-    "options": [
-      "Ask for the single most accurate name, with sources to back it up",
-      "Ask for 20 varied names in different styles, welcoming unusual ideas",
-      "Ask for the one name most likely to test well with customers, with the reasons why",
-      "Ask for a formal report on naming conventions in their market"
-    ],
-    "correct": 1,
-    "explanation": "B is correct: asking for \"the best\" produces one safe answer, while brainstorming needs quantity and range first, with judging in a later step. A is wrong because accuracy and sources fit research, not idea generation. C is wrong because it judges while generating, narrowing the range before any options exist. D is wrong because a report about naming conventions doesn't produce the names the team wants to discuss.",
-    "tags": [
-      "best-practice",
-      "application",
-      "task-types",
-      "brainstorming"
-    ]
-  },
-  {
-    "domain": 1,
-    "id": "ccao-d1-011",
-    "difficulty": "medium",
-    "scenario": "A finance manager uploads quarterly figures and asks Claude why margins fell. The board will check each finding against the accounts before discussing it.",
-    "question": "Which prompt approach best suits this analysis task?",
-    "options": [
-      "Ask for a clear, upbeat narrative that will reassure the board about margins",
-      "Ask for as many possible explanations as Claude can think of for the fall",
-      "Use the uploaded data, show figures per finding, keep facts apart from causes",
-      "Ask Claude to explain the fall using what it knows about the industry's recent trends"
-    ],
-    "correct": 2,
-    "explanation": "C is correct: an analysis prompt anchors Claude to the uploaded data, figures per finding let the board check each claim, and separating observations from explanations stops guesses posing as facts. A is wrong because it fixes the conclusion before the analysis. B is wrong because that is brainstorming, not analysis. D is wrong because general industry knowledge describes other companies, not this one's accounts.",
-    "tags": [
-      "best-practice",
-      "application",
-      "task-types",
-      "analysis"
-    ]
-  },
-  {
-    "domain": 1,
-    "id": "ccao-d1-012",
-    "difficulty": "medium",
-    "scenario": "A policy officer has two tasks: find out what three regulators have published on a topic, then draft a briefing note from the findings for her director.",
-    "question": "Which pairing of approaches fits these tasks?",
-    "options": [
-      "Research: ask for many creative ideas. Drafting: ask for sources for each sentence",
-      "Use one short prompt for both, so the style stays consistent from start to finish",
-      "Research: answer from memory to save time. Drafting: let Claude decide who the reader is",
-      "Research: ask for sources to open for each claim. Drafting: set audience, tone, length"
-    ],
-    "correct": 3,
-    "explanation": "D is correct: what the regulators published is a research question, answered from sources she can open, while the note is drafting, shaped by audience, tone and length; a two-part job needs two prompt shapes. A is wrong because it swaps the two strategies. B is wrong because one prompt shape can't serve both tasks. C is wrong because memory may be out of date and the note needs a defined reader.",
-    "tags": [
-      "comparison",
-      "application",
-      "task-types",
-      "research"
-    ]
-  },
-  {
-    "domain": 1,
     "id": "ccao-d1-013",
     "difficulty": "medium",
     "scenario": "An operations assistant at a cycle-hire scheme needs a spreadsheet formula that counts last month's hires per docking station. Claude can't see the hire log, and hires under two minutes are cancellations that shouldn't count.",
@@ -289,6 +122,27 @@
       "troubleshooting",
       "application",
       "technical-prompts"
+    ]
+  },
+  {
+    "domain": 1,
+    "id": "ccao-d7-017",
+    "difficulty": "medium",
+    "scenario": "A florist group's events planner needs Claude's help with a wedding order: the budget, the venue's rules, the couple's colour notes and a costed flower list as a table. A similar order last week took 14 follow-up messages.",
+    "question": "How should she approach today's request?",
+    "options": [
+      "Plan one complete message: context, questions and format",
+      "Send each question as it occurs to her while she works",
+      "Send a short request first and refine it over many turns",
+      "Split the request across separate chats, one per topic"
+    ],
+    "correct": 0,
+    "explanation": "A is correct: planning the request up front, with the context, the questions and the table format in one message, cuts the back-and-forth that cost 14 follow-ups. B is wrong because drip-fed questions are what caused the follow-ups. C is wrong because a thin first request makes more turns likely. D is wrong because separate chats don't share context, so each needs the details again.",
+    "tags": [
+      "best-practice",
+      "application",
+      "efficiency",
+      "batching"
     ]
   },
   {
@@ -335,6 +189,89 @@
   },
   {
     "domain": 1,
+    "id": "ccao-d1-004",
+    "difficulty": "easy",
+    "scenario": "A project manager pastes a 40-page tender into Claude and asks, in one message, for a summary, a risk register, a bid/no-bid recommendation and a draft cover letter. The answer skims each part.",
+    "question": "What is the best way to restructure the request?",
+    "options": [
+      "Ask for the same four outputs again, adding \"be thorough\" to the message",
+      "Ask for the cover letter first, since it is the deliverable the client will actually read",
+      "Work in steps: summary, then risks, then a recommendation from both, then the letter",
+      "Ask for the four outputs at once but in a longer, more detailed message"
+    ],
+    "correct": 2,
+    "explanation": "C is correct: four outputs in one message each got shallow attention, and ordered steps give each one full attention while the recommendation builds on a checked summary and risk register. A is wrong because \"be thorough\" doesn't stop four tasks competing in one answer. B is wrong because the letter depends on analysis not yet done. D is wrong because a longer message still packs everything into one shallow pass.",
+    "tags": [
+      "best-practice",
+      "application",
+      "decomposition"
+    ]
+  },
+  {
+    "domain": 1,
+    "id": "ccao-d1-010",
+    "difficulty": "easy",
+    "scenario": "A product team wants a new name for a feature and asks Claude for \"the best name\". They get one safe, forgettable suggestion and want a wider set to discuss.",
+    "question": "How should the prompt change for this brainstorming task?",
+    "options": [
+      "Ask for the single most accurate name, with sources to back it up",
+      "Ask for 20 varied names in different styles, welcoming unusual ideas",
+      "Ask for the one name most likely to test well with customers, with the reasons why",
+      "Ask for a formal report on naming conventions in their market"
+    ],
+    "correct": 1,
+    "explanation": "B is correct: asking for \"the best\" produces one safe answer, while brainstorming needs quantity and range first, with judging in a later step. A is wrong because accuracy and sources fit research, not idea generation. C is wrong because it judges while generating, narrowing the range before any options exist. D is wrong because a report about naming conventions doesn't produce the names the team wants to discuss.",
+    "tags": [
+      "best-practice",
+      "application",
+      "task-types",
+      "brainstorming"
+    ]
+  },
+  {
+    "domain": 1,
+    "id": "ccao-d1-005",
+    "difficulty": "medium",
+    "scenario": "A communications lead is turning interview notes into a customer case study in two steps. Step one has extracted the key quotes and facts; reviewing them, she sees the customer's job title is wrong.",
+    "question": "What should she do before running step two?",
+    "options": [
+      "Fix the job title in step one's output, then run step two",
+      "Run step two now and correct the job title when she edits the final draft",
+      "Restart and combine both steps into one prompt so the error can't happen again",
+      "Run step two with an instruction telling Claude to ignore any errors it finds"
+    ],
+    "correct": 0,
+    "explanation": "A is correct: the case study will be written on top of step one's facts, so fixing the error at the checkpoint stops it spreading into each paragraph that mentions her role. B is wrong because the wrong title may appear in several places, and one could be missed. C is wrong because merging the steps removes the checkpoint that caught the error. D is wrong because Claude can't tell which extracted facts are wrong.",
+    "tags": [
+      "best-practice",
+      "application",
+      "decomposition",
+      "chaining"
+    ]
+  },
+  {
+    "domain": 1,
+    "id": "ccao-d1-006",
+    "difficulty": "medium",
+    "scenario": "An analyst must recommend one of three independent vendor proposals to a buying panel. The panel will want to see that each vendor was judged fairly on price, support and delivery.",
+    "question": "Which structure is most effective?",
+    "options": [
+      "Ask Claude to recommend a vendor first, then write up the justification for it",
+      "Assess each proposal separately on the same criteria, then compare the three",
+      "Assess the three proposals and pick one in a single short prompt to save time",
+      "Compare the three in one table first, then write each vendor's assessment"
+    ],
+    "correct": 1,
+    "explanation": "B is correct: separate assessments on the same three criteria give each vendor equal attention, and a final comparison step produces the fair, traceable judgement the panel expects. A is wrong because deciding first turns the write-up into rationalisation, not analysis. C is wrong because one short prompt gives a shallow, uneven comparison. D is wrong because comparing first means the assessments get written to fit a ranking already formed.",
+    "tags": [
+      "best-practice",
+      "application",
+      "decomposition",
+      "parallel-steps"
+    ]
+  },
+  {
+    "domain": 1,
     "id": "ccao-d1-017",
     "difficulty": "medium",
     "scenario": "An officer in a municipal events team must write a post-event review of the summer festival but isn't sure how to break the job into parts. She asks Claude to propose the steps.",
@@ -352,6 +289,111 @@
       "application",
       "decomposition",
       "planning"
+    ]
+  },
+  {
+    "domain": 1,
+    "id": "ccao-d1-019",
+    "difficulty": "medium",
+    "scenario": "An IT consultancy bid team drafted the five sections of a tender response in separate steps. Reading them together, they find one service called \"service desk\", \"help desk\" and \"support centre\".",
+    "question": "What is the best next step?",
+    "options": [
+      "Regenerate each section separately until the wording in the five sections happens to match",
+      "Accept it as it is, since each section reads well on its own",
+      "Run a final pass over the whole response to make terms and facts consistent",
+      "Merge the five sections into one prompt and redraft the whole response"
+    ],
+    "correct": 2,
+    "explanation": "C is correct: separately drafted sections drift in terminology, and a final consistency pass over the whole response aligns the terms while keeping content already checked. A is wrong because regenerating sections in isolation recreates the drift. B is wrong because evaluators may read three names as three different services. D is wrong because redrafting in one prompt throws away checked work and invites new errors.",
+    "tags": [
+      "best-practice",
+      "application",
+      "decomposition",
+      "consistency"
+    ]
+  },
+  {
+    "domain": 1,
+    "id": "ccao-d1-011",
+    "difficulty": "medium",
+    "scenario": "A finance manager uploads quarterly figures and asks Claude why margins fell. The board will check each finding against the accounts before discussing it.",
+    "question": "Which prompt approach best suits this analysis task?",
+    "options": [
+      "Ask for a clear, upbeat narrative that will reassure the board about margins",
+      "Ask for as many possible explanations as Claude can think of for the fall",
+      "Use the uploaded data, show figures per finding, keep facts apart from causes",
+      "Ask Claude to explain the fall using what it knows about the industry's recent trends"
+    ],
+    "correct": 2,
+    "explanation": "C is correct: an analysis prompt anchors Claude to the uploaded data, figures per finding let the board check each claim, and separating observations from explanations stops guesses posing as facts. A is wrong because it fixes the conclusion before the analysis. B is wrong because that is brainstorming, not analysis. D is wrong because general industry knowledge describes other companies, not this one's accounts.",
+    "tags": [
+      "best-practice",
+      "application",
+      "task-types",
+      "analysis"
+    ]
+  },
+  {
+    "domain": 1,
+    "id": "ccao-d1-012",
+    "difficulty": "medium",
+    "scenario": "A policy officer has two tasks: find out what three regulators have published on a topic, then draft a briefing note from the findings for her director.",
+    "question": "Which pairing of approaches fits these tasks?",
+    "options": [
+      "Research: ask for many creative ideas. Drafting: ask for sources for each sentence",
+      "Use one short prompt for both, so the style stays consistent from start to finish",
+      "Research: answer from memory to save time. Drafting: let Claude decide who the reader is",
+      "Research: ask for sources to open for each claim. Drafting: set audience, tone, length"
+    ],
+    "correct": 3,
+    "explanation": "D is correct: what the regulators published is a research question, answered from sources she can open, while the note is drafting, shaped by audience, tone and length; a two-part job needs two prompt shapes. A is wrong because it swaps the two strategies. B is wrong because one prompt shape can't serve both tasks. C is wrong because memory may be out of date and the note needs a defined reader.",
+    "tags": [
+      "comparison",
+      "application",
+      "task-types",
+      "research"
+    ]
+  },
+  {
+    "domain": 1,
+    "id": "ccao-d1-023",
+    "difficulty": "medium",
+    "scenario": "A communications officer at a recycling company, on a Team plan with web search on, needs to know what five neighbouring councils currently accept for household recycling. The details sit on each council's website.",
+    "question": "Which approach fits this task?",
+    "options": [
+      "Use Research, or ask for a source per council, and open them before relying on them",
+      "Ask Claude to answer from what it already knows about the councils, to save time on searching",
+      "Give the audience, tone and length for a short summary of the rules",
+      "Ask Claude to brainstorm the likely recycling rules across the region"
+    ],
+    "correct": 0,
+    "explanation": "A is correct: the answer is spread across five current websites, so this is research: Research runs several searches that build on each other, and opening the sources confirms each council's rules. B is wrong because Claude's general knowledge may be out of date. C is wrong because a drafting prompt shapes text but supplies no facts. D is wrong because brainstorming produces plausible guesses, not each council's actual rules.",
+    "tags": [
+      "scenario-based",
+      "application",
+      "task-types",
+      "research"
+    ]
+  },
+  {
+    "domain": 1,
+    "id": "ccao-d1-024",
+    "difficulty": "medium",
+    "scenario": "The office manager at a dance school wants Claude to write this term's newsletter to parents about the summer show, costume fees and rehearsal changes. Last term's newsletter was well received.",
+    "question": "Which prompt fits this drafting task?",
+    "options": [
+      "Give Claude the list of facts and leave the rest of the newsletter's wording to its judgement",
+      "Ask Claude to make the newsletter engaging and fun for the families",
+      "Ask for 20 different versions and pick the one that reads best",
+      "Give audience, purpose, tone and length, and paste last term's issue as an example"
+    ],
+    "correct": 3,
+    "explanation": "D is correct: a newsletter is drafting, so Claude needs the reader, purpose, tone and length, and last term's well-received issue shows the style parents liked. A is wrong because facts alone leave tone and length to defaults. B is wrong because \"engaging\" is a vague description, not a brief. C is wrong because 20 versions is a brainstorming shape, which adds reading time without supplying the missing brief.",
+    "tags": [
+      "best-practice",
+      "application",
+      "task-types",
+      "drafting"
     ]
   },
   {
@@ -377,23 +419,86 @@
   },
   {
     "domain": 1,
-    "id": "ccao-d1-019",
-    "difficulty": "medium",
-    "scenario": "An IT consultancy bid team drafted the five sections of a tender response in separate steps. Reading them together, they find one service called \"service desk\", \"help desk\" and \"support centre\".",
-    "question": "What is the best next step?",
+    "id": "ccao-d1-025",
+    "difficulty": "hard",
+    "scenario": "A commercial manager at a bakery chain is asked to \"write a summary for the board of why sales fell\", with the sales data uploaded. The board will use the reasons to decide which shops to cut.",
+    "question": "How should she prompt Claude?",
     "options": [
-      "Regenerate each section separately until the wording in the five sections happens to match",
-      "Accept it as it is, since each section reads well on its own",
-      "Run a final pass over the whole response to make terms and facts consistent",
-      "Merge the five sections into one prompt and redraft the whole response"
+      "Use a drafting prompt: the board as audience, a formal tone and one page",
+      "Ask for a range of possible reasons, then pick the most convincing for the paper",
+      "Analyse the data first, with figures per finding, then draft the summary from it",
+      "Draft the summary first, then ask Claude to find figures in the data that support each point"
     ],
     "correct": 2,
-    "explanation": "C is correct: separately drafted sections drift in terminology, and a final consistency pass over the whole response aligns the terms while keeping content already checked. A is wrong because regenerating sections in isolation recreates the drift. B is wrong because evaluators may read three names as three different services. D is wrong because redrafting in one prompt throws away checked work and invites new errors.",
+    "explanation": "C is correct: the deciding constraint is that the board will act on the reasons, so they must come from the data, with evidence and observations kept apart from explanations, before anyone writes for an audience. A is wrong because a drafting prompt alone produces confident reasons with no analysis behind them. B is wrong because brainstormed reasons are guesses. D is wrong because it decides first and justifies later.",
+    "tags": [
+      "scenario-based",
+      "evaluation",
+      "task-types",
+      "analysis"
+    ]
+  },
+  {
+    "domain": 1,
+    "id": "ccao-d1-007",
+    "difficulty": "easy",
+    "scenario": "Claude's first draft of a policy summary is accurate, but the front-line staff who will read it have no policy background and will find it too technical.",
+    "question": "What is the most effective next prompt?",
+    "options": [
+      "Tell Claude the draft is wrong and ask it to try again from scratch",
+      "Ask Claude to make it better without saying which part needs to change",
+      "Start a new chat and paste the original prompt again, unchanged",
+      "Rewrite it for front-line staff: plain words, under 200 words, top three actions first"
+    ],
+    "correct": 3,
+    "explanation": "D is correct: the draft is accurate but pitched wrongly, so naming the audience, language, length and focus changes exactly what needs changing and keeps the accurate content. A is wrong because calling an accurate draft wrong gives no direction. B is wrong because \"better\" doesn't say in what way, so Claude changes something at random. C is wrong because the same prompt will produce the same technical pitch.",
     "tags": [
       "best-practice",
       "application",
-      "decomposition",
-      "consistency"
+      "iteration",
+      "feedback"
+    ]
+  },
+  {
+    "domain": 1,
+    "id": "ccao-d7-002",
+    "difficulty": "easy",
+    "scenario": "In a new chat, a coordinator types one line: \"Write this week's project update.\" The reply is generic and could describe any project.",
+    "question": "What is the most likely cause?",
+    "options": [
+      "The prompt gives no project details, audience or goal",
+      "Claude's usage limit has been reached on this account",
+      "The model is too small to write a useful project update",
+      "The chat has run too long for Claude to stay focused"
+    ],
+    "correct": 0,
+    "explanation": "A is correct: generic output is the classic symptom of missing context, and a one-line request gives Claude nothing specific to work with. B is wrong because a usage limit stops replies rather than making them generic. C is wrong because a bigger model has no more project details to draw on. D is wrong because the chat is brand new, so its length can't be the cause.",
+    "tags": [
+      "troubleshooting",
+      "comprehension",
+      "diagnosis",
+      "prompt"
+    ]
+  },
+  {
+    "domain": 1,
+    "id": "ccao-d1-008",
+    "difficulty": "medium",
+    "scenario": "After four rounds of feedback, a sales manager finally gets the meeting-summary format she wants. She'll need the same kind of summary from different meetings each week.",
+    "question": "What should she do next?",
+    "options": [
+      "Save the refined prompt as a template to start from each week",
+      "Repeat the same four rounds of feedback each week to get the format back",
+      "Ask Claude to remember the format and use this one chat from now on",
+      "Accept Claude's first draft each week and fix the format by hand"
+    ],
+    "correct": 0,
+    "explanation": "A is correct: the four rounds of feedback are now built into the refined prompt, so saving it as a template means next week starts from the version that works. B is wrong because it repeats work already done, every week. C is wrong because one endless chat grows long and drifts from the format. D is wrong because the first draft didn't meet the need, so she'd spend time correcting it each week.",
+    "tags": [
+      "best-practice",
+      "application",
+      "iteration",
+      "templates"
     ]
   },
   {
@@ -460,65 +565,65 @@
   },
   {
     "domain": 1,
-    "id": "ccao-d1-023",
-    "difficulty": "medium",
-    "scenario": "A communications officer at a recycling company, on a Team plan with web search on, needs to know what five neighbouring councils currently accept for household recycling. The details sit on each council's website.",
-    "question": "Which approach fits this task?",
-    "options": [
-      "Use Research, or ask for a source per council, and open them before relying on them",
-      "Ask Claude to answer from what it already knows about the councils, to save time on searching",
-      "Give the audience, tone and length for a short summary of the rules",
-      "Ask Claude to brainstorm the likely recycling rules across the region"
-    ],
-    "correct": 0,
-    "explanation": "A is correct: the answer is spread across five current websites, so this is research: Research runs several searches that build on each other, and opening the sources confirms each council's rules. B is wrong because Claude's general knowledge may be out of date. C is wrong because a drafting prompt shapes text but supplies no facts. D is wrong because brainstorming produces plausible guesses, not each council's actual rules.",
-    "tags": [
-      "scenario-based",
-      "application",
-      "task-types",
-      "research"
-    ]
-  },
-  {
-    "domain": 1,
-    "id": "ccao-d1-024",
-    "difficulty": "medium",
-    "scenario": "The office manager at a dance school wants Claude to write this term's newsletter to parents about the summer show, costume fees and rehearsal changes. Last term's newsletter was well received.",
-    "question": "Which prompt fits this drafting task?",
-    "options": [
-      "Give Claude the list of facts and leave the rest of the newsletter's wording to its judgement",
-      "Ask Claude to make the newsletter engaging and fun for the families",
-      "Ask for 20 different versions and pick the one that reads best",
-      "Give audience, purpose, tone and length, and paste last term's issue as an example"
-    ],
-    "correct": 3,
-    "explanation": "D is correct: a newsletter is drafting, so Claude needs the reader, purpose, tone and length, and last term's well-received issue shows the style parents liked. A is wrong because facts alone leave tone and length to defaults. B is wrong because \"engaging\" is a vague description, not a brief. C is wrong because 20 versions is a brainstorming shape, which adds reading time without supplying the missing brief.",
-    "tags": [
-      "best-practice",
-      "application",
-      "task-types",
-      "drafting"
-    ]
-  },
-  {
-    "domain": 1,
-    "id": "ccao-d1-025",
+    "id": "ccao-d1-009",
     "difficulty": "hard",
-    "scenario": "A commercial manager at a bakery chain is asked to \"write a summary for the board of why sales fell\", with the sales data uploaded. The board will use the reasons to decide which shops to cut.",
-    "question": "How should she prompt Claude?",
+    "scenario": "A trainer has refined a quiz-generation prompt and got one excellent quiz from it. Next week she will hand the prompt to 12 colleagues, each using different source texts.",
+    "question": "What should she do before sharing the prompt?",
     "options": [
-      "Use a drafting prompt: the board as audience, a formal tone and one page",
-      "Ask for a range of possible reasons, then pick the most convincing for the paper",
-      "Analyse the data first, with figures per finding, then draft the summary from it",
-      "Draft the summary first, then ask Claude to find figures in the data that support each point"
+      "Share it as a template now, since the excellent result shows the wording works",
+      "Ask Claude to rate how reliable the prompt is and fix whatever it flags",
+      "Run it on several different source texts and check each against one checklist",
+      "Make the prompt longer so it covers more of the cases colleagues might meet"
     ],
     "correct": 2,
-    "explanation": "C is correct: the deciding constraint is that the board will act on the reasons, so they must come from the data, with evidence and observations kept apart from explanations, before anyone writes for an audience. A is wrong because a drafting prompt alone produces confident reasons with no analysis behind them. B is wrong because brainstormed reasons are guesses. D is wrong because it decides first and justifies later.",
+    "explanation": "C is correct: the deciding constraint is that colleagues will use different source texts, so the prompt needs proof on varied inputs against fixed criteria before reuse. A is wrong because saving a template is the right move only after testing; one good result can be luck. B is wrong because Claude's opinion of its own prompt isn't evidence. D is wrong because extra length without testing proves nothing about reliability.",
     "tags": [
       "scenario-based",
       "evaluation",
-      "task-types",
-      "analysis"
+      "iteration",
+      "testing"
+    ]
+  },
+  {
+    "domain": 1,
+    "id": "ccao-d7-003",
+    "difficulty": "hard",
+    "scenario": "An analyst's monthly report prompt has started producing worse results. She plans to rewrite the prompt, switch models and add new files all at once, and next month she'll need to know what fixed it.",
+    "question": "Why is this a poor approach?",
+    "options": [
+      "A new model needs the new files loaded before it can work well",
+      "Claude can't use newly added files and a newly chosen model together",
+      "Changing three things at once hides which one fixed or caused it",
+      "Rewriting the prompt resets the memory the Project has built up"
+    ],
+    "correct": 2,
+    "explanation": "C is correct: her constraint is knowing what fixed it, and only changing one thing and retesting with the same input shows that. A is wrong because a model works with whatever files the chat or Project already holds. B is wrong because files and models can be changed together; the problem is diagnosis. D is wrong because editing a prompt doesn't touch the Project's memory.",
+    "tags": [
+      "anti-pattern",
+      "evaluation",
+      "diagnosis",
+      "one-change"
+    ]
+  },
+  {
+    "domain": 1,
+    "id": "ccao-d7-013",
+    "difficulty": "hard",
+    "scenario": "At a courier start-up, a customer-team member's complaint-reply prompt gave tailored answers yesterday in the team's Project, which holds the delivery policies. Today she runs the same prompt in a plain chat and gets generic replies.",
+    "question": "What should she change first?",
+    "options": [
+      "Switch the plain chat to a more capable model",
+      "Add more detail and examples to the prompt itself",
+      "Run the prompt inside the team's Project again",
+      "Start another plain chat and run the same prompt"
+    ],
+    "correct": 2,
+    "explanation": "C is correct: the decider is that the same prompt worked with the Project's context, so the missing piece is the policies in Project knowledge, not model power. A is wrong because a bigger model still has no policies to draw on. B is wrong because the prompt itself already worked. D is wrong because a fresh plain chat still lacks the policies.",
+    "tags": [
+      "troubleshooting",
+      "evaluation",
+      "diagnosis",
+      "projects"
     ]
   }
 ]

@@ -22,22 +22,22 @@
   },
   {
     "domain": 4,
-    "id": "ccao-d4-002",
-    "difficulty": "medium",
-    "scenario": "A team lists possible uses for Claude. It wants a first pilot that can show results within a month without putting money or people's livelihoods at risk.",
-    "question": "Which use case is the best first candidate?",
+    "id": "ccao-d4-004",
+    "difficulty": "easy",
+    "scenario": "A project manager needs a first draft of a six-week plan for an office move. She knows the move date, the six-person team, the budget and which tasks depend on IT.",
+    "question": "What is the most effective way to use Claude?",
     "options": [
-      "Drafting weekly status updates from meeting notes, reviewed by the project lead",
-      "Approving supplier payments below a set amount without anyone checking them first",
-      "Shortlisting job applicants from their CVs so managers read fewer of them",
-      "Producing the year-end figures for the external auditors to sign off"
+      "Ask for a six-week plan for the office move, then fill in the details by hand later",
+      "Ask Claude to set the dates and owners so the team can follow them",
+      "Ask for a list of general tips on running a smooth office move",
+      "Give the dates, team, budget and dependencies, and ask for a draft with risks"
     ],
-    "correct": 0,
-    "explanation": "A is correct: a good first use case is frequent, text-heavy, low-risk and reviewed by a person, which this is. B is wrong because unchecked payments move money with nobody accountable for errors. C is wrong because shortlisting affects people's livelihoods, a high-risk use needing qualified human review. D is wrong because audited figures are accountable, high-stakes output, a poor place to start.",
+    "correct": 3,
+    "explanation": "D is correct: a planning prompt is only as good as its constraints, and a draft with risks is something she can review and adjust. A is wrong because a plan without her constraints is generic and needs rewriting. B is wrong because committing people to dates is the manager's job, not Claude's. C is wrong because general tips aren't a plan for this move.",
     "tags": [
-      "scenario-based",
-      "application",
-      "use-case-fit"
+      "best-practice",
+      "comprehension",
+      "planning"
     ]
   },
   {
@@ -63,22 +63,22 @@
   },
   {
     "domain": 4,
-    "id": "ccao-d4-004",
-    "difficulty": "easy",
-    "scenario": "A project manager needs a first draft of a six-week plan for an office move. She knows the move date, the six-person team, the budget and which tasks depend on IT.",
-    "question": "What is the most effective way to use Claude?",
+    "id": "ccao-d4-016",
+    "difficulty": "medium",
+    "scenario": "A port authority's admin officer has Claude turn interview notes into requirements for a new purchase-approval process. Claude flags that the harbour team says approvals above £5,000 go to a director, while finance says the limit is £10,000.",
+    "question": "What should she do before the process is built?",
     "options": [
-      "Ask for a six-week plan for the office move, then fill in the details by hand later",
-      "Ask Claude to set the dates and owners so the team can follow them",
-      "Ask for a list of general tips on running a smooth office move",
-      "Give the dates, team, budget and dependencies, and ask for a draft with risks"
+      "Use the stricter £5,000 limit, since it carries less financial risk",
+      "Ask Claude which limit is more likely to be the current one",
+      "Note the conflict in the requirements and carry on building",
+      "Confirm the correct limit with both teams and record their decision"
     ],
     "correct": 3,
-    "explanation": "D is correct: a planning prompt is only as good as its constraints, and a draft with risks is something she can review and adjust. A is wrong because a plan without her constraints is generic and needs rewriting. B is wrong because committing people to dates is the manager's job, not Claude's. C is wrong because general tips aren't a plan for this move.",
+    "explanation": "D is correct: a contradiction Claude flags is an open question for the people who own the rule, and they decide. A is wrong because picking a limit yourself can block approvals finance expects to pass, and the conflict stays hidden. B is wrong because Claude has only the notes, so it would be guessing. C is wrong because the unresolved limit becomes a built-in mistake.",
     "tags": [
-      "best-practice",
-      "comprehension",
-      "planning"
+      "scenario-based",
+      "application",
+      "requirements"
     ]
   },
   {
@@ -124,65 +124,123 @@
   },
   {
     "domain": 4,
-    "id": "ccao-d4-007",
-    "difficulty": "easy",
-    "scenario": "A trainer wants to try out an idea for an interactive quiz and show it to her manager before anyone spends budget on it.",
-    "question": "What is the best way to use Claude?",
+    "id": "ccao-d4-019",
+    "difficulty": "medium",
+    "scenario": "A garden centre chain's operations manager has Claude's draft plan for moving the head office, with dates and an owner for each task. Nobody named in it has seen it yet.",
+    "question": "What should she do before treating it as the plan?",
     "options": [
-      "Ask Claude to write production software for the company's learning system",
-      "Ask Claude to build a quick artifact prototype and refine it with feedback",
-      "Write up the idea in a detailed proposal for the manager to read",
-      "Add the idea to the developers' backlog and wait until they have a free slot to look at it"
+      "Send it to the team as the agreed plan so work can start",
+      "Check the dates and tasks with the people who will do the work",
+      "Ask Claude to add buffer days to each task, then send it out",
+      "Ask Claude for a more detailed version with hourly milestones for each task"
     ],
     "correct": 1,
-    "explanation": "B is correct: an artifact lets her build something her manager can try before any budget is spent, and feedback then improves it. A is wrong because production software and system integration belong to Claude Architects or Developers. C is wrong because a written proposal can't show how the quiz feels to use. D is wrong because waiting delays a test she could run herself today.",
+    "explanation": "B is correct: Claude's dates are a draft; the owners know their workload and dependencies, so testing the plan with them turns it into a commitment. A is wrong because owners learn of deadlines they never agreed to. C is wrong because buffer days are still guesses nobody has checked. D is wrong because more detail on unchecked dates spreads the same errors further.",
     "tags": [
       "best-practice",
-      "comprehension",
-      "prototype",
-      "artifacts"
+      "application",
+      "planning"
     ]
   },
   {
     "domain": 4,
-    "id": "ccao-d4-008",
+    "id": "ccao-d4-020",
     "difficulty": "medium",
-    "scenario": "A prototype built as an artifact works well with a small test group. The team now wants it connected to the HR system, with single sign-on (one company login), for 3,000 staff.",
-    "question": "What is the appropriate next step?",
+    "scenario": "A coffee roaster's buyer uses Research to find packaging suppliers. It reports one supplier's price per thousand bags, and she needs a budget figure for the board next week.",
+    "question": "What should she do with the price?",
     "options": [
-      "Keep extending the artifact until it connects to the HR system",
-      "Share the artifact link company-wide and leave the integration for later",
-      "Paste the staff list into the artifact so it works with real data",
-      "Hand the prototype and requirements to Claude Architects or Developers"
+      "Use the price as found, since Research gathered it from the web",
+      "Run Research again and use the price if it comes back the same",
+      "Use the price with a 10% margin to cover any difference",
+      "Confirm the price and availability with the supplier directly"
     ],
     "correct": 3,
-    "explanation": "D is correct: an HR integration, company logins and staff data at this scale are the hand-over triggers, so the prototype and requirements go to Architects or Developers. A is wrong because an extended artifact holds staff data in a tool nobody has secured or supports. B is wrong because a prototype shared as finished breaks on real logins. C is wrong because it puts personal data where nobody protects it.",
+    "explanation": "D is correct: prices and stock change, and the supplier is the source that can confirm both before a board budget rests on them. A is wrong because a found price can be out of date or for a different quantity. B is wrong because a repeated search can find the same stale page. C is wrong because a margin guesses at the error instead of checking it.",
+    "tags": [
+      "best-practice",
+      "application",
+      "research"
+    ]
+  },
+  {
+    "domain": 4,
+    "id": "ccao-d4-021",
+    "difficulty": "hard",
+    "scenario": "An insurance broker's manager gives Claude her written description of the claims-handling process and asks for a faster version. In interviews, staff say they use workarounds, such as re-keying claim details into a spreadsheet the written process doesn't mention.",
+    "question": "What should the team do first?",
+    "options": [
+      "Optimise the written process, since it is the official version staff are meant to follow",
+      "Map the process as staff really run it, then look for bottlenecks",
+      "Ask Claude to merge the written process and the workarounds into one",
+      "Optimise the written process, then train staff to stop the workarounds"
+    ],
+    "correct": 1,
+    "explanation": "B is correct: the workarounds are the deciding fact; they show the written process isn't how claims really move, so the real steps are mapped first. A is wrong because optimising the official version fixes steps nobody does while the re-keying stays. C is wrong because Claude would be guessing how the two fit together. D is wrong because the workarounds may exist for reasons nobody has examined yet.",
+    "tags": [
+      "comparison",
+      "evaluation",
+      "process-optimization"
+    ]
+  },
+  {
+    "domain": 4,
+    "id": "ccao-d4-024",
+    "difficulty": "easy",
+    "scenario": "A housing developer's sales team takes notes in its weekly pipeline meeting. Claude now drafts the minutes from those notes, and the sales manager edits and approves them before they go out.",
+    "question": "What kind of change is this?",
+    "options": [
+      "Redesigning the team's sales process around Claude",
+      "Automating the meeting so no one writes minutes",
+      "Replacing the sales manager's role in reporting",
+      "Augmenting one step of the existing workflow"
+    ],
+    "correct": 3,
+    "explanation": "D is correct: the workflow stays the same; Claude speeds up one step, and the manager still edits and approves, so the control is kept. A is wrong because the process itself hasn't changed, only how one step is done. B is wrong because a person still reviews the minutes, so nothing runs on its own. C is wrong because the manager keeps the approval and the responsibility.",
+    "tags": [
+      "concept",
+      "comprehension",
+      "augment"
+    ]
+  },
+  {
+    "domain": 4,
+    "id": "ccao-d4-002",
+    "difficulty": "medium",
+    "scenario": "A team lists possible uses for Claude. It wants a first pilot that can show results within a month without putting money or people's livelihoods at risk.",
+    "question": "Which use case is the best first candidate?",
+    "options": [
+      "Drafting weekly status updates from meeting notes, reviewed by the project lead",
+      "Approving supplier payments below a set amount without anyone checking them first",
+      "Shortlisting job applicants from their CVs so managers read fewer of them",
+      "Producing the year-end figures for the external auditors to sign off"
+    ],
+    "correct": 0,
+    "explanation": "A is correct: a good first use case is frequent, text-heavy, low-risk and reviewed by a person, which this is. B is wrong because unchecked payments move money with nobody accountable for errors. C is wrong because shortlisting affects people's livelihoods, a high-risk use needing qualified human review. D is wrong because audited figures are accountable, high-stakes output, a poor place to start.",
     "tags": [
       "scenario-based",
       "application",
-      "escalation",
-      "solution-design"
+      "use-case-fit"
     ]
   },
   {
     "domain": 4,
-    "id": "ccao-d4-009",
-    "difficulty": "hard",
-    "scenario": "A team's Claude-built prototype of a new intake form is meant to cut the time it takes to register a client. Front-desk staff, the larger group, want fewer fields; the case workers who read the forms want more detail.",
-    "question": "What is the best way to iterate?",
+    "id": "ccao-d4-017",
+    "difficulty": "medium",
+    "scenario": "A dance school's office manager is deciding how Claude fits three tasks: drafting term-fee reminder letters, summarising bursary applications for the reviewer, and approving fee waivers.",
+    "question": "Which split of automate, augment and keep human fits these tasks?",
     "options": [
-      "Group the feedback into themes, fix the main one for the goal, then retest with both",
-      "Build both groups' changes in as options so each group can use its own preferred version",
-      "Go with the front-desk staff, since they are the larger group of users",
-      "Give Claude both sets of feedback and ask it to choose the better design"
+      "Automate the reminders with checks, augment the summaries, and keep the waivers human",
+      "Automate the reminders, augment the summaries, and let Claude approve waivers that meet the policy",
+      "Keep the reminders human, augment the summaries, and keep the waivers human",
+      "Augment the reminders, automate the summaries, and keep the waivers human"
     ],
     "correct": 0,
-    "explanation": "A is correct: the deciding constraint is the goal, cutting registration time; themes show which complaint blocks it, and retesting with both groups checks the fix. B is wrong because two versions double the upkeep and dodge the decision. C is wrong because group size isn't the goal, and case workers' needs still matter. D is wrong because the trade-off belongs to the team, not Claude.",
+    "explanation": "A is correct: reminders are repetitive and low-risk, summaries feed a reviewer's judgement, and waivers are accountable financial decisions. B is wrong because a waiver affects a family's finances, so a person decides. C is wrong because keeping routine reminders manual wastes the clearest automation gain. D is wrong because unchecked summaries could drop details the reviewer relies on, while the reminders gain little from augmenting.",
     "tags": [
-      "scenario-based",
-      "evaluation",
-      "iteration",
-      "solution-design"
+      "comparison",
+      "application",
+      "delegation",
+      "use-case-fit"
     ]
   },
   {
@@ -245,6 +303,170 @@
       "application",
       "integration",
       "change"
+    ]
+  },
+  {
+    "domain": 4,
+    "id": "ccao-d4-025",
+    "difficulty": "medium",
+    "scenario": "A translation agency's project team starts using Claude to draft client cover notes. The operations director asks how they'll know, in two months, whether it has helped.",
+    "question": "What should the team measure?",
+    "options": [
+      "A staff survey on whether people like drafting with Claude",
+      "How many messages the team sends to Claude each week",
+      "Time per note, quality and rework, before and after the change",
+      "Time per note and quality over the two months after the change"
+    ],
+    "correct": 2,
+    "explanation": "C is correct: the same measures taken before and after show whether drafting got faster without creating more fixes later. A is wrong because liking a tool doesn't show time saved or quality kept. B is wrong because message counts measure activity, not results. D is wrong because without a baseline the two-month figures have nothing to compare against, and rework goes unmeasured.",
+    "tags": [
+      "best-practice",
+      "application",
+      "measurement"
+    ]
+  },
+  {
+    "domain": 4,
+    "id": "ccao-d7-006",
+    "difficulty": "medium",
+    "scenario": "After a month of refining prompts for legal contract clauses, the team's lawyer still rewrites almost every draft, and it now takes longer than writing from scratch.",
+    "question": "What is the best adjustment?",
+    "options": [
+      "Keep going for another quarter to see whether results improve",
+      "Remove the lawyer's review step so drafts go out faster",
+      "Ask Claude to write longer clauses with more detail in each",
+      "Take Claude off drafting, or narrow it to summarising contracts"
+    ],
+    "correct": 3,
+    "explanation": "D is correct: the results show this step is slower with Claude, so take it out of that step or narrow its role to where it helps. A is wrong because a month of evidence already shows no gain, and waiting isn't a plan. B is wrong because the lawyer's review is what makes the clauses safe to use. C is wrong because length doesn't fix quality.",
+    "tags": [
+      "scenario-based",
+      "evaluation",
+      "feedback",
+      "results"
+    ]
+  },
+  {
+    "domain": 4,
+    "id": "ccao-d4-018",
+    "difficulty": "hard",
+    "scenario": "A wine importer's sales office is choosing its first Claude use case. X is drafting daily order-confirmation emails, low-risk, but nobody has time to review them. Y is drafting the weekly stock-update note, also low-risk, which the team lead will review.",
+    "question": "Which should the office start with, and why?",
+    "options": [
+      "X, because daily volume gives the biggest time saving fastest",
+      "Y, because a first use case needs a person reviewing the output",
+      "X, with Claude asked to double-check its own emails before sending",
+      "Y, because weekly work is easier to automate than daily work"
+    ],
+    "correct": 1,
+    "explanation": "B is correct: both are text-heavy and low-risk, so the deciding constraint is review; Y has a person checking it, and a good first use case is reviewed. A is wrong because unreviewed customer emails let errors repeat daily. C is wrong because Claude checking itself isn't independent review. D is wrong because frequency actually favours X; Y wins on review, not on being weekly.",
+    "tags": [
+      "comparison",
+      "evaluation",
+      "use-case-fit"
+    ]
+  },
+  {
+    "domain": 4,
+    "id": "ccao-d4-026",
+    "difficulty": "hard",
+    "scenario": "A logistics broker's billing team has augmented invoicing with Claude for two months, with measured time savings. Staff still copy the same shipment details into three forms because the old systems needed manual entry, and a final reconciliation check catches real billing errors.",
+    "question": "What should the team do next?",
+    "options": [
+      "Keep augmenting the current steps until the savings are larger",
+      "Redesign so one record feeds the three forms, keeping the reconciliation check",
+      "Redesign so one record feeds the three forms, and drop the check to hit the time target",
+      "Redesign the whole billing process around Claude in one go"
+    ],
+    "correct": 1,
+    "explanation": "B is correct: two measured months are the evidence, and the copying exists because of manual limits, so redesign; the reconciliation check catches real errors, so it stays. A is wrong because more augmenting can't remove copying that the process itself creates. C is wrong because dropping a check that catches real errors trades time for billing mistakes. D is wrong because redesigning everything at once hides which change caused a problem.",
+    "tags": [
+      "scenario-based",
+      "evaluation",
+      "redesign"
+    ]
+  },
+  {
+    "domain": 4,
+    "id": "ccao-d4-027",
+    "difficulty": "hard",
+    "scenario": "A conference organiser's finance lead approves exceptions to the speaker-expenses policy at the end of each quarter, about four a year, and each needs judgement about the circumstances. A colleague proposes adding Claude to that step.",
+    "question": "What should the finance lead do?",
+    "options": [
+      "Augment it, with Claude drafting a recommendation for each exception",
+      "Leave the step as it is, since it is rare and depends on judgement",
+      "Automate it, with Claude applying the policy and flagging edge cases",
+      "Redesign the exceptions process so Claude screens requests first"
+    ],
+    "correct": 1,
+    "explanation": "B is correct: the deciding constraint is four cases a year, each needing judgement; setting up and checking Claude here costs more than it saves. A is wrong because drafting four recommendations a year saves little and still needs full review. C is wrong because automating judgement calls removes the person accountable for them. D is wrong because redesigning a rare step adds change for almost no gain.",
+    "tags": [
+      "comparison",
+      "evaluation",
+      "augment"
+    ]
+  },
+  {
+    "domain": 4,
+    "id": "ccao-d7-008",
+    "difficulty": "medium",
+    "scenario": "A team uploads the same 50-page handbook into new chats several times a day.",
+    "question": "Which change saves the most effort and usage?",
+    "options": [
+      "Upload a shorter version of the handbook each time",
+      "Paste the handbook as text instead of uploading it",
+      "Keep one long chat with the handbook and ask everything there",
+      "Put the handbook in a Project's knowledge for reuse across chats"
+    ],
+    "correct": 3,
+    "explanation": "D is correct: Project knowledge is reused across chats, and Project content is cached, so it counts less against usage when reused. A is wrong because it still repeats the upload and loses content. B is wrong because pasting is the same repeated work. C is wrong because an ever-longer chat uses more of the limit and starts mixing up details.",
+    "tags": [
+      "best-practice",
+      "application",
+      "efficiency",
+      "projects"
+    ]
+  },
+  {
+    "domain": 4,
+    "id": "ccao-d7-009",
+    "difficulty": "medium",
+    "scenario": "A team switches its weekly report to a faster model and halves the time it takes, but managers now find errors in every report.",
+    "question": "How should this be judged?",
+    "options": [
+      "A success, because the report now takes half the time to produce",
+      "Not an optimisation, since quality no longer meets the need",
+      "A success, as long as fewer messages are being sent each week",
+      "Acceptable, because managers can correct the errors as they review"
+    ],
+    "correct": 1,
+    "explanation": "B is correct: an optimisation keeps quality while cutting time or usage, and errors in every report mean it no longer meets the need. A is wrong because speed with errors isn't effective. C is wrong because fewer messages alone isn't success. D is wrong because it moves the work to managers instead of saving it. The fix is to restore quality, then sample it.",
+    "tags": [
+      "anti-pattern",
+      "evaluation",
+      "efficiency",
+      "quality"
+    ]
+  },
+  {
+    "domain": 4,
+    "id": "ccao-d7-016",
+    "difficulty": "medium",
+    "scenario": "Every Monday, a cinema chain's programming assistant retypes the same long request asking Claude to turn the weekend's ticket figures into a summary for managers.",
+    "question": "Which change saves the most effort?",
+    "options": [
+      "Keep one ongoing chat for the summaries, week after week",
+      "Put the request in account instructions so it applies everywhere",
+      "Save the request as a prompt template and reuse it",
+      "Ask Claude to remember the request for next Monday"
+    ],
+    "correct": 2,
+    "explanation": "C is correct: a recurring request is what a prompt template is for, so she pastes the saved wording and adds the new figures. A is wrong because an endless chat grows longer, uses more of the limit and mixes up weeks. B is wrong because account instructions apply to all her conversations, not just Monday's. D is wrong because memory isn't a saved prompt she can check and reuse word for word.",
+    "tags": [
+      "best-practice",
+      "application",
+      "efficiency",
+      "templates"
     ]
   },
   {
@@ -312,248 +534,6 @@
   },
   {
     "domain": 4,
-    "id": "ccao-d4-016",
-    "difficulty": "medium",
-    "scenario": "A port authority's admin officer has Claude turn interview notes into requirements for a new purchase-approval process. Claude flags that the harbour team says approvals above £5,000 go to a director, while finance says the limit is £10,000.",
-    "question": "What should she do before the process is built?",
-    "options": [
-      "Use the stricter £5,000 limit, since it carries less financial risk",
-      "Ask Claude which limit is more likely to be the current one",
-      "Note the conflict in the requirements and carry on building",
-      "Confirm the correct limit with both teams and record their decision"
-    ],
-    "correct": 3,
-    "explanation": "D is correct: a contradiction Claude flags is an open question for the people who own the rule, and they decide. A is wrong because picking a limit yourself can block approvals finance expects to pass, and the conflict stays hidden. B is wrong because Claude has only the notes, so it would be guessing. C is wrong because the unresolved limit becomes a built-in mistake.",
-    "tags": [
-      "scenario-based",
-      "application",
-      "requirements"
-    ]
-  },
-  {
-    "domain": 4,
-    "id": "ccao-d4-017",
-    "difficulty": "medium",
-    "scenario": "A dance school's office manager is deciding how Claude fits three tasks: drafting term-fee reminder letters, summarising bursary applications for the reviewer, and approving fee waivers.",
-    "question": "Which split of automate, augment and keep human fits these tasks?",
-    "options": [
-      "Automate the reminders with checks, augment the summaries, and keep the waivers human",
-      "Automate the reminders, augment the summaries, and let Claude approve waivers that meet the policy",
-      "Keep the reminders human, augment the summaries, and keep the waivers human",
-      "Augment the reminders, automate the summaries, and keep the waivers human"
-    ],
-    "correct": 0,
-    "explanation": "A is correct: reminders are repetitive and low-risk, summaries feed a reviewer's judgement, and waivers are accountable financial decisions. B is wrong because a waiver affects a family's finances, so a person decides. C is wrong because keeping routine reminders manual wastes the clearest automation gain. D is wrong because unchecked summaries could drop details the reviewer relies on, while the reminders gain little from augmenting.",
-    "tags": [
-      "comparison",
-      "application",
-      "delegation",
-      "use-case-fit"
-    ]
-  },
-  {
-    "domain": 4,
-    "id": "ccao-d4-018",
-    "difficulty": "hard",
-    "scenario": "A wine importer's sales office is choosing its first Claude use case. X is drafting daily order-confirmation emails, low-risk, but nobody has time to review them. Y is drafting the weekly stock-update note, also low-risk, which the team lead will review.",
-    "question": "Which should the office start with, and why?",
-    "options": [
-      "X, because daily volume gives the biggest time saving fastest",
-      "Y, because a first use case needs a person reviewing the output",
-      "X, with Claude asked to double-check its own emails before sending",
-      "Y, because weekly work is easier to automate than daily work"
-    ],
-    "correct": 1,
-    "explanation": "B is correct: both are text-heavy and low-risk, so the deciding constraint is review; Y has a person checking it, and a good first use case is reviewed. A is wrong because unreviewed customer emails let errors repeat daily. C is wrong because Claude checking itself isn't independent review. D is wrong because frequency actually favours X; Y wins on review, not on being weekly.",
-    "tags": [
-      "comparison",
-      "evaluation",
-      "use-case-fit"
-    ]
-  },
-  {
-    "domain": 4,
-    "id": "ccao-d4-019",
-    "difficulty": "medium",
-    "scenario": "A garden centre chain's operations manager has Claude's draft plan for moving the head office, with dates and an owner for each task. Nobody named in it has seen it yet.",
-    "question": "What should she do before treating it as the plan?",
-    "options": [
-      "Send it to the team as the agreed plan so work can start",
-      "Check the dates and tasks with the people who will do the work",
-      "Ask Claude to add buffer days to each task, then send it out",
-      "Ask Claude for a more detailed version with hourly milestones for each task"
-    ],
-    "correct": 1,
-    "explanation": "B is correct: Claude's dates are a draft; the owners know their workload and dependencies, so testing the plan with them turns it into a commitment. A is wrong because owners learn of deadlines they never agreed to. C is wrong because buffer days are still guesses nobody has checked. D is wrong because more detail on unchecked dates spreads the same errors further.",
-    "tags": [
-      "best-practice",
-      "application",
-      "planning"
-    ]
-  },
-  {
-    "domain": 4,
-    "id": "ccao-d4-020",
-    "difficulty": "medium",
-    "scenario": "A coffee roaster's buyer uses Research to find packaging suppliers. It reports one supplier's price per thousand bags, and she needs a budget figure for the board next week.",
-    "question": "What should she do with the price?",
-    "options": [
-      "Use the price as found, since Research gathered it from the web",
-      "Run Research again and use the price if it comes back the same",
-      "Use the price with a 10% margin to cover any difference",
-      "Confirm the price and availability with the supplier directly"
-    ],
-    "correct": 3,
-    "explanation": "D is correct: prices and stock change, and the supplier is the source that can confirm both before a board budget rests on them. A is wrong because a found price can be out of date or for a different quantity. B is wrong because a repeated search can find the same stale page. C is wrong because a margin guesses at the error instead of checking it.",
-    "tags": [
-      "best-practice",
-      "application",
-      "research"
-    ]
-  },
-  {
-    "domain": 4,
-    "id": "ccao-d4-021",
-    "difficulty": "hard",
-    "scenario": "An insurance broker's manager gives Claude her written description of the claims-handling process and asks for a faster version. In interviews, staff say they use workarounds, such as re-keying claim details into a spreadsheet the written process doesn't mention.",
-    "question": "What should the team do first?",
-    "options": [
-      "Optimise the written process, since it is the official version staff are meant to follow",
-      "Map the process as staff really run it, then look for bottlenecks",
-      "Ask Claude to merge the written process and the workarounds into one",
-      "Optimise the written process, then train staff to stop the workarounds"
-    ],
-    "correct": 1,
-    "explanation": "B is correct: the workarounds are the deciding fact; they show the written process isn't how claims really move, so the real steps are mapped first. A is wrong because optimising the official version fixes steps nobody does while the re-keying stays. C is wrong because Claude would be guessing how the two fit together. D is wrong because the workarounds may exist for reasons nobody has examined yet.",
-    "tags": [
-      "comparison",
-      "evaluation",
-      "process-optimization"
-    ]
-  },
-  {
-    "domain": 4,
-    "id": "ccao-d4-022",
-    "difficulty": "medium",
-    "scenario": "A cycle-hire scheme's customer team wants a way for depot staff to log bike faults reported by riders. They aren't sure whether a form, a checklist or a simple tracker would suit the staff best.",
-    "question": "What should they ask Claude for first?",
-    "options": [
-      "Two or three approaches, with the trade-offs of each",
-      "A working fault tracker straight away, based on the first idea",
-      "The best possible solution for logging bike faults at the depots",
-      "A full written specification before anything is built"
-    ],
-    "correct": 0,
-    "explanation": "A is correct: when unsure which approach fits, comparing two or three options with trade-offs lets the team choose before effort goes into building. B is wrong because building the first idea may commit them to the wrong format. C is wrong because asking for the best with no criteria returns one guess and hides the alternatives. D is wrong because a full specification is premature before they know which approach works.",
-    "tags": [
-      "best-practice",
-      "application",
-      "solution-design"
-    ]
-  },
-  {
-    "domain": 4,
-    "id": "ccao-d4-023",
-    "difficulty": "medium",
-    "scenario": "A recycling company's operations coordinator built an artifact prototype for booking bulky-waste collections and tested it with eight customers. Developers will now connect it to the routing system.",
-    "question": "What should the hand-over include?",
-    "options": [
-      "The prototype, the written requirements and the feedback themes",
-      "The artifact link, so developers can see how it already works",
-      "A list of feature ideas collected from the customer tests",
-      "A request to rebuild it properly, leaving the whole design to the developers"
-    ],
-    "correct": 0,
-    "explanation": "A is correct: developers need to see the prototype, know the agreed requirements and understand what testers found, or they rebuild from guesses. B is wrong because a link shows behaviour but not the requirements or why choices were made. C is wrong because raw ideas lack the agreed requirements and the themes behind them. D is wrong because without a brief they lose what the tests taught.",
-    "tags": [
-      "best-practice",
-      "application",
-      "escalation",
-      "solution-design"
-    ]
-  },
-  {
-    "domain": 4,
-    "id": "ccao-d4-024",
-    "difficulty": "easy",
-    "scenario": "A housing developer's sales team takes notes in its weekly pipeline meeting. Claude now drafts the minutes from those notes, and the sales manager edits and approves them before they go out.",
-    "question": "What kind of change is this?",
-    "options": [
-      "Redesigning the team's sales process around Claude",
-      "Automating the meeting so no one writes minutes",
-      "Replacing the sales manager's role in reporting",
-      "Augmenting one step of the existing workflow"
-    ],
-    "correct": 3,
-    "explanation": "D is correct: the workflow stays the same; Claude speeds up one step, and the manager still edits and approves, so the control is kept. A is wrong because the process itself hasn't changed, only how one step is done. B is wrong because a person still reviews the minutes, so nothing runs on its own. C is wrong because the manager keeps the approval and the responsibility.",
-    "tags": [
-      "concept",
-      "comprehension",
-      "augment"
-    ]
-  },
-  {
-    "domain": 4,
-    "id": "ccao-d4-025",
-    "difficulty": "medium",
-    "scenario": "A translation agency's project team starts using Claude to draft client cover notes. The operations director asks how they'll know, in two months, whether it has helped.",
-    "question": "What should the team measure?",
-    "options": [
-      "A staff survey on whether people like drafting with Claude",
-      "How many messages the team sends to Claude each week",
-      "Time per note, quality and rework, before and after the change",
-      "Time per note and quality over the two months after the change"
-    ],
-    "correct": 2,
-    "explanation": "C is correct: the same measures taken before and after show whether drafting got faster without creating more fixes later. A is wrong because liking a tool doesn't show time saved or quality kept. B is wrong because message counts measure activity, not results. D is wrong because without a baseline the two-month figures have nothing to compare against, and rework goes unmeasured.",
-    "tags": [
-      "best-practice",
-      "application",
-      "measurement"
-    ]
-  },
-  {
-    "domain": 4,
-    "id": "ccao-d4-026",
-    "difficulty": "hard",
-    "scenario": "A logistics broker's billing team has augmented invoicing with Claude for two months, with measured time savings. Staff still copy the same shipment details into three forms because the old systems needed manual entry, and a final reconciliation check catches real billing errors.",
-    "question": "What should the team do next?",
-    "options": [
-      "Keep augmenting the current steps until the savings are larger",
-      "Redesign so one record feeds the three forms, keeping the reconciliation check",
-      "Redesign so one record feeds the three forms, and drop the check to hit the time target",
-      "Redesign the whole billing process around Claude in one go"
-    ],
-    "correct": 1,
-    "explanation": "B is correct: two measured months are the evidence, and the copying exists because of manual limits, so redesign; the reconciliation check catches real errors, so it stays. A is wrong because more augmenting can't remove copying that the process itself creates. C is wrong because dropping a check that catches real errors trades time for billing mistakes. D is wrong because redesigning everything at once hides which change caused a problem.",
-    "tags": [
-      "scenario-based",
-      "evaluation",
-      "redesign"
-    ]
-  },
-  {
-    "domain": 4,
-    "id": "ccao-d4-027",
-    "difficulty": "hard",
-    "scenario": "A conference organiser's finance lead approves exceptions to the speaker-expenses policy at the end of each quarter, about four a year, and each needs judgement about the circumstances. A colleague proposes adding Claude to that step.",
-    "question": "What should the finance lead do?",
-    "options": [
-      "Augment it, with Claude drafting a recommendation for each exception",
-      "Leave the step as it is, since it is rare and depends on judgement",
-      "Automate it, with Claude applying the policy and flagging edge cases",
-      "Redesign the exceptions process so Claude screens requests first"
-    ],
-    "correct": 1,
-    "explanation": "B is correct: the deciding constraint is four cases a year, each needing judgement; setting up and checking Claude here costs more than it saves. A is wrong because drafting four recommendations a year saves little and still needs full review. C is wrong because automating judgement calls removes the person accountable for them. D is wrong because redesigning a rare step adds change for almost no gain.",
-    "tags": [
-      "comparison",
-      "evaluation",
-      "augment"
-    ]
-  },
-  {
-    "domain": 4,
     "id": "ccao-d4-028",
     "difficulty": "medium",
     "scenario": "A bookshop chain's head of operations is writing a briefing note for store managers, who will start using Claude to draft stock-reorder emails to publishers next month.",
@@ -592,6 +572,165 @@
       "evaluation",
       "stakeholders",
       "value"
+    ]
+  },
+  {
+    "domain": 4,
+    "id": "ccao-d4-030",
+    "difficulty": "medium",
+    "scenario": "A school business manager has a term of half-hourly energy readings, about 40,000 rows, and must bring a plan to cut usage to the governors.",
+    "question": "What is the best order of work?",
+    "options": [
+      "Paste the readings and ask Claude for the plan, then add figures to support it",
+      "Analyse with code execution, check the results, then draft the plan from them",
+      "Ask Claude to read through the rows and estimate usage, then draft the plan",
+      "Draft the plan from typical school figures, then test it against the readings"
+    ],
+    "correct": 1,
+    "explanation": "B is correct: code execution gives exact figures from a large file, and a plan built on checked results is one she can defend. A is wrong because planning first means the figures get fitted to a conclusion afterwards. C is wrong because estimating across 40,000 rows by reading them is unreliable. D is wrong because typical figures ignore her school's pattern, and testing afterwards repeats the same problem.",
+    "tags": [
+      "code-execution",
+      "data-analysis",
+      "planning"
+    ]
+  },
+  {
+    "domain": 4,
+    "id": "ccao-d4-031",
+    "difficulty": "hard",
+    "scenario": "A hotel owner asked Claude to research whether to add electric-vehicle chargers. The cited report recommends yes, largely on one claim that 40% of regional guests will drive electric by next year. Only one source is cited for it.",
+    "question": "What should the manager do before presenting the recommendation?",
+    "options": [
+      "Present it as it stands, because every claim in the report is cited",
+      "Rerun the research until the same 40% figure appears a second time",
+      "Keep the recommendation but drop the 40% figure from the presentation",
+      "Open the cited source and confirm that it says this, and how recent it is"
+    ],
+    "correct": 3,
+    "explanation": "D is correct: a citation is a lead, not proof, and the recommendation rests on this one figure, so she reads the source for what it says and when. A is wrong because cited claims can be misread, outdated or unsupported. B is wrong because repeated runs may lean on the same weak source, so agreement is not verification. C is wrong because removing the figure leaves a conclusion without its support and hides the problem rather than checking it.",
+    "tags": [
+      "research",
+      "citation-checking",
+      "recommendation"
+    ]
+  },
+  {
+    "domain": 4,
+    "id": "ccao-d4-032",
+    "difficulty": "medium",
+    "scenario": "A housing association's finance team produces the same weekly supplier-payments summary. It has a fixed layout and set review steps, and it must draw on the latest invoice folder in Google Drive, which changes daily.",
+    "question": "Which setup suits this recurring task?",
+    "options": [
+      "A Project holding the layout and steps, with Drive connected for the invoices",
+      "A saved prompt the team pastes into a new chat, with the invoices uploaded each week",
+      "A Skill on its own, since a Skill can watch the Drive folder for new invoices",
+      "Account memory that holds the layout, with the invoices pasted into each chat"
+    ],
+    "correct": 0,
+    "explanation": "A is correct: a Project carries the layout and steps into every chat, and a connector supplies the current invoices. B is wrong because pasted prompts vary between people and weekly uploads go stale during the week. C is wrong because a Skill packages a method; it does not watch folders, and current files come from the connector. D is wrong because memory is not a dependable home for a required layout and does not supply the files.",
+    "tags": [
+      "repeatable-workflow",
+      "projects",
+      "connectors"
+    ]
+  },
+  {
+    "domain": 4,
+    "id": "ccao-d4-033",
+    "difficulty": "easy",
+    "scenario": "Five team leaders in a call centre each write their own prompt for the monthly quality summary. The summaries differ in layout and in what they count.",
+    "question": "What would make the results consistent?",
+    "options": [
+      "Ask each leader to save the prompt that has worked best for them",
+      "Set a higher effort level so that each run follows its prompt more closely",
+      "Write the agreed method once as a shared Skill that all five use",
+      "Ask each leader to tell Claude the preferred layout so memory keeps it"
+    ],
+    "correct": 2,
+    "explanation": "C is correct: one shared Skill means everyone runs the same method and template, so the output matches across people. A is wrong because five saved prompts are still five different methods. B is wrong because effort changes how much thinking goes into a run, not whether people agree on the method. D is wrong because five separate memories drift apart and are not shared.",
+    "tags": [
+      "skills",
+      "consistency",
+      "shared-workflow"
+    ]
+  },
+  {
+    "domain": 4,
+    "id": "ccao-d4-034",
+    "difficulty": "medium",
+    "scenario": "A mountain-rescue charity's treasurer asks Claude each month to total donations by category from a 900-row export. Twice the totals differed slightly between runs, and she caught it only by chance.",
+    "question": "What should she change?",
+    "options": [
+      "Add 'check your arithmetic carefully' to the instructions",
+      "Have a code-executed step calculate the totals, then spot-check them",
+      "Move the monthly runs to a more capable model tier",
+      "Ask for the totals in a table so that errors are easier to see"
+    ],
+    "correct": 1,
+    "explanation": "B is correct: code execution calculates exactly and repeats the same way each run, and a spot-check keeps a person in the loop. A is wrong because an instruction to be careful does not turn text reasoning into exact arithmetic. C is wrong because a stronger model still works the numbers out in text and can still slip. D is wrong because a table changes the layout, not the numbers.",
+    "tags": [
+      "code-execution",
+      "exact-results",
+      "repeatable-workflow"
+    ]
+  },
+  {
+    "domain": 4,
+    "id": "ccao-d4-035",
+    "difficulty": "hard",
+    "scenario": "Priya built a monthly board-pack workflow from a Project, a shared Skill and a Drive connector. She moves teams next week and Tomasz will own the workflow.",
+    "question": "What is the most important thing to give Tomasz?",
+    "options": [
+      "A folder of her best past chats, so that he can copy the prompts that worked",
+      "Edit access to the Project, since it already holds everything he needs to run it",
+      "Confirmation that Claude's memory will carry over how Priya worked each month",
+      "A written guide to the inputs, the checks, the Skill and who approves changes"
+    ],
+    "correct": 3,
+    "explanation": "D is correct: a new owner needs to know what each part does, where inputs come from, which checks to run and who approves changes to the Skill, so the workflow survives the handover. A is wrong because past chats are examples, not a method. B is wrong because access alone does not explain what is inside or why. C is wrong because memory is not a handover, and it is not Tomasz's to inherit.",
+    "tags": [
+      "handover",
+      "ownership",
+      "documentation"
+    ]
+  },
+  {
+    "domain": 4,
+    "id": "ccao-d4-036",
+    "difficulty": "medium",
+    "scenario": "An operations coordinator writes a fresh prompt each month for a supplier-performance summary, and the output structure varies. The one from March worked well.",
+    "question": "What is the first step toward a repeatable workflow?",
+    "options": [
+      "Write down the steps and output needs behind March's run, and set them as instructions",
+      "Reuse March's exact wording each month, whatever the data looks like that month",
+      "Upload March's output as a knowledge file so that Claude copies its layout and content",
+      "Have Claude run the whole process on its own and email the summary out each month"
+    ],
+    "correct": 0,
+    "explanation": "A is correct: turning what made March work into stated steps and requirements gives a method that can be reused and improved. B is wrong because exact wording without the reasoning behind it breaks when the data changes. C is wrong because copying an old output carries over its content, not just its layout. D is wrong because an unattended run removes the review step a repeatable workflow should keep.",
+    "tags": [
+      "unstructured-to-structured",
+      "instructions",
+      "repeatable-workflow"
+    ]
+  },
+  {
+    "domain": 4,
+    "id": "ccao-d4-037",
+    "difficulty": "easy",
+    "scenario": "A librarian is telling her trustees that the library wants Claude to summarise council meeting minutes for the public noticeboard.",
+    "question": "Which statement describes this use best?",
+    "options": [
+      "Claude summarises minutes accurately, so the summaries can go straight up",
+      "Claude cannot be trusted with minutes, so it should not be used for them",
+      "Claude can draft summaries quickly, and a staff member checks them against the minutes",
+      "Claude will learn from each correction, so checking will fade out after a few months"
+    ],
+    "correct": 2,
+    "explanation": "C is correct: it says what Claude does well, keeps a named human check, and sets a realistic expectation. A is wrong because it overstates reliability and removes the check. B is wrong because it understates what Claude can do for a task it handles well. D is wrong because corrections in chats do not make Claude permanently reliable, so the check cannot be promised away.",
+    "tags": [
+      "capability-communication",
+      "human-oversight"
     ]
   }
 ]

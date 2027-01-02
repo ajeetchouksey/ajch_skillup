@@ -5,13 +5,13 @@
     "scenario": "Developers at Harbor Financial are unable to use GitHub Copilot because the corporate proxy intercepts HTTPS traffic and presents a self-signed certificate. The CISO at Harbor Financial is troubleshooting the issue and must balance restoring Copilot access with maintaining the organisation's security standards.",
     "question": "What is the potential security concern when troubleshooting certificate-related errors?",
     "options": [
-      "Ignoring certificate errors to establish a connection.",
       "Configuring a different proxy that doesn’t intercept secure connections.",
+      "Ignoring certificate errors to establish a connection.",
       "Contacting your IT department for assistance with proxy configuration.",
       "Installing custom certificates from trusted sources."
     ],
-    "correct": 0,
-    "explanation": "A. Ignoring certificate errors to establish a connection. This is the most significant potential security concern. Certificate errors (e.g., “invalid certificate,” “untrusted certificate authority”) are warnings that the secure connection cannot be properly authenticated. Ignoring these errors means proceeding with a connection that could be compromised. It opens the door to Man-in-the-Middle (MITM) attacks, where an attacker intercepts and potentially modifies communication between your client (IDE, Copilot) and the server (GitHub Copilot service). By bypassing the certificate validation, you lose the assurance that you are truly communicating with the legitimate server, exposing sensitive data to interception or tampering. Incorrect: B. Configuring a different proxy that doesn’t intercept secure connections. This is generally a secure and valid troubleshooting step. If an existing proxy is causing certificate errors due to SSL/TLS interception, using a different proxy that passes through encrypted traffic directly (rather than decrypting and re-encrypting it with its own certificate) can resolve the issue without compromising security. This approach respects the end-to-end encryption. C. Contacting your IT department for assistance with proxy configuration. This is a highly recommended and secure practice. In corporate environments, IT departments are responsible for network infrastructure, including proxies and certificate management. Seeking their assistance ensures that any configurations are made correctly, securely, and in compliance with organizational policies, preventing potential security misconfigurations. D. Installing custom certificates from trusted sources. This is a valid and secure practice in specific scenarios, particularly within corporate environments. Organizations often deploy their own root Certificate Authorities (CAs) and issue custom certificates to their devices for internal services or for SSL/TLS inspection proxies. Installing these custom certificates (from a 12/60 trusted organizational source) into your system’s trust store allows your machine to correctly validate connections that are legitimately intercepted or secured by the organization's infrastructure. This enhances, rather than compromises, security in such managed environments.",
+    "correct": 1,
+    "explanation": "B. Ignoring certificate errors to establish a connection. This is the most significant potential security concern. Certificate errors (e.g., “invalid certificate,” “untrusted certificate authority”) are warnings that the secure connection cannot be properly authenticated. Ignoring these errors means proceeding with a connection that could be compromised. It opens the door to Man-in-the-Middle (MITM) attacks, where an attacker intercepts and potentially modifies communication between your client (IDE, Copilot) and the server (GitHub Copilot service). By bypassing the certificate validation, you lose the assurance that you are truly communicating with the legitimate server, exposing sensitive data to interception or tampering. Incorrect: A. Configuring a different proxy that doesn’t intercept secure connections. This is generally a secure and valid troubleshooting step. If an existing proxy is causing certificate errors due to SSL/TLS interception, using a different proxy that passes through encrypted traffic directly (rather than decrypting and re-encrypting it with its own certificate) can resolve the issue without compromising security. This approach respects the end-to-end encryption. C. Contacting your IT department for assistance with proxy configuration. This is a highly recommended and secure practice. In corporate environments, IT departments are responsible for network infrastructure, including proxies and certificate management. Seeking their assistance ensures that any configurations are made correctly, securely, and in compliance with organizational policies, preventing potential security misconfigurations. D. Installing custom certificates from trusted sources. This is a valid and secure practice in specific scenarios, particularly within corporate environments. Organizations often deploy their own root Certificate Authorities (CAs) and issue custom certificates to their devices for internal services or for SSL/TLS inspection proxies. Installing these custom certificates (from a 12/60 trusted organizational source) into your system’s trust store allows your machine to correctly validate connections that are legitimately intercepted or secured by the organization's infrastructure. This enhances, rather than compromises, security in such managed environments.",
     "tags": [
       "proxy-security",
       "ide-integration",
@@ -109,10 +109,10 @@
     "domain": 6,
     "question": "In GitHub Copilot CLI, what does plan mode (toggled with Shift+Tab) do?",
     "options": [
-      "Copilot asks clarifying questions and builds a plan before writing any code",
-      "Copilot runs every command without asking for approval",
-      "Copilot switches to the cheapest available model",
-      "Copilot exports the session as a reusable shell script"
+      "Copilot asks questions and builds a plan before it writes any code",
+      "Copilot runs every command in the plan without asking for approval",
+      "Copilot switches to the cheapest available model for the session",
+      "Copilot exports the session's plan as a reusable shell script"
     ],
     "correct": 0,
     "explanation": "A is correct: GitHub's Copilot CLI docs say Shift+Tab switches between the default mode and plan mode, in which Copilot analyzes the request, asks clarifying questions and produces a plan before any code is written. B is wrong because auto-approval is controlled by permission settings such as `--allow-all-tools`, not plan mode. C is wrong because models are changed with `/model`. D is wrong because plan mode does not export scripts.",
@@ -129,13 +129,13 @@
     "scenario": "A DevSecOps engineer at NovaTech is leading the GitHub Copilot security review ahead of enterprise rollout. The information security team must verify that Copilot's privacy controls meet the organisation's data handling standards before sign-off.",
     "question": "What is a documented limit of the GitHub Copilot Free plan?",
     "options": [
-      "Up to 2,000 inline code completions per month",
-      "Unlimited chat but no code completions",
-      "Access only in Visual Studio",
-      "A fixed 50 premium requests per day"
+      "A fixed 50 premium requests each day",
+      "Unlimited chat but no inline completions",
+      "Access to Copilot only in Visual Studio",
+      "Up to 2,000 inline completions per month"
     ],
-    "correct": 0,
-    "explanation": "A is correct: GitHub's plans page says Copilot Free is limited to 2,000 completions per month, with an allowance of GitHub AI Credits and Auto model selection only. B is wrong because Free includes completions and limits chat through its credit allowance. C is wrong because Free works in the supported IDEs, including VS Code. D is wrong because usage is now metered in GitHub AI Credits, not a daily count of premium requests.",
+    "correct": 3,
+    "explanation": "D is correct: GitHub's plans page says Copilot Free is limited to 2,000 completions per month, with an allowance of GitHub AI Credits and Auto model selection only. B is wrong because Free includes completions and limits chat through its credit allowance. C is wrong because Free works in the supported IDEs, including VS Code. A is wrong because usage is now metered in GitHub AI Credits, not a daily count of premium requests.",
     "tags": [
       "code-completion",
       "plans",
@@ -149,13 +149,13 @@
     "scenario": "The CISO at Harbor Financial wants Copilot's answers about an internal platform to be grounded in the platform's design docs and three repositories, and shared with the whole platform team.",
     "question": "Which GitHub Copilot feature fits this requirement best?",
     "options": [
-      "Create a Copilot Space with the docs and repositories and share it with the team",
-      "Fine-tune a custom Copilot model on the documents",
-      "Add the documents to content exclusion so Copilot reads them first",
+      "Fine-tune a custom Copilot model on all of the documents",
+      "Create a Copilot Space with the content and share it",
+      "Add the documents to content exclusion so they're read first",
       "Create a knowledge base in the enterprise settings"
     ],
-    "correct": 0,
-    "explanation": "A is correct: Copilot Spaces hold curated context (repositories, files, notes and more) that grounds Copilot's answers, and a space can be shared across an organization. B is wrong because grounding answers in documents does not need a fine-tuned model. C is wrong because content exclusion stops Copilot using files, the opposite of what is wanted. D is wrong because knowledge bases were retired on November 1, 2025 and replaced by Spaces.",
+    "correct": 1,
+    "explanation": "B is correct: Copilot Spaces hold curated context (repositories, files, notes and more) that grounds Copilot's answers, and a space can be shared across an organization. A is wrong because grounding answers in documents does not need a fine-tuned model. C is wrong because content exclusion stops Copilot using files, the opposite of what is wanted. D is wrong because knowledge bases were retired on November 1, 2025 and replaced by Spaces.",
     "tags": [
       "copilot-spaces",
       "scenario-based",
@@ -187,13 +187,13 @@
     "domain": 6,
     "question": "GitHub App-based Copilot Extensions were sunset on November 10, 2025. What does GitHub point developers to instead for connecting Copilot to external tools and data?",
     "options": [
+      "GitHub Actions from the marketplace",
       "Model Context Protocol (MCP) servers",
-      "GitHub Actions marketplace actions",
-      "Copilot Spaces",
+      "Copilot Spaces with shared content",
       "OAuth apps with a `copilot` scope"
     ],
-    "correct": 0,
-    "explanation": "A is correct: GitHub's sunset notice deprecated GitHub App-based Copilot Extensions in favor of MCP servers, noting that the architectures differ so it is a replacement rather than a straight migration. B is wrong because Actions automate workflows rather than give Copilot tools during a conversation. C is wrong because Spaces curate context but do not connect external tools. D is wrong because there is no `copilot` OAuth scope that replaces extensions.",
+    "correct": 1,
+    "explanation": "B is correct: GitHub's sunset notice deprecated GitHub App-based Copilot Extensions in favor of MCP servers, noting that the architectures differ so it is a replacement rather than a straight migration. A is wrong because Actions automate workflows rather than give Copilot tools during a conversation. C is wrong because Spaces curate context but do not connect external tools. D is wrong because there is no `copilot` OAuth scope that replaces extensions.",
     "tags": [
       "mcp",
       "concept",
@@ -207,9 +207,9 @@
     "question": "Which model choice does the GitHub Copilot Free plan provide?",
     "options": [
       "Auto model selection only",
-      "Every premium model, with priority access",
-      "Only Claude models",
-      "Bring-your-own model via an API key only"
+      "Every premium model, with priority",
+      "Claude models only",
+      "Your own model, through an API key"
     ],
     "correct": 0,
     "explanation": "A is correct: GitHub's plans comparison lists Copilot Free with Auto model selection only. B is wrong because priority access to premium models belongs to plans such as Max and Enterprise. C is wrong because Free is not tied to one provider. D is wrong because bring-your-own provider settings are an advanced Copilot CLI option, not how Free works.",
@@ -224,13 +224,13 @@
     "domain": 6,
     "question": "In manual approval mode, what happens when GitHub Copilot CLI wants to run a tool such as a shell command?",
     "options": [
-      "It asks you to approve once, approve that tool for the rest of the session, or decline with feedback",
+      "It sends the command to an organization administrator for approval",
       "It runs the command immediately and reports the result afterwards",
-      "It cancels the request and prints alternative commands",
-      "It sends the command to an organization administrator for approval"
+      "It cancels the request and prints a list of alternative commands",
+      "It asks you to approve once, approve for the session, or decline"
     ],
-    "correct": 0,
-    "explanation": "A is correct: GitHub's Copilot CLI docs list the choices as Yes (once), Yes and approve the tool for the rest of the running session, or No with feedback. B is wrong because running without asking only happens with options such as `--allow-all-tools`, which GitHub warns increase risk. C is wrong because Copilot asks rather than giving up. D is wrong because approval is given by the user in the session.",
+    "correct": 3,
+    "explanation": "D is correct: GitHub's Copilot CLI docs list the choices as Yes (once), Yes and approve the tool for the rest of the running session, or No with feedback. B is wrong because running without asking only happens with options such as `--allow-all-tools`, which GitHub warns increase risk. C is wrong because Copilot asks rather than giving up. A is wrong because approval is given by the user in the session.",
     "tags": [
       "ide-integration",
       "copilot-cli",
@@ -263,13 +263,13 @@
     "domain": 6,
     "question": "Does content exclusion apply to Copilot code review on GitHub.com?",
     "options": [
-      "Yes; files covered by content exclusion are not reviewed",
-      "No; code review always sees every file in the pull request",
       "Only when the pull request author has a Copilot seat",
+      "No; code review always sees every file in the pull request",
+      "Yes; files covered by content exclusion are not reviewed",
       "Only for repository-level rules, not organization-level rules"
     ],
-    "correct": 0,
-    "explanation": "A is correct: GitHub's content exclusion docs say content exclusions also apply to Copilot code review on the GitHub website, and affected files are not reviewed. B is wrong because excluded files are skipped. C is wrong because the exclusion depends on the rules, not on the author's seat. D is wrong because the doc doesn't limit this to repository-level rules.",
+    "correct": 2,
+    "explanation": "C is correct: GitHub's content exclusion docs say content exclusions also apply to Copilot code review on the GitHub website, and affected files are not reviewed. B is wrong because excluded files are skipped. A is wrong because the exclusion depends on the rules, not on the author's seat. D is wrong because the doc doesn't limit this to repository-level rules.",
     "tags": [
       "copilot-chat",
       "content-exclusions",
@@ -305,13 +305,13 @@
     "scenario": "The GRC team at Cascade Financial is leading the GitHub Copilot security review ahead of enterprise rollout. The information security team must verify that Copilot's privacy controls meet the organisation's data handling standards before sign-off.",
     "question": "What is the primary purpose of the duplicate detection filter in GitHub Copilot?",
     "options": [
-      "To ensure that all code generated by Copilot is entirely original and does not resemble any existing code in public repositories.",
-      "To enforce coding standards and ensure that the generated code adheres to specific style guidelines.",
-      "To enhance the efficiency of Copilot by preventing the generation of redundant code.",
-      "To prevent Copilot from generating code that is identical to existing code on GitHub, thereby avoiding potential copyright issues."
+      "To ensure all code generated by Copilot is entirely original and never resembles existing code.",
+      "To enforce coding standards, so that the generated code adheres to specific style guidelines.",
+      "To make Copilot more efficient by preventing the generation of redundant code in one project.",
+      "To stop suggestions that match existing public code on GitHub, and so reduce copyright risk."
     ],
     "correct": 3,
-    "explanation": "D. To prevent Copilot from generating code that is identical to existing code on GitHub, thereby avoiding potential copyright issues. This is the core and most critical purpose of the duplicate detection filter. GitHub Copilot is trained on public code, and there's a possibility it might generate code snippets that are identical or very similar to existing publicly available code. This raises concerns about copyright and licensing. The duplicate detection filter is designed to identify such matches and either prevent the suggestion entirely or provide attribution (depending on the exact implementation and user settings), thus helping users avoid inadvertently incorporating code with unclear licensing or intellectual property implications. 31/57 Incorrect: A. To ensure that all code generated by Copilot is entirely original and does not resemble any existing code in public repositories. While the filter aims to reduce similarity, stating “entirely original” and “does not resemble any existing code” is too strong. AI-generated code will naturally “resemble” existing code to some extent, as it's learned from it. The filter specifically targets identical or near-identical matches to mitigate copyright risk, not to guarantee complete originality in a broader sense. B. To enforce coding standards and ensure that the generated code adheres to specific style guidelines. Enforcing coding standards and style guidelines is important, but it's not the primary function of the duplicate detection filter. Other features or configurations (e.g., linting tools, formatting settings, or perhaps future Copilot capabilities focused on style) would handle this. The duplicate filter is about content similarity to existing public code, not stylistic conformity. C. To enhance the efficiency of Copilot by preventing the generation of redundant code. While preventing identical suggestions might indirectly contribute to a slightly “cleaner” output stream, the primary driver for this filter isn’t internal efficiency or preventing redundant suggestions within a single session. It’s about the external legal and ethical implications of generating highly similar or identical code to existing public repositories.",
+    "explanation": "D. To stop suggestions that match existing public code on GitHub, and so reduce copyright risk. This is the core and most critical purpose of the duplicate detection filter. GitHub Copilot is trained on public code, and there's a possibility it might generate code snippets that are identical or very similar to existing publicly available code. This raises concerns about copyright and licensing. The duplicate detection filter is designed to identify such matches and either prevent the suggestion entirely or provide attribution (depending on the exact implementation and user settings), thus helping users avoid inadvertently incorporating code with unclear licensing or intellectual property implications. Incorrect: A. To ensure all code generated by Copilot is entirely original and never resembles existing code. While the filter aims to reduce similarity, stating “entirely original” and “does not resemble any existing code” is too strong. AI-generated code will naturally “resemble” existing code to some extent, as it's learned from it. The filter specifically targets identical or near-identical matches to mitigate copyright risk, not to guarantee complete originality in a broader sense. B. To enforce coding standards, so that the generated code adheres to specific style guidelines. Enforcing coding standards and style guidelines is important, but it's not the primary function of the duplicate detection filter. Other features or configurations (e.g., linting tools, formatting settings, or perhaps future Copilot capabilities focused on style) would handle this. The duplicate filter is about content similarity to existing public code, not stylistic conformity. C. To make Copilot more efficient by preventing the generation of redundant code in one project. While preventing identical suggestions might indirectly contribute to a slightly “cleaner” output stream, the primary driver for this filter isn’t internal efficiency or preventing redundant suggestions within a single session. It’s about the external legal and ethical implications of generating highly similar or identical code to existing public repositories.",
     "tags": [
       "ide-integration",
       "github-copilot"
@@ -323,10 +323,10 @@
     "domain": 6,
     "question": "What do the current Copilot usage metrics REST endpoints return?",
     "options": [
-      "Download links to usage reports, such as a one-day report or the latest 28-day report, for an organization or enterprise",
-      "The raw prompts and completions for each user",
-      "Live per-keystroke telemetry streamed over a WebSocket",
-      "Endpoints that change Copilot policies"
+      "Download links to usage reports for an organization or enterprise",
+      "The raw prompts and completions of each user in the organization",
+      "Live telemetry for each keystroke, streamed over a WebSocket",
+      "A form of endpoint that changes the organization's Copilot policies"
     ],
     "correct": 0,
     "explanation": "A is correct: the Copilot usage metrics endpoints (for example `/orgs/{org}/copilot/metrics/reports/organization-1-day`) return download links to reports. They replaced the legacy Copilot metrics API, which closed on April 2, 2026. B is wrong because prompts and completions are not exposed. C is wrong because reports are generated files, not live streams. D is wrong because policies are managed in settings, not through metrics endpoints.",
@@ -347,12 +347,12 @@
     "question": "How does GitHub Copilot Chat assist with code reliability improvements?",
     "options": [
       "By providing recommendations for secure authentication methods.",
-      "By automatically generating comprehensive unit tests.",
-      "By suggesting optimizations to reduce code execution time.",
-      "By recommending enhancements for error handling and input validation."
+      "By automatically generating comprehensive unit tests for all code.",
+      "By suggesting optimizations to reduce the code's execution time.",
+      "By recommending better error handling and input validation."
     ],
     "correct": 3,
-    "explanation": "D. By recommending enhancements for error handling and input validation. Reliability in code means it functions correctly and predictably under various conditions, especially when encountering unexpected inputs or failures. Error handling (e.g., try-catch blocks, graceful degradation, proper exception management) is crucial for making code robust and preventing crashes. Copilot Chat can suggest where and how to add appropriate error handling. Input validation ensures that data received by your program is in the expected format and range, preventing unexpected behavior or security vulnerabilities. Copilot Chat can help you implement robust validation logic. Both of these directly contribute to making your code more reliable and resilient to issues. Incorrect: A. By providing recommendations for secure authentication methods. While secure authentication methods are vital for code security, they are not directly related to general “code reliability’ in terms of handling operational failures or unexpected data. Security is a distinct aspect. B. By automatically generating comprehensive unit tests. Generating unit tests is indeed a capability of Copilot Chat and is crucial for verifying reliability (and correctness). However, the question asks how it assists with reliability improvements of the code itself. Unit tests validate reliability, they don’t implement the reliability features within the main code logic (like error handling). C. By suggesting optimizations to reduce code execution time. Optimizations to reduce code execution time relate directly to code performance. While performance is important, it's a separate concern from the code’s ability to consistently function without breaking, which is the essence of reliability.",
+    "explanation": "D. By recommending better error handling and input validation. Reliability in code means it functions correctly and predictably under various conditions, especially when encountering unexpected inputs or failures. Error handling (e.g., try-catch blocks, graceful degradation, proper exception management) is crucial for making code robust and preventing crashes. Copilot Chat can suggest where and how to add appropriate error handling. Input validation ensures that data received by your program is in the expected format and range, preventing unexpected behavior or security vulnerabilities. Copilot Chat can help you implement robust validation logic. Both of these directly contribute to making your code more reliable and resilient to issues. Incorrect: A. By providing recommendations for secure authentication methods. While secure authentication methods are vital for code security, they are not directly related to general “code reliability’ in terms of handling operational failures or unexpected data. Security is a distinct aspect. B. By automatically generating comprehensive unit tests for all code. Generating unit tests is indeed a capability of Copilot Chat and is crucial for verifying reliability (and correctness). However, the question asks how it assists with reliability improvements of the code itself. Unit tests validate reliability, they don’t implement the reliability features within the main code logic (like error handling). C. By suggesting optimizations to reduce the code's execution time. Optimizations to reduce code execution time relate directly to code performance. While performance is important, it's a separate concern from the code’s ability to consistently function without breaking, which is the essence of reliability.",
     "tags": [
       "copilot-chat",
       "github-copilot"
@@ -426,13 +426,13 @@
     "scenario": "The InfoSec team at Apex Technologies is leading the GitHub Copilot security review ahead of enterprise rollout. The information security team must verify that Copilot's privacy controls meet the organisation's data handling standards before sign-off.",
     "question": "Which type of event can be reviewed using the audit logs for a GitHub Copilot Business plan?",
     "options": [
-      "Modifications to Copilot settings.",
+      "User prompts provided to Copilot.",
       "File names edited by users.",
       "Content of generated code snippets.",
-      "User prompts provided to Copilot."
+      "Modifications to Copilot settings."
     ],
-    "correct": 0,
-    "explanation": "A is correct: the Copilot audit log records changes to your Copilot plan, such as settings and policy changes and seats being added or removed; filter with `action:copilot`. B and C are wrong because file activity and generated code are not audit log events. D is wrong because GitHub states that the audit log does not include client session data such as the prompts a user sends to Copilot.",
+    "correct": 3,
+    "explanation": "D is correct: the Copilot audit log records changes to your Copilot plan, such as settings and policy changes and seats being added or removed; filter with `action:copilot`. B and C are wrong because file activity and generated code are not audit log events. A is wrong because GitHub states that the audit log does not include client session data such as the prompts a user sends to Copilot.",
     "tags": [
       "plans",
       "ide-integration",
@@ -446,13 +446,13 @@
     "domain": 6,
     "question": "An organization owner wants Copilot to be able to finish a multi-file change in VS Code agent mode without asking before every tool call. What is the trade-off?",
     "options": [
-      "Approving all tool calls removes per-step review, so mistakes or destructive commands can run without a check",
-      "Agent mode cannot run tools, so there is nothing to approve",
-      "Auto-approval turns off content exclusion for the session",
-      "Auto-approval is safe because agent mode only reads files"
+      "Content exclusion is turned off for the whole session by auto-approval",
+      "Nothing changes, because agent mode can't run any tools that need approval",
+      "No one reviews each step, so a mistake or destructive command can run",
+      "There is no risk, because agent mode only reads the files it's given"
     ],
-    "correct": 0,
-    "explanation": "A is correct: VS Code lets you set a session permission level, and 'Allow all' bypasses confirmations; GitHub warns about the same risk in Copilot CLI, where automatic approval lets Copilot run commands without review. B is wrong because agent mode does call tools, such as editing files and running terminal commands. C is wrong because approval settings do not change content exclusion (which, separately, is not supported in VS Code agent mode). D is wrong because agent mode can edit files and run commands, not just read.",
+    "correct": 2,
+    "explanation": "C is correct: VS Code lets you set a session permission level, and 'Allow all' bypasses confirmations; GitHub warns about the same risk in Copilot CLI, where automatic approval lets Copilot run commands without review. B is wrong because agent mode does call tools, such as editing files and running terminal commands. A is wrong because approval settings do not change content exclusion (which, separately, is not supported in VS Code agent mode). D is wrong because agent mode can edit files and run commands, not just read.",
     "tags": [
       "domain-3",
       "github-copilot"
@@ -464,13 +464,13 @@
     "domain": 6,
     "question": "An organization removes a user's Copilot seat with `DELETE /orgs/{org}/copilot/billing/selected_users`. When does the user lose access?",
     "options": [
-      "At the end of the current billing cycle, because the seat becomes 'pending cancellation'",
       "Immediately, when the API call returns",
-      "After a 30-day grace period",
-      "Only after the user signs out of every IDE"
+      "At the end of the current billing cycle",
+      "After a grace period of 30 days",
+      "After signing out of every IDE"
     ],
-    "correct": 0,
-    "explanation": "A is correct: GitHub's Copilot user management API says removed seats are set to pending cancellation and users lose access at the end of the current billing cycle; a user who still gets a seat through a team keeps access. B is wrong because removal is not immediate. C is wrong because there is no fixed 30-day grace period. D is wrong because access depends on the seat, not on signing out.",
+    "correct": 1,
+    "explanation": "B is correct: GitHub's Copilot user management API says removed seats are set to pending cancellation and users lose access at the end of the current billing cycle; a user who still gets a seat through a team keeps access. A is wrong because removal is not immediate. C is wrong because there is no fixed 30-day grace period. D is wrong because access depends on the seat, not on signing out.",
     "tags": [
       "rest-api",
       "enterprise",
@@ -505,13 +505,13 @@
     "scenario": "The security team at Summit Health Systems is leading the GitHub Copilot security review ahead of enterprise rollout. The information security team must verify that Copilot's privacy controls meet the organisation's data handling standards before sign-off.",
     "question": "What is the purpose of GitHub Copilot Chat's formatting feature?",
     "options": [
-      "To display generated responses in a clear, organized, and visually readable format within the chat interface for better user experience.",
-      "To analyze the structure and complexity of code and provide users with suggestions for improving performance and maintainability.",
-      "To automatically detect and correct syntax errors in the user’s code, ensuring that the code runs without any issues or interruptions.",
-      "To convert code written in one programming language into another, allowing users to work across different languages seamlessly."
+      "To analyze the structure of code and suggest performance improvements.",
+      "To display responses in a clear, organized and readable format in the chat.",
+      "To detect and correct syntax errors automatically in the user’s code.",
+      "To convert code written in one programming language into another one."
     ],
-    "correct": 0,
-    "explanation": "A is correct: Copilot Chat formats responses with Markdown, such as headings, lists and code blocks, so answers are easy to read and code can be copied or inserted. B is wrong because analysing code quality is a separate request, not formatting. C is wrong because formatting does not fix syntax errors. D is wrong because translating between languages is a separate request.",
+    "correct": 1,
+    "explanation": "B is correct: Copilot Chat formats responses with Markdown, such as headings, lists and code blocks, so answers are easy to read and code can be copied or inserted. A is wrong because analysing code quality is a separate request, not formatting. C is wrong because formatting does not fix syntax errors. D is wrong because translating between languages is a separate request.",
     "tags": [
       "copilot-chat",
       "ide-integration",
@@ -547,12 +547,12 @@
     "question": "What are the limitations of content exclusions in GitHub Copilot?",
     "options": [
       "They are dependent on the user's local Git repository configuration.",
-      "They are not applied to Copilot Chat in any IDE.",
-      "They may not fully exclude semantic information if it's provided by the IDE in a non-excluded file.",
-      "They cannot be applied to entire directories, only individual files."
+      "They are not applied to Copilot Chat in any of the supported IDEs.",
+      "They may miss information that the IDE provides in another file.",
+      "They cannot be applied to entire directories, only to individual files."
     ],
     "correct": 2,
-    "explanation": "C. They may not fully exclude semantic information if it's provided by the IDE in a non-excluded file. This is a subtle but important limitation. Content exclusion rules are designed to prevent the content of excluded files from being sent to Copilot's servers. However, IDEs themselves often provide various forms of semantic information about your code to Copilot. This includes things like symbol definitions (e.g., function names, variable types) and references that might be derived from your entire workspace, even if those definitions originate in a file that you have excluded. If the IDE’s language server or internal indexing system provides this semantic information to Copilot (e.g., “there's a function mySensitiveFunction() defined in file Ajs”) and Ajs is excluded, Copilot might still be aware of the existence of mySensitiveFunction() if that semantic information is passed through the IDE’s communication with Copilot based on other, non-excluded files referencing it or the IDE’s general understanding of the project. The content of Ajs is excluded, but the semantic metadata about its symbols might still be available. This means that while direct content is excluded, indirect information might still leak. Incorrect: A. They are dependent on the user's local Git repository configuration. This is incorrect. While .gitignore files (which are part of Git repository configuration) are often used to define content exclusions, the exclusion mechanism itself is a Copilot feature that can also be configured via specific IDE settings (like files.exclude in VS Code) or at the organization/enterprise level. So, they are not solely dependent on Git configuration. B. They are not applied to Copilot Chat in any IDE. This is incorrect. Content exclusion rules are applied to Copilot Chat when it processes your local files for context, except for specific participants like @github (as we discussed in a previous question) which explicitly access public GitHub data. The goal of content exclusion is to prevent sensitive local data from being sent to the Copilot service, regardless of whether it's for inline suggestions or chat interactions. D. They cannot be applied to entire directories, only individual files. This is incorrect. Content exclusion rules, especially when using .gitignore syntax or similar patterns in IDE settings, are very flexible and can be applied to entire directories using wildcards (e.g., **/node_modules/, data/). This allows for efficient exclusion of large sets of files.",
+    "explanation": "C. They may miss information that the IDE provides in another file. This is a subtle but important limitation. Content exclusion rules are designed to prevent the content of excluded files from being sent to Copilot's servers. However, IDEs themselves often provide various forms of semantic information about your code to Copilot. This includes things like symbol definitions (e.g., function names, variable types) and references that might be derived from your entire workspace, even if those definitions originate in a file that you have excluded. If the IDE’s language server or internal indexing system provides this semantic information to Copilot (e.g., “there's a function mySensitiveFunction() defined in file Ajs”) and Ajs is excluded, Copilot might still be aware of the existence of mySensitiveFunction() if that semantic information is passed through the IDE’s communication with Copilot based on other, non-excluded files referencing it or the IDE’s general understanding of the project. The content of Ajs is excluded, but the semantic metadata about its symbols might still be available. This means that while direct content is excluded, indirect information might still leak. Incorrect: A. They are dependent on the user's local Git repository configuration. This is incorrect. While .gitignore files (which are part of Git repository configuration) are often used to define content exclusions, the exclusion mechanism itself is a Copilot feature that can also be configured via specific IDE settings (like files.exclude in VS Code) or at the organization/enterprise level. So, they are not solely dependent on Git configuration. B. They are not applied to Copilot Chat in any of the supported IDEs. This is incorrect. Content exclusion rules are applied to Copilot Chat when it processes your local files for context, except for specific participants like @github (as we discussed in a previous question) which explicitly access public GitHub data. The goal of content exclusion is to prevent sensitive local data from being sent to the Copilot service, regardless of whether it's for inline suggestions or chat interactions. D. They cannot be applied to entire directories, only to individual files. This is incorrect. Content exclusion rules, especially when using .gitignore syntax or similar patterns in IDE settings, are very flexible and can be applied to entire directories using wildcards (e.g., **/node_modules/, data/). This allows for efficient exclusion of large sets of files.",
     "tags": [
       "copilot-chat",
       "inline-suggestions",
@@ -572,12 +572,12 @@
     "question": "Which command can be used to test connectivity to GitHub’s endpoints?",
     "options": [
       "curl --verbose https://copilot-proxy.githubusercontent.com/_ping",
-      "nslookup copilot-proxy.githubusercontent.com",
-      "ping copilot-proxy.githubusercontent.com",
-      "wget https://copilot-proxy.githubusercontent.com/_ping"
+      "nslookup -type=A copilot-proxy.githubusercontent.com",
+      "ping -c 4 copilot-proxy.githubusercontent.com",
+      "wget --quiet https://copilot-proxy.githubusercontent.com/_ping"
     ],
     "correct": 0,
-    "explanation": "A. curl -verbose https://copilot-proxy.githubusercontent.com/_ping This is the most comprehensive and recommended command for testing connectivity to GitHub Copilot’s specific endpoint. curl: A powerful command-line tool for making requests to web servers. -verbose: This flag is crucial. It provides detailed information about the entire connection process, including DNS resolution, TCP handshake, SSL/TLS negotiation (certificate validation!), and HTTP headers. This verbosity helps pinpoint issues like proxy problems, certificate errors, or network blockages. https://copilot-proxy.githubusercontent.com/_ping: This is a known diagnostic endpoint for GitHub Copilot. A successful response (e.g., a “pong” or a 200 OK status) indicates that your machine can reach the Copilot service, and the SSL/TLS handshake is successful. Incorrect: B. nslookup copilot-proxy.githubusercontent.com nslookup (or dig) is used for DNS (Domain Name System) lookups only. It will tell you if the domain name resolves to an IP address, but it won't tell you if you can establish a connection over HTTP/HTTPS, if a firewall is blocking the port, or if there are SSL/TLS certificate issues. It's a useful first step for basic network troubleshooting but insufficient for comprehensive connectivity testing for an HTTPS service. C. ping copilot-proxy.githubusercontent.com ping is used to test basic IP connectivity and measure latency using ICMP (Internet Control Message Protocol). While it confirms reachability at the IP level, it does not confirm whether the HTTP/HTTPS port (typically 443) is open, whether a proxy is interfering, or if SSL certificates are valid. Many servers block ICMP requests, making ping an unreliable test for application-layer connectivity. D. wget https://copilot-proxy.githubusercontent.com/_ping wget can retrieve content from web servers, similar to curl. While it can test connectivity, curl -verbose is generally preferred for troubleshooting because its verbose output provides much more detailed information about the connection steps (especially SSL/TLS negotiation and proxy interaction), which is often critical for diagnosing Copilot connectivity issues in corporate environments. wget is more focused on downloading resources.",
+    "explanation": "A. curl --verbose https://copilot-proxy.githubusercontent.com/_ping This is the most comprehensive and recommended command for testing connectivity to GitHub Copilot’s specific endpoint. curl: A powerful command-line tool for making requests to web servers. --verbose: This flag is crucial. It provides detailed information about the entire connection process, including DNS resolution, TCP handshake, SSL/TLS negotiation (certificate validation!), and HTTP headers. This verbosity helps pinpoint issues like proxy problems, certificate errors, or network blockages. https://copilot-proxy.githubusercontent.com/_ping: This is a known diagnostic endpoint for GitHub Copilot. A successful response (e.g., a “pong” or a 200 OK status) indicates that your machine can reach the Copilot service, and the SSL/TLS handshake is successful. Incorrect: B. nslookup -type=A copilot-proxy.githubusercontent.com. nslookup (or dig) is used for DNS (Domain Name System) lookups only. It will tell you if the domain name resolves to an IP address, but it won't tell you if you can establish a connection over HTTP/HTTPS, if a firewall is blocking the port, or if there are SSL/TLS certificate issues. It's a useful first step for basic network troubleshooting but insufficient for comprehensive connectivity testing for an HTTPS service. C. ping -c 4 copilot-proxy.githubusercontent.com. ping is used to test basic IP connectivity and measure latency using ICMP (Internet Control Message Protocol). While it confirms reachability at the IP level, it does not confirm whether the HTTP/HTTPS port (typically 443) is open, whether a proxy is interfering, or if SSL certificates are valid. Many servers block ICMP requests, making ping an unreliable test for application-layer connectivity. D. wget --quiet https://copilot-proxy.githubusercontent.com/_ping. wget can retrieve content from web servers, similar to curl. While it can test connectivity, curl --verbose is generally preferred for troubleshooting because its verbose output provides much more detailed information about the connection steps (especially SSL/TLS negotiation and proxy interaction), which is often critical for diagnosing Copilot connectivity issues in corporate environments. wget is more focused on downloading resources.",
     "tags": [
       "proxy-security",
       "ide-integration",
@@ -591,13 +591,13 @@
     "scenario": "Developers at Apex Technologies are unable to use GitHub Copilot because the corporate proxy intercepts HTTPS traffic and presents a self-signed certificate. The InfoSec team at Apex Technologies is troubleshooting the issue and must balance restoring Copilot access with maintaining the organisation's security standards.",
     "question": "What does this error message indicate: “GitHub Copilot could not connect to server. Extension activation failed\"?",
     "options": [
-      "GitHub Copilot is in offline mode.",
-      "The GitHub Copilot extension is outdated.",
-      "The user has a Copilot subscription, but there’s a server connection problem.",
-      "The user does not have a Copilot subscription, but the server is working fine."
+      "Copilot is working in offline mode, without its server.",
+      "The Copilot extension is outdated and needs an update first.",
+      "The user has a subscription, but the server connection fails.",
+      "The server is working, but the user has no subscription."
     ],
     "correct": 2,
-    "explanation": "C. The user has a Copilot subscription, but there’s a server connection problem. This error message is a classic indicator of a network connectivity issue between your IDE (where the Copilot extension is installed) and GitHub’s Copilot backend services. “GitHub Copilot could not connect to server”: This clearly states the problem is a failure to establish a connection to the remote server where the AI models reside. “Extension activation failed”: The extension tried to activate and connect to its services, but because the connection failed, the activation process could not complete successfully. This implies that the extension exists and is attempting to work, which suggests the user likely has a subscription, but external factors (network, firewall, proxy, server outage) are preventing the connection. If there were no subscription, the error message would typically be about licensing or authentication, not a connection failure. Incorrect: A. GitHub Copilot is in offline mode. GitHub Copilot does not have an “offline mode” for its core functionality, as it requires constant communication with cloud-based AI models. If it were somehow in a non-existent “offline mode,” the error message would be different. B. The GitHub Copilot extension is outdated. While an outdated extension can cause various problems, this specific error message (“could not connect to server’) points more directly to a network issue rather than a client-side software version problem. An outdated extension might lead to compatibility warnings or feature malfunctions, but not typically a fundamental inability to connect unless the update included critical connection fixes. D. The user does not have a Copilot subscription, but the server is working fine. If the user did not have a Copilot subscription, the error message would typically be related to authentication, licensing, or an invalid account/plan, rather than a “could not connect to server” message. The connection error implies an attempt was made to reach the server, but it failed due to a network barrier, not an authorization barrier related to the subscription itself.",
+    "explanation": "C. The user has a subscription, but the server connection fails. This error message is a classic indicator of a network connectivity issue between your IDE (where the Copilot extension is installed) and GitHub’s Copilot backend services. “GitHub Copilot could not connect to server”: This clearly states the problem is a failure to establish a connection to the remote server where the AI models reside. “Extension activation failed”: The extension tried to activate and connect to its services, but because the connection failed, the activation process could not complete successfully. This implies that the extension exists and is attempting to work, which suggests the user likely has a subscription, but external factors (network, firewall, proxy, server outage) are preventing the connection. If there were no subscription, the error message would typically be about licensing or authentication, not a connection failure. Incorrect: A. Copilot is working in offline mode, without its server. GitHub Copilot does not have an “offline mode” for its core functionality, as it requires constant communication with cloud-based AI models. If it were somehow in a non-existent “offline mode,” the error message would be different. B. The Copilot extension is outdated and needs an update first. While an outdated extension can cause various problems, this specific error message (“could not connect to server’) points more directly to a network issue rather than a client-side software version problem. An outdated extension might lead to compatibility warnings or feature malfunctions, but not typically a fundamental inability to connect unless the update included critical connection fixes. D. The server is working, but the user has no subscription. If the user did not have a Copilot subscription, the error message would typically be related to authentication, licensing, or an invalid account/plan, rather than a “could not connect to server” message. The connection error implies an attempt was made to reach the server, but it failed due to a network barrier, not an authorization barrier related to the subscription itself.",
     "tags": [
       "proxy-security",
       "ide-integration",
@@ -633,13 +633,13 @@
     "scenario": "The IT governance team at Cascade Financial is running a quarterly review of GitHub Copilot usage across 15 departments. The GRC team at Cascade Financial needs to understand which usage metrics are visible in the enterprise admin panel and what each metric represents.",
     "question": "What is the significance of the ‘422’ HTTP response status code when adding users to the Copilot subscription?",
     "options": [
-      "Copilot Business or Enterprise is not enabled, billing is not set up, or a public code suggestions policy is not set for the organization.",
-      "The request was successful, and users were added.",
-      "The resource requested was not found.",
-      "Authentication is required to perform the action."
+      "Authentication is required, because the request had no valid access token.",
+      "The request was successful, and all of the listed users were added to Copilot.",
+      "The organization or one of the requested users could not be found on GitHub.",
+      "Copilot, its billing or the public code policy isn't set up for the organization."
     ],
-    "correct": 0,
-    "explanation": "A. Copilot Business or Enterprise is not enabled, billing is not set up, or a public code suggestions policy is not set for the organization. A 422 Unprocessable Entity HTTP status code indicates that the server understands the content type of the request entity and the syntax of the request entity is correct, but it was unable to process the contained instructions. In the context of adding users to a GitHub Copilot subscription, a 422 error typically means that there's a configuration issue on the organization's side that prevents the user from being added. GitHub's documentation for Copilot often explicitly lists these as common causes for a 422 error when managing seats: Copilot Business or Enterprise not enabled: The organization hasn't subscribed to the necessary plan. Billing not set up: There's no active billing profile or payment method linked to the organization's Copilot subscription. Public code suggestions policy not set: Organizations often need to explicitly set a policy for how Copilot handles suggestions matching public code (e.g., allow, block, allow with attribution) before users can be fully provisioned. This is a crucial policy decision required for compliance and ethical use. Incorrect: B. The request was successful, and users were added. A 2xx series HTTP status code (e.g., 200 OK, 201 Created) indicates success. A 4xx code always indicates a client-side error. C. The resource requested was not found. This is indicated by a 404 Not Found HTTP status code. A 422 means the request was understood, but the data itself (the “entity\") cannot be processed due to its content or state. D. Authentication is required to perform the action. This is indicated by a 401 Unauthorized HTTP status code (if no authentication was provided) or a 403 Forbidden (if authentication was provided but the user lacks the necessary permissions). A 422 is about the processability of the request content, not authentication or authorization.",
+    "correct": 3,
+    "explanation": "D. Copilot, its billing or the public code policy isn't set up for the organization. A 422 Unprocessable Entity HTTP status code indicates that the server understands the content type of the request entity and the syntax of the request entity is correct, but it was unable to process the contained instructions. In the context of adding users to a GitHub Copilot subscription, a 422 error typically means that there's a configuration issue on the organization's side that prevents the user from being added. GitHub's documentation for Copilot often explicitly lists these as common causes for a 422 error when managing seats: Copilot Business or Enterprise not enabled: The organization hasn't subscribed to the necessary plan. Billing not set up: There's no active billing profile or payment method linked to the organization's Copilot subscription. Public code suggestions policy not set: Organizations often need to explicitly set a policy for how Copilot handles suggestions matching public code (e.g., allow, block, allow with attribution) before users can be fully provisioned. This is a crucial policy decision required for compliance and ethical use. Incorrect: B. The request was successful, and all of the listed users were added to Copilot. A 2xx series HTTP status code (e.g., 200 OK, 201 Created) indicates success. A 4xx code always indicates a client-side error. C. The organization or one of the requested users could not be found on GitHub. This is indicated by a 404 Not Found HTTP status code. A 422 means the request was understood, but the data itself (the “entity\") cannot be processed due to its content or state. A. Authentication is required, because the request had no valid access token. This is indicated by a 401 Unauthorized HTTP status code (if no authentication was provided) or a 403 Forbidden (if authentication was provided but the user lacks the necessary permissions). A 422 is about the processability of the request content, not authentication or authorization.",
     "tags": [
       "enterprise",
       "ide-integration",
@@ -673,13 +673,13 @@
     "scenario": "The enterprise admin at Summit Health Systems is configuring GitHub Copilot for a team that maintains proprietary algorithms. Specific files must never be sent to Copilot's API. The security team at Summit Health Systems is setting up content exclusions and needs to understand the correct configuration approach.",
     "question": "In which set of IDEs is content exclusion supported for inline suggestions?",
     "options": [
-      "VS Code, Visual Studio, JetBrains IDEs, Vim/Neovim, Xcode and Eclipse",
-      "VS Code only",
-      "Visual Studio and JetBrains IDEs only",
-      "Every editor, including Azure Data Studio"
+      "Visual Studio and JetBrains IDEs only, in their latest versions",
+      "VS Code only, including its web version and remote sessions",
+      "VS Code, Visual Studio, JetBrains, Vim/Neovim, Xcode and Eclipse",
+      "Every editor, including Azure Data Studio and plain-text editors"
     ],
-    "correct": 0,
-    "explanation": "A is correct: GitHub's content exclusion support table marks inline suggestions as supported in Visual Studio, VS Code, JetBrains IDEs, Xcode, Eclipse and Vim/Neovim. B and C are wrong because support goes well beyond one or two IDEs. D is wrong because the table marks Azure Data Studio as not supported. Exclusions themselves are configured in GitHub settings, not in the IDE.",
+    "correct": 2,
+    "explanation": "C is correct: GitHub's content exclusion support table marks inline suggestions as supported in Visual Studio, VS Code, JetBrains IDEs, Xcode, Eclipse and Vim/Neovim. B and A are wrong because support goes well beyond one or two IDEs. D is wrong because the table marks Azure Data Studio as not supported. Exclusions themselves are configured in GitHub settings, not in the IDE.",
     "tags": [
       "content-exclusions",
       "ide-integration",
@@ -694,13 +694,13 @@
     "scenario": "The enterprise admin at Orion Defense is configuring GitHub Copilot for a team that maintains proprietary algorithms. Specific files must never be sent to Copilot's API. An IT administrator at Orion Defense is setting up content exclusions and needs to understand the correct configuration approach.",
     "question": "According to GitHub's support table, in which IDEs does content exclusion cover inline suggestions, chat and agent?",
     "options": [
+      "VS Code and GitHub Codespaces",
       "Visual Studio and JetBrains IDEs",
-      "VS Code only",
-      "Xcode and Eclipse",
-      "Vim/Neovim"
+      "Xcode and the Eclipse IDE",
+      "The Vim and Neovim editors"
     ],
-    "correct": 0,
-    "explanation": "A is correct: GitHub's table marks inline, chat and agent as supported in Visual Studio and JetBrains IDEs. B is wrong because VS Code supports inline and chat but not Edit or Agent modes. C is wrong because Xcode and Eclipse support inline only. D is wrong because Vim/Neovim supports inline suggestions and has no chat.",
+    "correct": 1,
+    "explanation": "B is correct: GitHub's table marks inline, chat and agent as supported in Visual Studio and JetBrains IDEs. A is wrong because VS Code supports inline and chat but not Edit or Agent modes. C is wrong because Xcode and Eclipse support inline only. D is wrong because Vim/Neovim supports inline suggestions and has no chat.",
     "tags": [
       "copilot-chat",
       "content-exclusions",
@@ -716,13 +716,13 @@
     "scenario": "The enterprise admin at FinServe Capital is configuring GitHub Copilot for a team that maintains proprietary algorithms. Specific files must never be sent to Copilot's API. The compliance officer at FinServe Capital is setting up content exclusions and needs to understand the correct configuration approach.",
     "question": "Who has the authority to configure content exclusion for GitHub Copilot?",
     "options": [
-      "Only Repository administrators",
-      "Only users with a Copilot Enterprise license",
-      "Repository administrators and Organization administrators and Enterprise administrators",
-      "Any developer with a Copilot license"
+      "Only repository administrators, for their own repositories",
+      "Only users who have a Copilot Enterprise license",
+      "Repository, organization and enterprise administrators",
+      "Any developer who has a Copilot license from the company"
     ],
     "correct": 2,
-    "explanation": "C. Repository administrators and Organization administrators and Enterprise administrators According to GitHub’s documentation, content exclusion rules for Copilot can be set at multiple levels, and therefore, different administrative roles have the authority: Repository administrators: Can configure content exclusion rules for individual repositories they administer. Organization owners/administrators: Can set exclusion rules that apply across all repositories within their organization. Enterprise administrators: Have the highest level of control and can set enterprise-wide content exclusion policies that apply to all organizations and repositories under that enterprise. This tiered approach allows for granular control over sensitive code and ensures that content exclusion can be enforced at the most appropriate level for an organization's structure and security needs. Incorrect: A. Only Repository administrators This is incorrect because organization and enterprise administrators also have the authority to configure content exclusion, and their rules can even override repository-level rules. B. Only users with a Copilot Enterprise license While content exclusion is a feature available to Copilot Business and Copilot Enterprise subscribers, the question is about who has the authority to configure it. Having a license doesn't automatically grant configuration authority; it depends on your administrative role (repository, organization, or enterprise admin). D. Any developer with a Copilot license This is incorrect. Individual developers with a Copilot license generally do not have the authority to set content exclusion rules for repositories, organizations, or enterprises. These are administrative functions designed to manage data privacy and security for a team or company.",
+    "explanation": "C. Repository, organization and enterprise administrators. According to GitHub’s documentation, content exclusion rules for Copilot can be set at multiple levels, and therefore, different administrative roles have the authority: Repository administrators: Can configure content exclusion rules for individual repositories they administer. Organization owners/administrators: Can set exclusion rules that apply across all repositories within their organization. Enterprise administrators: Have the highest level of control and can set enterprise-wide content exclusion policies that apply to all organizations and repositories under that enterprise. This tiered approach allows for granular control over sensitive code and ensures that content exclusion can be enforced at the most appropriate level for an organization's structure and security needs. Incorrect: A. Only repository administrators, for their own repositories. This is incorrect because organization and enterprise administrators also have the authority to configure content exclusion, and their rules can even override repository-level rules. B. Only users who have a Copilot Enterprise license. While content exclusion is a feature available to Copilot Business and Copilot Enterprise subscribers, the question is about who has the authority to configure it. Having a license doesn't automatically grant configuration authority; it depends on your administrative role (repository, organization, or enterprise admin). D. Any developer who has a Copilot license from the company. This is incorrect. Individual developers with a Copilot license generally do not have the authority to set content exclusion rules for repositories, organizations, or enterprises. These are administrative functions designed to manage data privacy and security for a team or company.",
     "tags": [
       "content-exclusions",
       "privacy",
@@ -739,10 +739,10 @@
     "scenario": "The enterprise admin at Meridian Group is configuring GitHub Copilot for a team that maintains proprietary algorithms. Specific files must never be sent to Copilot's API. The enterprise admin at Meridian Group is setting up content exclusions and needs to understand the correct configuration approach.",
     "question": "Where can you find detailed information about the specific data collected by GitHub Copilot?",
     "options": [
-      "In the GitHub Copilot release notes",
-      "In GitHub's published Copilot Trust Center, terms and privacy documentation",
-      "Within the IDE's Copilot plugin settings",
-      "By contacting GitHub customer support"
+      "In the release notes of each GitHub Copilot version",
+      "In GitHub's Trust Center, terms and privacy documentation",
+      "In the settings of the Copilot plugin within the IDE",
+      "In a report you request from GitHub customer support"
     ],
     "correct": 1,
     "explanation": "B is correct: the GH-300 study guide points to GitHub's Trust Center for how Copilot works and handles data, and GitHub's terms and privacy statement describe what is collected and how it is used. A is wrong because release notes describe features, not data practices. C is wrong because IDE settings control behavior but don't document data collection. D is wrong because the information is published; support is not the authoritative source.",
@@ -762,10 +762,10 @@
     "domain": 6,
     "question": "A developer sees 'GitHub Copilot could not connect to server. Extension activation failed: \"read ECONNRESET\"'. How does GitHub's troubleshooting guide treat this?",
     "options": [
-      "As a network problem: test with `curl --verbose https://copilot-proxy.githubusercontent.com/_ping` and check proxy, firewall and certificate settings",
-      "As proof that the user's Copilot seat has been removed",
-      "As a sign that content exclusion is blocking the current file",
-      "As a model problem that is fixed by switching models"
+      "As a network problem, so test the connection and check the proxy settings",
+      "As proof that the user's Copilot seat has been removed by an admin",
+      "As a sign that content exclusion is blocking the file that's open now",
+      "As a model problem, which is fixed by switching to another model"
     ],
     "correct": 0,
     "explanation": "A is correct: GitHub's network troubleshooting guide says this error can come from many network problems and suggests testing connectivity with curl (a 200 response means you can connect), then checking proxy and certificate settings. B is wrong because a missing seat does not show up as a connection reset. C is wrong because exclusions don't stop the extension from activating. D is wrong because switching models can't fix a failed connection.",
@@ -784,13 +784,13 @@
     "scenario": "The enterprise admin at NovaTech is configuring GitHub Copilot for a team that maintains proprietary algorithms. Specific files must never be sent to Copilot's API. A DevSecOps engineer at NovaTech is setting up content exclusions and needs to understand the correct configuration approach.",
     "question": "Which GitHub roles have the ability to configure content exclusion settings for repositories?",
     "options": [
-      "Repository administrators and organization owners",
       "Any member of the organization with a Copilot seat",
-      "Only repository administrators",
-      "Repository administrators and collaborators with write access"
+      "Repository administrators and organization owners",
+      "Repository administrators, but nobody else",
+      "Repository administrators and users with write access"
     ],
-    "correct": 0,
-    "explanation": "A is correct: repository administrators can set exclusions for their own repositories, and organization owners can set exclusions that apply to users with a seat from their organization. (Enterprise owners can also set enterprise-wide rules.) B is wrong because a Copilot seat gives no right to change exclusions. C is wrong because organization owners can also configure them. D is wrong because write access is not enough.",
+    "correct": 1,
+    "explanation": "B is correct: repository administrators can set exclusions for their own repositories, and organization owners can set exclusions that apply to users with a seat from their organization. (Enterprise owners can also set enterprise-wide rules.) A is wrong because a Copilot seat gives no right to change exclusions. C is wrong because organization owners can also configure them. D is wrong because write access is not enough.",
     "tags": [
       "content-exclusions",
       "enterprise",
@@ -805,13 +805,13 @@
     "scenario": "The AI Ethics committee at Cascade Financial is assessing GitHub Copilot's responsible AI controls before approving its use across engineering teams. The GRC team at Cascade Financial is presenting findings on how Copilot handles biased outputs and harmful suggestions.",
     "question": "How does GitHub address the concern of Copilot potentially suggesting insecure code?",
     "options": [
-      "By recommending the use of standard code security practices like linting and code scanning.",
+      "By recommending standard security practices, such as linting and code scanning.",
       "By disclaiming all responsibility for any security flaws in the generated code.",
       "By offering a refund to users who encounter insecure code suggestions.",
-      "By guaranteeing that all suggestions are 100% secure and bug-free."
+      "By guaranteeing that all suggestions are 100% secure and free of bugs."
     ],
     "correct": 0,
-    "explanation": "A. By recommending the use of standard code security practices like linting and code scanning. GitHub’s stance, aligning with responsible AI practices, is that Copilot is an assistant, not a replacement for good development practices. They explicitly advise and recommend that developers continue to use existing, robust code security practices. This includes: Linting: Tools that analyze code for stylistic and programmatic errors, including potential security issues. Code Scanning: Automated tools that analyze code for security vulnerabilities (e.g., SAST tools). Manual Code Review: Human developers critically reviewing code, including AI-generated portions, for logic errors, security flaws, and adherence to best practices. Testing: Comprehensive unit, integration, and security testing. This approach emphasizes shared responsibility and the importance of human oversight and existing security tools, recognizing that AI is not infallible. Incorrect: B. By disclaiming all responsibility for any security flaws in the generated code. While GitHub does manage expectations about the AI's capabilities and places responsibility on the user for reviewing code, framing it as “disclaiming all responsibility” is too strong and doesn't fully capture their approach. They provide tools and guidance to mitigate risks, acknowledging the potential for issues. Their terms of service clarify the user's responsibility in the final code, but it's not a blanket disclaimer without any mitigation efforts. C. By offering a refund to users who encounter insecure code suggestions. There is no public information or policy from GitHub that indicates they offer refunds specifically for encountering insecure code suggestions from Copilot. The value proposition of Copilot is the assistance, and the responsibility for the final code lies with the developer. D. By guaranteeing that all suggestions are 100% secure and bug-free. This is definitively incorrect. No AI system, especially one generating code, can guarantee 100% security or be bug-free. GitHub, and any responsible AI developer, explicitly states that Copilot’s suggestions should be treated like any other code 400 requiring review, testing, and scrutiny. Claiming such a guarantee would be misleading and irresponsible.",
+    "explanation": "A. By recommending standard security practices, such as linting and code scanning. GitHub’s stance, aligning with responsible AI practices, is that Copilot is an assistant, not a replacement for good development practices. They explicitly advise and recommend that developers continue to use existing, robust code security practices. This includes: Linting: Tools that analyze code for stylistic and programmatic errors, including potential security issues. Code Scanning: Automated tools that analyze code for security vulnerabilities (e.g., SAST tools). Manual Code Review: Human developers critically reviewing code, including AI-generated portions, for logic errors, security flaws, and adherence to best practices. Testing: Comprehensive unit, integration, and security testing. This approach emphasizes shared responsibility and the importance of human oversight and existing security tools, recognizing that AI is not infallible. Incorrect: B. By disclaiming all responsibility for any security flaws in the generated code. While GitHub does manage expectations about the AI's capabilities and places responsibility on the user for reviewing code, framing it as “disclaiming all responsibility” is too strong and doesn't fully capture their approach. They provide tools and guidance to mitigate risks, acknowledging the potential for issues. Their terms of service clarify the user's responsibility in the final code, but it's not a blanket disclaimer without any mitigation efforts. C. By offering a refund to users who encounter insecure code suggestions. There is no public information or policy from GitHub that indicates they offer refunds specifically for encountering insecure code suggestions from Copilot. The value proposition of Copilot is the assistance, and the responsibility for the final code lies with the developer. D. By guaranteeing that all suggestions are 100% secure and free of bugs. This is definitively incorrect. No AI system, especially one generating code, can guarantee 100% security or be bug-free. GitHub, and any responsible AI developer, explicitly states that Copilot’s suggestions should be treated like any other code 400 requiring review, testing, and scrutiny. Claiming such a guarantee would be misleading and irresponsible.",
     "tags": [
       "ide-integration",
       "responsible-ai",
@@ -826,9 +826,9 @@
     "question": "What is the purpose of the GitHub Customer Agreement (GCA) when using GitHub Copilot?",
     "options": [
       "It provides a detailed tutorial on using GitHub Copilot effectively",
-      "It sets out the terms of service and acceptable use for Copilot when purchased directly through GitHub",
-      "It offers technical support and troubleshooting resources for Copilot users",
-      "It grants users permission to modify and redistribute the Copilot software"
+      "It sets the terms of service for Copilot when it's bought from GitHub",
+      "It offers technical support and troubleshooting for Copilot users",
+      "It grants users permission to modify and redistribute the software"
     ],
     "correct": 1,
     "explanation": "B is correct: the GitHub Customer Agreement is the contract that governs GitHub products bought directly from GitHub, and GitHub's Generative AI Services Terms (March 2026) add the Copilot-specific terms, such as GitHub not owning inputs or outputs. A is wrong because tutorials live in the documentation, not the contract. C is wrong because support resources are not the agreement's purpose. D is wrong because the agreement does not license redistributing Copilot.",
@@ -883,10 +883,10 @@
     "type": "single",
     "question": "What is the PRIMARY purpose of 'content exclusions' in GitHub Copilot?",
     "options": [
-      "To prevent Copilot from accessing and using specific files, directories, or repositories as context when generating suggestions",
-      "To prevent Copilot from making API calls that exceed usage quotas",
-      "To block Copilot suggestions in programming languages not supported by the organization",
-      "To restrict which users in an organization are allowed to receive Copilot suggestions"
+      "To stop Copilot from using specific files or directories as context",
+      "To stop Copilot from making API calls that exceed the usage quotas",
+      "To block Copilot suggestions in languages the organization doesn't support",
+      "To restrict which users in an organization receive Copilot suggestions"
     ],
     "correct": 0,
     "explanation": "Content exclusions prevent Copilot from using specific files, directories, or repositories as context. This protects sensitive code (credentials, proprietary algorithms, PII-containing files) from being included in Copilot's prompt context.",
@@ -904,10 +904,10 @@
     "type": "single",
     "question": "Where can content exclusions be configured for GitHub Copilot? Select the most complete answer.",
     "options": [
-      "Only in each developer's VS Code settings.json",
-      "Only in the organization's Copilot settings; repositories cannot configure exclusions",
+      "Only in the settings.json file of each developer's VS Code installation",
+      "Only in the organization's Copilot settings, never for a single repository",
       "In GitHub settings at the repository, organization and enterprise levels",
-      "Only through the GitHub CLI, using `gh copilot exclude` commands"
+      "Only through the GitHub CLI, using the `gh copilot exclude` commands"
     ],
     "correct": 2,
     "explanation": "C is correct: repository administrators, organization owners and enterprise owners can each define exclusions in GitHub settings; the rules add together, and an enterprise rule applies to every Copilot user in the enterprise. A is wrong because there is no developer-level exclusion in the IDE. B is wrong because repository admins can set exclusions for their repositories. D is wrong because there is no `gh copilot exclude` command.",
@@ -945,10 +945,10 @@
     "type": "single",
     "question": "What is the 'public code filter' (duplication detection filter) in GitHub Copilot?",
     "options": [
-      "A filter that prevents Copilot from suggesting any code at all when using public Wi-Fi networks",
-      "An optional filter that prevents Copilot from suggesting code that closely matches known public open-source code, reducing intellectual property and license concerns",
-      "A real-time GitHub scan that detects when your code is copied by other GitHub users",
-      "A filter that prevents public GitHub users from viewing private organization repositories"
+      "A filter that stops Copilot from suggesting any code when you use public Wi-Fi",
+      "An optional filter that blocks suggestions that closely match public code",
+      "A scan by GitHub that detects when other users copy your code in real time",
+      "A filter that stops public GitHub users from viewing private repositories"
     ],
     "correct": 1,
     "explanation": "The public code filter (duplication detection filter) optionally prevents Copilot from suggesting code that closely matches (~150 characters) publicly available open-source code. This helps organizations manage potential license compliance and IP concerns.",
@@ -965,13 +965,13 @@
     "type": "single",
     "question": "Where does an organization administrator enable the public code (duplication detection) filter for GitHub Copilot?",
     "options": [
-      "In the organization's Copilot settings under 'Suggestions matching public code' — set to 'Blocked' to filter out matches",
-      "In each developer's individual VS Code settings under `github.copilot.enable`",
-      "In the repository's `.github/copilot-config.json` file using `duplication: false`",
-      "Via the GitHub CLI using `gh org settings --copilot-public-filter=block`"
+      "In the GitHub CLI, with `gh org settings --copilot-public-filter=block`",
+      "In each developer's own VS Code settings, under `github.copilot.enable`",
+      "In the repository's `.github/copilot-config.json` file, with `duplication: false`",
+      "In the organization's Copilot settings, under 'Suggestions matching public code'"
     ],
-    "correct": 0,
-    "explanation": "A is correct: organization owners set 'Suggestions matching public code' in the organization's Copilot policies (enterprise owners can set it under AI controls for the whole enterprise); Blocked stops matching suggestions from being shown. B is wrong because the setting isn't a local editor setting. C is wrong because Copilot has no repository config file for this. D is wrong because there is no such `gh` command.",
+    "correct": 3,
+    "explanation": "D is correct: organization owners set 'Suggestions matching public code' in the organization's Copilot policies (enterprise owners can set it under AI controls for the whole enterprise); Blocked stops matching suggestions from being shown. B is wrong because the setting isn't a local editor setting. C is wrong because Copilot has no repository config file for this. A is wrong because there is no such `gh` command.",
     "tags": [
       "privacy-safeguards",
       "administration"
@@ -984,10 +984,10 @@
     "type": "single",
     "question": "A developer at ClearPath Technologies reports that Copilot is still suggesting content from excluded files. What should they check FIRST?",
     "options": [
-      "Reinstall the GitHub Copilot extension and restart the IDE",
-      "File a support ticket with GitHub — content exclusions should work without any troubleshooting",
-      "Verify the exclusion glob patterns are correctly formatted and that the IDE has been reloaded/restarted after the exclusion was configured",
-      "Disable and re-enable the Copilot enterprise license from the admin console"
+      "Whether reinstalling the GitHub Copilot extension fixes the problem",
+      "Whether GitHub Support can see a fault, as exclusions need no troubleshooting",
+      "Whether the patterns are correct and the IDE was reloaded afterwards",
+      "Whether turning the Copilot Enterprise license off and on again helps"
     ],
     "correct": 2,
     "explanation": "C is correct: GitHub's troubleshooting guide says exclusion changes can take up to 30 minutes to reach IDEs that already loaded the settings, so check the path syntax and then reload (in VS Code, Developer: Reload Window). A is wrong because reinstalling doesn't refresh the policy any faster than a reload. B is wrong because exclusions do need propagation and can be misconfigured. D is wrong because license changes don't fix a path pattern.",
@@ -1006,8 +1006,8 @@
     "options": [
       "GitHub owns all Copilot-generated code and licenses it back to users",
       "The open-source community, because Copilot was trained on public code",
-      "GitHub does not claim ownership of outputs; ownership follows applicable law, and the user is responsible for code they accept",
-      "Microsoft owns all AI-generated code under the Azure AI terms"
+      "GitHub claims no ownership, and the user answers for the accepted code",
+      "Microsoft owns all AI-generated code under the terms of Azure AI"
     ],
     "correct": 2,
     "explanation": "C is correct: GitHub's Generative AI Services Terms state that GitHub does not own inputs or outputs, and you keep any ownership you already have; the law on ownership of AI-generated content is still developing. A and D are wrong because neither GitHub nor Microsoft claims the output. B is wrong because training on public code doesn't give the community ownership of suggestions.",
@@ -1023,10 +1023,10 @@
     "type": "single",
     "question": "What does GitHub's Copilot Indemnification policy protect organizations against?",
     "options": [
-      "Protection against bugs introduced by Copilot suggestions that pass code review",
-      "Full legal liability coverage for any malicious code introduced through Copilot suggestions",
-      "Protection against certain third-party intellectual property claims arising from using Copilot-generated code, subject to conditions",
-      "Protection against GitHub service outages affecting developer productivity metrics"
+      "Losses from bugs in Copilot suggestions that had passed a code review",
+      "Liability for any malicious code introduced through Copilot suggestions",
+      "Certain third-party IP claims about Copilot output, under conditions",
+      "Losses from GitHub service outages that affect developer productivity"
     ],
     "correct": 2,
     "explanation": "C is correct: GitHub's terms say that if your agreement provides for defense of third-party claims, that provision also applies to Copilot outputs, which covers certain IP claims. Since April 3, 2026, Microsoft's Customer Copyright Commitment requires no additional mitigations for GitHub offerings, and the duplicate detection filter is no longer required for coverage. A is wrong because indemnity doesn't cover bugs. B is wrong because it isn't blanket liability for malicious code. D is wrong because outages aren't IP claims.",
@@ -1043,10 +1043,10 @@
     "type": "single",
     "question": "A developer opens a file containing database connection strings and API keys. How does GitHub Copilot handle this file?",
     "options": [
-      "Copilot automatically encrypts and stores the credentials in its secure vault",
-      "Copilot automatically detects and redacts all secrets before including file content in context",
-      "By default, the file's content may be included in Copilot's context; content exclusions should be configured to prevent sensitive credential files from being used as context",
-      "Copilot Chat is disabled whenever secret patterns are detected in the active file"
+      "It automatically encrypts the credentials and stores them in its secure vault",
+      "It automatically detects and redacts all secrets before it uses the file's content",
+      "It may use the content as context, unless the file is covered by an exclusion",
+      "It turns Copilot Chat off whenever it detects a secret in the active file"
     ],
     "correct": 2,
     "explanation": "By default, open file content may be included in Copilot's context. Organizations should configure content exclusions (glob patterns) for files containing credentials, API keys, and sensitive data to prevent accidental inclusion in prompts.",
@@ -1064,10 +1064,10 @@
     "type": "single",
     "question": "What is the correct way to configure content exclusions at the repository level in GitHub?",
     "options": [
-      "Create a file at `.copilot/exclusions` in the root of the repository",
-      "Use the GitHub CLI command `gh repo copilot-exclude --add 'pattern'`",
-      "Add exclusion patterns to the repository's `.gitignore` file",
-      "Navigate to Repository Settings → Copilot → Content Exclusion and add glob patterns for files/directories to exclude"
+      "Create a `.copilot/exclusions` file in the root of the repository",
+      "Run the GitHub CLI command `gh repo copilot-exclude --add 'pattern'`",
+      "Add the exclusion patterns to the repository's `.gitignore` file",
+      "Add path patterns under Copilot in the repository's settings"
     ],
     "correct": 3,
     "explanation": "D is correct: repository administrators add exclusion paths under the repository's Settings > Copilot > Content exclusion, one fnmatch path per line. A is wrong because Copilot doesn't read a `.copilot/exclusions` file. B is wrong because there is no such `gh` command. C is wrong because Copilot doesn't treat `.gitignore` as an exclusion list.",
@@ -1084,10 +1084,10 @@
     "type": "single",
     "question": "Pinnacle Corp has a monorepo with three projects: `core/` (proprietary algorithms), `shared/` (utilities), and `docs/` (public documentation). Which content exclusion strategy is MOST appropriate?",
     "options": [
-      "Configure exclusions for `core/**` only, allowing Copilot to use `shared/` and `docs/` as helpful context",
-      "Exclude the entire monorepo from Copilot to guarantee no proprietary code is exposed",
+      "Exclude `core/**` only, so that `shared/` and `docs/` stay available as context",
+      "Exclude the entire monorepo, to guarantee that no proprietary code is exposed",
       "Configure separate Copilot policies for each project within the monorepo",
-      "Use the duplication detection filter as the sole protection mechanism for proprietary code"
+      "Use the duplication detection filter as the only protection for proprietary code"
     ],
     "correct": 0,
     "explanation": "Targeted exclusion of `core/**` (proprietary algorithms) while allowing `shared/` and `docs/` provides the best balance — protecting sensitive IP while preserving helpful context from non-proprietary code, maximizing Copilot's usefulness.",
@@ -1105,10 +1105,10 @@
     "type": "single",
     "question": "A developer gets no Copilot suggestions in a file that isn't in their repository's exclusion list. What could explain this?",
     "options": [
-      "Copilot refuses any file over 500 lines",
-      "An organization-level or enterprise-level content exclusion rule matches the file",
-      "Copilot only works in files that have been committed",
-      "Individual developers' local exclusion lists override the repository's rules"
+      "Copilot refuses to work with any file that has over 500 lines",
+      "An organization or enterprise exclusion rule matches the file",
+      "Copilot only works in files that have already been committed",
+      "A developer's local exclusion list overrides the repository's"
     ],
     "correct": 1,
     "explanation": "B is correct: exclusion rules from the repository, organization and enterprise all apply, so a file can be excluded by a rule set above the repository; GitHub's troubleshooting guide notes that the status bar icon shows a diagonal line on excluded files and hovering shows which setting applies. A is wrong because no 500-line limit exists. C is wrong because Copilot works on uncommitted files. D is wrong because there are no developer-level exclusion lists.",
@@ -1126,9 +1126,9 @@
     "type": "single",
     "question": "Which privacy-related Copilot setting can a user on the Copilot Pro plan control in their own account settings?",
     "options": [
-      "Nothing; all Copilot settings are controlled by GitHub",
-      "Their own content exclusions that override organization rules",
-      "'Allow GitHub to use my data for AI model training', which they can turn off",
+      "Nothing, as all Copilot settings are controlled by GitHub",
+      "Their own content exclusions, which override organization rules",
+      "Whether GitHub may use their data for AI model training",
       "Whether Copilot sends any context to GitHub at all"
     ],
     "correct": 2,
@@ -1147,10 +1147,10 @@
     "type": "single",
     "question": "An organization administrator wants to verify that content exclusions are working correctly after configuration. What is the recommended validation approach?",
     "options": [
-      "Open a file that matches an exclusion pattern in the IDE and verify that Copilot does not provide suggestions based on that file's content",
-      "Disable all Copilot suggestions for 24 hours to clear cached content, then re-enable",
+      "Open an excluded file in the IDE, and check that Copilot doesn't use its content",
+      "Disable all Copilot suggestions for 24 hours to clear the cache, then re-enable them",
       "Check the GitHub Copilot usage dashboard for a reduction in suggestion count",
-      "Run `gh copilot validate-exclusions` from the repository root directory"
+      "Run `gh copilot validate-exclusions` from the root directory of the repository"
     ],
     "correct": 0,
     "explanation": "To validate exclusions: open a file that should be excluded, verify Copilot doesn't suggest content derived from that file, and check that the excluded file isn't surfaced as context in Copilot Chat. Reload the IDE after configuration changes before testing.",
@@ -1168,13 +1168,13 @@
     "type": "single",
     "question": "What are the key limitations of GitHub Copilot's output ownership that organizations should understand?",
     "options": [
-      "Ownership of AI-generated output follows applicable law, the legal landscape is still evolving, and defense of IP claims depends on the terms of your agreement",
-      "There are no limitations; all Copilot-generated code is free of legal constraints",
+      "Copilot output is licensed under MIT, so each use of it must credit GitHub",
+      "There are no limitations, as Copilot-generated code is free of legal constraints",
       "Copilot-generated code can only be used in non-commercial projects on the Free plan",
-      "Copilot output is MIT-licensed and must credit GitHub"
+      "The law is still evolving, and IP protection depends on your agreement's terms"
     ],
-    "correct": 0,
-    "explanation": "A is correct: GitHub doesn't claim ownership of outputs, but how the law treats AI-generated code is still developing, and IP protection comes from your agreement's defense terms. B is wrong because limitations do exist and suggestions can match public code. C is wrong because Free-plan output has no non-commercial restriction. D is wrong because GitHub attaches no license or attribution requirement.",
+    "correct": 3,
+    "explanation": "D is correct: GitHub doesn't claim ownership of outputs, but how the law treats AI-generated code is still developing, and IP protection comes from your agreement's defense terms. B is wrong because limitations do exist and suggestions can match public code. C is wrong because Free-plan output has no non-commercial restriction. A is wrong because GitHub attaches no license or attribution requirement.",
     "tags": [
       "privacy-safeguards",
       "ide-integration"
@@ -1187,10 +1187,10 @@
     "type": "single",
     "question": "A security architect at NovaBuild wants to ensure that `.env` files, certificates, and private keys are never used as Copilot context across all repositories. What is the MOST scalable approach?",
     "options": [
-      "Communicate via email asking all developers to manually exclude these files in their local IDE settings",
-      "Use repository-level CODEOWNERS to restrict access to sensitive files, which also prevents Copilot from reading them",
-      "Require all developers to store credentials in a separate non-Git location — Copilot only reads Git-tracked files",
-      "Configure organization-level content exclusions with glob patterns: `**/.env`, `**/*.pem`, `**/*.key`, `**/*.p12`, `**/*.pfx` — applied automatically to all repositories in the org"
+      "Ask all developers by email to exclude these files in their own local IDE settings",
+      "Use CODEOWNERS in each repository to restrict access, which also stops Copilot",
+      "Store credentials outside Git, as Copilot only reads files that are tracked by Git",
+      "Configure organization-level exclusions with patterns such as `**/.env` and `**/*.pem`"
     ],
     "correct": 3,
     "explanation": "D is correct: an organization-level rule under `\"*\":` with paths such as `- \"**/.env\"`, `- \"**/*.pem\"` and `- \"**/*.key\"` applies to every repository (and to non-Git files) for users who get a seat from the organization, with no per-repository or per-developer setup. A is wrong because developers can't set exclusions in their IDE. B is wrong because CODEOWNERS controls review, not Copilot context. C is wrong because Copilot reads files that aren't tracked by Git.",
@@ -1208,10 +1208,10 @@
     "type": "single",
     "question": "What Copilot audit log events should an organization security team monitor to understand Copilot usage?",
     "options": [
-      "Copilot does not generate audit log events — usage monitoring requires third-party tools",
-      "Audit log events for Copilot are only available through the GitHub Advanced Security license add-on",
-      "Audit logs only capture billing changes — not feature-level usage events",
-      "Events such as Copilot policy changes, subscription assignments/removals, and feature flag changes are captured in GitHub's audit log"
+      "None, as usage monitoring for Copilot requires third-party tools",
+      "None, unless the organization buys a GitHub Advanced Security license",
+      "Only billing changes, as audit logs don't capture other Copilot events",
+      "Changes to Copilot policies and settings, and to seat assignments"
     ],
     "correct": 3,
     "explanation": "D is correct: the Copilot audit log records changes to Copilot settings and policies, seat assignments and removals (for example `copilot.cfb_seat_assignment_created`), content exclusion changes and agent activity; filter with `action:copilot`, and events are kept for 180 days. A is wrong because Copilot does produce audit events. B is wrong because no add-on is needed. C is wrong because policy and settings changes are captured, not just billing.",
@@ -1232,7 +1232,7 @@
       "`infra/**/*.yaml`",
       "`exclude: infra/*.yaml`",
       "`infra/**` (YAML only)",
-      "`*.yaml` within the `infra/` folder scope"
+      "`*.yaml` within `infra/`"
     ],
     "correct": 0,
     "explanation": "`infra/**/*.yaml` is the correct glob pattern: `infra/` scopes to that directory, `**/` matches any subdirectory depth, `*.yaml` matches all YAML files. This correctly handles YAML files in nested subdirectories within `infra/`.",
@@ -1248,12 +1248,12 @@
     "type": "single",
     "question": "A developer enables the 'suggestions matching public code' filter. What IMMEDIATELY happens to Copilot's behavior?",
     "options": [
-      "Copilot filters out suggestions whose code closely matches known publicly available open-source code — unmatched suggestions continue working normally",
-      "Copilot stops providing all suggestions and must be reconfigured from scratch",
-      "Copilot adds mandatory source attribution to all suggestions regardless of their origin",
-      "The filter only activates after a 24-hour review period by GitHub's safety team"
+      "Copilot changes nothing until GitHub's safety team completes a 24-hour review",
+      "Copilot stops providing all suggestions and has to be reconfigured from scratch",
+      "Copilot adds mandatory source attribution to all suggestions, whatever their origin",
+      "Copilot filters out suggestions that closely match public code, and the rest continue"
     ],
-    "correct": 0,
+    "correct": 3,
     "explanation": "Enabling the public code filter causes Copilot to suppress suggestions that closely match (~150 character window) publicly known code. Suggestions that don't match public code continue to work normally — it's a suppression filter, not a full disable.",
     "tags": [
       "privacy-safeguards"
@@ -1266,10 +1266,10 @@
     "type": "single",
     "question": "How do content exclusions affect Copilot Chat compared with inline suggestions in VS Code?",
     "options": [
-      "They apply only to inline suggestions; Chat always has access to all files",
-      "They apply to inline suggestions and Chat, but are not supported in Chat's Edit and Agent modes",
-      "They apply only to Chat; inline suggestions have unrestricted access",
-      "They must be configured separately for inline suggestions and Chat"
+      "They apply only to inline suggestions, so Chat has access to all files",
+      "They apply to both, except in the Edit and Agent modes of Copilot Chat",
+      "They apply only to Chat, so inline suggestions have unrestricted access",
+      "They must be configured separately for inline suggestions and for Chat"
     ],
     "correct": 1,
     "explanation": "B is correct: GitHub's support table marks inline suggestions and chat as supported in VS Code, and notes that content exclusion is not supported in the Edit and Agent modes of Copilot Chat in VS Code. A and C are wrong because both inline suggestions and chat respect exclusions. D is wrong because one set of rules covers every supported feature.",
@@ -1287,10 +1287,10 @@
     "type": "single",
     "question": "A CISO at Meridian Analytics asks whether GitHub Copilot Enterprise data (prompts and suggestions) is used to train future models. What is the CORRECT answer?",
     "options": [
-      "Yes — all Enterprise data is used to train models and this cannot be disabled",
-      "No — GitHub Copilot Business and Enterprise do not use customer code snippets (prompts or suggestions) to train or improve Copilot models, and telemetry is not used for training by default",
-      "Enterprise data is anonymized and then used for training after a 90-day retention window",
-      "Enterprise data is used only to fine-tune a tenant-specific model instance for that organization"
+      "Yes, all Enterprise data is used to train models, and this can't be disabled",
+      "No, GitHub doesn't use the prompts or suggestions of Enterprise customers for training",
+      "Yes, Enterprise data is anonymized and then used for training after 90 days",
+      "Partly, as Enterprise data fine-tunes a model for that organization only"
     ],
     "correct": 1,
     "explanation": "B is correct: GitHub's terms say it won't use inputs or outputs to train generative AI models, and the April 2026 interaction-data update states that Copilot Business and Enterprise users are not affected. A is wrong because Enterprise data isn't used for training. C is wrong because no anonymize-then-train period exists. D is wrong because Copilot doesn't fine-tune a per-tenant model on customer prompts.",
@@ -1308,10 +1308,10 @@
     "type": "single",
     "question": "When should a repository administrator choose repository-level content exclusions over organization-level exclusions?",
     "options": [
-      "Repository-level exclusions are always preferred and should be used for all exclusions",
-      "Repository-level exclusions are only available for public repositories; org-level applies to private repos",
-      "Use repository-level exclusions for files that are unique to that repository; use org-level for patterns that should apply consistently across all org repositories",
-      "Repository-level and org-level exclusions perform identically — the choice is purely cosmetic"
+      "Always, as repository-level exclusions are preferred for every kind of file",
+      "For public repositories only, as organization-level rules cover private ones",
+      "For files unique to one repository, rather than patterns found in all of them",
+      "At any time, as the two levels perform identically and the choice is cosmetic"
     ],
     "correct": 2,
     "explanation": "Repository-level exclusions are appropriate for repository-specific sensitive content unique to that project. Org-level exclusions are better for consistent policies applied across all repositories (e.g., always exclude `.env` files, always exclude `secrets/`).",
@@ -1328,10 +1328,10 @@
     "type": "single",
     "question": "Which of the following files should ALWAYS be excluded from GitHub Copilot context as a security best practice?",
     "options": [
-      "TypeScript interface definition files (`.d.ts`) as they contain type exposure risks",
-      "Markdown documentation files because they may reveal system architecture",
-      "Test files because they may expose business logic through test assertions",
-      "Files containing secrets, credentials, and API keys (e.g., `.env`, `*.pem`, `config/secrets.yml`)"
+      "TypeScript definition files (`.d.ts`), as they expose the types used in the code",
+      "Markdown documentation files, because they may reveal the system architecture",
+      "Test files, because they may expose business logic through test assertions",
+      "Files that contain secrets or credentials, such as `.env` and `*.pem` files"
     ],
     "correct": 3,
     "explanation": "Security best practice: always exclude files containing credentials, API keys, certificates, and secrets (`.env`, `*.pem`, `secrets.yml`, `credentials.json`). These should not appear in Copilot's prompt context under any circumstances.",
@@ -1349,10 +1349,10 @@
     "type": "single",
     "question": "A developer at Apex Engineering configures content exclusions for `tests/fixtures/**` (test data with PII). However, they notice Copilot still suggests content from those files. After verifying the glob pattern is correct, what should they do NEXT?",
     "options": [
-      "Reload/restart the IDE — content exclusion changes require the IDE to reload its Copilot configuration to take effect",
+      "Reload or restart the IDE, so that it loads the new exclusion settings",
       "Delete the fixture files and recreate them in a different directory",
-      "Submit a support ticket to GitHub — content exclusions should work immediately without any IDE action",
-      "Downgrade to an older version of the Copilot extension that handles exclusions differently"
+      "Submit a support ticket, as exclusions should work without any IDE action",
+      "Downgrade to an older version of the Copilot extension and test again"
     ],
     "correct": 0,
     "explanation": "A is correct: GitHub says exclusion changes can take up to 30 minutes to reach an IDE that has already loaded the settings; reloading (Developer: Reload Window in VS Code, restarting JetBrains or Visual Studio) applies them sooner. B is wrong because moving files doesn't fix a configuration that hasn't propagated. C is wrong because a delay is expected behavior. D is wrong because downgrading isn't a fix, and outdated clients can stop working.",
@@ -1370,10 +1370,10 @@
     "type": "single",
     "question": "An organization enables GitHub Copilot but has concerns about compliance in their financial services environment. Which combination of controls provides the STRONGEST compliance posture?",
     "options": [
-      "Use individual Copilot Pro licenses and trust developers to manage exclusions themselves",
-      "Use Copilot Business or Enterprise, configure organization-level exclusions for sensitive paths, block suggestions matching public code, review audit logs, and train developers on responsible use",
-      "Disable Copilot Chat and use only inline suggestions to reduce data sent to GitHub",
-      "Configure content exclusions in each developer's IDE only"
+      "Use individual Copilot Pro licenses, and trust developers to manage their own exclusions",
+      "Use Copilot Business or Enterprise with exclusions, public code blocking and audit logs",
+      "Turn off Copilot Chat, and use only inline suggestions to reduce the data sent to GitHub",
+      "Use any Copilot plan, and configure content exclusions in each developer's own IDE"
     ],
     "correct": 1,
     "explanation": "B is correct: Business and Enterprise data isn't used for model training, organization-level exclusions protect sensitive paths consistently, blocking public-code matches reduces licensing risk, audit logs show policy changes, and training keeps people reviewing output. A is wrong because individual plans have no admin-managed exclusions and their interaction data can be used for training unless each user opts out. C is wrong because inline suggestions also send context, so this gives up value without a real control. D is wrong because exclusions can't be configured in the IDE.",

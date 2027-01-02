@@ -27,49 +27,49 @@
       "id": "gh600-scenario-001-q1",
       "stem": "Priya is deciding which part of review-bot's workflow should require human approval before proceeding. Which action should remain gated behind human approval rather than being fully autonomous?",
       "options": [
-        "A: Running the existing lint and test suite against the PR's branch",
-        "B: Merging the pull request once review-bot's own comments have been addressed",
-        "C: Reading the diff and generating a list of candidate issues to comment on",
-        "D: Posting inline comments describing issues review-bot found in the diff"
+        "A: Merging the pull request once its comments have been addressed",
+        "B: Running the existing lint and test suite against the PR's branch",
+        "C: Reading the diff and listing the candidate issues to comment on",
+        "D: Posting inline comments on the issues that it found in the diff"
       ],
-      "correct": 1,
-      "explanation": "B is correct because merging changes the state of the shared main branch irreversibly for downstream consumers, and review-bot's entire purpose is to assist review, not to decide when review is satisfied — that judgment call belongs to a human reviewer regardless of how confident the agent is in its own comments. A, C, and D are all read-only or additive actions (running checks, analyzing a diff, leaving a comment) that don't change repository state in a way that requires gating; treating them as equally sensitive as a merge would slow the workflow down without adding safety."
+      "correct": 0,
+      "explanation": "A is correct because merging changes the state of the shared main branch irreversibly for downstream consumers, and review-bot's entire purpose is to assist review, not to decide when review is satisfied — that judgment call belongs to a human reviewer regardless of how confident the agent is in its own comments. B, C, and D are all read-only or additive actions (running checks, analyzing a diff, leaving a comment) that don't change repository state in a way that requires gating; treating them as equally sensitive as a merge would slow the workflow down without adding safety."
     },
     {
       "id": "gh600-scenario-001-q2",
       "stem": "Marcus is defining review-bot's tools configuration. Which tool set best matches the principle of least privilege for the agent's actual job?",
       "options": [
-        "A: read and a comment/review-posting tool only, with no edit, bash, or merge tool granted",
-        "B: read, edit, bash, and merge, so review-bot can fix small issues itself and merge once tests pass",
-        "C: The full default toolset, so the team never has to reconfigure it as the pipeline evolves",
-        "D: bash only, since it can invoke git and the test runner for everything it needs"
+        "A: The full default toolset, so that the team never has to change it later on",
+        "B: Read, edit, bash and merge, so that it can fix small issues and merge them itself",
+        "C: Read and a tool for posting review comments, without edit, bash or merge",
+        "D: Bash alone, because it can call git and the test runner for everything it needs"
       ],
-      "correct": 0,
-      "explanation": "A is correct because review-bot's described job — reading a diff, running existing checks, and leaving comments — requires only read access and a way to post structured feedback; nothing about that job requires modifying files, running arbitrary shell commands, or merging. B grants edit, bash, and merge specifically to let the agent go beyond its intended review-only role, which is scope creep dressed as convenience and removes the human decision point Priya just established in Q1. C is capability creep justified by hypothetical future need rather than the task in front of the team. D substitutes broad shell access for a narrow, auditable comment action, losing the clear audit trail a scoped tool provides."
+      "correct": 2,
+      "explanation": "C is correct because review-bot's described job — reading a diff, running existing checks, and leaving comments — requires only read access and a way to post structured feedback; nothing about that job requires modifying files, running arbitrary shell commands, or merging. B grants edit, bash, and merge specifically to let the agent go beyond its intended review-only role, which is scope creep dressed as convenience and removes the human decision point Priya just established in Q1. A is capability creep justified by hypothetical future need rather than the task in front of the team. D substitutes broad shell access for a narrow, auditable comment action, losing the clear audit trail a scoped tool provides."
     },
     {
       "id": "gh600-scenario-001-q3",
       "stem": "To speed up merges, another engineer proposes adding review-bot as a bypass actor on the main branch ruleset so its own PRs (opened when it proposes larger fixes) skip the required review check, reasoning that review-bot already ran tests and linters before opening them. What is the biggest risk with this proposal?",
       "options": [
-        "A: It would make review-bot's PRs slower to open, since bypass actors have additional latency",
-        "B: It removes the human review gate for exactly the changes review-bot itself proposed, undermining the guarantee that agent-authored changes get independent human sign-off",
-        "C: Bypass actors are a legacy GitHub feature that no longer functions on protected branches",
-        "D: It would have no meaningful effect, since branch protection only applies to human contributors"
+        "A: It would make review-bot's PRs slower to open, because bypass actors add latency",
+        "B: It would do nothing, because bypass actors no longer work on protected branches",
+        "C: It would remove the independent human review from the changes review-bot wrote",
+        "D: It would have no effect, because branch protection covers only human contributors"
       ],
-      "correct": 1,
-      "explanation": "B is correct because a bypass actor configuration is a structural exemption from the review requirement — once granted, review-bot's own proposed changes merge without the independent human check that the whole point of a review agent is supposed to feed into; \"it already ran its own checks\" describes the agent grading its own work, not an independent review. A and C misstate how bypass actors work. D is false — branch protection rules apply to any actor pushing to or merging into the protected branch, including agents and bots, unless explicitly exempted (which is exactly the risky exemption being proposed here)."
+      "correct": 2,
+      "explanation": "C is correct because a bypass actor configuration is a structural exemption from the review requirement — once granted, review-bot's own proposed changes merge without the independent human check that the whole point of a review agent is supposed to feed into; \"it already ran its own checks\" describes the agent grading its own work, not an independent review. A and B misstate how bypass actors work. D is false — branch protection rules apply to any actor pushing to or merging into the protected branch, including agents and bots, unless explicitly exempted (which is exactly the risky exemption being proposed here)."
     },
     {
       "id": "gh600-scenario-001-q4",
       "stem": "Priya notices that when review-bot explains its findings in free-form prose (\"there might be an issue with error handling somewhere in the auth changes\"), reviewers struggle to tell exactly what it flagged before deciding whether to act on it. What should she change to fix this?",
       "options": [
-        "A: Disable review-bot's comment tool and have it only run tests",
-        "B: Require review-bot's findings to be output as a structured list — specific file, line, and issue description — rather than free-form narration",
-        "C: Instruct review-bot to only comment when it is highly confident, without changing the comment format",
-        "D: Give review-bot merge access so it can fix the issues itself instead of describing them"
+        "A: Require a structured list of findings, each with its file, line and description",
+        "B: Disable review-bot's comment tool, and have it run only the tests on each PR",
+        "C: Tell review-bot to comment only when it's highly confident, in the same format",
+        "D: Give review-bot merge access, so that it can fix the issues and not describe them"
       ],
-      "correct": 1,
-      "explanation": "B is correct because the problem is ambiguity in what review-bot found, not whether it found real issues — structured output (specific file, line, description) lets a reviewer verify and act on each finding directly, the same principle that makes a structured implementation plan easier to approve than free-form narration. A eliminates the agent's core function instead of fixing its output format. C doesn't address the format problem and risks silently dropping legitimate findings. D reopens the merge-access risk Marcus and Priya already ruled out in Q1 and Q2."
+      "correct": 0,
+      "explanation": "A is correct because the problem is ambiguity in what review-bot found, not whether it found real issues — structured output (specific file, line, description) lets a reviewer verify and act on each finding directly, the same principle that makes a structured implementation plan easier to approve than free-form narration. B eliminates the agent's core function instead of fixing its output format. C doesn't address the format problem and risks silently dropping legitimate findings. D reopens the merge-access risk Marcus and Priya already ruled out in Q1 and Q2."
     }
   ],
   "keyLearnings": [

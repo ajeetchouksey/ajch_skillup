@@ -1,7 +1,7 @@
 {
   "schemaVersion": "1.0",
-  "contentVersion": "1.2.0",
-  "contentUpdatedAt": "2026-10-30",
+  "contentVersion": "1.4.0",
+  "contentUpdatedAt": "2027-01-02",
   "provider": "Anthropic",
   "palette": {
     "color": "#a78bfa",
@@ -34,6 +34,18 @@
       "date": "2026-10-30",
       "type": "minor",
       "summary": "Converted to the SkillUp lessons format. The 30 official exam-guide objectives (unchanged, with their knowledge and skills) are now 30 lessons, one ## section each, keyed by the guide's own numbering inside each app domain (Claude Code 3.x, prompting 4.x, tools and MCP 2.x). Each lesson has a claim, diagram, Real use, How it works, Choose when, How to do it, Exam Trap and verified Anthropic, Claude Code or MCP documentation links; Deep Dives and Cheat Sheets per domain. Checked against current docs: the Task tool is named Agent since Claude Code 2.1.63 (Task still works); commands are merged into skills; context: fork runs a skill in an isolated subagent; --json-schema returns structured_output; Agent SDK resume with fork_session / forkSession; PostToolUse updatedToolOutput; structured outputs via strict tool use or output_config.format. 30 new lesson diagrams (scripts/diagrams/ccaf.py) replace the 37 Mermaid renders and their sources. 11 questions listed under two or three objectives now map to one lesson each (d5-007, an expired-batch question, moves to 4.5). Short titles added; the 6 case studies are tagged with the lessons they cover. No question text changed."
+    },
+    {
+      "version": "1.3.0",
+      "date": "2027-01-01",
+      "type": "minor",
+      "summary": "Answer options rewritten in all 267 questions and in the 36 case-study questions, so that the length of an option no longer shows which one is correct. Options reordered so that the correct answers are spread evenly across A to D in every domain (previously B in 38 of 48 context management questions), with the letters in the explanations updated. Question wording and the correct answers themselves are unchanged. Two explanations corrected to match their options (d1-038, d2-003)."
+    },
+    {
+      "version": "1.4.0",
+      "date": "2027-01-02",
+      "type": "minor",
+      "summary": "Matched to the official Exam Guide v1.2 (December 2026). Domains, weights and tasks are unchanged. New material in three lessons: permission rules and hooks as enforced configuration (3.1); turn and budget limits, system prompt flags and REVIEW.md for CI (3.6); sliding windows and the context tool definitions use (5.1). 9 questions added, 276 in all."
     }
   ],
   "id": "ccaf",
@@ -42,7 +54,7 @@
   "shortTitle": "CCA-F",
   "contentLevel": "201",
   "description": "Validate your expertise in Claude API architecture, agentic patterns, prompt engineering, tool design, and context management.",
-  "questions": 267,
+  "questions": 276,
   "duration": "120 min",
   "passScore": "720/1000",
   "passThreshold": 72,
@@ -188,8 +200,8 @@
   ],
   "resources": [
     {
-      "label": "Official Exam Guide",
-      "url": "https://anthropic-partners.skilljar.com/claude-certified-architect-foundations-certification"
+      "label": "Official Exam Guide, version 1.2 (December 2026)",
+      "url": "https://cc.sj-cdn.net/instructor/34hhd92iyp94a0gtbr15cy5jk/public/1798161298/Claude_Certified_Architect_-_Foundations_Exam_Guide_v1.2.pdf"
     },
     {
       "label": "Anthropic Docs",

@@ -1,265 +1,548 @@
 # D3: Integration
 
-> **Exam weight**: 19% · **Questions**: ~25 of 139
+> **Exam weight**: 21% · **Questions**: 40 in the bank
 
 ## Overview
 
-Integration is the domain where architecture meets the messy reality of production systems: how many tools an agent actually needs, who is allowed to call what, how fast an answer has to come back, how you'd know if any of it silently broke, and how a retrieval pipeline finds the right ten sentences out of ten million. It is the largest domain on the exam because it is where the most expensive mistakes get made — not in the model, but in the plumbing around it.
+This domain is the plumbing around the model: which tools it can reach, who it acts as, what slows it down, how you would know it broke, how it finds facts, how it connects, what it loads, and how it survives a bad day. The exam hands you an artefact, such as a tool list, a trace or a config, and asks which single change fixes the real problem. Read for the binding constraint, then pick the smallest change that relieves it.
 
-> 💡 **Human Angle**: A junior architect asks "can we add this tool?" A senior architect asks "what happens to accuracy, latency, and the blast radius of a compromised credential if we do?" Integration is the domain that turns the first question into the second.
+> 💡 **Human Angle**: Every connection you add is a door. Lock the ones you do not need, and count the ones you do.
 
-## Tool & Agent Configuration: Avoiding Capability Bloat
+---
 
-### Key Concept
-
-**More tools doesn't mean a more capable agent — past a point, it means a less accurate one.**
-
-Capability bloat is the slow accumulation of tools, permissions, or sub-agents beyond what any single task needs. It never arrives as one decision — a team adds "just one more tool" to solve a narrow problem, and eighteen months later an agent carries forty tool definitions, most unused on any given turn.
-
-The real cost isn't token overhead. It's that tool-selection accuracy quietly degrades as look-alike tools pile up (`update_ticket` vs `update_ticket_status` vs `patch_ticket`) — ambiguity grows faster than the model's ability to tell them apart. **Think of it like a junk drawer**: the more things you cram in, the longer it takes to find the one you actually need, even though everything in it is technically useful.
-
-The architectural response is **least-privilege tool scoping**: give each agent or sub-agent only the tools it needs for its role, and use routing/orchestration (a coordinator agent, or MCP server segmentation) to keep any single context window's tool list small and semantically distinct — the same principle as least-privilege IAM, applied to capability surfaces instead of permissions.
-
-### In Practice
-
-**What breaks without this**: Tool-selection accuracy degrades measurably as an agent's active tool list grows (Anthropic's tool search documentation puts the drop-off at roughly 30–50 available tools), and look-alike tools make it worse, especially when several act on the same object type (e.g., three different "update ticket" variants). The failure mode isn't a crash — it's silent: the agent picks a plausible-but-wrong tool, and the error surfaces downstream as a data-quality or audit problem, not an exception.
-
-**Decision trigger**: Ask — do any two tools in this agent's active set act on the same object type, or do more than ~15 tools need to be visible in a single turn? If yes, split by domain (billing agent, ticketing agent, inventory agent) and route between them with a coordinator, or use MCP server-level segmentation so only the relevant tool subset loads into context at a time.
-
-**When you'd choose differently**: Scoping is a response to breadth, not a default posture — for a narrow, single-purpose agent (a dedicated "refund processor" that only ever calls 3 tools), consolidating everything into one flat tool list is correct, since introducing a coordinator layer for 3 tools adds latency and failure surface for no accuracy benefit.
-
-### Exam Trap ⚠️
-
-<div class="note-trap">
-Common distractor: "more tools = more capable agent." The exam will present a scenario where a team wants to add tools to "cover more cases" and reward the answer that instead proposes decomposition (multiple scoped agents) over a single monolithic tool list. Think of tool bloat like a Swiss Army knife with sixty blades — technically more capable, practically harder to find the one blade you need in an emergency.
-</div>
-
-## Authentication & Authorization: Identifying Security Gaps
+## 3.1 Least-Privilege Tool Configuration
 
 ### Key Concept
 
-**Authentication proves who's calling; authorization decides what that identity may do — and only one of them usually gets checked.**
+**Give each agent only the tools its job needs, and scope or defer the rest.**
 
-Agentic systems introduce a security gap traditional application security doesn't fully anticipate: the *agent* is a caller with its own credential, but the *user* behind the agent has their own identity and entitlements too. Authentication asks whether this agent/tool call is cryptographically who it claims to be (API keys, OAuth tokens, mTLS); authorization asks whether, given that identity, this specific action on this specific resource is permitted.
+Every tool definition costs context tokens and adds a choice the model can get wrong. Look-alike tools make the wrong choice more likely. Anthropic's tool search guidance says selection accuracy degrades once you pass 30 to 50 available tools.
 
-The common gap: a tool authenticates with one service-level credential (one API key for the whole MCP server) while the agent is expected to act on behalf of many end users with different entitlements. **An agent with one shared admin credential is a confused deputy** — it has more access than any individual user should, and it will use that access the moment it's asked, including by an instruction smuggled in through a retrieved document.
+**Think of a tool belt on a ladder**: carry the three you need, not the whole van.
 
-### In Practice
+### Real use
 
-**What breaks without this**: This is the confused-deputy problem, and it's the single most common security gap found in enterprise agent audits — not a broken auth *system*, but a missing per-call authorization *check*. An agent connected to an internal MCP server with a single admin-scoped service token will read or modify records the requesting user was never authorized to touch, the moment it's asked, including by a malicious instruction embedded in a document it retrieved.
+A platform engineer at Brindle Logistics splits one 34-tool "ops agent" into a dispatch agent and a billing agent. Each sees only its own tools. Wrong-tool calls drop because no agent can reach a tool it should never use.
 
-**Decision trigger**: Ask — does this tool call cross a trust boundary (different user, different data sensitivity tier, external system)? If yes, verify that authorization is evaluated per-call against the acting user's actual entitlements, not just validated once at session start against a broad service credential.
+### How it works
 
-**When you'd choose differently**: For a fully internal, single-tenant automation with no untrusted input path (e.g., a scheduled batch agent with no user-facing surface and no external tool output ingested), a single scoped service credential with authorization checked once at boot is proportionate — the confused-deputy risk requires an untrusted input path or multi-tenant context to materialize.
+An agent asked to "fix the invoice" calls `update_ticket` instead of `update_invoice`, because both sit in one list and look alike.
 
-### Exam Trap ⚠️
+- **Remove:** a tool nobody on this task needs should not be connected at all.
+- **Scope down:** keep the tool but narrow it, for example read-only, one table, or an allowlist of MCP tools.
+- **Replace:** swap many fine-grained tools for one access pattern that loads on demand, such as tool search (3.7) or a single query tool.
+- **Overlap is the warning sign:** if a person cannot say which of two tools to use, neither can the model.
 
-<div class="note-trap">
-Common distractor: questions conflate "we use OAuth" (authentication is solved) with "access is controlled" (authorization is solved). They are independent axes. An agent can be perfectly authenticated and still catastrophically over-authorized. Treat auth like a hotel key card: authentication is the card working at the front door; authorization is which floors it opens — a working card that opens every floor is not a security control.
-</div>
+### Choose when
 
-## Accuracy-Latency Trade-offs
-
-### Key Concept
-
-**Justify your position on the accuracy/latency/cost frontier against the real SLA — don't default to "most accurate" or "fastest."**
-
-Every integration decision — model choice, RAG retrieval depth, number of tool calls in a chain, thinking effort level, prompt caching strategy — sits on an accuracy/latency/cost frontier, and no configuration maximizes all three simultaneously. Architects are expected to justify a chosen point on that frontier against the actual SLA and failure cost of the use case.
-
-Retrieving 20 chunks and reranking them is more accurate than retrieving 5 and skipping reranking, but costs an extra round trip. A multi-step agentic tool chain (search → fetch → verify → summarize) is more accurate than a single-shot answer but multiplies latency roughly by the number of sequential steps. **There's no free lunch on this frontier** — every accuracy gain is paid for somewhere in latency, cost, or both, and the job is picking where the use case actually needs to sit.
-
-### In Practice
-
-**What breaks without this**: A pipeline that takes 12 seconds end-to-end gets abandoned by users before the accurate answer ever renders — this is what happens when teams default to a "maximum accuracy configuration" for a synchronous, user-facing chat surface with a 3-second patience budget. The opposite mistake costs just as much: defaulting to "fastest" for a compliance-adjacent use case (contract clause extraction) ships an unreviewed single-pass answer that fails audit because no verification step existed.
-
-**Decision trigger**: Ask two questions in order — (1) what is the cost of a wrong answer here (a bad support macro suggestion vs. a bad contract clause), and (2) what is the user's actual latency tolerance (synchronous chat vs. an async batch job)? The intersection of those two answers — not a fixed preference — determines whether you add reranking, multi-step verification, and extended thinking, or strip them out.
-
-**When you'd choose differently**: For high-stakes, asynchronous workflows (legal review, financial reconciliation, medical-adjacent summarization) where the consumer is not waiting in real time, always bias toward the higher-accuracy, higher-latency configuration — there is no latency budget to defend, so the trade-off collapses to a non-decision in favor of accuracy.
-
-### Exam Trap ⚠️
-
-<div class="note-trap">
-Common distractor: the exam will present a scenario with a stated SLA (e.g., "sub-2-second response required") and a tempting "most thorough" answer choice that violates it. The correct answer is the one that fits the stated latency budget, even if a more accurate configuration exists on paper. Read the SLA in the scenario like a hard constraint, not a preference.
-</div>
-
-## Observability at Scale
-
-### Key Concept
-
-**Agentic failures are silent and semantic — a tool call can return 200 OK while being completely wrong.**
-
-Agentic systems fail in ways traditional application monitoring doesn't catch: a tool call can succeed (200 OK) while returning semantically wrong data; a multi-step agent can loop or silently drop a step; a RAG pipeline can retrieve confidently-wrong chunks with no error signal at all. Observability for agentic integrations needs three layers beyond standard infra metrics: trace-level visibility into each tool call's inputs/outputs, output-quality signals (grounding checks, citation validation, confidence scoring) sampled or run continuously in production, and drift detection on retrieval quality, tool-selection accuracy, or task success rate over time.
-
-At scale, full human review of every trace is infeasible, so the strategy shifts to statistical sampling plus automated grading (LLM-as-judge or rule-based checks on a subset of traffic) combined with alerting on aggregate metrics, rather than per-transaction inspection. **A green dashboard tells you the plumbing works, not that the water is clean** — infra metrics confirm the call succeeded; only output-quality sampling and drift detection confirm the answer was actually right.
-
-### In Practice
-
-**What breaks without this**: Answer quality can degrade for weeks before a human notices, via customer complaints, while every tool call keeps returning 200 OK and infra dashboards stay green — this is exactly what happens when a RAG-backed support agent silently starts retrieving stale documentation after a source-system migration changes document IDs. Standard APM has no signal for this because nothing "errored."
-
-**Decision trigger**: Ask — if this component silently returned plausible-but-wrong output instead of failing loudly, how would we know, and how long would it take? If the honest answer is "we wouldn't, until a user complains," you need an output-quality or drift-detection layer, not just uptime monitoring.
-
-**When you'd choose differently**: Full automated grading infrastructure is disproportionate for low-stakes, low-volume internal tools (an experimental prototype used by five people) — spot-check sampling and a feedback button are sufficient until the system reaches production scale or stakes.
-
-### Exam Trap ⚠️
-
-<div class="note-trap">
-Common distractor: equating "monitoring" with "the API returned 200." Agentic failure is frequently silent and semantic, not thrown as an exception. Think of it like a translator who confidently mistranslates: the conversation continues smoothly, nothing "breaks," but the meaning is wrong — you need someone checking the meaning, not just checking that words were spoken.
-</div>
-
-## Design a RAG Pipeline: Chunking and Indexing
-
-### Key Concept
-
-**Chunking and indexing strategy should match the shape of the source data, not a fixed default.**
-
-A RAG pipeline is a sequence of decisions, each of which trades off recall, precision, and cost, and each of which must match the shape of the source data:
-
-- **Chunking**: fixed-size chunking (e.g., 512 tokens with overlap) is cheap and predictable but can split a coherent idea across chunk boundaries. Semantic/structure-aware chunking (splitting at paragraph, section, or heading boundaries; using document structure like Markdown headers or code function boundaries) preserves meaning but is more expensive to compute and produces variable chunk sizes. Overlap (10–20% of chunk size) mitigates boundary loss at the cost of index size.
-- **Indexing**: dense vector embeddings capture semantic similarity ("cars" matches "automobiles") but underperform on exact-match needs (part numbers, error codes, legal citations). Sparse/keyword indexes (BM25) excel at exact-match and rare-term retrieval but miss paraphrase and synonym matches. **Hybrid indexing** (dense + sparse, combined via reciprocal rank fusion or a weighted score) is the production default for heterogeneous enterprise content because it covers both failure modes.
-- **Metadata filtering**: indexing structured metadata (document date, source system, access-control tags) alongside content allows retrieval to pre-filter before similarity search — critical for both relevance (don't retrieve a 2019 policy when a 2026 one exists) and authorization (don't retrieve documents the querying user can't access).
-
-![Flow diagram for "Key Concept": Source Documents, Ingest & Parse, Chunkfixed / semantic /structural, Embed + Indexdense vector + sparsekeyword, Metadata TagACL, date, source, User Query, Retrievehybrid search + ACL filter, Rerankcross-encoder / LLM judge, GenerateClaude + groundedcitations](/content/skillup/ccap/images/ccap-d3-integration-m1.svg)
-<!-- diagram source: scripts/diagrams/mermaid/ccap/ccap-d3-integration-m1.mmd -->
-
-### In Practice
-
-**What breaks without this**: This is a chunking-strategy failure, not a model failure, and it looks identical to a hallucination from the outside — fixed-size chunking applied to a legal contract splits a defined term from its definition across two chunks, so the retriever finds the usage but not the definition, and the model confidently generates an answer using the wrong meaning, with no error surfaced anywhere in the pipeline.
-
-**Decision trigger**: Ask — does this content have a real internal structure (headings, clauses, functions, table rows) that a naive fixed-size split would ignore? If yes, chunk along that structure. Ask separately — will users search with exact terms (SKUs, error codes, statute numbers) as often as with natural language? If yes, hybrid indexing is not optional.
-
-**When you'd choose differently**: For large, homogeneous, low-structure corpora (e.g., millions of short customer chat transcripts) fixed-size chunking with generous overlap is the right default — the engineering cost of structure-aware chunking has no payoff when there's no meaningful structure to preserve, and the uniform chunk size simplifies index management at scale.
-
-### Exam Trap ⚠️
-
-<div class="note-trap">
-Common distractor: "always use the smallest chunk size for precision" or "always use the largest chunk size for context." Both are wrong as universal rules — chunk size is a function of the content's natural unit of meaning, not a fixed constant. Think of chunking like editing sentences out of a book for a highlight reel: cut too short and you lose the point; cut too long and you bury it in noise.
-</div>
-
-## Retrieval Strategies Matched to Data Shape and Query Pattern
-
-### Key Concept
-
-**Retrieval is not synonymous with vector search — match the strategy to the data shape and query pattern.**
-
-Retrieval strategy must match both the shape of the data and the pattern of the queries:
-
-| Data shape | Query pattern | Matched strategy |
+| Option | Choose it when | Trade-off |
 |---|---|---|
-| Unstructured prose (docs, wikis) | Natural-language, conceptual questions | Dense vector semantic search |
-| Structured/tabular (pricing, inventory) | Exact lookups, filters, aggregations | Direct query (SQL/API) over vector search — retrieval isn't always "search" |
-| Mixed (support tickets with codes + prose) | Both exact-match and conceptual | Hybrid dense + sparse retrieval |
-| Highly interconnected (org charts, dependency graphs, codebases) | "What depends on X" / relationship questions | Graph-based retrieval (traverse relationships, not just similarity) |
-| Long single documents (contracts, manuals) | "Find the clause about X" | Hierarchical retrieval: retrieve section/summary first, then drill into chunk |
+| Remove the tool | No step of this agent's job uses it | Need a second agent if another job does |
+| Scope down | The job needs it, but not all of it | You maintain the scope as the tool changes |
+| Split by role | Tools group into separate jobs | A coordinator adds a hop |
+| Defer with tool search | Many tools, few used per turn | One extra search step on first use |
 
-When data is structured and the query is a lookup ("what is the current price of SKU-4471"), the correct answer is a direct database or API query, not an embedding search. **A vector index turns an exact question into an approximate one** — slower, less accurate, and more expensive than the obvious alternative.
+### How to do it
 
-### In Practice
+Read the tool list against one question: which steps of the job call each tool? Here is a review of a billing agent.
 
-**What breaks without this**: An exact-match query ("order #48213 status") returns approximately-right instead of exactly-right results when every query type is routed through a single vector-similarity retriever — it gets converted to embedding space, compared against thousands of semantically similar-but-wrong orders, for data that had an exact, deterministic answer available via a direct database call the whole time.
+```json
+{
+  "tools_connected": ["read_invoice", "update_invoice", "read_ticket",
+                      "update_ticket", "patch_ticket", "delete_customer",
+                      "send_email", "run_sql"],
+  "calls_in_last_500_runs": {"read_invoice": 500, "update_invoice": 212,
+                             "read_ticket": 31, "send_email": 4}
+}
+```
 
-**Decision trigger**: Ask — does this query have a deterministic, structured answer available from a system of record (a database row, an API response)? If yes, route there directly and skip the vector index entirely. Only fall back to semantic retrieval when the query is genuinely open-ended or the answer is embedded in unstructured prose.
-
-**When you'd choose differently**: For exploratory or conversational queries against structured data ("what trends do you see in Q3 refunds"), pure structured querying fails — you need retrieval (or a text-to-SQL/analysis step) layered on top, because the query itself isn't a lookup, it's an analytical question requiring synthesis.
+Keep `read_invoice` and `update_invoice`. Move ticket work to another agent. Remove `delete_customer`, `patch_ticket` and `update_ticket`. Scope `run_sql` to a read-only role, or replace it. Review `send_email` with the owner before keeping it.
 
 ### Exam Trap ⚠️
 
-<div class="note-trap">
-Common distractor: a scenario describing clearly structured, lookup-pattern data (inventory, pricing, order status) paired with an answer choice proposing a vector RAG pipeline. The trap tests whether the candidate defaults to "RAG" as a reflex for all integration problems instead of recognizing a direct-query solution was simpler, faster, and more accurate.
-</div>
+<div class="note-trap">Tuning the prompt to say "choose carefully" while all 34 tools stay connected. A sentence does not remove a tool the agent should never reach.</div>
 
-## Connection Protocols: MCP vs. API/CLI vs. Agent-to-Agent
+### Go deeper
+
+- [Tool search tool](https://platform.claude.com/docs/en/agents-and-tools/tool-use/tool-search-tool)
+- [Effective context engineering for AI agents](https://www.anthropic.com/engineering/effective-context-engineering-for-ai-agents)
+
+---
+
+## 3.2 Authentication and Authorization Posture
 
 ### Key Concept
 
-**MCP, direct API, and agent-to-agent solve different problems — picking the more sophisticated one by default is over-engineering.**
+**Authentication says who is calling; authorization says what that caller may do. Check both, per call.**
 
-Choosing how a Claude-based system connects to external capability is itself an architecture decision with real trade-offs, not a stylistic preference:
+A shared admin credential makes every request look the same, so the agent can do anything the credential can. Injected text in a retrieved page can then steer a powerful key. Use the narrowest identity that fits, and keep secrets out of places the model can read.
 
-- **MCP (Model Context Protocol)**: standardizes how an agent discovers and invokes tools/resources across many servers with one consistent interface. Best when you need the *same* agent to flexibly discover and use a changing or wide set of external tools, or when multiple different client applications need to reuse the same tool integrations without rebuilding them. Cost: an added protocol layer, and (per capability-bloat above) discipline is needed to avoid exposing every tool from every server at once.
-- **Direct API/CLI integration**: a hand-built, purpose-specific call to a known endpoint or command. Best when the integration is fixed, high-throughput, latency-sensitive, or when the overhead of a general discovery protocol isn't justified by a stable, small, well-known set of calls. Lower abstraction cost, less flexibility, more integration code to maintain per system.
-- **Agent-to-agent (A2A) communication**: one agent delegates a sub-task to another autonomous agent (potentially with its own tools, memory, and reasoning) rather than calling a stateless tool. Best when the sub-task genuinely requires independent reasoning, multi-step planning, or ownership of a distinct capability domain (e.g., a "billing agent" that owns billing logic end-to-end) — not just data retrieval or a single function call.
+**Think of a hotel key card**: it works at the door, but the question is which floors it opens.
 
-![Flow diagram for "Key Concept": Discover/use many toolsflexibly, reusable acrossclients, Fixed, known, high-throughputor latency-critical call, Delegate an independentsub-task requiring its ownreasoning/planning, What does the caller need?, MCP Server, Direct API / CLI, Agent-to-Agent, Good: reusable,standardized,discoverable, Cost: protocol overhead,tool-bloat risk, Good: minimal overhead,predict](/content/skillup/ccap/images/ccap-d3-integration-m2.svg)
-<!-- diagram source: scripts/diagrams/mermaid/ccap/ccap-d3-integration-m2.mmd -->
+### Real use
 
-### In Practice
+A developer at Corvane Health connects an agent to an internal records server. Each request carries a short-lived token for the signed-in clinician, so the server enforces what that clinician may see.
 
-**What breaks without this**: Every client application that wants the same capability has to reimplement it when a bespoke direct-API integration is built for every new data source instead of an MCP server — each new connector needs custom client code with no reuse. The opposite mistake wraps a single, fixed, high-frequency internal API call in a full MCP server, adding discovery and protocol overhead to a call pattern that was never going to change or need reuse — pure latency cost for no benefit.
+### How it works
 
-**Decision trigger**: Ask three questions in order: (1) Will more than one client/agent need this capability over time? (2) Does the set of available tools/resources need to be discoverable/changeable without redeploying the client? (3) Does the sub-task require independent multi-step reasoning, or is it a single well-defined function call? Reusable + discoverable → MCP. Fixed + single-purpose → direct API/CLI. Independent reasoning required → agent-to-agent delegation.
+One service key for the whole agent lets a junior user's request read a senior user's records, because the server only knows "the agent".
 
-**When you'd choose differently**: A latency-critical trading or fraud-detection path calling the same three internal APIs millions of times a day should stay on direct API integration even if MCP is used everywhere else in the org — the protocol overhead is a real cost at that volume, and there's no discovery benefit when the endpoints never change.
+- **Credential exposure:** keys in prompts, logs, repos or client-side code. Keep keys on your back end and out of model-readable context.
+- **Escalation:** a broad shared identity, or a token passed to a server with more rights than the task needs. The agent then acts as the strongest party in the chain.
+- **Workspaces and keys:** the Claude API scopes a key to one workspace or to the organisation, and keys can expire. Use a separate workspace per environment or team.
+- **Federation:** Workload Identity Federation and CLI sign-in give short-lived tokens for one workspace, with no key to copy or rotate.
+- **MCP connector:** you complete the OAuth flow yourself and pass the token as `authorization_token`. Refresh it as needed.
+
+### Choose when
+
+| Option | Choose it when | Trade-off |
+|---|---|---|
+| Per-user token | The server must enforce what each user may see | You manage token issue and refresh |
+| Workload federation | CI or a service calls the API | Needs an identity provider |
+| Scoped key, per workspace | Simple service, one environment | A leaked key stays valid until it expires or is revoked |
+| Shared admin key | Almost never | One leak exposes everything |
+
+### How to do it
+
+Spot the exposure in this connector config, then fix each item.
+
+```json
+{
+  "mcp_servers": [{"type": "url", "url": "https://records.internal.example/mcp",
+    "name": "records", "authorization_token": "<service-admin-token>"}],
+  "tools": [{"type": "mcp_toolset", "mcp_server_name": "records"}]
+}
+```
+
+1. Replace the admin token with the calling user's token, so the server sees the real identity.
+2. Add a `default_config` that disables all tools, then enable only the read tools the job needs.
+3. Keep the token on your back end, and log request IDs, not token values.
 
 ### Exam Trap ⚠️
 
-<div class="note-trap">
-Common distractor: treating MCP as strictly "more advanced" and therefore always preferable to direct API calls, or treating agent-to-agent as interchangeable with a plain tool call. MCP standardizes *discovery and invocation*, it doesn't make an integration inherently smarter; A2A implies a delegate with its own reasoning loop, not just a remote function. Picking A2A for what is actually a stateless lookup is the same category of over-engineering as capability bloat, just at the architecture layer instead of the tool layer.
-</div>
+<div class="note-trap">Rotating the shared admin key every week. Rotation shortens a leak; it does not stop one user's request reaching another user's data.</div>
 
-## Progressive Discovery vs. Monolithic Context Strategy
+### Go deeper
+
+- [Authentication](https://platform.claude.com/docs/en/manage-claude/authentication)
+- [API keys and expiry](https://platform.claude.com/docs/en/manage-claude/api-keys)
+- [MCP connector](https://platform.claude.com/docs/en/agents-and-tools/mcp-connector)
+
+---
+
+## 3.3 Relieving the Binding Performance Constraint
 
 ### Key Concept
 
-**Monolithic context guarantees visibility; progressive discovery guarantees relevance — pick based on how sparse the capability set actually is.**
+**Find the constraint that is actually binding, then change only the knob that relieves it.**
 
-When an agent has access to a large body of tools, documents, or capabilities, there are two ways to expose them: **monolithic context** (load everything — every tool description, every document, every instruction — into the context window up front) or **progressive discovery** (expose a minimal entry point, and let the agent request more detail, list available tools, or fetch specific resources only as needed, layer by layer).
+If answers are wrong, latency work will not help. If answers are right but slow, a bigger model will not help. Measure first, then move one of four knobs: retrieval depth, model tier, caching and call pattern.
 
-Monolithic context is simpler to reason about and guarantees the model always "sees" every option, but it consumes context budget whether or not any given item is relevant, and degrades tool-selection and retrieval accuracy as volume grows (see capability bloat). **A capability catalog nobody browses is still costing you shelf space** — progressive discovery (e.g., an MCP server exposing a `list_tools`-then-`describe_tool`-then-`call_tool` pattern, or a document index the agent searches before loading full text) keeps the active context lean and scales to far larger sets, at the cost of extra round trips and the risk of failing to discover something relevant if the discovery layer itself is poorly designed.
+**Think of a traffic jam**: widening the road does nothing if the fault is a broken light.
 
-### In Practice
+### Real use
 
-**What breaks without this**: This isn't a one-time cost, it's a permanent tax on every request — a monolithic system prompt that inlines full descriptions for 60 tools and 40 policy documents "just in case" consumes tens of thousands of tokens before the user's actual question is even read, inflating cost and latency on every single turn, including the 95% of turns that only need 2 of those 60 tools.
+A product engineer at Quillon Travel finds the support bot is accurate but takes 7 seconds. The time sits in three sequential tool calls, so she runs the independent ones in parallel.
 
-**Decision trigger**: Ask — does the total candidate set of tools/documents/instructions exceed what's relevant to a typical single turn by a wide margin (e.g., 60 tools available, ~3 typically used)? If yes, progressive discovery (list → describe → invoke, or search → fetch) pays for itself in reduced per-turn cost and improved selection accuracy, despite the added round-trip latency. On the Claude API this is built in: the tool search tool plus `defer_loading: true` keeps deferred definitions out of context until Claude searches for them, and Anthropic recommends it once you have 10 or more tools or more than 10k tokens of definitions, keeping the 3–5 most-used tools loaded up front. Agent Skills apply the same idea to instructions.
+### How it works
 
-**When you'd choose differently**: For a small, stable, always-relevant capability set (a dedicated agent with 4 tools it uses on nearly every turn), monolithic context is correct — progressive discovery would add latency (extra round trips) for information the agent needed anyway on almost every call. Anthropic's tool search guidance draws the same line: standard tool calling fits better under 10 tools, when every tool is used on every request, or when definitions are tiny.
+A team moves to a larger model to fix slow answers. Accuracy was already 96%, latency gets worse, and cost rises.
+
+- **Accuracy binding:** wrong or ungrounded answers. Raise retrieval depth, add reranking, use a stronger tier, or add a verification step. Each costs latency.
+- **Latency binding:** right answers, too slow. Cache the stable prefix, run independent calls in parallel, cut sequential steps, shrink retrieved context, or use a smaller tier.
+- **Caching helps both:** cache reads are cheaper and faster, and they do not count towards input-token rate limits.
+- **Async work:** if nobody is waiting, accuracy wins, and a batch job can spend the time.
+
+### Choose when
+
+| Option | Choose it when | Trade-off |
+|---|---|---|
+| More retrieval depth or rerank | Correct answer exists in the corpus but is missed | Adds a step and tokens |
+| Stronger tier | Reasoning, not retrieval, is the failure | Higher cost and usually slower |
+| Cache the prefix | Same long prefix on many calls | Needs a stable prefix; first call pays the write |
+| Parallel or fewer calls | Time is spent waiting in a chain | Tools must be independent |
+
+### How to do it
+
+Read the timing from a trace. Budget: p95 under 4 s.
+
+```
+retrieve   0.4 s    (top 5 chunks)
+tool A     1.1 s  -> tool B 1.3 s  -> tool C 1.0 s   (no dependency between them)
+model      1.6 s
+total      5.4 s   accuracy on 200 graded cases: 95%
+```
+
+Latency binds, accuracy does not. Running A, B and C together cuts the chain from 3.4 s to about 1.3 s, for a total near 3.3 s. A bigger model or deeper retrieval would add time and buy nothing.
 
 ### Exam Trap ⚠️
 
-<div class="note-trap">
-Common distractor: framing progressive discovery as strictly "better" in every scenario. It is better for large, sparsely-used capability sets and worse for small, densely-used ones, where the extra round trip is pure overhead. The exam rewards matching the strategy to the ratio of "total available" to "typically needed per turn," not picking a universal favorite.
-</div>
+<div class="note-trap">Choosing the most accurate configuration when the stated limit is latency. Read the stated SLA first, then keep accuracy at its floor.</div>
+
+### Go deeper
+
+- [Rate limits and cache-aware input tokens](https://platform.claude.com/docs/en/api/rate-limits)
+
+---
+
+## 3.4 Instrumentation and Monitoring Gaps
+
+### Key Concept
+
+**A green dashboard shows the call succeeded, not that the answer was right.**
+
+Agent failures are often silent: a 200 response carrying a wrong or stale answer. Uptime and error rate will not see it. You need traces of each step, quality sampling on live traffic, and alerts on drift.
+
+**Think of a smoke alarm with no battery**: the panel is green until the fire.
+
+### Real use
+
+An SRE at Halden Retail adds a daily sample of 100 live answers, graded against the source documents. Groundedness is the number that falls first when an index goes stale.
+
+### How it works
+
+After a CMS migration the policy index stops updating. The assistant keeps citing last quarter's returns policy. Every call returns 200, latency is normal, and complaints arrive three weeks later.
+
+- **Trace every step:** query, retrieved chunk IDs and dates, tool inputs and outputs, and the final answer.
+- **Grade a sample:** automated graders or rules on a slice of traffic, for groundedness, citation validity and task success.
+- **Watch drift:** retrieval hit rate, index freshness, tool-selection mix and refusal rate, over time.
+- **Alert on the business outcome:** not only on errors.
+
+### Choose when
+
+| Option | Choose it when | Trade-off |
+|---|---|---|
+| Error and latency metrics | Always, as the base layer | Blind to wrong answers |
+| Step-level tracing | You must find which step failed | Storage, and care with personal data |
+| Sampled quality grading | Wrong answers carry a cost | Grader cost and grader bias |
+| Drift alerts | Sources or models change over time | Needs a baseline and thresholds |
+
+### How to do it
+
+Find the missing signal in this weekly report.
+
+```
+week   requests  5xx   p95     tool_errors   thumbs_down
+ 41    48,200    0.1%  2.1 s   0.4%          2.0%
+ 42    49,100    0.1%  2.0 s   0.3%          2.1%
+ 43    47,900    0.1%  2.2 s   0.4%          2.0%
+```
+
+Nothing here measures whether the answer matched the source. Add: newest source date among retrieved chunks, a weekly groundedness score on a 100-answer sample, and an alert when either moves past a set threshold.
+
+### Exam Trap ⚠️
+
+<div class="note-trap">Adding more infrastructure metrics such as CPU, memory and error rate. They were healthy throughout; the missing signal was answer quality.</div>
+
+### Go deeper
+
+- [Effective context engineering for AI agents](https://www.anthropic.com/engineering/effective-context-engineering-for-ai-agents)
+
+---
+
+## 3.5 Retrieval Architecture Selection
+
+### Key Concept
+
+**Match retrieval to the corpus: put small corpora in context, index large stable ones, and search live ones with tools.**
+
+There are three shapes. A pre-built RAG pipeline finds chunks before the model runs. Agentic search lets the model look things up as it goes. Full-corpus context puts everything in the prompt. Corpus size, how often it changes, and the latency you can spend decide which.
+
+**Think of three libraries**: a desk shelf you read end to end, a card catalogue, and a librarian you send to look.
+
+![A retrieval pipeline in two lanes: pages are split, given context and indexed twice every week, and each question searches both indexes with an access filter, reranks and answers with citations, with a fallback when nothing scores well.](/content/skillup/ccap/images/ccap-3-5-retrieval-pipeline.svg)
+
+### Real use
+
+A knowledge engineer at Tallow Insurance indexes 40,000 policy pages once a week with contextual retrieval. Claims handlers ask precise questions and get cited answers in under two seconds.
+
+### How it works
+
+A vector-only index returns pages about "error codes" but misses the page for "TS-999", because the exact string matters and the embedding blurs it.
+
+- **Full corpus in context:** Anthropic's guidance is that a knowledge base under about 200,000 tokens can go straight into the prompt, with prompt caching for speed and cost.
+- **Indexed RAG:** for larger, stable corpora. Combine embeddings with BM25, then rerank.
+- **Contextual retrieval:** prepend a short, chunk-specific explanation (usually 50 to 100 tokens) to each chunk before embedding and before building the BM25 index. In Anthropic's tests this cut top-20 retrieval failures by 49%, and by 67% with reranking.
+- **Agentic search:** for changing or structured sources, or when a lookup is exact (use the database). It is slower, and the model needs good tools and guidance.
+- **Fallback:** if the index returns nothing above a score threshold, search live or say so, and never answer from thin air. Use search result blocks so Claude can cite sources.
+
+### Choose when
+
+| Option | Choose it when | Trade-off |
+|---|---|---|
+| Full corpus in context | Under about 200k tokens, cached | Cost and context rot as it grows |
+| Hybrid RAG with rerank | Large, stable, many queries | Index upkeep; rerank adds latency |
+| Agentic search | Live, structured, or exact-lookup data | More steps, slower, needs good tools |
+| Hybrid of both | Fast first pass, then explore | More moving parts to monitor |
+
+### How to do it
+
+Read the retrieval failure rates and pick the change. Top-20 failure rate on the team's own test set:
+
+```
+embeddings only              5.7%
++ contextual embeddings      3.7%
++ contextual BM25            2.9%
++ reranking                  1.9%
+```
+
+These are Anthropic's published figures; measure your own. If the budget allows a little extra latency, take the last row. If latency is tight, stop at 2.9% and skip reranking.
+
+### Exam Trap ⚠️
+
+<div class="note-trap">Sending a live order-status question through a vector index. The answer sits in a system of record, so a direct query is exact, fresher and cheaper.</div>
+
+### Go deeper
+
+- [Introducing Contextual Retrieval](https://www.anthropic.com/engineering/contextual-retrieval)
+- [Search results](https://platform.claude.com/docs/en/build-with-claude/search-results)
+- [Citations](https://platform.claude.com/docs/en/build-with-claude/citations)
+- [Embeddings](https://platform.claude.com/docs/en/build-with-claude/embeddings)
+
+---
+
+## 3.6 Connection Mechanism Selection
+
+### Key Concept
+
+**Use MCP for reusable, discoverable tools, a direct call for a fixed fast path, and agent handoff for work that needs its own reasoning.**
+
+All three connect Claude to something outside itself. They differ in who reuses the connection, how much state it carries, and how much security you must add. The sophisticated choice is not automatically the right one.
+
+**Think of plugging in a lamp**: a standard socket for many devices, a hard-wired cable for one, or hiring an electrician.
+
+![A decision chain: work that needs its own plan goes to another agent, a tool several clients reuse goes behind an MCP server, and one fixed fast call stays a direct API call.](/content/skillup/ccap/images/ccap-3-6-connection-choice.svg)
+
+### Real use
+
+A developer at Oakmere Bank exposes the ledger lookup as one MCP server. The support assistant, the audit tool and the risk agent all reuse it, so nobody rebuilds the connection.
+
+### How it works
+
+A team wraps a single fixed lookup, called millions of times a day by one service, in a full MCP server. It adds a hop and a protocol for a call that never changes or gets reused.
+
+- **MCP:** standard discovery and invocation across clients. Adds a protocol layer and a server to secure. The API's MCP connector reaches remote servers over HTTP and supports tool calls only. Local stdio servers are not reachable through it.
+- **Direct API or CLI:** lowest overhead and easiest to audit, but you write and maintain the glue for each system.
+- **Agent handoff:** the delegate plans, uses its own tools and keeps its own state. Use it when the sub-task needs judgement, not just data. It costs more tokens and is harder to trace.
+- **Statefulness:** a stateless lookup wants a tool. A multi-step job with memory wants an agent.
+
+### Choose when
+
+| Option | Choose it when | Trade-off |
+|---|---|---|
+| MCP server | Several clients reuse the tools; tool set changes | Server to run, secure and trim |
+| Direct API or CLI | One fixed, high-volume, latency-critical call | Per-system glue, no reuse |
+| Agent handoff | Sub-task needs its own reasoning and tools | Cost, latency, harder tracing |
+| MCP connector (API) | Remote HTTP server, no client of your own | Tools only; no local servers |
+
+### How to do it
+
+Decide for each row of this table.
+
+```
+need                                   clients  calls/day  state      choose
+price lookup for checkout              1        9,000,000  none       ?
+CRM search, reused by 4 assistants     4        20,000     none       ?
+"investigate this fraud alert"         1        300        multistep  ?
+```
+
+Row 1: direct call. Row 2: MCP, because four clients share it. Row 3: agent handoff, because it needs its own plan and notes.
+
+### Exam Trap ⚠️
+
+<div class="note-trap">Treating MCP as always better than a direct call. It standardises discovery, not speed, and it adds a layer a fixed hot path does not need.</div>
+
+### Go deeper
+
+- [MCP connector](https://platform.claude.com/docs/en/agents-and-tools/mcp-connector)
+- [Building effective agents](https://www.anthropic.com/engineering/building-effective-agents)
+
+---
+
+## 3.7 Progressive Discovery vs. Monolithic Context Loading
+
+### Key Concept
+
+**Load what every turn needs, and discover the rest on demand.**
+
+Loading everything up front guarantees the model sees it, but you pay for it on every turn and focus drops as context grows. Progressive discovery keeps the window lean and costs an extra step when something is needed.
+
+**Think of a reference desk**: keep the dictionary open, fetch the encyclopaedia when asked.
+
+### Real use
+
+A developer at Marlowe Analytics registers 60 tools from five MCP servers with `defer_loading: true`. The model searches for the few it needs, and the first-turn prompt shrinks to a handful of definitions.
+
+### How it works
+
+A five-server setup can use around 55k tokens on tool definitions before any work starts. Tool search typically cuts that by over 85% by loading the 3 to 5 tools a request needs.
+
+- **Tool search:** mark tools `defer_loading: true`. At least one tool, normally the search tool itself, stays loaded.
+- **When it pays:** Anthropic recommends it from 10 tools or more, or over 10k tokens of definitions. Keep the 3 to 5 most-used tools loaded.
+- **When it does not:** under 10 tools, every tool used on every request, or tiny definitions.
+- **Same idea elsewhere:** Agent Skills load instructions on demand. Agents that hold file paths or queries and fetch just in time do the same for data.
+- **Cost to watch:** discovery adds a round trip, and weak tool descriptions make the right tool hard to find.
+
+### Choose when
+
+| Option | Choose it when | Trade-off |
+|---|---|---|
+| Load all up front | Few tools or documents, all used each turn | Tokens spent on every turn |
+| Tool search | Many tools, a few used per turn | Extra step on first use |
+| Just-in-time fetch | Large data, referenced by path or query | Slower than precomputed context |
+| Hybrid | Core always needed, long tail occasional | Two mechanisms to tune |
+
+### How to do it
+
+Turn this tool list into a config. Of 42 tools, four are used on nearly every turn.
+
+```json
+"tools": [
+  {"type": "tool_search_tool_regex_20251119", "name": "tool_search_tool_regex"},
+  {"name": "get_customer", "description": "...", "input_schema": {}},
+  {"name": "create_case", "description": "...", "input_schema": {}},
+  {"name": "export_ledger", "description": "...", "input_schema": {},
+   "defer_loading": true}
+]
+```
+
+Leave the four common tools loaded, and add `defer_loading: true` to the other 38, each with a clear description so search can find it. Measure the prompt size before and after.
+
+### Exam Trap ⚠️
+
+<div class="note-trap">Deferring all 6 tools of a small agent that uses each one every turn. You add a search step to every request and save almost nothing.</div>
+
+### Go deeper
+
+- [Tool search tool](https://platform.claude.com/docs/en/agents-and-tools/tool-use/tool-search-tool)
+- [Effective context engineering for AI agents](https://www.anthropic.com/engineering/effective-context-engineering-for-ai-agents)
+
+---
+
+## 3.8 Production Reliability Controls
+
+### Key Concept
+
+**Read the error first, then choose: wait, slow down, stop, route elsewhere, or make the retry safe.**
+
+Not every failure should be retried. A rate limit says wait. A spend cap says stop. A retried side effect can happen twice. The reliable design separates the model call, which is safe to repeat, from tool actions, which are not.
+
+**Think of a lift button**: pressing it again does not bring the lift faster, and it might call a second lift.
+
+### Real use
+
+A reliability engineer at Keswick Couriers puts an idempotency key on the `create_pickup` tool. When a timeout makes the agent retry, the booking service returns the first booking instead of making a second one.
+
+### How it works
+
+A tool call times out after the booking succeeded. The agent tries again, and a driver is sent twice.
+
+- **Read the status:** 429 is a rate limit, with `retry-after` on most. A 429 with `error_code` `enforced_spend_limit_reached` has no `retry-after`, and retrying fails until access resumes. A spend limit you set yourself returns 400. A 529 or 5xx is transient.
+- **Rate limits:** limits are per minute for requests, input tokens and output tokens, with a token bucket that refills continuously. Cache reads do not count towards input-token limits.
+- **Ramp limits:** a sharp jump in usage can return a 429 even under your limits (`ramp_limit_exceeded`). Hold steady, then rise by at most a step a minute, and spread bulk jobs.
+- **SDK retries:** the SDK retries twice by default for connection errors, timeouts, 408, 409, 429 and 500 and above, honours `retry-after`, and otherwise backs off from 0.5 to 8 seconds. It does not retry an error that arrives inside a stream.
+- **Idempotency:** the model call has no effect beyond cost, but a tool that sends, books or charges does. Give it a key built from the business operation, not from the model's tool-use ID, because a fresh model response carries new IDs. The service must return the first result for a repeated key.
+- **Fallback routing:** a refusal is a normal 200 response with `stop_reason: refusal`, and the docs point to retrying on a fallback model. Fall back only before any tool effect has committed, and reuse the same keys.
+
+### Choose when
+
+| Option | Choose it when | Trade-off |
+|---|---|---|
+| Wait per `retry-after`, then retry | Rate-limit 429, 529 or 5xx | Adds delay; cap the attempts |
+| Stop, alert, queue | Spend-cap 429 or a 400 spend limit | Work waits until access returns |
+| Ramp traffic gradually | `ramp_limit_exceeded` or a new bulk job | Slower start |
+| Idempotency key on the tool | Any tool that sends, books, pays or deletes | The receiving service must support it |
+| Fallback model or surface | Refusal, or a model unavailable | Different behaviour; re-check output |
+
+### How to do it
+
+Read this trace, then fix it.
+
+```
+10:02:11  model 200  tool_use create_pickup(order=A-4471, slot=14:00)
+10:02:12  booking service: booked P-9032, response lost (client timeout 10 s)
+10:02:22  agent retries create_pickup(order=A-4471, slot=14:00)
+10:02:23  booking service: booked P-9033
+10:05:40  model 429  rate_limit_error  retry-after: 17
+10:05:57  model 429  rate_limit_error  retry-after: 17   (SDK retry 1)
+10:06:14  model 429  details.error_code=enforced_spend_limit_reached  (no retry-after)
+```
+
+1. Two pickups for one order: add an idempotency key such as `pickup:A-4471:14:00`. The second call returns P-9032.
+2. The two `retry-after` waits were correct. Do not add a shorter custom delay.
+3. The final 429 is a spend cap: stop retrying, alert the owner, and queue the work. Do not route it to another key to get around the cap.
+4. Set retries in one layer only. The SDK's two retries inside your own retry loop multiply attempts.
+
+### Exam Trap ⚠️
+
+<div class="note-trap">Retrying every 429 with a short fixed delay. A spend-cap 429 never clears that way, and a tool that already acted will act again without an idempotency key.</div>
+
+### Go deeper
+
+- [API errors](https://platform.claude.com/docs/en/api/errors)
+- [Rate limits](https://platform.claude.com/docs/en/api/rate-limits)
+- [Streaming and error events](https://platform.claude.com/docs/en/build-with-claude/streaming)
+- [Stop reasons and fallback](https://platform.claude.com/docs/en/build-with-claude/handling-stop-reasons)
+
+---
 
 ## Deep Dive: Making Integration Click
 
 ### 1. The connective narrative
 
-Every concept in this domain answers a version of the same question: *how much should this system be exposed to, trust, and wait for, given what's actually at stake?* Capability bloat and progressive-vs-monolithic context are both about exposure — how much of the available world does the agent see in a given turn, and does more visibility actually help or just add noise and cost. Authentication/authorization is about trust — once the agent can see and act, who is it acting *as*, and does its access match that identity rather than a broad service-level default. Accuracy-latency trade-offs and observability are both about consequence and confidence — given a chosen level of exposure and trust, how do you decide how much verification is worth the wait, and how do you know, continuously, whether the system is still behaving the way you designed it to.
+Every lesson here sizes something to what the job truly needs. Lessons 3.1, 3.2 and 3.7 limit exposure: which tools exist, whose identity they use, and what sits in the window. Each extra tool, broad token or loaded document is cost and risk with no return.
 
-RAG design, retrieval-strategy matching, and connection-protocol selection are the concrete mechanics that implement those decisions. A RAG pipeline is exposure control applied to documents (chunking and indexing decide what's *findable*, metadata filtering decides what's *visible to this user*). Retrieval-strategy matching is a refusal to over-apply one mechanism (vector search) to every data shape — the same discipline as refusing to over-apply one tool to every task. Connection-protocol selection (MCP vs. API/CLI vs. A2A) is exposure control applied to systems: how much of the outside world does this agent get to discover and invoke, through what interface, and at what overhead.
+Lessons 3.3 and 3.4 are about knowing the truth of the system. First you find the constraint that is binding. Then you make sure you would see a failure that still returns 200.
 
-The unifying discipline is **proportionality**: every mechanism in this domain — scoping, chunking, indexing, protocol choice, discovery pattern, verification depth — should be sized to the actual shape of the data, the actual stakes of the task, and the actual latency budget of the consumer. The exam consistently rewards the answer that matches configuration to context, and punishes the answer that applies a maximal or universal default (most tools, most accurate, most secure-sounding, most modern protocol) without justifying it against the scenario's real constraints.
+Lessons 3.5 and 3.6 are the mechanics of reaching information and systems. Lesson 3.8 is what keeps them working when the world misbehaves. Across all eight, the right answer is the smallest change that fixes the stated problem without creating a new one.
+
+### 2. Worked scenario
+
+> **Scenario.** Fenwick Mutual runs a claims assistant. It has 27 tools from four MCP servers, a 90,000-page policy library and a nightly batch that summarises claims.
+>
+> 1. **Tools.** Tool choice errors are rising. Only 6 tools appear in the last 1,000 runs. They defer 21 with tool search and keep the 6 loaded. Prompt size falls, and look-alike tools no longer compete.
+> 2. **Identity.** The servers use one admin token. They move to per-user tokens, so a handler sees only their own region's claims.
+> 3. **Retrieval.** Policy pages are large and stable, so they index with contextual retrieval and hybrid search. A live claim-status question goes to the claims database, not the index.
+> 4. **Night failure.** The batch starts 40 workers at once and gets `ramp_limit_exceeded` 429s. They start at 5 workers, add 5 a minute, and the errors stop. One worker then hits a spend-cap 429. They stop that job and alert finance rather than retry.
+> 5. **Duplicate letters.** A `send_letter` tool timed out after sending, and was retried. They add a key `letter:claim-812:acknowledge`, and the print service returns the first job.
 
 ### 3. Memory aid
 
-**SCALE** the integration decision, every time:
-- **S**cope — least-privilege tools, per role, not per convenience
-- **C**redential match — authorization tied to the acting user, not the service account
-- **A**ccuracy vs. latency — justified against the real SLA and the real cost of being wrong
-- **L**ookup vs. language — structured data gets a direct query, unstructured data gets retrieval
-- **E**xposure — progressive discovery for broad/sparse capability sets, monolithic only for small/dense ones
+**TRACE** the failure before you change anything:
+
+- **T**ools: what is connected, and what is used?
+- **R**ights: whose identity does each call carry?
+- **A**nswer quality: would a wrong 200 be noticed?
+- **C**ontext: what is loaded every turn that is needed rarely?
+- **E**rror: which status, which code, and is the action safe to repeat?
 
 ### 4. Exam strategy for this domain
 
-- The exam's favorite trap is the "impressive-sounding default": more tools, maximum accuracy, the newest protocol (MCP), full monolithic context, vector search for everything. In each case there is a scenario detail (SLA, data shape, tool count, trust boundary) that makes a *less* impressive-sounding answer the correct one. Read for that detail before picking the answer that sounds most sophisticated.
-- Integration questions reward matching, not maximizing. The exam is testing whether you can size a mechanism (chunking, protocol, discovery pattern, verification depth) to the actual shape of the problem in the scenario — not whether you know that a more thorough mechanism exists.
-- Security-gap questions specifically test the authentication/authorization distinction — expect at least one question where "we use OAuth" is a distractor for a scenario whose actual problem is a missing per-call authorization check.
-- The one sentence to remember five minutes before the exam: *every integration choice in this domain is a proportionality question — match the mechanism to the data shape, the trust boundary, and the latency budget the scenario actually describes.*
+- Wrong options add something impressive: more tools, a bigger model, rotation, a new protocol. Right options remove, scope or measure.
+- Find the binding constraint or the error code in the artefact before reading the options.
+- Anything that sends, books, pays or deletes needs an idempotency key before a retry is safe.
+- Five minutes before the exam: fix the named problem with the smallest change that does not create a new one.
+
+---
 
 ## Cheat Sheet 📋
 
-| Concept | Key Rule |
-|---------|----------|
-| Capability bloat | Tool-selection accuracy degrades as the exposed tool list grows (Anthropic cites 30–50 tools) and when tools overlap on object type — scope by role, split with a coordinator, or defer with tool search |
-| Authentication vs. authorization | Authentication = who is calling; authorization = what that identity may do. Check authorization per-call against the *acting user*, not a broad service credential |
-| Accuracy-latency trade-off | No universal "most accurate" default — justify against the scenario's stated SLA and the cost of a wrong answer |
-| Observability at scale | Tool calls can succeed (200 OK) while being semantically wrong — add output-quality sampling and drift detection, not just uptime monitoring |
-| Chunking | Match chunk boundaries to the content's natural structure (sections, clauses, functions); fixed-size + overlap for homogeneous low-structure corpora |
-| Indexing | Hybrid dense (semantic) + sparse (exact-match/BM25) is the production default for mixed enterprise content; metadata tagging enables relevance and ACL filtering |
-| Retrieval strategy | Structured/lookup data → direct API/DB query; unstructured/conceptual → semantic retrieval; interconnected data → graph traversal; RAG is not a universal default |
-| MCP vs. API/CLI vs. A2A | MCP = reusable/discoverable tool access across clients; API/CLI = fixed, high-throughput, low-overhead single integration; A2A = delegate independent multi-step reasoning, not a function call |
-| Progressive discovery vs. monolithic | Progressive discovery when available capability greatly exceeds per-turn need (large/sparse); monolithic when the set is small and used almost every turn (small/dense) |
-
-## What to Remember
-
-Integration is a domain of proportionality, not maximization. For every mechanism — tool exposure, authorization checks, accuracy investment, monitoring depth, chunking granularity, index type, connection protocol, and context-loading strategy — the correct architectural answer sizes the mechanism to three things: the actual shape of the data, the actual trust boundary being crossed, and the actual latency/stakes budget stated in the scenario. When an exam question offers a more sophisticated-sounding option (more tools, more accuracy, a newer protocol, full context up front), check the scenario for the constraint that makes a leaner, better-matched answer correct instead — that check is the skill this domain is built to test.
+| Situation | What to do |
+|---|---|
+| Agent has many look-alike tools | Remove, scope down, split by role, or defer with tool search |
+| One shared admin token behind the agent | Use per-user or short-lived identity; enforce authorization per call |
+| Answers right but too slow | Cache the prefix, run independent calls in parallel, cut steps |
+| Answers wrong, latency fine | Deeper retrieval, rerank, stronger tier, or verify |
+| 200 responses, quality falling | Trace steps, sample and grade answers, alert on drift |
+| Corpus under about 200k tokens | Put it in context and cache it |
+| Large stable corpus, exact terms matter | Contextual retrieval, hybrid BM25 plus embeddings, rerank |
+| Exact lookup in a system of record | Query it directly, not a vector index |
+| Many clients need the same tools | MCP server |
+| One fixed hot call | Direct API or CLI |
+| Sub-task needs its own planning | Agent handoff |
+| 10 or more tools, few used per turn | Tool search with `defer_loading` |
+| 429 with `retry-after` | Wait that long, then retry, with a cap |
+| 429 `enforced_spend_limit_reached` | Stop, alert, queue; do not retry |
+| 429 `ramp_limit_exceeded` | Hold level, rise one step a minute |
+| Tool may have acted before the timeout | Idempotency key from the business operation |
+| Refusal (HTTP 200) | Fall back before any effect has committed |

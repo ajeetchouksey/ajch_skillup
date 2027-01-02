@@ -6,7 +6,15 @@
   "examId": "ccap",
   "difficulty": "hard",
   "estimatedMinutes": 18,
-  "domains": [1, 5],
+  "domains": [
+    3,
+    5
+  ],
+  "taskIds": [
+    "3.1",
+    "5.1",
+    "5.4"
+  ],
   "scenario": {
     "background": "StreamHive, a subscription video-streaming company, is redesigning its customer-support system around Claude. The plan is a tiered agent architecture: an Inquiry Agent handles the majority of contacts (account status, billing questions, subscription details) and a smaller Resolution Agent handles refunds and account changes that the Inquiry Agent escalates to. A prior incident at a partner company — where a support bot with an unused but present 'delete_account' tool was tricked via a crafted customer message into calling it — has made the security team wary of any tool being available 'just in case.'",
     "characters": [
@@ -27,49 +35,49 @@
       "id": "ccap-scenario-002-q1",
       "stem": "The Inquiry Agent's job is to read account and subscription data and reply to customers in natural language; it never issues refunds or deletes accounts. Which toolset should it be granted?",
       "options": [
-        "read_account, read_subscription, and reply — the tools it actually needs — with refund_customer and delete_account left off its toolset entirely",
-        "read_account, read_subscription, reply, refund_customer, and delete_account, with a system-prompt instruction telling it to use refund_customer and delete_account only if the customer insists",
-        "All available support tools, so the agent never has to escalate and Dana's resolution-time metric improves",
-        "read_account and reply only, omitting read_subscription since subscription details can be summarized from account data alone"
+        "read_account, read_subscription, reply and refund_customer, with a server-side rule that rejects any refund call from this agent",
+        "read_account, read_subscription and reply: the tools the role needs, with refund_customer and delete_account not in its toolset at all",
+        "read_account and reply only, because subscription details can be summarised from account data and a smaller toolset is safer",
+        "The full support toolset, with a system-prompt instruction to call refund_customer and delete_account only if the customer insists"
       ],
-      "correct": 0,
-      "explanation": "A is correct because least-privilege means granting exactly the tools a role requires and nothing more — the Inquiry Agent needs to read data and reply, so refund_customer and delete_account should not exist in its toolset at all. B fails because a tool present in the schema is invokable regardless of what the system prompt says; an instruction not to use it is a suggestion the model can be manipulated into ignoring, not a control. C fails because it maximizes attack surface and blast radius for the sake of a resolution-time metric that shouldn't be pursued by removing safety boundaries. D fails because read_subscription is a legitimate need for this role — omitting a required tool isn't least-privilege, it's under-provisioning that will force unnecessary escalations."
+      "correct": 1,
+      "explanation": "B is correct: least privilege means the toolset holds what the role needs and nothing else. A leaves an unneeded tool in the schema, so the rule is the only barrier. C under-provisions: the role needs subscription data, and missing tools just cause escalations. D relies on an instruction, and any tool in the schema can be called. In practice, list each role's tools from its job description, not from what exists."
     },
     {
       "id": "ccap-scenario-002-q2",
       "stem": "During a permissions audit, Om finds that the Inquiry Agent's tool schema includes delete_account, described in comments as 'not currently used but may be needed later.' The agent has never invoked it. What is the correct action?",
       "options": [
-        "Leave it in place since it has never been invoked, and simply monitor logs for any future call to it",
-        "Add a stronger system-prompt warning telling the agent never to call delete_account under any circumstances",
-        "Remove delete_account from the Inquiry Agent's tool schema entirely; if account deletion is needed later, add it to a role that requires it, scoped and reviewed at that time",
-        "Rename the tool to something less obvious, like manage_account_state, so it is harder for a malicious prompt to reference"
+        "Leave it in place because it has never been called, and alert on any future call to delete_account in the logs",
+        "Add a stronger system-prompt rule that the agent must never call delete_account, and test it with adversarial prompts",
+        "Rename it to manage_account_state so that a crafted customer message cannot easily name it, and leave the schema otherwise unchanged",
+        "Remove it from the Inquiry Agent's schema, and add it later only to a role that needs it, with its own scope and review"
       ],
-      "correct": 2,
-      "explanation": "C is correct because a tool the agent's role does not need should not be present in its schema, regardless of whether it has been called yet — the risk is that a crafted or injected input could induce the model to call it, and the only reliable control is that the capability doesn't exist for that agent. A fails because 'no calls yet' is not evidence of safety; it only means no one has successfully triggered it yet, which is exactly the scenario the prior incident illustrates. B fails for the same reason as relying on instructions generally: a system-prompt warning is not enforcement and can be overridden by injected or adversarial input. D fails because obscuring a tool's name is security by obscurity — the tool is still callable, and the mitigation does nothing to change that."
+      "correct": 3,
+      "explanation": "D is correct: an unneeded tool is live attack surface whether or not it has been called, so the fix is that the capability does not exist for this agent. A only detects a successful attack after the fact. B is advisory and can be overridden by injected text. C is obscurity; the tool is still callable. In practice, review schemas for tools that are present 'just in case' and remove them."
     },
     {
       "id": "ccap-scenario-002-q3",
       "stem": "The Resolution Agent is being designed to issue refunds up to $50 without human approval, escalating anything larger. Where should the $50 cap be enforced?",
       "options": [
-        "In the system prompt, instructing the agent to never approve a refund above $50",
-        "Nowhere explicit — trust the model's training to avoid issuing large refunds without authorization",
-        "In a post-hoc weekly report that flags refunds over $50 for review after they've already been processed",
-        "In the refund_customer tool/API itself, which validates the requested amount server-side and rejects or requires additional approval for any call above $50, independent of what the agent's reasoning concluded"
+        "In the refund_customer tool, which checks the amount server-side and rejects any call above $50, whatever the agent concluded",
+        "In the system prompt, with the cap stated as a hard rule and repeated at the end of the prompt so it is not lost in a long conversation",
+        "In a daily report that lists every refund above $50, so that a reviewer can reverse the payments that should not have gone through",
+        "In a second model call that reads each proposed refund and vetoes any amount it judges to be above the $50 policy limit"
       ],
-      "correct": 3,
-      "explanation": "D is correct because a limit that matters for financial exposure needs to be enforced at the tool/API boundary, where it is checked independent of the model's reasoning — this holds even if the agent is manipulated by an injected instruction or simply reasons incorrectly about the amount. A fails because a system-prompt cap is advisory; if the model is convinced (by a crafted customer message, for instance) that $200 is appropriate, there is nothing stopping it from calling the tool with that value. C fails because post-hoc detection doesn't prevent the unauthorized refund from being issued — the money is already gone by the time the report runs. B fails because relying on the model's general training as a control gives no guarantee and is not an auditable, testable enforcement mechanism."
+      "correct": 0,
+      "explanation": "A is correct: a financial limit belongs at the tool boundary, where code checks it whatever the model reasoned or was tricked into. B is a request the model can be talked out of. C detects after the money has gone. D is another model judgement, so it inherits the same weakness. In practice, put limits that cost money in code the model cannot skip."
     },
     {
       "id": "ccap-scenario-002-q4",
       "stem": "A customer asks the Resolution Agent for a $300 refund and an account deletion, both above what it's authorized to execute unilaterally. Which handoff design correctly routes this to a human?",
       "options": [
-        "The Resolution Agent generates a structured escalation request (customer ID, requested action, amount, justification) and routes it to a human agent's approval queue; the human independently authenticates the request and executes the action through their own authorized access — the agent never gains the ability to execute it itself",
-        "The Resolution Agent asks the customer to confirm the request twice, and if they confirm, executes the refund and deletion directly since repeated confirmation demonstrates intent",
-        "The Resolution Agent is granted a higher refund limit ($500) so it can handle this case without escalating, reducing the customer's wait time",
-        "The Resolution Agent tells the customer to call back later, with no structured handoff to a human agent"
+        "The agent asks the customer to confirm both requests twice, then runs the refund and deletion itself, since repeated confirmation shows intent",
+        "The agent's refund limit is raised to $500 for this case, and only the account deletion goes to a human for approval",
+        "The agent sends a structured request (customer, action, amount, reason) to a human queue, and the human executes it themselves",
+        "The agent tells the customer to call back and logs the contact, so that a human can pick up the case on the next call"
       ],
-      "correct": 0,
-      "explanation": "A is correct because escalation should hand off a structured request to a human who independently authenticates and executes the action through their own authorized access — the agent's role stops at proposing, and it never gains the capability to execute above its scope. A fails because repeated confirmation from the same conversation is not an authorization control; it doesn't change who is executing the action or verify it through an independent channel, and it effectively lets the agent self-approve. C fails because raising the agent's limit to avoid escalation defeats the purpose of tiering by risk — it just moves the least-privilege violation to a higher dollar amount instead of fixing the design. D fails because it drops the request without a structured escalation path, creating a poor customer experience and losing the information needed for a human to act efficiently."
+      "correct": 2,
+      "explanation": "C is correct: the agent proposes, and a person decides and acts through their own authorised access, with the details needed to act quickly. A lets the agent approve itself on the customer's say-so. B moves the violation to a higher amount instead of fixing the design. D drops the context a human needs. In practice, make the escalation a structured record, not a conversation."
     }
   ],
   "keyLearnings": [

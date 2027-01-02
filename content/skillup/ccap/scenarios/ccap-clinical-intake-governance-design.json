@@ -6,7 +6,15 @@
   "examId": "ccap",
   "difficulty": "hard",
   "estimatedMinutes": 13,
-  "domains": [5],
+  "domains": [
+    5
+  ],
+  "taskIds": [
+    "5.3",
+    "5.4",
+    "5.5",
+    "5.6"
+  ],
   "scenario": {
     "background": "A regional hospital network wants to deploy a Claude-powered clinical-intake assistant: patients describe symptoms in natural language, and the system drafts a structured intake summary plus a preliminary triage-urgency flag for the attending nurse.",
     "characters": [
@@ -27,49 +35,49 @@
       "id": "ccap-scenario-011-q1",
       "stem": "Where does James's BAA requirement belong in the project timeline?",
       "options": [
-        "It can proceed in parallel with architecture design, since it doesn't block any technical work",
-        "It's Legal's responsibility entirely and doesn't need to be tracked by the architect",
-        "It only needs to be in place before the system goes live in production, not before design",
-        "It's a prerequisite that must be signed before any PHI processing begins, and before design work is finalized — not a parallel workstream"
+        "In parallel with architecture design, since the agreement does not block any technical work and Legal can run it alongside",
+        "Signed before any PHI is processed and before the design is finalised, as a prerequisite and not a parallel task",
+        "Before production launch, since PHI only reaches the provider once the system is live, and design can assume the agreement",
+        "Owned by Legal, with the architect informed once it is signed, since the architect has no part in sequencing it"
       ],
-      "correct": 3,
-      "explanation": "D is correct because the system touches PHI, and a signed BAA with the model provider is a hard prerequisite — no BAA, no PHI processing, full stop — which means it has to be resolved before design work is finalized, not treated as a parallel or later-stage task. A and C both risk finalizing a design (or reaching production) around an assumption that later turns out to be legally unavailable. B ignores that the architect is accountable for sequencing this correctly into the project plan, even though Legal owns executing it."
+      "correct": 1,
+      "explanation": "B is correct: without a signed BAA no PHI may be processed, so it gates the design, and the architect is accountable for sequencing it. A and C risk a design built on an agreement that may not arrive, and C forgets that testing also handles PHI. D leaves the architect blind to a blocking dependency. In practice, list legal prerequisites as gates in the plan."
     },
     {
       "id": "ccap-scenario-011-q2",
       "stem": "Which pairing of a named risk to its structural control is correct for this system?",
       "options": [
-        "Bias risk → disaggregated evaluation of triage-flag accuracy broken out by age, sex, and other relevant subgroups before launch, not just aggregate accuracy",
-        "Bias risk → a generic reminder in the system prompt to 'be fair to all patients'",
-        "Data leakage risk → trusting the framework's default session behavior without verifying isolation in testing",
-        "Hallucination risk → a longer system prompt asking the model to 'be careful and accurate'"
+        "Bias: a line in the system prompt asking the model to be fair to all patients and avoid assumptions based on age or sex",
+        "Data leakage: rely on the framework's default session handling, and check isolation only if a patient reports a problem",
+        "Hallucination: a longer system prompt asking the model to be careful, and to say when it is unsure of a symptom detail",
+        "Bias: test triage-flag accuracy separately for age, sex and other subgroups before launch, not only in aggregate"
       ],
-      "correct": 0,
-      "explanation": "A is correct because a triage-urgency model that systematically under-flags urgency for a demographic subgroup is both an ethical and patient-safety failure, and the only way to catch that pattern is disaggregated evaluation — aggregate accuracy alone can hide it. B is a soft prompt-level nudge, not a structural control, and doesn't measure anything. C explicitly assumes what should be verified — data leakage requires hard per-session isolation confirmed through testing, not an assumption. D is another soft instruction; the actual structural control for hallucination is requiring every symptom claim in the output to be traceable to the patient's actual input text."
+      "correct": 3,
+      "explanation": "D is correct: a flag that under-rates urgency for one group can hide inside a good average, and only disaggregated testing shows it. A is a prompt nudge that measures nothing. B assumes what should be tested. C is another prompt request; the structural control is tracing every symptom claim to the patient's own words. In practice, name each risk and give it a control you can verify."
     },
     {
       "id": "ccap-scenario-011-q3",
       "stem": "Given the high consequence severity (a missed urgent case) and a well-defined action space (a nurse reviews before scheduling), where should the human-in-the-loop gate sit, and how should the interface support it?",
       "options": [
-        "Full autonomy with no human review, since the model is generally reliable",
-        "Lightweight post-hoc sampling of a small percentage of intake summaries per week",
-        "An approve-before-action gate, with the interface displaying the source symptom text alongside the flag so the nurse's fastest path is reading the evidence, not just clicking a checkmark",
-        "A human review step, but with only the final urgency flag shown, to keep the interface simple"
+        "Let the assistant set the urgency flag with no review, and sample a small share of intake summaries each week afterwards",
+        "A nurse review that shows the final urgency flag and a short summary, to keep the screen simple and the review quick",
+        "An approve-before-action gate that shows the source symptom text beside the flag, so that the nurse reads the evidence",
+        "A second Claude call reviews the flag before the nurse sees it, and the nurse is involved only if the two disagree"
       ],
       "correct": 2,
-      "explanation": "C is correct because high consequence severity plus a well-defined action space is squarely the case for an approve-before-action gate, and displaying the source text alongside the flag specifically counters automation bias — a nurse under time pressure needs the evidence visible, not just a label to rubber-stamp. A skips review entirely for a high-severity, patient-safety-relevant decision. B is a detective, after-the-fact control that can't prevent a missed urgent case before it happens. D creates exactly the automation-bias risk the interface design is meant to counter, since the nurse has nothing but the label to click through."
+      "explanation": "C is correct: high severity with a clear approval point calls for a gate before action, and showing the source text counters automation bias. A reviews after the harm is possible. B leaves the nurse only a label to click. D removes the human from agreed cases, where a shared error would pass unseen. In practice, design the review screen so the quickest path is reading the evidence."
     },
     {
       "id": "ccap-scenario-011-q4",
       "stem": "What transparency practice should be built in from the start, and why?",
       "options": [
-        "Log only the final triage-urgency flag, since that's the only output that matters",
-        "Log only cases the nurse overrides, since agreed-with cases carry no risk",
-        "No logging is needed if the human-in-the-loop gate is already in place",
-        "Log the source patient text, the specific reasoning that drove the urgency flag, and the nurse's confirm/override decision — so a later-challenged triage decision can be reconstructed"
+        "Log the patient text, the reasoning behind the flag and the nurse's decision, so that a challenge can be reconstructed",
+        "Log the final urgency flag and a timestamp for every case, because the flag is the output the nurse acts on and the system produces",
+        "Log only the cases the nurse overrides, because agreed cases carry no risk and logging them adds storage cost",
+        "No separate logging, because the nurse's approval in the intake system is already a record of the decision"
       ],
-      "correct": 3,
-      "explanation": "D is correct because if a triage decision is later challenged — a missed urgent case, a complaint, a regulatory inquiry — the system must be able to reconstruct *why* the flag was set and what the nurse decided, not just what the final flag was. A discards the reasoning and source evidence needed to reconstruct the decision later. C conflates having a review gate with having a durable record of what happened at that gate — they're separate requirements. B wrongly assumes agreed-with cases carry no future risk; a later-discovered systematic bias could affect confirmed cases too, and without logging them there's no way to audit the pattern."
+      "correct": 0,
+      "explanation": "A is correct: a challenged triage decision can only be reconstructed from the input, the reasoning and the human response. B records what but not why. C loses agreed cases, where a systematic bias could sit. D confuses having a review gate with keeping a record of it. In practice, decide what evidence you would need in an inquiry and log that."
     }
   ],
   "keyLearnings": [

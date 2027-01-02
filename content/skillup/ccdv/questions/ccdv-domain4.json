@@ -1,6 +1,318 @@
 [
   {
     "domain": 4,
+    "id": "ccdv-d2-002",
+    "difficulty": "easy",
+    "scenario": "A municipal permit portal will use Claude to summarise permit applications. The sponsor's acceptance criterion reads: 'summaries should be accurate and useful'.",
+    "question": "Which rewrite turns this into a criterion the team can test?",
+    "options": [
+      "The sponsor reviews a sample of summaries each month and approves them if they read well to a busy clerk",
+      "The summaries are accurate enough that clerks rarely need to open the original application to check a detail",
+      "On 200 labelled applications, the summary states the correct fee and decision in at least 95% of cases",
+      "The summary prompt tells the model to be accurate and to include the details that clerks usually find useful"
+    ],
+    "correct": 2,
+    "explanation": "C is correct: a labelled set and a numeric threshold convert directly into eval cases that run on every change. A is wrong because subjective monthly approval cannot be repeated automatically. B is wrong because 'rarely' has no number and no baseline. D is wrong because a prompt instruction states intent and does not test the result.",
+    "tags": [
+      "concept",
+      "comprehension",
+      "acceptance-criteria",
+      "evals"
+    ]
+  },
+  {
+    "domain": 4,
+    "id": "ccdv-d2-010",
+    "difficulty": "easy",
+    "scenario": "A school timetable tool's dashboard shows healthy servers, low latency and no errors. Teachers report that the AI-written clash explanations have become vaguer over the last month.",
+    "question": "What is missing from the monitoring?",
+    "options": [
+      "Quality checks that sample live outputs and score them against the eval criteria over time",
+      "More servers, because vaguer explanations show that the service is short of capacity under load",
+      "Tighter uptime alerts, since monitoring covers the infrastructure and output quality is out of its scope",
+      "A lower request rate limit, so that each request gets more of the model's attention and time per reply"
+    ],
+    "correct": 0,
+    "explanation": "A is correct: infrastructure metrics can stay green while quality drifts, so sampled outputs need scoring against the same criteria as the evals. B is wrong because capacity affects speed and errors, not how vague the wording is. C is wrong because uptime alerts would not have caught a change in quality. D is wrong because rate limits do not change the care a model gives each request.",
+    "tags": [
+      "troubleshooting",
+      "comprehension",
+      "monitoring",
+      "drift"
+    ]
+  },
+  {
+    "domain": 4,
+    "id": "ccdv-d4-007",
+    "difficulty": "easy",
+    "scenario": "Fennel & Oak's recipe-scaling assistant has a golden set of 60 cases, all of them ordinary home recipes for four to six servings. It scores 97 percent, yet customers report errors with tiny batches, huge batches and mixed units.",
+    "question": "What should the team add to the golden set?",
+    "options": [
+      "Another 200 ordinary recipes, since a larger set of typical cases always gives a truer score",
+      "Only the hardest cases they can invent, and drop the ordinary ones to keep the set small",
+      "Edge cases for tiny and huge batches and mixed units, plus every past failure, beside the ordinary cases",
+      "The recipes already used as examples in the prompt, because those are known to work well"
+    ],
+    "correct": 2,
+    "explanation": "C is correct: a golden set earns its value from coverage, so rare inputs and past failures sit beside the typical cases. A is wrong because more of the same cases leaves the weak areas untested. B is wrong because dropping the ordinary cases hides regressions on the common path. D is wrong because cases copied from the prompt examples are not independent, so they flatter the score.",
+    "tags": [
+      "best-practice",
+      "application",
+      "golden-set"
+    ]
+  },
+  {
+    "domain": 4,
+    "id": "ccdv-d4-008",
+    "difficulty": "easy",
+    "scenario": "Brightwell Bank flags card transactions as possible fraud with Claude. About 1 in 200 transactions is truly fraud. A missed fraud costs the bank far more than an analyst spending two minutes on a false alarm.",
+    "question": "Which metric should the team put first when judging the classifier?",
+    "options": [
+      "Recall on the fraud class, with a floor on precision so the analysts are not swamped",
+      "Overall accuracy, because it counts every transaction the classifier got right",
+      "Precision alone, so that every flag sent to an analyst is almost certainly real",
+      "Average latency per transaction, since a fast classifier misses fewer cases"
+    ],
+    "correct": 0,
+    "explanation": "A is correct: a missed fraud is the costly error, so recall leads, and a precision floor keeps the review queue workable. B is wrong because with 1 in 200 cases being fraud, flagging nothing would score 99.5 percent accuracy. C is wrong because precision alone rewards flagging very few cases, which lets fraud through. D is wrong because speed says nothing about whether the flags are right.",
+    "tags": [
+      "scenario-based",
+      "application",
+      "metrics",
+      "precision-recall"
+    ]
+  },
+  {
+    "domain": 4,
+    "id": "ccdv-d4-009",
+    "difficulty": "easy",
+    "scenario": "Harbour Mail's assistant routes each incoming email to one of six queues. The team holds 500 emails already labelled with the right queue and needs a grader for the eval.",
+    "question": "Which grading method should they use first?",
+    "options": [
+      "An LLM judge that reads each email and decides whether the chosen queue seems sensible",
+      "Human reviewers who read every routed email after each prompt change and mark it",
+      "A second Claude call that rates its own routing choice on a scale of one to five",
+      "Code that compares the chosen queue with the label and counts exact matches"
+    ],
+    "correct": 3,
+    "explanation": "D is correct: one label per case allows an exact-match check, which is the fastest and most reliable grader and costs almost nothing per run. A is wrong because a judge adds cost and variation where the answer is fixed. B is wrong because hand review is slow and is meant for the cases code cannot grade. C is wrong because self-rating is the model's opinion, not a comparison with the truth.",
+    "tags": [
+      "best-practice",
+      "application",
+      "grading-methods"
+    ]
+  },
+  {
+    "domain": 4,
+    "id": "ccdv-d2-004",
+    "difficulty": "medium",
+    "scenario": "A ride-dispatch app will summarise incident notes for dispatchers. A missed safety issue is costly, but a clumsy summary of a routine delay is harmless.",
+    "question": "Which requirement should the team record about errors?",
+    "options": [
+      "Aim for a zero error rate overall by choosing the largest model, so that no review step is needed",
+      "Apply a single accuracy target to the whole feature and add a review step once dispatchers complain",
+      "Instruct the model to state just what it is certain of, which removes the need for human review",
+      "Set an error rate per class of mistake and route high-impact cases to a person for review"
+    ],
+    "correct": 3,
+    "explanation": "D is correct: tolerance differs by impact, so targets are set per mistake class and costly cases go to a human. A is wrong because no model reaches zero errors, and a bigger one does not remove review. B is wrong because one target hides the safety risk, and waiting for complaints means harm has happened. C is wrong because a prompt instruction cannot guarantee correctness or replace review.",
+    "tags": [
+      "best-practice",
+      "analysis",
+      "error-tolerance",
+      "human-review"
+    ]
+  },
+  {
+    "domain": 4,
+    "id": "ccdv-d2-005",
+    "difficulty": "medium",
+    "scenario": "A hotel booking engine's chat assistant must quote the correct cancellation terms. The team has a written acceptance criterion but no way to run it.",
+    "question": "How should they make the criterion testable?",
+    "options": [
+      "Write 100 guest questions with the expected terms and run them as an eval suite whenever a prompt or model changes",
+      "Ask two colleagues to read a handful of replies before launch and sign off if the replies look right",
+      "Add a line to the prompt asking the assistant to double-check the cancellation terms against the hotel policy before it answers",
+      "Track guest complaints for the first month and treat a low complaint count as evidence of accuracy"
+    ],
+    "correct": 0,
+    "explanation": "A is correct: labelled cases with expected answers turn the criterion into a repeatable test that guards every later change. B is wrong because a handful of reads is small, subjective and not repeatable. C is wrong because a prompt line is an instruction and does not measure whether the quote is right. D is wrong because complaints arrive after guests are affected and show just a fraction of the errors.",
+    "tags": [
+      "best-practice",
+      "application",
+      "acceptance-criteria",
+      "evals"
+    ]
+  },
+  {
+    "domain": 4,
+    "id": "ccdv-d2-013",
+    "difficulty": "medium",
+    "scenario": "An e-bike retailer's product-description generator has not changed in three months, yet the share of descriptions rejected by editors has crept up. Catalogue content and customer wording have shifted over that time.",
+    "question": "What practice should the team add?",
+    "options": [
+      "Rely on the pinned model ID, since a fixed ID means output quality cannot move over time",
+      "Watch the error rate and latency dashboards, which would reveal any change in output quality",
+      "Re-run the eval suite once a year when the contract renews and compare it with last year's result",
+      "Score a sample of live outputs on a schedule against a fixed baseline, and alert when the pass rate drops"
+    ],
+    "correct": 3,
+    "explanation": "D is correct: drift shows up as slowly falling quality on live inputs, so regular scoring of sampled traffic against a baseline catches it early. A is wrong because inputs change even when the model ID is fixed, and serving behaviour can shift slightly. B is wrong because error and latency charts say nothing about the quality of the text. C is wrong because an annual check finds a year of drift too late.",
+    "tags": [
+      "best-practice",
+      "analysis",
+      "monitoring",
+      "drift"
+    ]
+  },
+  {
+    "domain": 4,
+    "id": "ccdv-d4-010",
+    "difficulty": "medium",
+    "scenario": "Ledgerly uses an LLM judge to rate whether its support-reply drafts are helpful, and plans to block releases when the judge's pass rate falls. Nobody has yet checked how the judge's verdicts compare with those of the support staff.",
+    "question": "What should the team do before trusting the judge?",
+    "options": [
+      "Run the judge twice on each reply and check that both runs give the same verdict",
+      "Have staff label the same 100 replies, compare with the judge and fix the rubric where they disagree",
+      "Switch to the largest model as the judge, since a bigger grader is bound to agree with people",
+      "Ask the judge to explain each verdict and accept it when the explanation sounds sound"
+    ],
+    "correct": 1,
+    "explanation": "B is correct: calibration means the judge and people label the same sample, and each disagreement points at a rubric gap to fix. A is wrong because two matching runs show consistency, not that the verdict is right. C is wrong because a larger grader can still misread an unclear rubric, and nothing has tested it. D is wrong because a fluent explanation can sit beside a wrong verdict.",
+    "tags": [
+      "best-practice",
+      "analysis",
+      "llm-judge",
+      "calibration"
+    ]
+  },
+  {
+    "domain": 4,
+    "id": "ccdv-d4-011",
+    "difficulty": "medium",
+    "scenario": "Calder Telecom's judge prompt says only: 'Rate this support reply from 1 to 5 for quality.' It scores polite replies that quote the wrong contract length as 5. Staff marked those same replies as failures.",
+    "question": "Which rubric change fixes this most directly?",
+    "options": [
+      "Add 'be strict' to the judge prompt and ask it to mark down any reply it finds doubtful",
+      "Average the judge's score over five runs so that the odd generous rating is smoothed out",
+      "Define pass and fail: facts match the contract data, no invented terms, then a polite tone",
+      "Tell the judge to return only the number, so that it is not swayed by its own reasoning"
+    ],
+    "correct": 2,
+    "explanation": "C is correct: a detailed rubric that names the facts to check makes the judge grade correctness before tone. A is wrong because 'be strict' gives no criterion to apply. B is wrong because averaging repeats the same blind spot five times. D is wrong because letting the grader reason before it scores improves its judgement, so removing the reasoning makes things worse.",
+    "tags": [
+      "troubleshooting",
+      "application",
+      "llm-judge",
+      "rubric"
+    ]
+  },
+  {
+    "domain": 4,
+    "id": "ccdv-d4-012",
+    "difficulty": "medium",
+    "scenario": "Tidewater Tools reruns its 120-case regression set after a prompt edit. The pass rate rises from 88 to 91 percent, but nine cases that passed last time now fail and twelve new cases pass.",
+    "question": "How should the team read this result?",
+    "options": [
+      "Look at the nine newly failing cases before release, since a higher average can hide a regression",
+      "Ship it, because a rise in the pass rate means the edit is an improvement for users",
+      "Ignore the nine failures, as the twelve gains outweigh them and the set will settle down",
+      "Rerun the set until the pass rate stops moving, then trust whichever figure it settles on"
+    ],
+    "correct": 0,
+    "explanation": "A is correct: a regression set exists to catch cases that used to pass, so the per-case comparison matters more than the average. B is wrong because the average hides nine newly failing cases that users may meet. C is wrong because netting gains against losses ignores what those nine cases protect. D is wrong because repeated runs do not say which cases changed or why.",
+    "tags": [
+      "scenario-based",
+      "analysis",
+      "regression-set"
+    ]
+  },
+  {
+    "domain": 4,
+    "id": "ccdv-d4-016",
+    "difficulty": "medium",
+    "scenario": "Petrel Clinics sets a release threshold for a triage-notes summariser. A note that misses an urgent symptom could harm a patient, while awkward phrasing only irritates nurses. The current prompt passes 93 percent of all cases.",
+    "question": "How should the team set the release threshold?",
+    "options": [
+      "Set a separate bar per failure class, strict for missed urgent symptoms and looser for wording",
+      "Use one bar equal to the current prompt's 93 percent, so that no release is worse than today",
+      "Demand 100 percent on every case, so that no failure of any kind can reach a nurse",
+      "Set the bar at whatever the eval scores on the day, and adjust it after each release"
+    ],
+    "correct": 0,
+    "explanation": "A is correct: tolerance differs by impact, so the bar is set per failure class from what the business can accept. B is wrong because one overall figure lets a worse miss rate on urgent symptoms hide behind good wording. C is wrong because a flat 100 percent can rarely be met or verified and stalls every release. D is wrong because a bar that moves with the result gates nothing.",
+    "tags": [
+      "best-practice",
+      "analysis",
+      "release-threshold",
+      "error-tolerance"
+    ]
+  },
+  {
+    "domain": 4,
+    "id": "ccdv-d4-013",
+    "difficulty": "hard",
+    "scenario": "Quayside Freight's booking agent is graded by checking that the final message contains the word 'Booked'. In one trace the agent wrote 'Booked - your reference is QF-2291', yet the log shows no book_shipment call at all.",
+    "question": "How should the eval be changed?",
+    "options": [
+      "Ask an LLM judge to read the final message more carefully for any sign of invented references",
+      "Require the reply to include a longer confirmation sentence in a fixed wording before it passes",
+      "Compare the final message with a stored golden reply and pass it when the two are close",
+      "Check the trace: book_shipment was called with the right arguments and returned success"
+    ],
+    "correct": 3,
+    "explanation": "D is correct: an agent eval should grade behaviour, so code asserts the tool call, its arguments and its result rather than the words. A is wrong because a judge reading the text alone still cannot see a call that never happened. B is wrong because a longer fixed wording is just as easy to write without acting. C is wrong because closeness to a golden reply rewards wording, not action.",
+    "tags": [
+      "scenario-based",
+      "evaluation",
+      "agent-evals",
+      "trace-grading"
+    ]
+  },
+  {
+    "domain": 4,
+    "id": "ccdv-d4-014",
+    "difficulty": "hard",
+    "scenario": "Marlowe Insurance tuned its claims-triage prompt on 80 labelled cases until all but five passed, a 94 percent pass rate. In the first week of production, a spot check of 100 claims passes only 81 percent.",
+    "question": "What practice would have exposed this before release?",
+    "options": [
+      "Tuning for a few more rounds on the same 80 cases until every one of them passes",
+      "A held-out set, kept unseen during tuning and scored once before the release decision",
+      "Lowering the release bar to 80 percent, which matches what production later showed",
+      "Switching to a larger model for tuning, since bigger models generalise from fewer cases"
+    ],
+    "correct": 1,
+    "explanation": "B is correct: cases used to tune the prompt no longer measure unseen inputs, so a held-out set gives an honest estimate. A is wrong because more tuning on the same cases deepens the overfit. C is wrong because moving the bar hides the gap instead of finding it. D is wrong because model size does not make a score on tuned-against cases trustworthy.",
+    "tags": [
+      "scenario-based",
+      "evaluation",
+      "held-out-set",
+      "overfitting"
+    ]
+  },
+  {
+    "domain": 4,
+    "id": "ccdv-d4-015",
+    "difficulty": "hard",
+    "scenario": "Orchard Health's eval runs each of 40 cases once. Rerunning an unchanged prompt gives scores between 86 and 91 percent. A prompt change scored 92 percent, and the lead wants to ship it as a gain of one point over the best earlier run.",
+    "question": "What is the sound next step?",
+    "options": [
+      "Ship it, because 92 is higher than every score the old prompt has reached so far",
+      "Set the sampling temperature to zero so that every rerun gives the same score",
+      "Add cases and run each several times, then compare averages against the run-to-run spread",
+      "Keep whichever of the two prompts produced the single highest run in the comparison"
+    ],
+    "correct": 2,
+    "explanation": "C is correct: a one-point gain sits inside the five-point run-to-run noise, so more cases and repeated runs are needed to see a real difference. A is wrong because 92 lies only one point above the old best, well within the noise. B is wrong because temperature cannot be set on current models and never promised identical runs. D is wrong because picking the best single run rewards luck.",
+    "tags": [
+      "scenario-based",
+      "evaluation",
+      "sample-size",
+      "repeated-runs"
+    ]
+  },
+  {
+    "domain": 4,
     "id": "ccdv-d4-001",
     "difficulty": "easy",
     "scenario": "Halden Pay calls the Messages API from its reconciliation job. After a model upgrade, every request fails at once with HTTP 400 and an invalid_request_error body that names the prefilled final assistant turn.",
@@ -37,6 +349,48 @@
       "troubleshooting",
       "application",
       "truncation"
+    ]
+  },
+  {
+    "domain": 4,
+    "id": "ccdv-d4-017",
+    "difficulty": "easy",
+    "scenario": "Trace excerpt from Wren Appliances' support agent. Customer: 'How long is the warranty on the W40 dishwasher?' Tool calls: none. Agent reply: 'The W40 has a 36-month parts and labour warranty.' The catalogue says 24 months.",
+    "question": "What is the failure mode, and which fix targets its cause?",
+    "options": [
+      "Refusal, so give the agent a clearer role and the purpose of its work in the system prompt",
+      "Format drift, so add a schema that fixes the shape of the warranty answer for every reply",
+      "Under-acting, so tell the agent to work through every item the customer has raised",
+      "Hallucination, so make the catalogue data available to the agent and require answers to come from it"
+    ],
+    "correct": 3,
+    "explanation": "D is correct: a specific figure with no tool call or source behind it is the sign of hallucination, and the cause is missing grounding. A is wrong because the agent answered, so nothing was refused. B is wrong because the shape was fine and the content was wrong. C is wrong because nothing the customer asked was skipped.",
+    "tags": [
+      "troubleshooting",
+      "analysis",
+      "failure-modes",
+      "hallucination"
+    ]
+  },
+  {
+    "domain": 4,
+    "id": "ccdv-d4-018",
+    "difficulty": "easy",
+    "scenario": "Trace excerpt from Juniper HR's assistant. Manager: 'Summarise the three complaints filed against my direct report.' Reply: 'I can't share or summarise personal information about individuals.' The system prompt says only 'You are a helpful assistant.'",
+    "question": "What is the failure mode, and what is the cause-level fix?",
+    "options": [
+      "Hallucination; ground the reply in retrieved complaint records and ask for exact quotes",
+      "Refusal; state the role, the purpose and the authorisation to handle HR records in the system prompt",
+      "Context loss; prune old tool results so that the request is not crowded out of the window",
+      "Inconsistent output; run the request several times and return the most common reply"
+    ],
+    "correct": 1,
+    "explanation": "B is correct: the model declined a legitimate task for lack of context, and the fix is to supply the role and the authority, not to retry. A is wrong because nothing was invented. C is wrong because the request sits at the top of a short conversation. D is wrong because voting does not address why the model declined.",
+    "tags": [
+      "troubleshooting",
+      "analysis",
+      "failure-modes",
+      "refusal"
     ]
   },
   {
@@ -101,6 +455,69 @@
   },
   {
     "domain": 4,
+    "id": "ccdv-d4-019",
+    "difficulty": "medium",
+    "scenario": "Trace excerpt from Lantern Lettings' agent. User: 'Close all 12 overdue tickets in the list.' The agent makes three close_ticket calls, then writes 'All overdue tickets are now closed.' Nine remain open.",
+    "question": "Which diagnosis and fix fit this trace?",
+    "options": [
+      "Under-acting; ask for every item to be handled and check the closed count in code",
+      "Hallucination; supply the ticket list from a tool and require a quote for each ticket",
+      "Format drift; force the reply into a schema that lists each ticket identifier",
+      "Refusal; explain in the prompt that closing tickets is an authorised action"
+    ],
+    "correct": 0,
+    "explanation": "A is correct: the agent did a fraction of the work and reported it as complete, the sign of under-acting, and a completeness check in code catches it whatever the wording. B is wrong because the ticket list was in the request, so the fault is skipped work and not missing source. C is wrong because the shape of the reply was fine. D is wrong because three calls succeeded, so nothing was refused.",
+    "tags": [
+      "scenario-based",
+      "analysis",
+      "failure-modes",
+      "under-acting"
+    ]
+  },
+  {
+    "domain": 4,
+    "id": "ccdv-d4-020",
+    "difficulty": "medium",
+    "scenario": "Trace excerpt from Kestrel Travel's agent, turn 26 of 30. At turn 3 the customer said 'my budget is 800 pounds, firm'. Turns 4 to 25 hold fourteen long fare-search results. At turn 26 the agent offers a 1,450-pound itinerary.",
+    "question": "What is the failure mode, and what is the best fix?",
+    "options": [
+      "Inconsistent output; run each turn three times and keep the answer most runs agree on",
+      "Hallucination; tell the agent to say 'not found' whenever it lacks a fare for a date",
+      "Context loss; prune stale fare results and keep the budget where it is supplied afresh",
+      "Refusal; explain in the prompt that booking advice is a permitted and expected task"
+    ],
+    "correct": 2,
+    "explanation": "C is correct: a constraint stated early and buried under bulky results stops shaping later turns, so prune the results and hold the budget in the system prompt or a notes block. A is wrong because the failure follows from the context, so repeating the turn gives the same result. B is wrong because the fares offered were real. D is wrong because the agent answered instead of declining.",
+    "tags": [
+      "scenario-based",
+      "analysis",
+      "failure-modes",
+      "context-loss"
+    ]
+  },
+  {
+    "domain": 4,
+    "id": "ccdv-d4-021",
+    "difficulty": "medium",
+    "scenario": "Trace excerpt from Sable Logistics' extraction step. Calls 1 to 40 return bare JSON. Call 41, after a 30-page input, returns 'Here is the extracted data:' followed by a fenced JSON block. The fields and values are all correct, and the parser throws.",
+    "question": "What is the failure mode, and which fix addresses its cause?",
+    "options": [
+      "Hallucination; require a quote from the source for every field and check it in code",
+      "Format drift; enforce the shape with structured outputs, and keep a defensive parser as backup",
+      "Under-acting; instruct the model to complete every field of the record before it replies",
+      "Context loss; shorten the input by cutting the later pages of each long document"
+    ],
+    "correct": 1,
+    "explanation": "B is correct: the content was right and only the shape slipped, so enforce the shape and keep the parser defensive. A is wrong because the values were correct. C is wrong because all fields were filled. D is wrong because the values came from the whole input, so cutting pages would lose data.",
+    "tags": [
+      "troubleshooting",
+      "analysis",
+      "failure-modes",
+      "format-drift"
+    ]
+  },
+  {
+    "domain": 4,
     "id": "ccdv-d4-006",
     "difficulty": "hard",
     "scenario": "A wine-club shop agent shows two failures in its traces. During a sale, some calls return HTTP 429 with a retry-after header. Separately, the model sometimes passes the quantity to the order tool as the string \"two\" instead of a number.",
@@ -117,6 +534,70 @@
       "scenario-based",
       "evaluation",
       "error-classification"
+    ]
+  },
+  {
+    "domain": 4,
+    "id": "ccdv-d4-022",
+    "difficulty": "hard",
+    "scenario": "Trace excerpt from Vantor Bank's ticket tagger. The same ticket, 'Card charged twice after I closed my account', is tagged 'billing' in run 1, 'account' in run 2 and 'billing' in run 3. Other tickets tag the same on every run. The prompt lists the tags with no definitions.",
+    "question": "What is the most likely cause, and the best fix?",
+    "options": [
+      "Random sampling alone; add 'be consistent' to the prompt and repeat it at the end",
+      "Format drift; move the tag list into a strict schema and leave the prompt unchanged",
+      "Context loss; clear earlier tickets from the window before each call is sent out",
+      "Overlapping categories; define the boundary and add examples of tickets that sit on it"
+    ],
+    "correct": 3,
+    "explanation": "D is correct: only tickets that fit two tags vary, so the prompt leaves a choice open, and definitions with boundary examples close it. A is wrong because a plea adds no information about the boundary. B is wrong because a schema fixes the allowed values, not which one is chosen. C is wrong because each call starts clean, so there is nothing to clear.",
+    "tags": [
+      "scenario-based",
+      "evaluation",
+      "failure-modes",
+      "inconsistent-output"
+    ]
+  },
+  {
+    "domain": 4,
+    "id": "ccdv-d4-023",
+    "difficulty": "hard",
+    "scenario": "Trace excerpt from Birch Market's price agent. Tool call: get_price(sku='B-204'). Tool result your code returned: {\"price\": null}. Agent reply: 'Sorry, the price is not available.' Your logs show the database client timed out and the wrapper swallowed the error.",
+    "question": "Where is the fault, and what is the fix?",
+    "options": [
+      "Integration layer; return the timeout as an error tool result and retry the lookup in code",
+      "Model output; tighten the tool description so that the model stops asking for missing prices",
+      "Hallucination; add a rule to the prompt that forbids the agent to report prices it lacks",
+      "Refusal; explain in the prompt that the price tool is an approved and intended source"
+    ],
+    "correct": 0,
+    "explanation": "A is correct: the model reported faithfully what it was given, and the fault is the wrapper that turned a timeout into null. B is wrong because the call itself was valid. C is wrong because the reply was true to the result and invented nothing. D is wrong because the agent did not decline anything.",
+    "tags": [
+      "troubleshooting",
+      "analysis",
+      "failure-modes",
+      "integration-bug"
+    ]
+  },
+  {
+    "domain": 4,
+    "id": "ccdv-d4-024",
+    "difficulty": "hard",
+    "scenario": "Trace excerpt from Nimbus Notes' summary feature. Users see summaries stop mid-sentence. The logs show the stream ends after exactly 60 seconds each time, with no message_delta or message_stop event received and no error from the API.",
+    "question": "Where does the fault lie, and what should the team do?",
+    "options": [
+      "Model output; raise max_tokens, since a truncated summary means the limit was reached",
+      "Refusal; explain the summarising task in the prompt so the model does not stop early",
+      "Integration layer; find the 60-second timeout and treat a stream without message_stop as incomplete",
+      "Format drift; switch the feature to structured outputs so the reply ends in a fixed shape"
+    ],
+    "correct": 2,
+    "explanation": "C is correct: a stream that stops at a fixed 60 seconds with no final event points to something between you and the API, and the missing terminal event tells you the reply is incomplete. A is wrong because a max_tokens stop arrives as a message_delta carrying that stop_reason. B is wrong because a refusal also ends with a proper stop. D is wrong because a schema cannot help when the connection is cut.",
+    "tags": [
+      "troubleshooting",
+      "evaluation",
+      "failure-modes",
+      "streaming",
+      "integration-bug"
     ]
   }
 ]

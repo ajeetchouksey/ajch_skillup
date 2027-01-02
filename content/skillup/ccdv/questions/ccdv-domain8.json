@@ -148,7 +148,7 @@
     "options": [
       "Send each tool_result in its own message that uses the role tool",
       "Send the first tool_result and skip the second, since one result is enough to continue",
-      "Put both tool_result blocks first in the same user message, matched by tool_use_id, with any text after them",
+      "Put both tool_result blocks first in one user message, with the text after them",
       "Merge both outputs into one tool_result block that carries the id of the first call"
     ],
     "correct": 2,
@@ -249,7 +249,7 @@
       "The server process that exposes the timetable functions",
       "The model, which sends requests straight to the timetable database",
       "The chat window in which the teacher types",
-      "A connector inside the host application that keeps the link to one server"
+      "A connector in the host that holds the link to one server"
     ],
     "correct": 3,
     "explanation": "D is correct: the host application contains clients, and each client is a connector that maintains a connection to one server. A is wrong because the process that exposes functions is the server. B is wrong because the model does not talk to the database; the host's client relays requests. C is wrong because the chat window is part of the host's interface.",
@@ -321,6 +321,46 @@
   },
   {
     "domain": 8,
+    "id": "ccdv-d8-022",
+    "difficulty": "medium",
+    "scenario": "A developer finds a community MCP server for a film-festival API. It has few users, and the developer wants to connect it to the company's Claude Code setup. It fetches external content.",
+    "question": "What is the best step before connecting it?",
+    "options": [
+      "Install it, since a directory listing means Anthropic has audited the code",
+      "Install it at user scope so each project gets it, then review it when time allows later",
+      "Review what it does and who maintains it, as it can feed outside content into the session",
+      "Install it and turn off permission prompts, so that approvals do not slow the team down"
+    ],
+    "correct": 2,
+    "explanation": "C is correct: third-party servers should be trusted before use, and one that fetches external content can expose the session to prompt injection. A is wrong because Anthropic reviews directory listings against criteria but does not audit or manage the servers. B is wrong because wider scope spreads an unreviewed server further. D is wrong because removing prompts removes a safeguard.",
+    "tags": [
+      "best-practice",
+      "evaluation",
+      "third-party-trust"
+    ]
+  },
+  {
+    "domain": 8,
+    "id": "ccdv-d8-028",
+    "difficulty": "medium",
+    "scenario": "Arden Logistics wants 200 staff, in different offices and using their own Claude apps, to query one shipment database through a single MCP server that the platform team maintains.",
+    "question": "Which transport fits?",
+    "options": [
+      "stdio, with each person running a local copy and keeping the database password in their environment",
+      "stdio, with one copy on a shared machine that all 200 clients start as a subprocess",
+      "Streamable HTTP with no sign-in, because only staff can reach it from the company network",
+      "Streamable HTTP, as one remote server that each client reaches after signing in"
+    ],
+    "correct": 3,
+    "explanation": "D is correct: one shared server for many users in different places is a remote server, reached over Streamable HTTP with authentication, so the platform team maintains a single copy. A is wrong because local copies spread the database password across 200 environments and drift apart. B is wrong because a stdio server is started as a subprocess by its own client, so it cannot be shared. C is wrong because a server that returns shipment data needs authentication whatever network it sits on.",
+    "tags": [
+      "scenario-based",
+      "application",
+      "mcp-transports"
+    ]
+  },
+  {
+    "domain": 8,
     "id": "ccdv-d8-017",
     "difficulty": "hard",
     "scenario": "Two developers at an escape-room company want Claude Code to query a test database on their own laptops. A manager suggests hosting it as one remote MCP server for the whole company. Nobody else needs the data, and it holds test records.",
@@ -337,6 +377,27 @@
       "scenario-based",
       "evaluation",
       "mcp-transports"
+    ]
+  },
+  {
+    "domain": 8,
+    "id": "ccdv-d8-029",
+    "difficulty": "hard",
+    "scenario": "Arden Logistics' remote MCP server requires OAuth sign-in. To reach the shipment API, the server takes the access token a client sent and forwards it unchanged. The shipment API trusts the same identity provider.",
+    "question": "What should change?",
+    "options": [
+      "Nothing needs to change, since both services trust the same identity provider",
+      "Accept only tokens issued for this server, and use a separate credential downstream",
+      "Keep forwarding the token, but check the Origin header on every request to the server",
+      "Skip validation on the server and let the shipment API reject any token it dislikes"
+    ],
+    "correct": 1,
+    "explanation": "B is correct: the deciding constraint is that a token meant for the MCP server must not be reused elsewhere, so the server accepts only tokens issued for it and holds its own credential for the shipment API. A is wrong because passing a token through lets a token meant for one service be used at another. C is wrong because Origin checks guard against browser abuse and do not fix token reuse. D is wrong because an unvalidated server acts on any caller's behalf, and the downstream check comes too late.",
+    "tags": [
+      "scenario-based",
+      "evaluation",
+      "mcp-authentication",
+      "token-passthrough"
     ]
   },
   {
@@ -421,73 +482,13 @@
   },
   {
     "domain": 8,
-    "id": "ccdv-d8-022",
-    "difficulty": "medium",
-    "scenario": "A developer finds a community MCP server for a film-festival API. It has few users, and the developer wants to connect it to the company's Claude Code setup. It fetches external content.",
-    "question": "What is the best step before connecting it?",
-    "options": [
-      "Install it, since a directory listing means Anthropic has audited the code",
-      "Install it at user scope so each project gets it, then review it when time allows later",
-      "Review what it does and who maintains it, as it can feed outside content into the session",
-      "Install it and turn off permission prompts, so that approvals do not slow the team down"
-    ],
-    "correct": 2,
-    "explanation": "C is correct: third-party servers should be trusted before use, and one that fetches external content can expose the session to prompt injection. A is wrong because Anthropic reviews directory listings against criteria but does not audit or manage the servers. B is wrong because wider scope spreads an unreviewed server further. D is wrong because removing prompts removes a safeguard.",
-    "tags": [
-      "best-practice",
-      "evaluation",
-      "third-party-trust"
-    ]
-  },
-  {
-    "domain": 8,
-    "id": "ccdv-d8-023",
-    "difficulty": "medium",
-    "scenario": "A colleague shares a Skill archive found online with the team's e-bike retailer workspace. It bundles several scripts and promises to speed up invoice checks.",
-    "question": "What should the team do first?",
-    "options": [
-      "Audit SKILL.md and every bundled script, since a malicious Skill can misuse tools",
-      "Trust it, because a Skill is only text and cannot cause harm to the workspace or its data",
-      "Skip the review, because Skills have no network access on any surface",
-      "Upload it to the whole organisation straight away, so that testing is shared"
-    ],
-    "correct": 0,
-    "explanation": "A is correct: Skills should come from trusted sources and every bundled file should be audited, because scripts and instructions can misuse tools or exfiltrate data. B is wrong because bundled scripts can run. C is wrong because network access depends on the surface, and Claude Code Skills have full access. D is wrong because spreading an unreviewed Skill widens the risk.",
-    "tags": [
-      "best-practice",
-      "application",
-      "skill-trust"
-    ]
-  },
-  {
-    "domain": 8,
-    "id": "ccdv-d8-024",
-    "difficulty": "medium",
-    "scenario": "A library catalogue team has a repeatable procedure for cataloguing donated books, plus a script that validates ISBNs. They want it available only when a cataloguing task comes up.",
-    "question": "Where should the procedure live?",
-    "options": [
-      "In the system prompt of each session, so that the procedure is present at the start",
-      "In an MCP server that hosts the script as a tool for other apps",
-      "In a Skill that bundles the instructions and the validation script",
-      "In a custom tool per step, each defined in the harness"
-    ],
-    "correct": 2,
-    "explanation": "C is correct: a Skill packages a procedure with its script and loads on demand, and the script's output, not its code, enters context. A is wrong because a standing prompt costs context in each session. B is wrong because a server adds hosting and upkeep for a procedure that no other app asked for. D is wrong because one tool per step needs harness code.",
-    "tags": [
-      "scenario-based",
-      "application",
-      "skills"
-    ]
-  },
-  {
-    "domain": 8,
     "id": "ccdv-d8-025",
     "difficulty": "medium",
     "scenario": "A returns assistant carries a one-page refund procedure in its system prompt. Every request pays for the full text, though only refund chats need it, and the team wants to avoid running a new server.",
     "question": "Which change cuts the cost without adding a server?",
     "options": [
       "Move it into a custom tool whose description holds the full procedure",
-      "Move it into a Skill so only its name and description load until a refund chat triggers it",
+      "Move it into a Skill, so only its short description loads until needed",
       "Host it on an MCP server so the text is fetched when needed",
       "Cut it to one line and drop the rarely used steps from the prompt"
     ],

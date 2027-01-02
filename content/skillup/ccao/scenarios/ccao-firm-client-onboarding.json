@@ -2,7 +2,7 @@
   "schemaVersion": "2.0",
   "id": "ccao-scenario-005",
   "title": "Ashby & Cole Redesigns Client Onboarding",
-  "description": "An accountancy firm wants to cut client onboarding from three weeks to one without missing identity checks. The team uses Claude to turn interviews into requirements, map the real process and build the onboarding pack in checked steps. It must also decide when a prototype goes to a developer, test a prompt before it becomes a template and pick the right model family for each job.",
+  "description": "An accountancy firm wants to cut client onboarding from three weeks to one without missing identity checks. The team uses Claude to turn interviews into requirements, map the real process and build the onboarding pack in checked steps. It must also hand the workflow to a new owner, test a prompt before it becomes a template and pick the right model family for each job.",
   "examId": "ccao",
   "difficulty": "medium",
   "estimatedMinutes": 16,
@@ -20,7 +20,7 @@
     "3.2"
   ],
   "scenario": {
-    "background": "New clients at Ashby & Cole wait three weeks to be onboarded, and two left last year before their first meeting; the partners want it down to one week without missing any identity checks. Ashby & Cole is a 40-person accountancy firm using Claude on a Team plan. Its documented onboarding process has five steps, but staff say the real one has grown workarounds. An external developer maintains the practice-management system where client records live. The operations partner wants a redesign agreed within the quarter.",
+    "background": "New clients at Ashby & Cole wait three weeks to be onboarded, and two left last year before their first meeting; the partners want it down to one week without missing any identity checks. Ashby & Cole is a 40-person accountancy firm using Claude on a Team plan. Its documented onboarding process has five steps, but staff say the real one has grown workarounds. Client records live in a practice-management system that Claude isn't connected to. Mia moves to another team in the spring, and Sam Okoro takes over onboarding from her. The operations partner wants a redesign agreed within the quarter.",
     "characters": [
       {
         "name": "Helen Ashby",
@@ -39,8 +39,8 @@
       },
       {
         "name": "Sam Okoro",
-        "role": "External Developer",
-        "concern": "He maintains the practice-management system and wants clear requirements before he builds anything."
+        "role": "Onboarding Coordinator",
+        "concern": "He takes over from Mia in the spring and wants to run the process without having to ask her."
       }
     ]
   },
@@ -83,15 +83,15 @@
     },
     {
       "id": "ccao-scenario-005-q4",
-      "stem": "Mia builds the new checklist as an artifact and uses it with six new clients; it works well. Raj now wants it linked to the practice-management system, with client logins. What should happen next?",
+      "stem": "Mia's new setup works well with six clients: a Project with the checklist, the letter prompts and the fee policy. Much of it still depends on things she knows, such as which checks a partner must approve. Sam takes over next month. What should happen first?",
       "options": [
-        "Mia keeps extending the artifact until it can connect to the practice-management system",
-        "Sam gets the prototype, the requirements and the clients' feedback themes to build it",
-        "Share the artifact with the firm's new clients now, and link it to the system later on",
-        "Paste a weekly export from the practice-management system into the artifact to keep it current"
+        "Sam watches Mia onboard two more clients, and then takes over the Project from there",
+        "Mia writes a handover note, gives Sam edit access and watches him run one client from it",
+        "Mia shares her past onboarding chats with Sam, so that he can see how each was handled",
+        "Sam rebuilds the Project in his own way, so that he understands each part of the setup"
       ],
       "correct": 1,
-      "explanation": "Prototype in an artifact; hand integrations to developers. B is correct: client logins and a link to the system holding client records are production work, so Sam builds it properly from the prototype, the requirements and the feedback themes. A is wrong because a self-built connection would put client data in a tool nobody has secured or supports. C is wrong because clients would log into an unsupported prototype. D is wrong because it copies client records into the artifact and goes stale within days."
+      "explanation": "A workflow is repeatable when someone else can run it. B is correct: the note records inputs, steps, where things live and which checks need a partner, edit access makes Sam the real owner, and one watched run shows what the note missed. A is wrong because the knowledge still lives in one person's head. C is wrong because past chats show what happened, not the rules. D is wrong because it throws away a tested setup and invites new errors."
     },
     {
       "id": "ccao-scenario-005-q5",
@@ -107,7 +107,7 @@
     },
     {
       "id": "ccao-scenario-005-q6",
-      "stem": "Two Claude jobs remain before Sam starts building: tagging 600 documents in the onboarding archive by type, and reconciling the confirmed interview accounts with the staff emails into one requirements summary. Which model families fit?",
+      "stem": "Two Claude jobs remain before the new process starts: tagging 600 documents in the onboarding archive by type, and reconciling the confirmed interview accounts with the staff emails into one requirements summary. Which model families fit?",
       "options": [
         "Haiku for the tagging, tested on a sample first, and Opus for the reconciliation",
         "Opus for both jobs, to be safe, since the firm can't afford mistakes in either one",
@@ -115,13 +115,13 @@
         "Sonnet for both jobs, because it's the everyday choice for most kinds of work"
       ],
       "correct": 0,
-      "explanation": "Match the family to the job. A is correct: tagging 600 documents is simple, high-volume classification that suits Haiku, checked on a sample first, while reconciling conflicting accounts needs multi-step reasoning and judgement, where Opus, the most capable of the three families, pays off. B is wrong because Opus makes the simple job slower and uses more of the limit. C is wrong because the reconciliation needs deeper reasoning. D is wrong because one default ignores both jobs' needs."
+      "explanation": "Match the family to the job. A is correct: tagging 600 documents is simple, high-volume classification that suits Haiku, checked on a sample first, while reconciling conflicting accounts needs multi-step reasoning and judgement, where a more capable family such as Opus pays off. B is wrong because Opus makes the simple job slower and uses more of the limit. C is wrong because the reconciliation needs deeper reasoning. D is wrong because one default ignores both jobs' needs."
     }
   ],
   "keyLearnings": [
     "Confirm requirements with the people involved and set success measures before redesigning anything.",
     "Map and optimise a process as it really runs, workarounds included, not as it is documented.",
     "Decompose work when later parts depend on earlier decisions, and test a prompt on several inputs before it becomes a template.",
-    "Prototype with an artifact, and hand integrations that touch client systems to developers."
+    "A workflow is ready to hand on when someone else can run it from the written note, with a person approving the checks that matter."
   ]
 }

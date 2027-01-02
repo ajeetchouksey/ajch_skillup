@@ -1,22 +1,22 @@
 # D5: Model Selection and Optimization
 
-> **Exam weight**: 16.8% · **Questions**: 41 in the bank
+> **Exam weight**: 12% · **Questions**: 35 in the bank
 
 ## Overview
 
-This domain is about spending tokens and model capability where they buy quality. You learn how a model produces output, how the SDK and the wire relate, how to pick a tier with an eval, and how to model and cut the cost of a request. It exercises the habit of measuring before you upgrade, cache or batch.
+This domain is about spending tokens and model capability where they buy quality. Lesson 5.1 explains how generation works, so you can predict a behaviour and control it. Lesson 5.2 picks a tier and plans for the next release. Lesson 5.3 reads a usage record and cuts the biggest line. One habit ties them together: measure with an eval before you upgrade, cache or batch.
 
 > 💡 **Human Angle**: The cheapest model that passes your eval is the right model.
 
 ---
 
-## 5.1 LLM Fundamentals
+## 5.1 Generation Mechanics and Model Options
 
 ### Key Concept
 
-**Claude predicts tokens inside a context window, so outputs vary and every input token counts against the budget.**
+**Claude predicts tokens inside a context window, so output varies from run to run and every input token spends budget.**
 
-Claude generates one token at a time, each drawn from a probability distribution over what could come next, so two runs on the same input can differ. The window holds everything in the request plus the output, thinking included, and the current models have a 1M-token window.
+Claude writes one token at a time, each drawn from a probability distribution over what could come next, so two runs on the same input can differ. The window holds everything in the request plus the output, thinking included. All four current models have a 1M-token window.
 
 **Think of a very well-read autocomplete**: strong, but not a lookup table.
 
@@ -28,11 +28,12 @@ A developer at Lumen Learning labels free-text quiz answers as correct, partly c
 
 ### How it works
 
-A classifier labels a borderline quiz answer "partly correct" in testing and "incorrect" in production, with no code change between the two.
+A classifier labels a borderline answer "partly correct" in testing and "incorrect" in production, with no code change between the two. Non-determinism is the cause, and sampling settings are not the cure.
 
-- **Tokens and the window:** text is split into tokens. The window counts the system prompt, messages, tool definitions and the output. Models from Claude 4.7 on produce roughly 30% more tokens for the same text.
-- **Sampling:** you cannot tune it. Non-default `temperature`, `top_p` or `top_k` return a 400 on current models, and under API version 2026-10-21 any value does. Steer with examples and check outputs in code.
-- **Model options:** adaptive thinking lets Claude decide how much to think, and `output_config.effort` (low to max) guides the depth. Manual extended thinking with `budget_tokens` is rejected on newer models. Fast mode (`speed: "fast"`) is the same model, faster, at a premium price, generally available on Opus 5.5 only.
+- **Tokens and the window:** the window counts the system prompt, every message (tool results, images and documents too), the tool definitions and the output. On the current tokenizer 1M tokens is about 555k words; before it, about 750k. Input alone over the window returns a 400 ("prompt is too long"). Input plus `max_tokens` over it is accepted, and generation stops with `model_context_window_exceeded`. A bigger window is not a better one: recall degrades as it fills (context rot).
+- **Sampling:** you cannot tune it. `temperature`, `top_p` and `top_k` return a 400 on current models (removed outright in API version 2026-10-21). Steer with examples and check outputs in code.
+- **Adaptive thinking:** Claude decides whether and how long to think, with no token budget from you. It is always on for Fable 5.2, Opus 5.6 and Sonnet 5.6, where `thinking: {"type": "disabled"}` returns a 400. Haiku 5.5 accepts `disabled` at `high` effort or below. Thinking bills as output and counts toward `max_tokens`, the hard limit on thinking plus text.
+- **Effort:** `output_config.effort` (`low`, `medium`, `high`, `xhigh`, `max`) shapes all output tokens, including tool calls: lower effort means fewer, terser calls. It is a behavioural signal, not a budget. Defaults are `medium` on Opus 5.6, Sonnet 5.6 and Haiku 5.5, and `high` on Fable 5.2, so set it explicitly. Changing top-level effort between requests can invalidate a cached prefix.
 - **Shots:** zero-shot gives an instruction alone, single-shot adds one example, multi-shot several. The docs suggest 3-5 varied examples in `<example>` tags.
 
 ### Choose when
@@ -41,16 +42,17 @@ A classifier labels a borderline quiz answer "partly correct" in testing and "in
 |---|---|---|
 | Zero-shot | The task is simple and obvious | Borderline cases drift |
 | Few-shot | Edge cases must follow your rule | Examples cost input tokens |
-| Adaptive thinking (replaces extended thinking) | The task needs multi-step reasoning | Thinking bills as output |
-| Higher effort | An eval shows reasoning errors | Slower, costlier, only soft guidance |
+| Adaptive thinking (the default) | Tasks mix easy and hard requests | Thinking bills as output |
+| Lower effort | An eval shows quality holds and you need speed or savings | Fewer checks and fewer tool calls |
+| Higher effort | An eval shows reasoning errors | Slower, dearer, only soft guidance |
 
 ### How to do it
 
 1. Write the label set and rule in the system prompt.
 2. Add 3-5 varied examples, including a borderline one.
 3. Keep the learner's answer in the user turn.
-4. Start at low effort; raise it only if an eval shows a gap.
-5. Run the eval several times and measure agreement.
+4. Start at a low effort; raise it only if an eval shows a gap.
+5. Leave room in `max_tokens` for thinking, then run the eval several times and measure agreement.
 
 ```python
 import anthropic
@@ -74,86 +76,18 @@ print(next(b.text for b in reply.content if b.type == "text"))
 
 ### Go deeper
 
-- [Thinking](https://platform.claude.com/docs/en/build-with-claude/thinking)
 - [Effort](https://platform.claude.com/docs/en/build-with-claude/effort)
+- [Context windows](https://platform.claude.com/docs/en/build-with-claude/context-windows)
 
 ---
 
-## 5.2 Technical Fundamentals
+## 5.2 Model Tier Selection and Release Planning
 
 ### Key Concept
 
-**SDKs wrap REST calls; know the raw request so you can debug streaming, websockets and failures.**
+**Pick the cheapest tier whose eval passes, tune effort before switching tiers, and re-run the evals on every release.**
 
-The SDK call is a POST to `/v1/messages` with an API key header, a version header and a JSON body of model, `max_tokens` and messages. With `stream: true` the reply comes back as server-sent events. Knowing this lets you replay any failing call with plain HTTP.
-
-**Think of the SDK as a power adaptor**: handy, but you should know the socket underneath.
-
-![A Python SDK call placed beside the HTTP request it produces, with the headers, JSON body and streamed response events marked.](/content/skillup/ccdv/images/ccdv-5-2-sdk-vs-wire.svg)
-
-### Real use
-
-A mobile developer at Ridgeway Fitness builds a coach chat that streams each reply. When a user reports a stall, she replays the exact request with plain HTTP and sees a 429. She fixes the retry handling instead of guessing.
-
-### How it works
-
-A developer sees "request failed" from the SDK in production and cannot reproduce it, having never seen the headers or body the SDK sent.
-
-- **The mapping:** POST to `/v1/messages`, the key in an `x-api-key` header read from the environment, a required `anthropic-version` header, and a JSON body. SDKs updated for API version 2026-10-21 send the key in an `Authorization` header instead.
-- **Streaming transport:** events run `message_start`, content block events, `message_delta`, then `message_stop`. An error can arrive mid-stream after a 200, so handle error events and ignore unknown types.
-- **Websocket or request/response:** a websocket is a persistent two-way channel, which fits a client that sends while it receives, such as live voice. A chat turn sends one request and reads one stream, so streaming covers it.
-- **Timeouts and retries:** the SDK timeout is 10 minutes, and transient failures (connection errors, 429, 5xx) are retried twice with backoff. A spend-cap 429 has no `retry-after`, so retries fail until the cap resets.
-
-### Choose when
-
-| Option | Choose it when | Trade-off |
-|---|---|---|
-| SDK | Normal application code | Hides the request |
-| Raw HTTP | Reproducing a failure from a shell | You write retries and parsing |
-| Server-sent streaming | Users watch tokens arrive | Errors can follow a 200 |
-| Websocket | Both sides must send at any time | An extra connection to run |
-
-### How to do it
-
-1. Reproduce the failing call as raw HTTP, key from the environment.
-2. Compare its body and headers with what the SDK sends.
-3. Add `stream: true` only where users watch output.
-4. Set `max_retries` and a timeout deliberately.
-5. Log the `request-id` header on every failure.
-
-```python
-import json, os, urllib.request
-import anthropic
-body = {"model": "claude-haiku-5-5", "max_tokens": 200,
-        "messages": [{"role": "user", "content": "Plan a 20-minute warm-up."}]}
-req = urllib.request.Request(
-    os.environ["API_BASE_URL"] + "/v1/messages", data=json.dumps(body).encode(),
-    headers={"x-api-key": os.environ["ANTHROPIC_API_KEY"],
-             "anthropic-version": "2023-06-01", "content-type": "application/json"})
-raw = json.load(urllib.request.urlopen(req))
-client = anthropic.Anthropic(max_retries=2, timeout=600.0)  # the SDK defaults
-sdk = client.messages.create(**body)
-print(raw["usage"], sdk.usage)
-```
-
-### Exam Trap ⚠️
-
-<div class="note-trap">Building a websocket relay for a chat that only needs one-way token streaming adds a second connection to run and secure, for no gain.</div>
-
-### Go deeper
-
-- [Streaming messages](https://platform.claude.com/docs/en/build-with-claude/streaming)
-- [Python SDK](https://platform.claude.com/docs/en/cli-sdks-libraries/sdks/python)
-
----
-
-## 5.3 Model Selection and Tradeoffs
-
-### Key Concept
-
-**Pick the cheapest tier that passes your eval, and upgrade only where the eval shows a gap.**
-
-Haiku-class models suit high-volume classification and routing, Sonnet-class balances speed and intelligence, and Opus-class handles long-running agentic coding and knowledge work. Price rises with the tier, from $0.10 per million input tokens on Haiku 5.5 to $4 on Opus 5.5.
+There are four tiers, priced per million input and output tokens. Fable 5.2 ($8 and $40) is for demanding reasoning and long-horizon agentic work. Opus 5.6 ($4 and $20) is for long-running agentic coding and knowledge work. Sonnet 5.6 ($2 and $10) balances speed and intelligence. Haiku 5.5 (from $0.10 and $0.50) is the fastest, for classification, extraction and routing.
 
 **Think of staffing**: you do not send a senior engineer to file the tickets.
 
@@ -161,39 +95,41 @@ Haiku-class models suit high-volume classification and routing, Sonnet-class bal
 
 ### Real use
 
-A platform engineer at Saltmarsh Media routes article tagging to a small model, drafts to a mid tier and final review to the largest, each with an eval floor. The bill drops and review quality holds.
+A platform engineer at Saltmarsh Media routes article tagging to Haiku, drafts to Sonnet and final review to Opus, each with an eval floor. The bill drops and review quality holds.
 
 ### How it works
 
 A model upgrade ships on Monday, and by Tuesday the headline parser fails because the new model wraps its JSON in a sentence of preamble.
 
-- **The triangle:** quality, latency and cost trade off. Haiku is fastest and cheapest, Sonnet is fast, Opus is moderate, and a task rarely needs the top of all three.
-- **Thinking support differs:** Opus 5.5 always thinks and rejects `disabled`. Sonnet 5.5 rejects `disabled` but accepts `between_tools`. Haiku 5.5 accepts `disabled` at high effort or below. The 4.5 generation accepts only manual `budget_tokens`, and adaptive returns a 400.
-- **Releases change behaviour:** read the release notes and migration guide first. Opus 5.5, for example, rejects sampling parameters, prefilled replies and forced `tool_choice`. Dateless ids from 4.6 on are pinned snapshots, not "latest" aliases, so pin and re-run evals before moving.
-- **Route by task:** send each task to the cheapest tier whose eval passes, and keep the routing table in version control.
+- **Binding constraints:** quality floor, latency ceiling, budget, and any data-retention rule (check it before choosing Opus 5.6 or Fable 5.2 under zero data retention). Name the one that binds, then choose.
+- **Price gaps are large.** Take 1M requests a month, each 1,000 input and 200 output tokens, so 1,000 MTok in and 200 MTok out. Haiku: 1,000 × $0.10 + 200 × $0.50 = $200. Sonnet: 1,000 × $2 + 200 × $10 = $4,000. Opus: $8,000. Fable: $16,000. Each step up is 2x or more, so a tier must earn it in an eval.
+- **Two starting points:** efficiency-first begins on Haiku and moves up only where a gap shows. Capability-first begins on Opus 5.6, then tries lower effort or a cheaper tier, and moves to Fable 5.2 only if evals at `xhigh` or `max` still fall short. Tuning effort often works better than switching model.
+- **Releases change behaviour, not IDs.** Every model ID, dateless ones included, is a fixed snapshot, so nothing shifts under you. A new ID is a change you make. Read its migration guide: Opus 5.6 defaults to `medium`, one level below earlier Opus models, and rejects `thinking: {"type": "disabled"}`.
+- **Plan the move:** Anthropic gives at least 60 days' notice before retiring a released model, and the models table lists "not sooner than" dates. Run your regression evals against the candidate ID well before the date.
 
 ### Choose when
 
 | Option | Choose it when | Trade-off |
 |---|---|---|
-| Haiku-class | High-volume tagging, extraction, routing | Weaker on ambiguous reasoning |
-| Sonnet-class | Drafting needing speed and quality | Dearer than Haiku |
-| Opus-class | Long agentic coding where evals show a gap | Costliest and slower |
-| Route by task | Steps differ in difficulty | More ids to pin and test |
+| Haiku 5.5 | High-volume tagging, extraction, routing, tight latency | Weaker on ambiguous reasoning |
+| Sonnet 5.6 | Drafting and tool use that need speed and quality | Dearer than Haiku |
+| Opus 5.6 | Long agentic coding and knowledge work; the docs' default start | Moderate latency, 2x Sonnet's price |
+| Fable 5.2 | Evals at high effort on Opus still miss the floor | Costliest; check data-retention terms |
+| Route by task | Steps differ in difficulty | More IDs to pin and test |
 
 ### How to do it
 
-1. List each task; build a labelled eval that checks format too.
-2. Run the cheapest tier first and record its score.
-3. Move up only for tasks that miss the floor.
-4. Pin the ids in the routing table.
-5. On every release, read the notes and run the gate in CI.
+1. List each task; build a labelled eval that checks format too (4.1).
+2. Run the cheapest plausible tier first and record its score.
+3. Try lower effort before a cheaper tier, and higher effort before a dearer one.
+4. Pin the IDs in a routing table kept in version control.
+5. On every release or retirement notice, run the gate in CI.
 
 ```python
 ROUTES = {            # task -> (pinned model id, minimum eval score)
     "tag": ("claude-haiku-5-5", 0.93),
-    "draft": ("claude-sonnet-5-5", 0.90),
-    "review": ("claude-opus-5-5", 0.95),
+    "draft": ("claude-sonnet-5-6", 0.90),
+    "review": ("claude-opus-5-6", 0.95),
 }
 
 def gate(task, run_eval):
@@ -206,79 +142,90 @@ def gate(task, run_eval):
 
 ### Exam Trap ⚠️
 
-<div class="note-trap">Treating a new release as a drop-in replacement lets a changed output shape or a rejected parameter reach production, because no eval ran first.</div>
+<div class="note-trap">Assuming a dateless ID such as claude-sonnet-5-6 quietly follows the newest release is wrong: every Claude ID is a fixed snapshot. An upgrade is a change you make, so it needs a regression run first.</div>
 
 ### Go deeper
 
-- [Models overview](https://platform.claude.com/docs/en/about-claude/models/overview)
-- [Model deprecations](https://platform.claude.com/docs/en/about-claude/model-deprecations)
+- [Choosing the right model](https://platform.claude.com/docs/en/about-claude/models/choosing-a-model)
+- [Models overview](https://platform.claude.com/docs/en/models/overview)
 
 ---
 
-## 5.4 Cost and Token Management
+## 5.3 Cost Diagnosis and Optimization
 
 ### Key Concept
 
-**Count tokens, cache what repeats, batch what can wait and model the cost per request before launch.**
+**Find the biggest line in the usage data, then cut it with the lever that targets that line.**
 
-Every response reports its `usage`, and the token-counting endpoint estimates a request before you send it, at no charge. A cache read costs a fraction of normal input, 0.05 times on Sonnet 5.5, so a long repeated prefix is where savings hide.
+Every response reports `usage`: `input_tokens`, `output_tokens`, `cache_creation_input_tokens` and `cache_read_input_tokens`. Total input is the three input fields added together, and thinking bills as output. The levers are prompt caching for repeated input, batch for work that can wait, and token budgets for output.
 
-**Think of a phone plan**: you cost it before you sign.
+**Think of a phone bill**: read the itemised lines before you change plan.
 
 ![A cost worksheet comparing 10,000 requests with and without a cached 2,000-token prefix, showing the saving once the stable prefix comes first.](/content/skillup/ccdv/images/ccdv-5-4-cost-model.svg)
 
 ### Real use
 
-A backend engineer at Cobalt Insights runs a report assistant with a long, fixed system prompt. She models one request's cost across input, output, cache write and cache read, and puts the stable prompt first. The projected bill falls enough to approve launch.
+A backend engineer at Cobalt Insights runs a report assistant with a long, fixed system prompt. She reads the usage fields, finds the same prefix being written again on every request, and fixes its placement. The projected bill falls enough to approve launch.
 
 ### How it works
 
-A team adds the current time to the first line of a long system prompt, and the bill triples because no request ever matches a cached prefix.
+A team puts a build timestamp on the first line of a long system prompt. Every request has a new prefix, so nothing is ever read from the cache and the prefix is paid for at write price each time.
 
-- **Usage fields:** `input_tokens`, `output_tokens`, `cache_creation_input_tokens` and `cache_read_input_tokens`. Total input is the three input fields added together. Thinking tokens bill as output.
-- **The cost model:** four rates per million tokens. On Sonnet 5.5 they are $2 input, $10 output, $2.50 for a 5-minute cache write and $0.10 for a cache read.
-- **Caching:** the prefix order is tools, system, messages. Put stable content first and end it with a `cache_control` check-point. The default lifetime is 5 minutes, refreshed on each use, with an optional 1-hour setting. Current models need at least 512 tokens, and changing tool definitions invalidates everything.
-- **Batch and caps:** the Batch API takes 50% off input and output, most batches finish within an hour, and they expire after 24 hours. Cap output with `max_tokens`, the strict limit.
+- **Rates (Sonnet 5.6, per million tokens):** $2 input, $10 output, $2.50 for a 5-minute cache write ($4 for 1 hour), $0.10 for a cache read. A read is 0.05x the input price on Opus and Sonnet 5.5 and 5.6, 0.025x on Fable 5.2, and 0.1x elsewhere.
+- **How a cache is built:** the prefix order is tools, then system, then messages. A write happens only at a `cache_control` breakpoint, and it stores a hash of everything up to that block. Changing any block at or before a breakpoint misses. You get up to 4 breakpoints.
+- **Layered breakpoints:** put one after each part that changes at a different rate (tools, then system, then reference context), so an edit to one layer leaves the earlier layers cached.
+- **Rolling breakpoint:** a top-level `cache_control` (automatic caching) puts the breakpoint on the last cacheable block and moves it forward as the conversation grows. It uses one of the 4 slots.
+- **The 20-block lookback:** a read checks at most 20 positions back from the breakpoint for an earlier write. If turn 2 wrote at block 15 and turn 3 ends at block 35, the window covers blocks 35 to 16 and misses. Ending at block 34 (19 new blocks) would hit. Add a second breakpoint nearer the end.
+- **Limits:** the minimum cacheable prompt is 512 tokens on current models. Below it the request runs uncached with no error, so check that both cache usage fields are not zero. The default life is 5 minutes, refreshed on each use; 1 hour costs 2x to write. A 5-minute cache pays back after one read, a 1-hour cache after two. An entry exists only once the first response starts, so wait before sending parallel requests.
+- **Other levers:** the Batch API takes 50% off input and output; most batches finish within an hour and expire after 24. It stacks with cache multipliers. `max_tokens` is a hard output cap, and lower effort trims thinking and tool calls.
 
 ### Choose when
 
 | Option | Choose it when | Trade-off |
 |---|---|---|
-| Cache | A long prefix repeats | A change before the check-point misses |
+| Single breakpoint | One long stable prefix repeats | A change before it misses |
+| Layered breakpoints | Tools, system and context change at different rates | Up to 4 slots; order matters |
+| Rolling (automatic) | A multi-turn chat should cache its growing history | Breakpoint lands on the last block; a varying tail defeats it |
 | Batch | Results can wait, as overnight | Not interactive |
-| Smaller tier | An eval passes on the cheaper model | Needs an eval per task |
-| Shorter prompt | Instructions carry stale detail | Trimming can lose context |
+| Smaller tier or lower effort | An eval passes on the cheaper setting | Needs an eval per task |
 
 ### How to do it
 
-1. Count tokens for a typical request; note the stable prefix.
-2. Move anything that changes (dates, names) after it.
-3. Add a `cache_control` check-point at the end of the stable block.
-4. Read `usage` on every response and compute its cost.
-5. Compare projected totals with and without caching.
+1. Read `usage` on real requests and price each field.
+2. Name the biggest line and the waste in it.
+3. Move anything that changes (dates, names) after the stable blocks.
+4. Put a breakpoint at the end of each stable layer.
+5. Re-read `usage` to confirm reads appear, then compare totals.
+
+Worked saving, 10,000 requests a day with a 2,000-token stable prefix on Sonnet 5.6:
+
+| Case | Arithmetic | Cost |
+|---|---|---|
+| No cache | 10,000 × 2,000 = 20M tokens × $2 | $40.00 |
+| Cached | 1 write: 2,000 × $2.50 / 1M = $0.005. 9,999 reads: 19.998M × $0.10 = $2.00 | about $2.00 |
+
+That saves about $38 a day, on the prefix alone, if requests arrive often enough to keep it warm.
 
 ```python
-import datetime
-RATES = {"in": 2.00, "out": 10.00, "write": 2.50, "read": 0.10}  # USD per MTok, Sonnet 5.5
+RATES = {"in": 2.00, "out": 10.00, "write": 2.50, "read": 0.10}  # USD per MTok, Sonnet 5.6
 
 def cost(u):
     return (u.input_tokens * RATES["in"] + u.output_tokens * RATES["out"]
             + u.cache_creation_input_tokens * RATES["write"]
             + u.cache_read_input_tokens * RATES["read"]) / 1_000_000
 
-STABLE = open("policy.txt").read()  # long and identical on every request
-system = [{"type": "text", "text": STABLE, "cache_control": {"type": "ephemeral"}},
-          {"type": "text", "text": "Today is " + datetime.date.today().isoformat()}]
+# 150 in, 2,400 written, 0 read, 300 out: 0.0003 + 0.006 + 0.003 = $0.0093 (write is 65%)
+# after the fix (2,400 read instead): 0.0003 + 0.00024 + 0.003 = $0.00354, a 62% cut
 ```
 
 ### Exam Trap ⚠️
 
-<div class="note-trap">Putting a timestamp or request id before the stable prefix gives every request a different prefix, so nothing is ever read from cache.</div>
+<div class="note-trap">Putting a timestamp or request id before the stable prefix gives every request a different prefix, so nothing is ever read from cache. Cutting output tokens would not touch this line.</div>
 
 ### Go deeper
 
-- [Pricing](https://platform.claude.com/docs/en/about-claude/pricing)
 - [Prompt caching](https://platform.claude.com/docs/en/build-with-claude/prompt-caching)
+- [Pricing](https://platform.claude.com/docs/en/about-claude/pricing)
 
 ---
 
@@ -286,36 +233,35 @@ system = [{"type": "text", "text": STABLE, "cache_control": {"type": "ephemeral"
 
 ### 1. The connective narrative
 
-Every lever in this domain answers one question: what does this request need, and what is the cheapest way to supply it? Tier sets how much capability you rent. Effort sets how hard that model thinks. Cache decides how much of the prompt you pay for again. Batch decides how long you are willing to wait.
+Every lever in this domain answers one question: what does this request need, and what is the cheapest way to supply it? Tier sets how much capability you rent. Effort sets how hard that model works. The cache decides how much of the prompt you pay for again. Batch decides how long you are willing to wait.
 
 The levers stack. A Haiku-class model at low effort with a cached prefix, run as a batch, costs a small fraction of the same task on a top tier at default settings. But each lever carries a risk that only an eval can measure: a cheaper tier may miss, low effort may under-think, a cache may never hit, and a batch may arrive too late.
 
-So the order of work is fixed. Define the eval, find the cheapest tier that passes, set effort from the eval, shape the prompt so the prefix is stable, then batch whatever is not interactive. Re-run the eval whenever a model release changes the ground.
+So the order of work is fixed. Define the eval, find the cheapest setting that passes, shape the prompt so the prefix is stable, then batch whatever is not interactive. Re-run the eval whenever a release changes the ground.
 
 ### 2. Worked scenario
 
 Zephyr Mobility rents e-scooters, and its rider-support assistant handles 20,000 chats a day. The team had one model, one prompt and a rising bill.
 
-- **Decision 1, tier (5.3).** Options: keep Sonnet 5.5 for everything, or move ticket tagging to Haiku 5.5. The eval gave Haiku 94% on tagging against a 93% floor, and Sonnet 96%. Haiku wins on cost at 20,000 tags a day, so tagging moved. Drafting stayed on Sonnet, where Haiku scored 84% against a 90% floor.
+- **Decision 1, tier (5.2).** Options: keep Sonnet 5.6 for everything, or move ticket tagging to Haiku 5.5. The eval gave Haiku 94% on tagging against a 93% floor, and Sonnet 96%. Haiku wins on cost at 20,000 tags a day, so tagging moved. Drafting stayed on Sonnet, where Haiku scored 84% against a 90% floor.
 - **Decision 2, effort (5.1).** Options: default effort everywhere, or low effort for tagging and high for refund-dispute drafts. Tagging at low effort held 94%, so it stayed low. Disputes at high effort lifted the draft eval from 88% to 92%, above the floor.
-- **Decision 3, cache (5.4).** The drafting prompt had a 3,000-token policy block, and a timestamp sat on its first line. Uncached, 20,000 drafts read 60 million input tokens a day, $120 at $2 per million. After moving the timestamp last and adding a check-point, about 300 cache writes and the rest reads cost roughly $8 a day.
-- **Decision 4, batch (5.4).** The weekly review of 40,000 old tickets (60 million input tokens, 12 million output) cost $240 synchronously. It is not urgent, so it moved to the Batch API at half price, $120, and finished overnight.
+- **Decision 3, cache (5.3).** The drafting prompt had a 3,000-token policy block, and a timestamp sat on its first line. Uncached, 20,000 drafts read 60M input tokens a day: 60 × $2 = $120. After moving the timestamp last and adding a breakpoint, about 300 writes (0.9M tokens × $2.50 = $2.25) and 19,700 reads (59.1M × $0.10 = $5.91) cost about $8.16.
+- **Decision 4, batch (5.3).** The weekly review of 40,000 old tickets (60M input, 12M output) cost 60 × $2 + 12 × $10 = $240 synchronously. It is not urgent, so it moved to the Batch API at half price, $120, and finished overnight.
 
-The daily bill fell by more than $100 from caching alone, and no rider saw a slower reply. When a later model release arrived, the gate re-ran all four evals before the routing table changed.
+The daily bill fell by about $112 from caching alone ($120 − $8.16), and no rider saw a slower reply. When a later release arrived, the gate re-ran all four evals before the routing table changed.
 
 ### 3. Memory aid
 
 Before you ship a model change, ask:
 - Which task is this, and what is its eval floor?
-- Is this the cheapest tier that clears the floor?
-- Is effort set from the eval, not from habit?
-- Does the stable prefix come first, with a check-point after it?
+- Is this the cheapest tier and effort that clear the floor?
+- Does the stable prefix come first, with a breakpoint after each stable layer?
 - Can this wait for a batch?
-- Did I read the release notes, pin the id and re-run the gate?
+- Did I read the migration notes, pin the ID and re-run the gate?
 
 ### 4. Exam strategy for this domain
 
-Read each scenario for the lever it hides: a flaky label points to examples or a validation step (never a sampling parameter), a surprise bill points to prefix order or missing cache check-points, and a broken parser after an upgrade points to pinning and re-running evals. When two options both work, prefer the one that measures first. Watch for answers that raise a tier or effort without an eval, and for any answer that sets temperature on a current model.
+Read each scenario for the lever it hides: a flaky label points to examples or validation (never a sampling parameter), a surprise bill points to prefix order or missing breakpoints, and a broken parser after an upgrade points to pinning and re-running evals. When two options both work, prefer the one that measures first. Watch for answers that raise a tier or effort without an eval, for any answer that sets temperature, and for savings claims with no arithmetic behind them.
 
 ---
 
@@ -324,11 +270,12 @@ Read each scenario for the lever it hides: a flaky label points to examples or a
 | Situation | What to do |
 |---|---|
 | Same input, different labels | Add 3-5 varied examples and validate output in code; do not rely on sampling settings |
-| Need deeper reasoning | Use adaptive thinking and raise `output_config.effort` after an eval shows a gap |
-| Cannot reproduce an SDK error | Replay the request as raw HTTP with the key from the environment and log the `request-id` |
-| Users should see tokens as they arrive | Stream with server-sent events; use a websocket only for true two-way traffic |
-| Choosing a model for a task | Start with the cheapest tier and move up only where its eval misses the floor |
-| A new model release arrives | Read the notes, keep the pinned id, and re-run the evals before switching |
-| Long prompt repeated on every request | Put the stable prefix first and end it with a `cache_control` check-point |
-| Work that can wait | Send it through the Batch API for 50% off input and output |
-| Forecasting spend | Count tokens, then apply input, output, cache write and cache read rates per request |
+| Need deeper reasoning | Keep adaptive thinking and raise `output_config.effort` after an eval shows a gap |
+| Answer cut off | Check `stop_reason`; thinking counts toward `max_tokens` |
+| Choosing a model for a task | Start cheap (or on Opus 5.6) and move only where the eval misses the floor |
+| A new model release arrives | Read the migration guide, keep the pinned ID, re-run evals before switching |
+| Long prompt repeated on every request | Stable blocks first, a breakpoint after each stable layer |
+| Growing chat | Automatic caching, plus a second breakpoint if a turn adds 20 or more blocks |
+| Cache never reads | Check for changing content before the breakpoint and for a prompt under 512 tokens |
+| Work that can wait | Batch API, 50% off input and output |
+| Forecasting spend | Price input, output, cache write and cache read per request, and show the sum |

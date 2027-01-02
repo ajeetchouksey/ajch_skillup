@@ -243,306 +243,6 @@
   },
   {
     "domain": 5,
-    "id": "ccdv-d5-013",
-    "difficulty": "easy",
-    "scenario": "Ridgeway Fitness's mobile coach chat calls client.messages.create in Python. A teammate wants to reproduce the failing call with curl.",
-    "question": "Which raw request does that SDK call correspond to?",
-    "options": [
-      "A POST to the messages path with a JSON body of model, max_tokens and messages",
-      "A GET to the messages path with the whole prompt sent in the query string",
-      "A PUT to a per-conversation URL, since the server keeps the chat history for you",
-      "A websocket upgrade to a coach channel that carries each conversation turn as a frame"
-    ],
-    "correct": 0,
-    "explanation": "A is correct: the SDK wraps a POST to the v1 messages endpoint, with the key and version in headers and the conversation in the JSON body. B is wrong because prompts are not sent as query strings. C is wrong because the Messages API is stateless and takes the full history each time. D is wrong because the call is an ordinary HTTP request, not a websocket.",
-    "tags": [
-      "concept",
-      "comprehension",
-      "sdk-vs-http"
-    ]
-  },
-  {
-    "domain": 5,
-    "id": "ccdv-d5-014",
-    "difficulty": "easy",
-    "scenario": "A hotel booking engine team tests the Messages endpoint with curl. The body is valid JSON with model, max_tokens and messages, but the call is rejected.",
-    "question": "Besides the API key, which headers does a raw request need?",
-    "options": [
-      "A JSON content-type, because the key already selects the API version",
-      "anthropic-beta with the feature list, plus a JSON content-type",
-      "anthropic-version and a JSON content-type of application/json",
-      "A session cookie from the Console login, plus a content-type"
-    ],
-    "correct": 2,
-    "explanation": "C is correct: a raw request needs a version header and a JSON content type in addition to the key, which the SDK adds for you. A is wrong because the key does not choose the API version. B is wrong because the beta header opts into features and is not required. D is wrong because a Console session does not authenticate API calls.",
-    "tags": [
-      "configuration",
-      "comprehension",
-      "auth-headers"
-    ]
-  },
-  {
-    "domain": 5,
-    "id": "ccdv-d5-015",
-    "difficulty": "easy",
-    "scenario": "A developer pastes the API key as a string literal into a Python file for a small crop-sensor service, then commits it.",
-    "question": "What is the safer way to supply the key to the SDK or a raw request?",
-    "options": [
-      "Base64-encode the key in the source file so the committed text is not readable",
-      "Read it from an environment variable or secret store at start-up",
-      "Send the key in the JSON body, which is not written to server logs",
-      "Put the key in the system prompt so Claude can authenticate on its own"
-    ],
-    "correct": 1,
-    "explanation": "B is correct: keys belong in the environment or a secret store, so the repository and build logs do not hold them. A is wrong because encoding is trivially reversed. C is wrong because the key travels in a header, not the body. D is wrong because the API authenticates the request, and the model does not.",
-    "tags": [
-      "best-practice",
-      "application",
-      "api-key"
-    ]
-  },
-  {
-    "domain": 5,
-    "id": "ccdv-d5-016",
-    "difficulty": "easy",
-    "scenario": "A library catalogue chat should show words as they are generated, instead of waiting for the full answer.",
-    "question": "How does the Messages API deliver a streamed reply?",
-    "options": [
-      "Open a websocket to a separate streaming host and receive each token as a frame",
-      "Poll a job id each second and read the next chunk of text that is ready",
-      "Send several requests with small max_tokens values and join the pieces",
-      "Set stream to true and read server-sent events on the same HTTP response"
-    ],
-    "correct": 3,
-    "explanation": "D is correct: stream true returns a flow of message_start, content block deltas and message_stop over the original request. A is wrong because the API streams over HTTP, not a websocket. B is wrong because a normal streamed call has no job id to poll. C is wrong because chunked requests lose context and waste input tokens.",
-    "tags": [
-      "concept",
-      "comprehension",
-      "streaming"
-    ]
-  },
-  {
-    "domain": 5,
-    "id": "ccdv-d5-017",
-    "difficulty": "medium",
-    "scenario": "A ride-dispatch dashboard parses Claude's streamed events with a switch statement. After an API update it throws an exception on an event type it has not seen before.",
-    "question": "How should the parser treat an unrecognised event type?",
-    "options": [
-      "Close the stream and retry, since an unknown type signals a corrupt response",
-      "Raise an error, because the event list is frozen for each API version",
-      "Skip or log it and keep reading, because new event types may be added",
-      "Convert it to a text delta so the user still sees something"
-    ],
-    "correct": 2,
-    "explanation": "C is correct: the docs say new event types may be added within a version, and ping events can appear anywhere, so unknown events are handled gracefully. A is wrong because an unknown type is not corruption and a retry repeats the cost. B is wrong because a version keeps existing fields but may add new outputs. D is wrong because invented text would show garbage to users.",
-    "tags": [
-      "best-practice",
-      "application",
-      "streaming"
-    ]
-  },
-  {
-    "domain": 5,
-    "id": "ccdv-d5-018",
-    "difficulty": "medium",
-    "scenario": "An escape-room booking chat streams replies. The code handles non-200 status codes, yet one user sees a reply stop mid-sentence with no error logged.",
-    "question": "What most likely happened?",
-    "options": [
-      "An error event arrived inside the stream after the 200 and the loop ignored it",
-      "The 200 status proves the whole reply finished, so the browser dropped the tail",
-      "A streamed reply cannot fail after it starts, so the model chose to stop early",
-      "The SDK retried the request twice and discarded the first partial reply it saw"
-    ],
-    "correct": 0,
-    "explanation": "A is correct: a stream can fail after HTTP 200 with an in-stream error event such as overloaded_error, which bypasses status-code handling. B is wrong because a 200 confirms only that the stream began. C is wrong because failures mid-stream do happen. D is wrong because retries apply to failed requests and would not silently cut a reply.",
-    "tags": [
-      "troubleshooting",
-      "analysis",
-      "streaming-errors"
-    ]
-  },
-  {
-    "domain": 5,
-    "id": "ccdv-d5-019",
-    "difficulty": "medium",
-    "scenario": "A crop-sensor service wraps each SDK call in its own loop of three retries with a fixed one-second pause, after seeing intermittent 429 and 529 responses.",
-    "question": "What does the SDK already do for transient failures?",
-    "options": [
-      "It makes no retries unless you pass a retry policy when you create the client",
-      "It retries three times with a fixed pause and ignores any retry-after header it receives",
-      "It retries any failed status, including 400 and 401, until the request succeeds",
-      "It retries transient errors twice with exponential backoff, honouring retry-after"
-    ],
-    "correct": 3,
-    "explanation": "D is correct: the default is two retries with exponential backoff, tunable with max_retries, so a hand-written loop multiplies attempts. A is wrong because retries are on by default. B is wrong because the count is two and retry-after is honoured. C is wrong because 400 and 401 are request or credential faults that a retry cannot fix.",
-    "tags": [
-      "concept",
-      "application",
-      "sdk-retries"
-    ]
-  },
-  {
-    "domain": 5,
-    "id": "ccdv-d5-020",
-    "difficulty": "medium",
-    "scenario": "A hotel booking engine hits a 429 whose body shows error_code enforced_spend_limit_reached and carries no retry-after header. The SDK's retries all fail.",
-    "question": "Why do the retries keep failing?",
-    "options": [
-      "A burst of requests tripped the token bucket, and a short pause will refill it soon",
-      "A monthly spend cap blocks access until it resets, so a short wait will not help",
-      "The client sent large images, so the request is over the size limit for the call",
-      "The retry count is too low, so raising max_retries will get a request through in time"
-    ],
-    "correct": 1,
-    "explanation": "B is correct: this 429 is a tier spend cap with no retry-after, so retries, SDK ones included, fail until access resumes. A is wrong because a bucket refill would show retry-after and recover quickly. C is wrong because oversized requests return 413. D is wrong because more retries repeat the same refusal.",
-    "tags": [
-      "troubleshooting",
-      "analysis",
-      "rate-limits"
-    ]
-  },
-  {
-    "domain": 5,
-    "id": "ccdv-d5-021",
-    "difficulty": "medium",
-    "scenario": "A wine-club backend catches a BadRequestError from the SDK. The message is vague, and the developer cannot tell which field the API rejected.",
-    "question": "What is the best way to diagnose the failure?",
-    "options": [
-      "Avoid raw HTTP, because the SDK already exposes everything the API returned to you",
-      "Match on the exception message text and branch on the wording",
-      "Replay the call as raw HTTP, then read the error body and log the request-id",
-      "Raise max_retries so the SDK reveals the hidden reason on a later attempt"
-    ],
-    "correct": 2,
-    "explanation": "C is correct: the wire request shows the exact headers and body, the error body names the problem, and the request-id lets support trace the call. A is wrong because the SDK wraps the response and can hide fields. B is wrong because message text is brittle; catch typed exceptions instead. D is wrong because a 400 repeats identically and retries add nothing.",
-    "tags": [
-      "troubleshooting",
-      "application",
-      "sdk-vs-http"
-    ]
-  },
-  {
-    "domain": 5,
-    "id": "ccdv-d5-022",
-    "difficulty": "medium",
-    "scenario": "A podcast transcript tool makes a non-streaming call with a very large max_tokens for a long edit. The SDK raises an error saying the request may exceed ten minutes.",
-    "question": "What is the right fix?",
-    "options": [
-      "Stream the response, or use the Batches API if no one is waiting",
-      "Lift the SDK timeout to an hour and keep the non-streaming call as it is",
-      "Drop max_retries to zero, since retries are what extend the expected time",
-      "Split the system prompt across two requests to halve the duration of each"
-    ],
-    "correct": 0,
-    "explanation": "A is correct: long requests should use streaming or Batches, because the SDK checks that a non-streaming call will finish inside its ten-minute window. B is wrong because the SDK rejects the call up front rather than waiting. C is wrong because retries are not what pushes the expected duration over. D is wrong because splitting the prompt loses shared context.",
-    "tags": [
-      "troubleshooting",
-      "application",
-      "timeouts"
-    ]
-  },
-  {
-    "domain": 5,
-    "id": "ccdv-d5-023",
-    "difficulty": "medium",
-    "scenario": "A school timetable backend in Python needs typed errors, automatic retries and stream helpers. One teammate proposes raw HTTP for every call, and another proposes a websocket per user.",
-    "question": "Which approach suits production code?",
-    "options": [
-      "Use raw HTTP everywhere, because the SDK adds hidden state to each call",
-      "Use a websocket per user, because it is the standard transport for chat",
-      "Use raw HTTP in production and the SDK in tests alone",
-      "Use the SDK, and keep a raw HTTP replay for debugging a failing call"
-    ],
-    "correct": 3,
-    "explanation": "D is correct: the SDK gives typed exceptions, retries and stream helpers, and knowing the wire request lets you reproduce failures. A is wrong because the SDK holds no hidden conversation state; the API is stateless. B is wrong because the Messages API streams over HTTP, so a websocket adds a layer without need. C is wrong because it drops those helpers where they matter most.",
-    "tags": [
-      "comparison",
-      "evaluation",
-      "sdk-vs-http"
-    ]
-  },
-  {
-    "domain": 5,
-    "id": "ccdv-d5-024",
-    "difficulty": "medium",
-    "scenario": "An e-bike retailer's shell script posts to the Messages endpoint with x-api-key and a content-type header, and the body is valid. The call is rejected.",
-    "question": "What is missing from the raw request?",
-    "options": [
-      "A beta header, which each request needs before the endpoint will respond",
-      "The anthropic-version header, which the SDKs add for you",
-      "The key repeated in the JSON body next to the model field and message list",
-      "A session id header so the server can find the earlier turns of the chat"
-    ],
-    "correct": 1,
-    "explanation": "B is correct: the version header is required on every request, and SDKs set it automatically, which is why hand-written scripts trip on it. A is wrong because beta headers enable specific features and are not general. C is wrong because the key belongs in a header. D is wrong because the API is stateless and has no session to look up.",
-    "tags": [
-      "troubleshooting",
-      "application",
-      "auth-headers"
-    ]
-  },
-  {
-    "domain": 5,
-    "id": "ccdv-d5-025",
-    "difficulty": "hard",
-    "scenario": "A film-festival ticketing site has one chat box. The visitor sends a message, then watches one answer appear token by token. The visitor sends nothing while the answer streams, and the server has no other live push to make.",
-    "question": "Which transport fits the path from Claude through the server to the browser?",
-    "options": [
-      "Open a persistent websocket for each visitor, because chat needs a two-way channel",
-      "Return the full answer in one response, because streaming needs a websocket anyway",
-      "Poll the server each second for new tokens held in a database",
-      "Stream over HTTP with server-sent events, and relay the tokens the same way"
-    ],
-    "correct": 3,
-    "explanation": "D is correct: the traffic is one-way and request-shaped, and the API already streams over HTTP, so a websocket would add connection state without a two-way need. A is wrong because a persistent two-way channel pays off only when both sides send during a session. B is wrong because streaming works over HTTP. C is wrong because polling adds delay and storage for no gain.",
-    "tags": [
-      "scenario-based",
-      "evaluation",
-      "streaming"
-    ]
-  },
-  {
-    "domain": 5,
-    "id": "ccdv-d5-026",
-    "difficulty": "hard",
-    "scenario": "Two nightly jobs fail with 429 after the SDK's retries. Job A's response has a retry-after header and rate-limit headers showing no requests remaining. Job B's body shows error_code enforced_spend_limit_reached and has no retry-after.",
-    "question": "What is the right handling for each job?",
-    "options": [
-      "Job A: back off and ramp up gradually; job B: stop retrying until the cap resets",
-      "Both jobs: raise max_retries so the SDK keeps waiting until quota returns",
-      "Job A: pause for the month as a spend cap; job B: retry at once since no wait is advised",
-      "Both jobs: switch to streaming so the 429 appears as an in-stream error that can be ignored"
-    ],
-    "correct": 0,
-    "explanation": "A is correct: A hit a token-bucket limit, so slowing down recovers it, while B hit a monthly cap that retries cannot beat. B is wrong because more retries repeat B's refusal. C is wrong because it swaps the two diagnoses and hammers a capped account. D is wrong because streaming removes neither limit.",
-    "tags": [
-      "scenario-based",
-      "analysis",
-      "rate-limits"
-    ]
-  },
-  {
-    "domain": 5,
-    "id": "ccdv-d5-027",
-    "difficulty": "hard",
-    "scenario": "A recipe app streams a long plain-text answer from a current model. The connection drops 800 tokens in, and the team wants to keep the text already received instead of regenerating it.",
-    "question": "Which recovery fits?",
-    "options": [
-      "Resend the history with the partial text as a final assistant message for Claude to extend",
-      "Reopen the stream with the old message id so the server resumes from the last event",
-      "Send a new request with the partial text in a user message and a continue instruction",
-      "Restart with the same request, since partial text cannot be reused in any form"
-    ],
-    "correct": 2,
-    "explanation": "C is correct: on current models the documented recovery puts the partial response in a user message with a continue instruction. A is wrong because a prefilled final assistant turn returns 400 on these models. B is wrong because the documented recovery is a fresh request, not a resume. D is wrong because only tool_use and thinking blocks cannot be partly recovered.",
-    "tags": [
-      "troubleshooting",
-      "analysis",
-      "streaming-errors"
-    ]
-  },
-  {
-    "domain": 5,
     "id": "ccdv-d5-028",
     "difficulty": "easy",
     "scenario": "Saltmarsh Media's content pipeline tags 200,000 short headlines a day by topic. The step is simple, high in volume and sensitive to latency.",
@@ -579,6 +279,26 @@
       "best-practice",
       "application",
       "model-upgrades"
+    ]
+  },
+  {
+    "domain": 5,
+    "id": "ccdv-d2-001",
+    "difficulty": "easy",
+    "scenario": "Tideway Energy's product owner asks for a meter-reading anomaly summariser that is 'fast and cheap', and the team has not yet chosen a model.",
+    "question": "What should the team do first?",
+    "options": [
+      "Agree a latency target, daily volume and monthly budget with stakeholders and write them down",
+      "Choose the fastest model tier straight away and measure the real latency once the first version is running",
+      "Build a quick prototype with default settings and gather the detailed requirements from its demonstration",
+      "Pick the model with the largest context window so that no meter data is cut from the prompt when readings run long"
+    ],
+    "correct": 0,
+    "explanation": "A is correct: 'fast' and 'cheap' are not testable, so numbers for latency, volume and budget guide the choice of tier and feature. B is wrong because it picks the model before the constraint is known. C is wrong because it finds constraints after design choices are made, forcing rework. D is wrong because window size is not the stated need and ignores latency and budget.",
+    "tags": [
+      "scenario-based",
+      "application",
+      "requirements-gathering"
     ]
   },
   {
@@ -639,6 +359,48 @@
       "troubleshooting",
       "application",
       "model-upgrades"
+    ]
+  },
+  {
+    "domain": 5,
+    "id": "ccdv-d2-006",
+    "difficulty": "medium",
+    "scenario": "A film-festival ticketing site expects a spike in traffic when the programme is released. Before agreeing a design, the team must check that its API rate limits can cope.",
+    "question": "Which figures belong on the requirements sheet for that check?",
+    "options": [
+      "The expected number of registered users and the monthly downloads of the festival app, as a measure of the size of the audience",
+      "Peak requests per minute, plus typical input and output tokens per request, to compare with the request and token limits",
+      "The model's context window size and the date it was released, as these set the limits on a request",
+      "The number of prompt templates in the repository and how often the team deploys, as a measure of load"
+    ],
+    "correct": 1,
+    "explanation": "B is correct: limits are measured in requests and tokens per minute, so peak rate and tokens per request are the inputs needed. A is wrong because audience size does not give a request or token rate. C is wrong because window size and release date do not describe load against rate limits. D is wrong because template count and deployment frequency describe the team, not traffic.",
+    "tags": [
+      "scenario-based",
+      "application",
+      "volume",
+      "rate-limits"
+    ]
+  },
+  {
+    "domain": 5,
+    "id": "ccdv-d2-012",
+    "difficulty": "medium",
+    "scenario": "A library catalogue service receives a notice that its pinned model is deprecated, with a replacement named and a retirement date 75 days away. The model still works today.",
+    "question": "How should the team treat the notice?",
+    "options": [
+      "As low priority, because a deprecated model keeps working and the team can act on the retirement day",
+      "As an urgent swap: point production at the replacement today, since models in the same family behave identically on any prompt",
+      "As a maintenance task: run the eval suite on the replacement, fix prompt differences and roll out before the retirement date",
+      "As unnecessary, because the vendor updates an existing model ID in place and the service will keep working"
+    ],
+    "correct": 2,
+    "explanation": "C is correct: deprecation is a dated warning and retired models fail requests, so migration is planned, evaluated and finished before that date. A is wrong because waiting for retirement means failed requests while the team tests. B is wrong because an untested swap can change behaviour, and families do not behave identically. D is wrong because an existing ID stays fixed, and updates arrive under a new ID.",
+    "tags": [
+      "scenario-based",
+      "application",
+      "deprecation",
+      "maintenance"
     ]
   },
   {
@@ -723,6 +485,27 @@
   },
   {
     "domain": 5,
+    "id": "ccdv-d5-043",
+    "difficulty": "easy",
+    "scenario": "Ashdown Legal's research assistant sends tool definitions that change rarely, a policy section edited weekly and a matter bundle of documents that differs for each case, followed by the user's question. Each part is several thousand tokens long.",
+    "question": "Where should the cache breakpoints go?",
+    "options": [
+      "One breakpoint on the user's question, so that the whole request counts as one cached prefix",
+      "A single breakpoint after the tool definitions, because only stable content can be cached",
+      "Breakpoints at the start of each section, so that each one opens its own cached block",
+      "After the tools, after the policy section and after the matter bundle, but not on the question"
+    ],
+    "correct": 3,
+    "explanation": "D is correct: each breakpoint caches the prefix up to it, so the tools still hit when the policy changes, and the tools and policy still hit when the matter changes; the question differs every time, so caching it would only write. A is wrong because a prefix ending on the question is new on every request. B is wrong because it leaves the policy and the matter bundle billed in full each time. C is wrong because a breakpoint caches what comes before it, not what follows.",
+    "tags": [
+      "best-practice",
+      "application",
+      "prompt-caching",
+      "breakpoints"
+    ]
+  },
+  {
+    "domain": 5,
     "id": "ccdv-d5-037",
     "difficulty": "medium",
     "scenario": "A model is priced at $2 per million input tokens and $10 per million output tokens. One request uses 50,000 input tokens and 2,000 output tokens, with no caching.",
@@ -783,6 +566,69 @@
   },
   {
     "domain": 5,
+    "id": "ccdv-d5-042",
+    "difficulty": "medium",
+    "scenario": "Greenlane Support's drafting service marks a 38,000-token policy prefix for caching. Two consecutive responses show the same usage: input_tokens 400, cache_creation_input_tokens 38,000, cache_read_input_tokens 0, output_tokens 500. Prices per million tokens: input $3, output $15, five-minute cache write $3.75, cache read $0.30.",
+    "question": "What is driving the cost of each call?",
+    "options": [
+      "Output tokens, because they cost five times as much per token as input, so the 500 dominate",
+      "Cache writes, about $0.14 of the $0.15 total, because the prefix is rewritten on every call",
+      "Cache reads, because 38,000 tokens are read back from the cache on each call at full price",
+      "Uncached input, because the 400 ordinary input tokens are billed at the highest input rate"
+    ],
+    "correct": 1,
+    "explanation": "B is correct: 38,000 tokens at $3.75 per million is $0.1425 of the $0.1512 total, about 94 percent, and a read count of zero shows the prefix never matches, so it is rewritten each time. A is wrong because 500 output tokens cost only $0.0075. C is wrong because cache_read_input_tokens is zero, so nothing is read. D is wrong because 400 input tokens cost $0.0012.",
+    "tags": [
+      "troubleshooting",
+      "analysis",
+      "usage-fields",
+      "prompt-caching"
+    ]
+  },
+  {
+    "domain": 5,
+    "id": "ccdv-d5-044",
+    "difficulty": "medium",
+    "scenario": "Hollis Tutoring's chat tutor has a 3,000-token system prompt with a breakpoint on it. Each turn appends about 1,500 tokens of history. By turn 12 each request carries about 18,000 tokens of history, all billed at the full input price.",
+    "question": "Which change caches the growing history?",
+    "options": [
+      "Add a top-level cache_control field, so that the breakpoint moves to the newest block each turn",
+      "Switch the system-prompt breakpoint to the one-hour lifetime, so the history is kept longer",
+      "Place a breakpoint on the first user message, which caches every turn that follows it",
+      "Add a second breakpoint to the system prompt, since two breakpoints double the cached share"
+    ],
+    "correct": 0,
+    "explanation": "A is correct: automatic caching places the breakpoint on the last cacheable block and moves it forward as the conversation grows, so each turn reads the earlier history. B is wrong because a longer lifetime does not extend what is cached. C is wrong because a breakpoint caches only the prefix up to its own block, so later turns stay uncached. D is wrong because a second breakpoint on the same text caches nothing new.",
+    "tags": [
+      "scenario-based",
+      "application",
+      "prompt-caching",
+      "rolling-breakpoint"
+    ]
+  },
+  {
+    "domain": 5,
+    "id": "ccdv-d5-047",
+    "difficulty": "medium",
+    "scenario": "Rowan Travel's itinerary assistant handles 4,000 requests a day with a budget of $120. Each request sends about 6,000 input tokens. Prices per million tokens: input $3, output $15. There is no caching and no thinking.",
+    "question": "What is the largest max_tokens that keeps every request inside the budget?",
+    "options": [
+      "2,000, which is the whole $0.03 per request divided by the output price",
+      "800, which is what remains of $0.03 after the $0.018 input cost",
+      "1,200, which is the output a budget equal to the input cost would buy",
+      "400, which leaves half the output allowance as a safety margin"
+    ],
+    "correct": 1,
+    "explanation": "B is correct: $120 over 4,000 requests is $0.03 each; 6,000 input tokens cost $0.018, leaving $0.012, which buys 800 output tokens at $15 per million, and max_tokens is a hard cap. A is wrong because it spends the whole allowance on output and ignores the input cost. C is wrong because it uses the input cost as the output allowance. D is wrong because it stays inside the budget but halves the figure with no basis, and would cut replies off needlessly.",
+    "tags": [
+      "scenario-based",
+      "application",
+      "token-budget",
+      "cost-formula"
+    ]
+  },
+  {
+    "domain": 5,
     "id": "ccdv-d5-040",
     "difficulty": "hard",
     "scenario": "A support tool reuses a 30,000-token stable prefix. Requests for it arrive about every 20 minutes, around the clock. It uses the default cache lifetime, and usage shows cache writes on most calls and almost no cache reads.",
@@ -819,6 +665,48 @@
       "scenario-based",
       "troubleshooting",
       "prompt-caching"
+    ]
+  },
+  {
+    "domain": 5,
+    "id": "ccdv-d5-045",
+    "difficulty": "hard",
+    "scenario": "Redwood Ops' agent appends about 26 content blocks per turn, because it makes many parallel tool calls and each adds a call block and a result block. The team puts one breakpoint on the last block of every request. Turn 1 writes a cache entry ending at block 10. Turn 2 ends at block 36, and its usage shows no cache read.",
+    "question": "Why is there no read, and what is the fix?",
+    "options": [
+      "The entry has expired after five minutes, so move the breakpoint to the one-hour lifetime",
+      "The prefix is below the model's minimum length, so add filler text until it is long enough",
+      "The entry lies beyond the 20-block lookback, so add a breakpoint partway through the new blocks",
+      "The tool results changed the prefix, so rerun the same tool calls in the same order"
+    ],
+    "correct": 2,
+    "explanation": "C is correct: the lookback checks only 20 positions back from the breakpoint, blocks 36 to 17, and turn 1's entry at block 10 lies outside; a second breakpoint partway through each turn writes an entry that the next lookback can reach. A is wrong because turn 2 follows turn 1 within minutes. B is wrong because a prefix that was too short would not have been written on turn 1. D is wrong because earlier content is unchanged and the entry is simply out of reach.",
+    "tags": [
+      "scenario-based",
+      "troubleshooting",
+      "prompt-caching",
+      "lookback"
+    ]
+  },
+  {
+    "domain": 5,
+    "id": "ccdv-d5-046",
+    "difficulty": "hard",
+    "scenario": "Kestrel Reports runs a nightly job of 10,000 requests. Each has the same 20,000-token prefix, then 500 unique input tokens, then about 300 output tokens. Results are needed by the morning. Prices per million tokens: input $4, output $20. Cache writes cost 1.25 times and reads 0.1 times the input price, and the Batch API halves everything.",
+    "question": "Which plan is cheapest, and what should the team expect?",
+    "options": [
+      "Batch without caching, about $440, because the 50 percent discount beats anything caching can save",
+      "Realtime with caching, about $160, because batch and caching cannot be combined in one job",
+      "Realtime without caching, about $880, because results are needed by the morning anyway",
+      "Batch with caching, about $80 at best, as the discounts stack and batch cache hits are best-effort"
+    ],
+    "correct": 3,
+    "explanation": "D is correct: the shared prefix read at 0.1 times and then halved comes to about $40 for the job, the unique input $10 and the output $30, so about $80 if the hits land, and hits inside a batch are best-effort. A is wrong because batch alone costs $440 and caching takes the bill far lower. B is wrong because the two discounts stack, and realtime with caching, about $160, costs twice as much. C is wrong because realtime without caching is $880, and the morning deadline does not require realtime.",
+    "tags": [
+      "scenario-based",
+      "evaluation",
+      "cost-formula",
+      "batch-vs-cache"
     ]
   }
 ]

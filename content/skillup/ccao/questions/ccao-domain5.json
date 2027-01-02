@@ -64,6 +64,69 @@
   },
   {
     "domain": 5,
+    "id": "ccao-d5-013",
+    "difficulty": "medium",
+    "scenario": "A coffee roaster's marketing lead pasted the company's 40-page brand guide into a Project's instructions, below the rules on voice, format and when to escalate.",
+    "question": "How should she restructure the Project?",
+    "options": [
+      "Leave the guide in the instructions, as instructions are read in each chat",
+      "Cut the guide down to its 10 key pages and keep it in the instructions",
+      "Move the guide into knowledge; keep the rules in the instructions",
+      "Remove the guide and upload it to each chat that needs brand detail"
+    ],
+    "correct": 2,
+    "explanation": "C is correct: instructions say how Claude behaves (voice, format, escalation), while reference documents belong in knowledge, which every chat in the Project can use. A is wrong because forty pages bury the few real rules. B is wrong because it still mixes reference text with rules and drops thirty pages of guidance. D is wrong because per-chat uploads repeat work and drift between versions.",
+    "tags": [
+      "anti-pattern",
+      "application",
+      "projects",
+      "knowledge"
+    ]
+  },
+  {
+    "domain": 5,
+    "id": "ccao-d5-014",
+    "difficulty": "medium",
+    "scenario": "An insurance broker names a Project after one marine client and writes the client's details in its description. In chats, Claude doesn't seem to know which client the work is for.",
+    "question": "What should the broker change?",
+    "options": [
+      "Rename the Project with the client's full legal name",
+      "Write the client details in the Project instructions",
+      "Expand the Project description with more client detail",
+      "Mention the client in the first chat so later chats pick it up"
+    ],
+    "correct": 1,
+    "explanation": "B is correct: Claude can't see a Project's name or description, so anything it needs must sit in the instructions or knowledge. A is wrong because a clearer name is still invisible to Claude. C is wrong because Claude doesn't read the description either, however detailed. D is wrong because chats in a Project don't share each other's conversations, so later chats won't know the client.",
+    "tags": [
+      "troubleshooting",
+      "analysis",
+      "projects",
+      "instructions"
+    ]
+  },
+  {
+    "domain": 5,
+    "id": "ccao-d5-015",
+    "difficulty": "hard",
+    "scenario": "On a Team plan, a film festival's programme manager goes on leave for a month. One co-owner must keep the Project's files up to date while she is away; ten other staff only need to use it.",
+    "question": "How should she set sharing before she leaves?",
+    "options": [
+      "Give the co-owner \"Can edit\" and the ten staff \"Can view\"",
+      "Give everyone \"Can edit\" so anyone can fix an outdated file",
+      "Give everyone \"Can view\" and update the files when she is back",
+      "Give the co-owner \"Can view\" and have changes emailed to the manager"
+    ],
+    "correct": 0,
+    "explanation": "A is correct: the deciding constraint is that only one person needs to change the Project, so only the co-owner gets \"Can edit\" while the rest can still use and see it. B is the tempting option, but it lets ten more people change instructions and files. C is wrong because the files would sit stale for a month. D is wrong because the manager is away, so every change waits for her return.",
+    "tags": [
+      "comparison",
+      "evaluation",
+      "projects",
+      "sharing"
+    ]
+  },
+  {
+    "domain": 5,
     "id": "ccao-d5-004",
     "difficulty": "easy",
     "scenario": "An executive assistant exports her boss's calendar to a file and uploads it to a Project every morning. Meetings often move during the day.",
@@ -127,6 +190,69 @@
   },
   {
     "domain": 5,
+    "id": "ccao-d5-016",
+    "difficulty": "medium",
+    "scenario": "A courier start-up updated its prohibited-items list this month. Its customer-help Project still holds last year's PDF, which Claude keeps quoting.",
+    "question": "What should the Project owner do?",
+    "options": [
+      "Upload the new PDF next to the old one so both are available",
+      "Remove the old PDF from knowledge, then upload the new one",
+      "Tell Claude in a chat that the list changed this month and why",
+      "Rename the old PDF \"OLD - do not use\" and upload the new one"
+    ],
+    "correct": 1,
+    "explanation": "B is correct: an upload is a fixed copy, so replacing it means removing the old file and adding the new one, leaving a single source. A is wrong because two versions are two sources, and Claude may quote either. C is wrong because a chat message stays in that chat and doesn't reach the Project's other chats. D is wrong because Claude can still read the renamed file and quote it.",
+    "tags": [
+      "configuration",
+      "application",
+      "uploads",
+      "versions"
+    ]
+  },
+  {
+    "domain": 5,
+    "id": "ccao-d5-018",
+    "difficulty": "medium",
+    "scenario": "A wine importer's sales assistant sets up a Project with three sources: a returns policy PDF that rarely changes, her Gmail inbox, and a price sheet in Google Drive updated weekly.",
+    "question": "Which setup fits these sources best?",
+    "options": [
+      "Upload the policy; connect Gmail and Drive for the inbox and price sheet",
+      "Upload the policy and the price sheet; connect Gmail for the inbox",
+      "Upload an inbox export and the price sheet; connect Drive for the policy",
+      "Upload the policy, the price sheet and a weekly export of the inbox"
+    ],
+    "correct": 0,
+    "explanation": "A is correct: upload what rarely changes and connect what keeps changing, so the policy sits in knowledge while the inbox and weekly sheet are read live. B is wrong because the uploaded price sheet goes stale within a week. C is wrong because it's reversed: the changing sources become stale snapshots while the stable policy is fetched live. D is wrong because a weekly inbox export is out of date by the next day.",
+    "tags": [
+      "comparison",
+      "application",
+      "uploads",
+      "connectors"
+    ]
+  },
+  {
+    "domain": 5,
+    "id": "ccao-d5-017",
+    "difficulty": "hard",
+    "scenario": "A municipal events team works in one shared Project. Claude needs the latest version of a Google Doc listing road closures, which the team updates daily.",
+    "question": "What is the best way to give Claude the current document?",
+    "options": [
+      "Add the Doc from Drive to the shared Project's knowledge so it syncs",
+      "Use the Drive connector to open the Doc in each chat that needs it",
+      "Upload the Doc once a week and put the date in its file name",
+      "Copy the day's closures into the Project instructions each morning"
+    ],
+    "correct": 1,
+    "explanation": "B is correct: the deciding constraint is that the Project is shared, and Drive files can be added to knowledge only in private Projects, so the connector reads the live Doc in the chat. A is tempting, as an added Doc syncs, but not in a shared Project. C is wrong because a weekly upload is stale the next day. D is wrong because instructions hold rules, and a daily paste is easily missed.",
+    "tags": [
+      "comparison",
+      "evaluation",
+      "connectors",
+      "live-data"
+    ]
+  },
+  {
+    "domain": 5,
     "id": "ccao-d5-007",
     "difficulty": "easy",
     "scenario": "A consultant wants every Claude chat to use British spelling and lead with the recommendation, whatever the topic.",
@@ -144,6 +270,27 @@
       "application",
       "instructions",
       "scope"
+    ]
+  },
+  {
+    "domain": 5,
+    "id": "ccao-d7-004",
+    "difficulty": "easy",
+    "scenario": "Claude drafts a weekly newsletter in a team Project, and editors make the same correction every week: product names in the wrong case.",
+    "question": "What is the best response?",
+    "options": [
+      "Keep correcting the product names by hand in each draft",
+      "Remind Claude of the correct casing in each week's chat",
+      "Hand the corrections to a second editor to share the load",
+      "Add the name list and casing rule to Project instructions"
+    ],
+    "correct": 3,
+    "explanation": "D is correct: a recurring fix belongs in the setup, at the lowest level that stops it recurring, so each draft starts with the right names. A is wrong because the same work repeats every week. B is wrong because a chat reminder fixes one chat, not next week's. C is wrong because it moves the work to someone else rather than removing it.",
+    "tags": [
+      "best-practice",
+      "application",
+      "feedback",
+      "setup"
     ]
   },
   {
@@ -186,6 +333,69 @@
       "analysis",
       "instructions",
       "conflicts"
+    ]
+  },
+  {
+    "domain": 5,
+    "id": "ccao-d5-019",
+    "difficulty": "medium",
+    "scenario": "A recycling company's site supervisor sometimes needs incident write-ups in the firm's set layout, from whichever chat she is working in. Code execution is on.",
+    "question": "Where should the layout live?",
+    "options": [
+      "In her account instructions, so each chat can use it",
+      "In the instructions of her site-operations Project",
+      "As a skill that loads when she asks for a write-up",
+      "In a saved note she pastes in each time it's needed"
+    ],
+    "correct": 2,
+    "explanation": "C is correct: a skill is a saved procedure that loads only when a task calls for it, in any chat, and skills need code execution, which is on. A is wrong because account instructions apply to all her chats, including those with nothing to do with incidents. B is wrong because Project instructions apply only inside that Project. D is wrong because pasting relies on her remembering, and copies drift.",
+    "tags": [
+      "comparison",
+      "application",
+      "skills",
+      "instructions"
+    ]
+  },
+  {
+    "domain": 5,
+    "id": "ccao-d7-001",
+    "difficulty": "medium",
+    "scenario": "An insurance broker's renewals Project should reply with a comparison table, but replies keep coming back as bullet lists. The table rule is the last line of a long instruction block, and the user's account instructions say \"answer in bullet points\".",
+    "question": "What is the most likely cause, and the fix?",
+    "options": [
+      "The model can't hold the format rule; switch to a more capable model",
+      "A buried rule clashing with the account instruction; move it up and resolve the clash",
+      "Claude loses track of Project rules; paste the table rule into each prompt",
+      "The chat history is confusing Claude; start a new chat in the same Project"
+    ],
+    "correct": 1,
+    "explanation": "B is correct: an ignored rule points to the instructions, and here it's buried at the end and clashes with the account instruction to use bullet points. Moving it up, making it specific and resolving the clash fixes it across the Project. A is wrong because a bigger model faces the same conflict. C is wrong because pasting it each time treats the symptom. D is wrong because a new chat inherits the same instructions.",
+    "tags": [
+      "troubleshooting",
+      "analysis",
+      "diagnosis",
+      "instructions"
+    ]
+  },
+  {
+    "domain": 5,
+    "id": "ccao-d5-020",
+    "difficulty": "hard",
+    "scenario": "An independent consultant wants British spelling everywhere, client A's terminology only in client A's work, and the firm's audit-report layout only when she asks for an audit report, for any client.",
+    "question": "Which setup puts each rule at the right level?",
+    "options": [
+      "Account: spelling. Client A Project: terms. Skill: audit layout",
+      "Account: spelling. Client A Project: terms and audit layout",
+      "Account: spelling and audit layout. Client A Project: terms",
+      "Account: spelling and client A terms. Skill: audit layout"
+    ],
+    "correct": 0,
+    "explanation": "A is correct: spelling applies everywhere, client A's terms to one client, and the layout to any client on request, which is what a skill does. B is the tempting option, but the deciding constraint is 'for any client': Project instructions would trap the layout in client A's work. C is wrong because account instructions would apply the layout to each chat. D is wrong because client A's terms would leak into other clients' work.",
+    "tags": [
+      "comparison",
+      "evaluation",
+      "instructions",
+      "skills"
     ]
   },
   {
@@ -253,170 +463,23 @@
   },
   {
     "domain": 5,
-    "id": "ccao-d5-013",
+    "id": "ccao-d7-010",
     "difficulty": "medium",
-    "scenario": "A coffee roaster's marketing lead pasted the company's 40-page brand guide into a Project's instructions, below the rules on voice, format and when to escalate.",
-    "question": "How should she restructure the Project?",
+    "scenario": "A dental practice group's HR Project tells staff they get 25 days' annual leave, but the entitlement rose to 27 in April. The updated policy was added to the Project's knowledge last month.",
+    "question": "What should the Project owner do first?",
     "options": [
-      "Leave the guide in the instructions, as instructions are read in each chat",
-      "Cut the guide down to its 10 key pages and keep it in the instructions",
-      "Move the guide into knowledge; keep the rules in the instructions",
-      "Remove the guide and upload it to each chat that needs brand detail"
+      "Ask staff to word their questions around the April policy",
+      "Add \"use the latest policy\" to the Project instructions",
+      "Ask which file it used, then remove the stale or duplicate copy",
+      "Switch to a more capable model that can tell which file is newer"
     ],
     "correct": 2,
-    "explanation": "C is correct: instructions say how Claude behaves (voice, format, escalation), while reference documents belong in knowledge, which every chat in the Project can use. A is wrong because forty pages bury the few real rules. B is wrong because it still mixes reference text with rules and drops thirty pages of guidance. D is wrong because per-chat uploads repeat work and drift between versions.",
-    "tags": [
-      "anti-pattern",
-      "application",
-      "projects",
-      "knowledge"
-    ]
-  },
-  {
-    "domain": 5,
-    "id": "ccao-d5-014",
-    "difficulty": "medium",
-    "scenario": "An insurance broker names a Project after one marine client and writes the client's details in its description. In chats, Claude doesn't seem to know which client the work is for.",
-    "question": "What should the broker change?",
-    "options": [
-      "Rename the Project with the client's full legal name",
-      "Write the client details in the Project instructions",
-      "Expand the Project description with more client detail",
-      "Mention the client in the first chat so later chats pick it up"
-    ],
-    "correct": 1,
-    "explanation": "B is correct: Claude can't see a Project's name or description, so anything it needs must sit in the instructions or knowledge. A is wrong because a clearer name is still invisible to Claude. C is wrong because Claude doesn't read the description either, however detailed. D is wrong because chats in a Project don't share each other's conversations, so later chats won't know the client.",
+    "explanation": "C is correct: wrong facts usually trace to the source, and here the old policy likely still sits beside the new one. Asking which file Claude used gives quick evidence, and removing the stale copy fixes it for everyone. A is wrong because rewording doesn't change the files. B is wrong because both versions still compete. D is wrong because a bigger model repeats the stale figure more fluently.",
     "tags": [
       "troubleshooting",
-      "analysis",
-      "projects",
-      "instructions"
-    ]
-  },
-  {
-    "domain": 5,
-    "id": "ccao-d5-015",
-    "difficulty": "hard",
-    "scenario": "On a Team plan, a film festival's programme manager goes on leave for a month. One co-owner must keep the Project's files up to date while she is away; ten other staff only need to use it.",
-    "question": "How should she set sharing before she leaves?",
-    "options": [
-      "Give the co-owner \"Can edit\" and the ten staff \"Can view\"",
-      "Give everyone \"Can edit\" so anyone can fix an outdated file",
-      "Give everyone \"Can view\" and update the files when she is back",
-      "Give the co-owner \"Can view\" and have changes emailed to the manager"
-    ],
-    "correct": 0,
-    "explanation": "A is correct: the deciding constraint is that only one person needs to change the Project, so only the co-owner gets \"Can edit\" while the rest can still use and see it. B is the tempting option, but it lets ten more people change instructions and files. C is wrong because the files would sit stale for a month. D is wrong because the manager is away, so every change waits for her return.",
-    "tags": [
-      "comparison",
-      "evaluation",
-      "projects",
-      "sharing"
-    ]
-  },
-  {
-    "domain": 5,
-    "id": "ccao-d5-016",
-    "difficulty": "medium",
-    "scenario": "A courier start-up updated its prohibited-items list this month. Its customer-help Project still holds last year's PDF, which Claude keeps quoting.",
-    "question": "What should the Project owner do?",
-    "options": [
-      "Upload the new PDF next to the old one so both are available",
-      "Remove the old PDF from knowledge, then upload the new one",
-      "Tell Claude in a chat that the list changed this month and why",
-      "Rename the old PDF \"OLD - do not use\" and upload the new one"
-    ],
-    "correct": 1,
-    "explanation": "B is correct: an upload is a fixed copy, so replacing it means removing the old file and adding the new one, leaving a single source. A is wrong because two versions are two sources, and Claude may quote either. C is wrong because a chat message stays in that chat and doesn't reach the Project's other chats. D is wrong because Claude can still read the renamed file and quote it.",
-    "tags": [
-      "configuration",
       "application",
-      "uploads",
-      "versions"
-    ]
-  },
-  {
-    "domain": 5,
-    "id": "ccao-d5-017",
-    "difficulty": "hard",
-    "scenario": "A municipal events team works in one shared Project. Claude needs the latest version of a Google Doc listing road closures, which the team updates daily.",
-    "question": "What is the best way to give Claude the current document?",
-    "options": [
-      "Add the Doc from Drive to the shared Project's knowledge so it syncs",
-      "Use the Drive connector to open the Doc in each chat that needs it",
-      "Upload the Doc once a week and put the date in its file name",
-      "Copy the day's closures into the Project instructions each morning"
-    ],
-    "correct": 1,
-    "explanation": "B is correct: the deciding constraint is that the Project is shared, and Drive files can be added to knowledge only in private Projects, so the connector reads the live Doc in the chat. A is tempting, as an added Doc syncs, but not in a shared Project. C is wrong because a weekly upload is stale the next day. D is wrong because instructions hold rules, and a daily paste is easily missed.",
-    "tags": [
-      "comparison",
-      "evaluation",
-      "connectors",
-      "live-data"
-    ]
-  },
-  {
-    "domain": 5,
-    "id": "ccao-d5-018",
-    "difficulty": "medium",
-    "scenario": "A wine importer's sales assistant sets up a Project with three sources: a returns policy PDF that rarely changes, her Gmail inbox, and a price sheet in Google Drive updated weekly.",
-    "question": "Which setup fits these sources best?",
-    "options": [
-      "Upload the policy; connect Gmail and Drive for the inbox and price sheet",
-      "Upload the policy and the price sheet; connect Gmail for the inbox",
-      "Upload an inbox export and the price sheet; connect Drive for the policy",
-      "Upload the policy, the price sheet and a weekly export of the inbox"
-    ],
-    "correct": 0,
-    "explanation": "A is correct: upload what rarely changes and connect what keeps changing, so the policy sits in knowledge while the inbox and weekly sheet are read live. B is wrong because the uploaded price sheet goes stale within a week. C is wrong because it's reversed: the changing sources become stale snapshots while the stable policy is fetched live. D is wrong because a weekly inbox export is out of date by the next day.",
-    "tags": [
-      "comparison",
-      "application",
-      "uploads",
-      "connectors"
-    ]
-  },
-  {
-    "domain": 5,
-    "id": "ccao-d5-019",
-    "difficulty": "medium",
-    "scenario": "A recycling company's site supervisor sometimes needs incident write-ups in the firm's set layout, from whichever chat she is working in. Code execution is on.",
-    "question": "Where should the layout live?",
-    "options": [
-      "In her account instructions, so each chat can use it",
-      "In the instructions of her site-operations Project",
-      "As a skill that loads when she asks for a write-up",
-      "In a saved note she pastes in each time it's needed"
-    ],
-    "correct": 2,
-    "explanation": "C is correct: a skill is a saved procedure that loads only when a task calls for it, in any chat, and skills need code execution, which is on. A is wrong because account instructions apply to all her chats, including those with nothing to do with incidents. B is wrong because Project instructions apply only inside that Project. D is wrong because pasting relies on her remembering, and copies drift.",
-    "tags": [
-      "comparison",
-      "application",
-      "skills",
-      "instructions"
-    ]
-  },
-  {
-    "domain": 5,
-    "id": "ccao-d5-020",
-    "difficulty": "hard",
-    "scenario": "An independent consultant wants British spelling everywhere, client A's terminology only in client A's work, and the firm's audit-report layout only when she asks for an audit report, for any client.",
-    "question": "Which setup puts each rule at the right level?",
-    "options": [
-      "Account: spelling. Client A Project: terms. Skill: audit layout",
-      "Account: spelling. Client A Project: terms and audit layout",
-      "Account: spelling and audit layout. Client A Project: terms",
-      "Account: spelling and client A terms. Skill: audit layout"
-    ],
-    "correct": 0,
-    "explanation": "A is correct: spelling applies everywhere, client A's terms to one client, and the layout to any client on request, which is what a skill does. B is the tempting option, but the deciding constraint is 'for any client': Project instructions would trap the layout in client A's work. C is wrong because account instructions would apply the layout to each chat. D is wrong because client A's terms would leak into other clients' work.",
-    "tags": [
-      "comparison",
-      "evaluation",
-      "instructions",
-      "skills"
+      "diagnosis",
+      "knowledge"
     ]
   },
   {
@@ -459,6 +522,106 @@
       "evaluation",
       "maintenance",
       "ownership"
+    ]
+  },
+  {
+    "domain": 5,
+    "id": "ccao-d5-023",
+    "difficulty": "medium",
+    "scenario": "A training team's Project already has instructions on tone and a course catalogue as knowledge. They now want Claude to follow a fixed multi-step procedure for course outlines, with a template and a script that checks the outline's format.",
+    "question": "Where should this requirement go?",
+    "options": [
+      "In the Project instructions, as a longer list of numbered steps",
+      "In a Skill that bundles the procedure, template and checking script",
+      "In the knowledge files, as a document describing the procedure",
+      "In account memory, so that it applies to every outline they write"
+    ],
+    "correct": 1,
+    "explanation": "B is correct: a Skill packages a procedure with its template and script, so the checking step actually runs. A is wrong because instructions can describe steps but cannot run a script. C is wrong because knowledge is reference material Claude may read; it does not guarantee the steps are followed or run a checker. D is wrong because memory holds facts learned in chats, not a procedure to execute.",
+    "tags": [
+      "project-configuration",
+      "skills",
+      "instructions-vs-knowledge"
+    ]
+  },
+  {
+    "domain": 5,
+    "id": "ccao-d5-024",
+    "difficulty": "hard",
+    "scenario": "A finance team's Project produces a weekly variance summary. Its instructions and files have not changed in months, but this week the layout changed. The team uses a shared Skill, and its owner edited it on Tuesday.",
+    "question": "Which layer is the likeliest cause?",
+    "options": [
+      "The Project instructions, which Claude has probably started to misread",
+      "The knowledge files, which have probably gone stale over the months",
+      "The accumulated memory, which has probably drifted over the months",
+      "The Skill version, because shared users get the update at next use"
+    ],
+    "correct": 3,
+    "explanation": "D is correct: people using a shared Skill get the updated version at next use, so the output can change while the Project stays the same, and the timing matches Tuesday's edit. A is wrong because unchanged instructions do not suddenly change how they are read. B is wrong because stale files cause out-of-date content, not a sudden layout change. C is wrong because memory drift builds up gradually and would not line up with one edit.",
+    "tags": [
+      "degradation",
+      "skill-version",
+      "diagnosis"
+    ]
+  },
+  {
+    "domain": 5,
+    "id": "ccao-d5-025",
+    "difficulty": "medium",
+    "scenario": "A consultant's Project has instructions asking for a formal tone and uses no Skills. After weeks of quick chats in the Project where she often said 'keep it casual', drafts now come back chatty, with emojis.",
+    "question": "Which layer should she check first?",
+    "options": [
+      "The Project's memory, for entries that conflict with the instructions",
+      "The knowledge files, for documents written in a casual style",
+      "The Project's model tier, in case a lighter one is now in use",
+      "The instructions, by making the wording on tone much stricter"
+    ],
+    "correct": 0,
+    "explanation": "A is correct: the drift followed weeks of her own casual requests, which Project memory can pick up, so she reviews it and deletes entries that conflict with the instructions. B is wrong because nothing suggests the files changed, and the shift followed her chats. C is wrong because a model tier does not explain a gradual change that tracks her own requests. D is wrong because the instructions were already clear and unchanged; stricter wording treats the wrong layer.",
+    "tags": [
+      "degradation",
+      "accumulated-memory",
+      "diagnosis"
+    ]
+  },
+  {
+    "domain": 5,
+    "id": "ccao-d5-026",
+    "difficulty": "easy",
+    "scenario": "A customer-support Project has instructions that still describe last year's reply structure. The team agreed a new structure in January, but replies keep following the old one.",
+    "question": "Which layer needs attention?",
+    "options": [
+      "The memory, which should be reset to clear the old structure",
+      "The knowledge files, which should be replaced with newer ones",
+      "The instructions, which should be updated to the new structure",
+      "The model, which should be switched to a more capable tier"
+    ],
+    "correct": 2,
+    "explanation": "C is correct: the instructions still describe the old structure, and Claude is following them faithfully, so they are what needs updating. A is wrong because memory is not where the old structure comes from. B is wrong because the structure is set by the instructions, not by reference files. D is wrong because a stronger model would follow the outdated instructions just as well.",
+    "tags": [
+      "degradation",
+      "instructions",
+      "maintenance"
+    ]
+  },
+  {
+    "domain": 5,
+    "id": "ccao-d5-027",
+    "difficulty": "easy",
+    "scenario": "A retail Project answers warranty questions from an uploaded PDF dated 2024. Customers are being quoted a two-year warranty that the company has replaced with a three-year one. The current terms sit in a Drive folder.",
+    "question": "What is the best fix?",
+    "options": [
+      "Add an instruction telling Claude to say that warranty terms may have changed",
+      "Replace the PDF with the current terms, or connect the Drive folder that holds them",
+      "Reset memory so that Claude forgets the earlier two-year warranty",
+      "Ask Claude to compare its answers with the PDF more carefully each time"
+    ],
+    "correct": 1,
+    "explanation": "B is correct: the answers come from an out-of-date source, so the knowledge needs to be current. A is wrong because a hedge does not correct the quoted terms. C is wrong because the wrong term comes from the PDF, not from memory. D is wrong because Claude is already matching the PDF; the PDF is what is wrong.",
+    "tags": [
+      "degradation",
+      "knowledge-freshness",
+      "connectors"
     ]
   }
 ]

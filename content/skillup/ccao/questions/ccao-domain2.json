@@ -64,319 +64,6 @@
   },
   {
     "domain": 2,
-    "id": "ccao-d2-004",
-    "difficulty": "easy",
-    "scenario": "Claude drafts a press release for a florist group. It says the group's ordering app is \"used by 3 in 4 UK florists\", but nobody supplied that figure and no source was given.",
-    "question": "What should the marketing lead do with the figure?",
-    "options": [
-      "Keep it, since a specific figure sounds credible to readers",
-      "Add \"according to industry research\" before the figure",
-      "Ask Claude to make the figure more precise and specific",
-      "Treat it as a possible hallucination: trace it or cut it"
-    ],
-    "correct": 3,
-    "explanation": "D is correct: an exact statistic that nobody supplied, with no source given, is a classic hallucination signal, so it needs a real source or it comes out. A is wrong because specificity makes an invented figure look credible, not true. B is wrong because a vague attribution adds no evidence. C is wrong because more precision makes an unsupported figure look even more authoritative.",
-    "tags": [
-      "scenario-based",
-      "comprehension",
-      "hallucination",
-      "citations"
-    ]
-  },
-  {
-    "domain": 2,
-    "id": "ccao-d2-005",
-    "difficulty": "medium",
-    "scenario": "In a long market analysis, Claude says the market grew 8% in the executive summary and 12% in the detailed section.",
-    "question": "What is the right response?",
-    "options": [
-      "Use the detailed section's figure, since it's more specific",
-      "Check both figures against the source data and correct the report",
-      "Use the executive summary's figure, since that's what most readers see",
-      "Leave both figures in, since readers can judge for themselves"
-    ],
-    "correct": 1,
-    "explanation": "B is correct: two figures for the same thing is an inconsistency, so at least one is wrong and the source decides which. A is wrong because the detailed section may hold the wrong figure; specificity isn't evidence. C is wrong because how many people read a figure doesn't make it true. D is wrong because it passes the contradiction on to readers, who can't check it.",
-    "tags": [
-      "troubleshooting",
-      "application",
-      "inconsistency"
-    ]
-  },
-  {
-    "domain": 2,
-    "id": "ccao-d2-006",
-    "difficulty": "medium",
-    "scenario": "Claude drafts performance-review summaries from each person's results and the managers' notes. Summaries for part-time staff use weaker language than those for full-time staff with similar results.",
-    "question": "What issue does this show, and what should the manager do?",
-    "options": [
-      "A hallucination: delete the part-time summaries and redraft them",
-      "No issue: the wording reflects the managers' notes",
-      "A formatting issue: put the summaries into one consistent table",
-      "Bias: check the results and describe equal results equally"
-    ],
-    "correct": 3,
-    "explanation": "D is correct: describing similar results unequally for one group is bias, and the fix is to compare like with like against the results and correct the wording. A is wrong because nothing was invented; the problem is unfair framing. B is wrong because similar results warrant similar wording, whatever tone the notes used. C is wrong because a table changes the layout, not the biased wording.",
-    "tags": [
-      "scenario-based",
-      "analysis",
-      "bias",
-      "fairness"
-    ]
-  },
-  {
-    "domain": 2,
-    "id": "ccao-d2-007",
-    "difficulty": "easy",
-    "scenario": "Claude gives a statistic about remote-work productivity for a presentation to senior leaders next week.",
-    "question": "Which validation step is most appropriate?",
-    "options": [
-      "Find the original source and confirm the figure and its context",
-      "Ask Claude the same question again and see if the number matches",
-      "Use the statistic if it sounds reasonable for this audience",
-      "Put \"according to research\" in front of the statistic"
-    ],
-    "correct": 0,
-    "explanation": "A is correct: fact-checking means tracing the claim to its original source, using evidence Claude didn't produce. B is wrong because two matching answers come from the same source, so agreement isn't verification. C is wrong because sounding reasonable isn't evidence. D is wrong because a vague attribution makes the claim sound checked without anyone checking it.",
-    "tags": [
-      "best-practice",
-      "comprehension",
-      "fact-checking",
-      "sources"
-    ]
-  },
-  {
-    "domain": 2,
-    "id": "ccao-d2-008",
-    "difficulty": "medium",
-    "scenario": "A legal operations specialist gives Claude a 60-page policy and asks what it says about data retention. She must confirm each point before briefing her team.",
-    "question": "Which prompt makes the answer easiest to verify?",
-    "options": [
-      "Ask Claude to answer in one short, confident sentence",
-      "Ask Claude to answer from general knowledge of retention rules",
-      "Ask for a quote and section per point, and allow \"not covered\"",
-      "Ask Claude to leave out where each point came from, to save space"
-    ],
-    "correct": 2,
-    "explanation": "C is correct: a quote plus its location makes each point quick to check in the policy, and permission to say \"not covered\" reduces guessing where the policy is silent. A is wrong because it strips out the evidence she needs. B is wrong because general retention rules aren't what this policy says. D is wrong because dropping the locations makes each point slower to verify.",
-    "tags": [
-      "best-practice",
-      "application",
-      "fact-checking",
-      "quotes"
-    ]
-  },
-  {
-    "domain": 2,
-    "id": "ccao-d2-009",
-    "difficulty": "hard",
-    "scenario": "A product team asks Claude, with web search, for competitor prices for a UK review that compares monthly prices on equivalent plans. Each price comes with a source link, and one looks surprisingly low.",
-    "question": "What is the best next step before using that price?",
-    "options": [
-      "Use it, since the figure came with a source link",
-      "Open the link and confirm the page shows the same price",
-      "Open the link and check its price, date, plan, region and currency",
-      "Leave that competitor out of the comparison to stay on the safe side"
-    ],
-    "correct": 2,
-    "explanation": "C is correct: the deciding constraint is a like-for-like UK monthly comparison, so the source must match on date, plan, region and currency, not just show the number. B is reasonable, but a matching figure may be annual, in dollars or for a smaller plan. A is wrong because a link makes checking possible but isn't a check. D is wrong because dropping the competitor hides the question instead of answering it.",
-    "tags": [
-      "scenario-based",
-      "evaluation",
-      "fact-checking",
-      "comparability"
-    ]
-  },
-  {
-    "domain": 2,
-    "id": "ccao-d2-010",
-    "difficulty": "easy",
-    "scenario": "Claude drafts two items: an internal team-lunch reminder and a customer notice about a change to contract terms.",
-    "question": "Which needs expert human review before it's sent?",
-    "options": [
-      "The customer notice, because it affects contracts and customers",
-      "The lunch reminder, because it goes to more people",
-      "Neither, because Claude drafted both of them carefully",
-      "Both, because anything Claude drafts should be checked the same way"
-    ],
-    "correct": 0,
-    "explanation": "A is correct: review scales with stakes, and a change to contract terms carries legal and customer impact that needs expert eyes. B is wrong because audience size alone isn't the stakes. C is wrong because AI drafting doesn't remove the need for review. D is wrong because checking a lunch reminder like a contract notice wastes expert time and treats unequal risks as equal.",
-    "tags": [
-      "comparison",
-      "comprehension",
-      "human-review",
-      "stakes"
-    ]
-  },
-  {
-    "domain": 2,
-    "id": "ccao-d2-011",
-    "difficulty": "medium",
-    "scenario": "A clinic administrator uses Claude to draft patient-facing guidance about medication timing.",
-    "question": "What is the most appropriate review step?",
-    "options": [
-      "Have the administrator check spelling and grammar, then publish it",
-      "Ask Claude to add a disclaimer and publish it",
-      "Publish it, since the guidance is advisory rather than clinical",
-      "Get a qualified clinician to review it before it is published"
-    ],
-    "correct": 3,
-    "explanation": "D is correct: medication guidance is high-stakes health content, so someone with clinical expertise must review it before patients rely on it. A is wrong because a spelling check doesn't catch a wrong dose or timing. B is wrong because a disclaimer doesn't make wrong advice safe. C is wrong because patients will act on advisory health guidance, so its errors can still cause harm.",
-    "tags": [
-      "best-practice",
-      "application",
-      "human-review",
-      "expertise"
-    ]
-  },
-  {
-    "domain": 2,
-    "id": "ccao-d2-012",
-    "difficulty": "hard",
-    "scenario": "A team sends hundreds of Claude-drafted replies to routine customer questions each week, plus occasional replies to complaints about refunds.",
-    "question": "Which review approach best balances risk and effort?",
-    "options": [
-      "Fully review each reply, whether it is routine or not, before sending",
-      "Sample routine replies and fully review complaint and refund replies",
-      "Skip review, since most of the replies are routine questions",
-      "Review the replies that Claude flags as uncertain"
-    ],
-    "correct": 1,
-    "explanation": "B is correct: the deciding constraints are volume and risk together; hundreds of routine replies make sampling proportionate, while refunds and complaints involve money and need full review. A is reasonable but spends review time where risk is low and can't keep pace with hundreds a week. C is wrong because refund replies go unchecked. D is wrong because Claude's own uncertainty doesn't flag confident errors.",
-    "tags": [
-      "scenario-based",
-      "evaluation",
-      "human-review",
-      "risk-matrix"
-    ]
-  },
-  {
-    "domain": 2,
-    "id": "ccao-d2-013",
-    "difficulty": "easy",
-    "scenario": "Claude has written a detailed technical incident report. The same facts now need to go to the executive team, who must decide on next steps.",
-    "question": "What is the best way to adapt it?",
-    "options": [
-      "Send the technical report as is, since the facts are the same",
-      "Ask Claude to lengthen it so the executives can see the full technical detail",
-      "Ask Claude to drop the numbers so it is easier to read",
-      "Ask for a one-page executive version: impact, decisions, plain words"
-    ],
-    "correct": 3,
-    "explanation": "D is correct: adapting for executives changes emphasis, language and length while keeping the facts, with business impact and decisions up front. A is wrong because a technical report doesn't serve a reader who must decide quickly. B is wrong because executives need less detail, not more. C is wrong because figures such as impact and cost are often what executives need most.",
-    "tags": [
-      "best-practice",
-      "comprehension",
-      "audience",
-      "editing"
-    ]
-  },
-  {
-    "domain": 2,
-    "id": "ccao-d2-014",
-    "difficulty": "medium",
-    "scenario": "A communications manager asks Claude for two versions of an announcement to staff: one formal, one conversational.",
-    "question": "What is the best way to choose between them?",
-    "options": [
-      "Pick the longer one, since it contains more information",
-      "Compare both against the audience and purpose, then combine and edit",
-      "Ask Claude which version it prefers and use that version as the final one",
-      "Send both versions to staff and let them choose"
-    ],
-    "correct": 1,
-    "explanation": "B is correct: versions are judged against who will read the announcement and what it must achieve, and the manager then combines the best parts and edits as the owner. A is wrong because length isn't fitness for purpose. C is wrong because Claude doesn't know this audience better than the manager. D is wrong because two versions of one announcement split and confuse the message.",
-    "tags": [
-      "comparison",
-      "application",
-      "refinement"
-    ]
-  },
-  {
-    "domain": 2,
-    "id": "ccao-d2-015",
-    "difficulty": "medium",
-    "scenario": "A teacher uses Claude to draft a letter to parents. The draft is good, but one paragraph uses phrases the school would never use.",
-    "question": "What should she do?",
-    "options": [
-      "Send it as is, since most of the letter is good",
-      "Delete the draft and start again from scratch",
-      "Edit that paragraph into the school's voice, then check the letter",
-      "Ask Claude to rewrite the whole letter in a more formal tone throughout"
-    ],
-    "correct": 2,
-    "explanation": "C is correct: a draft is a starting point, so she edits the off-voice paragraph, checks the whole letter and owns what goes out under her name. A is wrong because it sends wording the school would never use. B is wrong because one weak paragraph doesn't make the draft worthless. D is wrong because a blanket rewrite can lose the good parts and still miss the school's voice.",
-    "tags": [
-      "best-practice",
-      "application",
-      "editing",
-      "ownership"
-    ]
-  },
-  {
-    "domain": 2,
-    "id": "ccao-d2-016",
-    "difficulty": "easy",
-    "scenario": "A manager wants Claude to build a project timeline she'll keep updating and share with her team each week.",
-    "question": "Which output format fits best?",
-    "options": [
-      "An artifact she can refine, reuse and share each week",
-      "An inline chat reply, rewritten from scratch each week",
-      "A one-line reply that gives the final deadline",
-      "A long paragraph describing each task in turn"
-    ],
-    "correct": 0,
-    "explanation": "A is correct: artifacts open beside the chat and suit content you'll keep editing and sharing, like a weekly timeline. B is wrong because inline replies suit things read once, and rewriting each week loses the edits. C is wrong because a deadline alone loses the timeline the team needs. D is wrong because a paragraph is hard to scan and update compared with a structured timeline.",
-    "tags": [
-      "comparison",
-      "comprehension",
-      "output-format",
-      "artifacts"
-    ]
-  },
-  {
-    "domain": 2,
-    "id": "ccao-d2-017",
-    "difficulty": "medium",
-    "scenario": "An operations analyst needs Claude to extract supplier name, contract value and renewal date from 30 contracts, then paste the results into a spreadsheet.",
-    "question": "Which output format should she ask for?",
-    "options": [
-      "A table or CSV: one row per contract, one column per field",
-      "A short narrative paragraph for each of the 30 contracts",
-      "A bullet list that groups the fields under each supplier",
-      "A slide deck that summarises the contracts for her manager"
-    ],
-    "correct": 0,
-    "explanation": "A is correct: data headed for a spreadsheet should come out as structured rows and columns that paste straight in. B is wrong because paragraphs have to be retyped field by field. C is wrong because bullets don't map to spreadsheet columns, so each value must be moved by hand. D is wrong because a deck is for presenting, not for loading data.",
-    "tags": [
-      "configuration",
-      "application",
-      "structured-data",
-      "output-format"
-    ]
-  },
-  {
-    "domain": 2,
-    "id": "ccao-d2-018",
-    "difficulty": "medium",
-    "scenario": "A colleague asks a quick question in passing: \"What's the difference between our two leave policies?\"",
-    "question": "Which response format is most appropriate?",
-    "options": [
-      "A full artifact document with a summary and appendices",
-      "A CSV file listing each clause in both leave policies",
-      "A short inline answer in the chat",
-      "A downloadable Word report comparing the two policies"
-    ],
-    "correct": 2,
-    "explanation": "C is correct: a quick question is read once, so a concise inline answer, curated to what was asked, fits best. A is wrong because a full document over-produces for a one-off question. B is wrong because raw clauses aren't curated and leave the colleague to find the difference. D is wrong because a downloadable report suits something that must leave Claude, not a quick answer.",
-    "tags": [
-      "comparison",
-      "application",
-      "curation",
-      "inline"
-    ]
-  },
-  {
-    "domain": 2,
     "id": "ccao-d2-019",
     "difficulty": "medium",
     "scenario": "An IT consultancy's bid manager has Claude draft a tender response to 14 numbered client requirements. The draft is long and polished, and it is due on Monday.",
@@ -460,6 +147,89 @@
   },
   {
     "domain": 2,
+    "id": "ccao-d2-004",
+    "difficulty": "easy",
+    "scenario": "Claude drafts a press release for a florist group. It says the group's ordering app is \"used by 3 in 4 UK florists\", but nobody supplied that figure and no source was given.",
+    "question": "What should the marketing lead do with the figure?",
+    "options": [
+      "Keep it, since a specific figure sounds credible to readers",
+      "Add \"according to industry research\" before the figure",
+      "Ask Claude to make the figure more precise and specific",
+      "Treat it as a possible hallucination: trace it or cut it"
+    ],
+    "correct": 3,
+    "explanation": "D is correct: an exact statistic that nobody supplied, with no source given, is a classic hallucination signal, so it needs a real source or it comes out. A is wrong because specificity makes an invented figure look credible, not true. B is wrong because a vague attribution adds no evidence. C is wrong because more precision makes an unsupported figure look even more authoritative.",
+    "tags": [
+      "scenario-based",
+      "comprehension",
+      "hallucination",
+      "citations"
+    ]
+  },
+  {
+    "domain": 2,
+    "id": "ccao-d2-007",
+    "difficulty": "easy",
+    "scenario": "Claude gives a statistic about remote-work productivity for a presentation to senior leaders next week.",
+    "question": "Which validation step is most appropriate?",
+    "options": [
+      "Find the original source and confirm the figure and its context",
+      "Ask Claude the same question again and see if the number matches",
+      "Use the statistic if it sounds reasonable for this audience",
+      "Put \"according to research\" in front of the statistic"
+    ],
+    "correct": 0,
+    "explanation": "A is correct: fact-checking means tracing the claim to its original source, using evidence Claude didn't produce. B is wrong because two matching answers come from the same source, so agreement isn't verification. C is wrong because sounding reasonable isn't evidence. D is wrong because a vague attribution makes the claim sound checked without anyone checking it.",
+    "tags": [
+      "best-practice",
+      "comprehension",
+      "fact-checking",
+      "sources"
+    ]
+  },
+  {
+    "domain": 2,
+    "id": "ccao-d2-005",
+    "difficulty": "medium",
+    "scenario": "In a long market analysis, Claude says the market grew 8% in the executive summary and 12% in the detailed section.",
+    "question": "What is the right response?",
+    "options": [
+      "Use the detailed section's figure, since it's more specific",
+      "Check both figures against the source data and correct the report",
+      "Use the executive summary's figure, since that's what most readers see",
+      "Leave both figures in, since readers can judge for themselves"
+    ],
+    "correct": 1,
+    "explanation": "B is correct: two figures for the same thing is an inconsistency, so at least one is wrong and the source decides which. A is wrong because the detailed section may hold the wrong figure; specificity isn't evidence. C is wrong because how many people read a figure doesn't make it true. D is wrong because it passes the contradiction on to readers, who can't check it.",
+    "tags": [
+      "troubleshooting",
+      "application",
+      "inconsistency"
+    ]
+  },
+  {
+    "domain": 2,
+    "id": "ccao-d2-006",
+    "difficulty": "medium",
+    "scenario": "Claude drafts performance-review summaries from each person's results and the managers' notes. Summaries for part-time staff use weaker language than those for full-time staff with similar results.",
+    "question": "What issue does this show, and what should the manager do?",
+    "options": [
+      "A hallucination: delete the part-time summaries and redraft them",
+      "No issue: the wording reflects the managers' notes",
+      "A formatting issue: put the summaries into one consistent table",
+      "Bias: check the results and describe equal results equally"
+    ],
+    "correct": 3,
+    "explanation": "D is correct: describing similar results unequally for one group is bias, and the fix is to compare like with like against the results and correct the wording. A is wrong because nothing was invented; the problem is unfair framing. B is wrong because similar results warrant similar wording, whatever tone the notes used. C is wrong because a table changes the layout, not the biased wording.",
+    "tags": [
+      "scenario-based",
+      "analysis",
+      "bias",
+      "fairness"
+    ]
+  },
+  {
+    "domain": 2,
     "id": "ccao-d2-023",
     "difficulty": "medium",
     "scenario": "Claude builds a table of a garden centre's monthly plant sales by department for the regional manager. The department rows don't add up to the stated total.",
@@ -502,44 +272,23 @@
   },
   {
     "domain": 2,
-    "id": "ccao-d2-025",
-    "difficulty": "hard",
-    "scenario": "An airline's cabin-crew training manager has Claude summarise two candidates' training records for a promotion panel. Each summary reads fairly on its own, and the panel will use them to choose between the two.",
-    "question": "Which check best catches bias before the panel meets?",
+    "id": "ccao-d2-008",
+    "difficulty": "medium",
+    "scenario": "A legal operations specialist gives Claude a 60-page policy and asks what it says about data retention. She must confirm each point before briefing her team.",
+    "question": "Which prompt makes the answer easiest to verify?",
     "options": [
-      "Ask a second reviewer to read each summary on its own and mark anything biased",
-      "Compare the two summaries side by side against both sets of records",
-      "Ask Claude to rate how neutral each of the two summaries is, out of ten",
-      "Check each summary for spelling errors and a consistent tone"
+      "Ask Claude to answer in one short, confident sentence",
+      "Ask Claude to answer from general knowledge of retention rules",
+      "Ask for a quote and section per point, and allow \"not covered\"",
+      "Ask Claude to leave out where each point came from, to save space"
     ],
-    "correct": 1,
-    "explanation": "B is correct: the deciding constraint is that the panel compares two people, and unequal description of equal results shows when the summaries sit side by side against the records. A is wrong because a reviewer reading each summary on its own can find each one fair. C is wrong because a self-rating comes from the same model. D is wrong because a consistent tone can still describe equal achievements unequally.",
+    "correct": 2,
+    "explanation": "C is correct: a quote plus its location makes each point quick to check in the policy, and permission to say \"not covered\" reduces guessing where the policy is silent. A is wrong because it strips out the evidence she needs. B is wrong because general retention rules aren't what this policy says. D is wrong because dropping the locations makes each point slower to verify.",
     "tags": [
-      "comparison",
-      "evaluation",
-      "bias",
-      "fairness"
-    ]
-  },
-  {
-    "domain": 2,
-    "id": "ccao-d2-026",
-    "difficulty": "hard",
-    "scenario": "Claude summarises a translation agency's freelancer handbook for new recruits. It says freelancers can claim travel costs for any assignment, citing section 7.2. Section 7.2 exists but covers travel for on-site interpreting jobs.",
-    "question": "What should the vendor manager do?",
-    "options": [
-      "Correct the claim to what section 7.2 says",
-      "Keep the claim, since the cited section is real",
-      "Remove the section reference and keep the claim",
-      "Ask Claude to find a second section that supports it"
-    ],
-    "correct": 0,
-    "explanation": "A is correct: the deciding constraint is that section 7.2 is narrower than the claim; a real citation counts only if it supports the claim, so the claim shrinks to on-site interpreting. B is wrong because the section doesn't support the broader claim. C is wrong because the unsupported claim stays, now harder to check. D is wrong because it invites Claude to stretch another passage to fit a claim the handbook doesn't make.",
-    "tags": [
-      "troubleshooting",
-      "analysis",
-      "hallucination",
-      "citations"
+      "best-practice",
+      "application",
+      "fact-checking",
+      "quotes"
     ]
   },
   {
@@ -607,6 +356,69 @@
   },
   {
     "domain": 2,
+    "id": "ccao-d2-025",
+    "difficulty": "hard",
+    "scenario": "An airline's cabin-crew training manager has Claude summarise two candidates' training records for a promotion panel. Each summary reads fairly on its own, and the panel will use them to choose between the two.",
+    "question": "Which check best catches bias before the panel meets?",
+    "options": [
+      "Ask a second reviewer to read each summary on its own and mark anything biased",
+      "Compare the two summaries side by side against both sets of records",
+      "Ask Claude to rate how neutral each of the two summaries is, out of ten",
+      "Check each summary for spelling errors and a consistent tone"
+    ],
+    "correct": 1,
+    "explanation": "B is correct: the deciding constraint is that the panel compares two people, and unequal description of equal results shows when the summaries sit side by side against the records. A is wrong because a reviewer reading each summary on its own can find each one fair. C is wrong because a self-rating comes from the same model. D is wrong because a consistent tone can still describe equal achievements unequally.",
+    "tags": [
+      "comparison",
+      "evaluation",
+      "bias",
+      "fairness"
+    ]
+  },
+  {
+    "domain": 2,
+    "id": "ccao-d2-026",
+    "difficulty": "hard",
+    "scenario": "Claude summarises a translation agency's freelancer handbook for new recruits. It says freelancers can claim travel costs for any assignment, citing section 7.2. Section 7.2 exists but covers travel for on-site interpreting jobs.",
+    "question": "What should the vendor manager do?",
+    "options": [
+      "Correct the claim to what section 7.2 says",
+      "Keep the claim, since the cited section is real",
+      "Remove the section reference and keep the claim",
+      "Ask Claude to find a second section that supports it"
+    ],
+    "correct": 0,
+    "explanation": "A is correct: the deciding constraint is that section 7.2 is narrower than the claim; a real citation counts only if it supports the claim, so the claim shrinks to on-site interpreting. B is wrong because the section doesn't support the broader claim. C is wrong because the unsupported claim stays, now harder to check. D is wrong because it invites Claude to stretch another passage to fit a claim the handbook doesn't make.",
+    "tags": [
+      "troubleshooting",
+      "analysis",
+      "hallucination",
+      "citations"
+    ]
+  },
+  {
+    "domain": 2,
+    "id": "ccao-d2-009",
+    "difficulty": "hard",
+    "scenario": "A product team asks Claude, with web search, for competitor prices for a UK review that compares monthly prices on equivalent plans. Each price comes with a source link, and one looks surprisingly low.",
+    "question": "What is the best next step before using that price?",
+    "options": [
+      "Use it, since the figure came with a source link",
+      "Open the link and confirm the page shows the same price",
+      "Open the link and check its price, date, plan, region and currency",
+      "Leave that competitor out of the comparison to stay on the safe side"
+    ],
+    "correct": 2,
+    "explanation": "C is correct: the deciding constraint is a like-for-like UK monthly comparison, so the source must match on date, plan, region and currency, not just show the number. B is reasonable, but a matching figure may be annual, in dollars or for a smaller plan. A is wrong because a link makes checking possible but isn't a check. D is wrong because dropping the competitor hides the question instead of answering it.",
+    "tags": [
+      "scenario-based",
+      "evaluation",
+      "fact-checking",
+      "comparability"
+    ]
+  },
+  {
+    "domain": 2,
     "id": "ccao-d2-030",
     "difficulty": "hard",
     "scenario": "An e-bike retailer's brochure will state a motor's range of 120 km. Claude found the figure with web search, and the only source is the motor maker's own marketing page. The brochure goes to print next week.",
@@ -624,6 +436,48 @@
       "evaluation",
       "fact-checking",
       "sources"
+    ]
+  },
+  {
+    "domain": 2,
+    "id": "ccao-d2-010",
+    "difficulty": "easy",
+    "scenario": "Claude drafts two items: an internal team-lunch reminder and a customer notice about a change to contract terms.",
+    "question": "Which needs expert human review before it's sent?",
+    "options": [
+      "The customer notice, because it affects contracts and customers",
+      "The lunch reminder, because it goes to more people",
+      "Neither, because Claude drafted both of them carefully",
+      "Both, because anything Claude drafts should be checked the same way"
+    ],
+    "correct": 0,
+    "explanation": "A is correct: review scales with stakes, and a change to contract terms carries legal and customer impact that needs expert eyes. B is wrong because audience size alone isn't the stakes. C is wrong because AI drafting doesn't remove the need for review. D is wrong because checking a lunch reminder like a contract notice wastes expert time and treats unequal risks as equal.",
+    "tags": [
+      "comparison",
+      "comprehension",
+      "human-review",
+      "stakes"
+    ]
+  },
+  {
+    "domain": 2,
+    "id": "ccao-d2-011",
+    "difficulty": "medium",
+    "scenario": "A clinic administrator uses Claude to draft patient-facing guidance about medication timing.",
+    "question": "What is the most appropriate review step?",
+    "options": [
+      "Have the administrator check spelling and grammar, then publish it",
+      "Ask Claude to add a disclaimer and publish it",
+      "Publish it, since the guidance is advisory rather than clinical",
+      "Get a qualified clinician to review it before it is published"
+    ],
+    "correct": 3,
+    "explanation": "D is correct: medication guidance is high-stakes health content, so someone with clinical expertise must review it before patients rely on it. A is wrong because a spelling check doesn't catch a wrong dose or timing. B is wrong because a disclaimer doesn't make wrong advice safe. C is wrong because patients will act on advisory health guidance, so its errors can still cause harm.",
+    "tags": [
+      "best-practice",
+      "application",
+      "human-review",
+      "expertise"
     ]
   },
   {
@@ -691,6 +545,110 @@
   },
   {
     "domain": 2,
+    "id": "ccao-d2-012",
+    "difficulty": "hard",
+    "scenario": "A team sends hundreds of Claude-drafted replies to routine customer questions each week, plus occasional replies to complaints about refunds.",
+    "question": "Which review approach best balances risk and effort?",
+    "options": [
+      "Fully review each reply, whether it is routine or not, before sending",
+      "Sample routine replies and fully review complaint and refund replies",
+      "Skip review, since most of the replies are routine questions",
+      "Review the replies that Claude flags as uncertain"
+    ],
+    "correct": 1,
+    "explanation": "B is correct: the deciding constraints are volume and risk together; hundreds of routine replies make sampling proportionate, while refunds and complaints involve money and need full review. A is reasonable but spends review time where risk is low and can't keep pace with hundreds a week. C is wrong because refund replies go unchecked. D is wrong because Claude's own uncertainty doesn't flag confident errors.",
+    "tags": [
+      "scenario-based",
+      "evaluation",
+      "human-review",
+      "risk-matrix"
+    ]
+  },
+  {
+    "domain": 2,
+    "id": "ccao-d2-013",
+    "difficulty": "easy",
+    "scenario": "Claude has written a detailed technical incident report. The same facts now need to go to the executive team, who must decide on next steps.",
+    "question": "What is the best way to adapt it?",
+    "options": [
+      "Send the technical report as is, since the facts are the same",
+      "Ask Claude to lengthen it so the executives can see the full technical detail",
+      "Ask Claude to drop the numbers so it is easier to read",
+      "Ask for a one-page executive version: impact, decisions, plain words"
+    ],
+    "correct": 3,
+    "explanation": "D is correct: adapting for executives changes emphasis, language and length while keeping the facts, with business impact and decisions up front. A is wrong because a technical report doesn't serve a reader who must decide quickly. B is wrong because executives need less detail, not more. C is wrong because figures such as impact and cost are often what executives need most.",
+    "tags": [
+      "best-practice",
+      "comprehension",
+      "audience",
+      "editing"
+    ]
+  },
+  {
+    "domain": 2,
+    "id": "ccao-d2-016",
+    "difficulty": "easy",
+    "scenario": "A manager wants Claude to build a project timeline she'll keep updating and share with her team each week.",
+    "question": "Which output format fits best?",
+    "options": [
+      "An artifact she can refine, reuse and share each week",
+      "An inline chat reply, rewritten from scratch each week",
+      "A one-line reply that gives the final deadline",
+      "A long paragraph describing each task in turn"
+    ],
+    "correct": 0,
+    "explanation": "A is correct: artifacts open beside the chat and suit content you'll keep editing and sharing, like a weekly timeline. B is wrong because inline replies suit things read once, and rewriting each week loses the edits. C is wrong because a deadline alone loses the timeline the team needs. D is wrong because a paragraph is hard to scan and update compared with a structured timeline.",
+    "tags": [
+      "comparison",
+      "comprehension",
+      "output-format",
+      "artifacts"
+    ]
+  },
+  {
+    "domain": 2,
+    "id": "ccao-d2-014",
+    "difficulty": "medium",
+    "scenario": "A communications manager asks Claude for two versions of an announcement to staff: one formal, one conversational.",
+    "question": "What is the best way to choose between them?",
+    "options": [
+      "Pick the longer one, since it contains more information",
+      "Compare both against the audience and purpose, then combine and edit",
+      "Ask Claude which version it prefers and use that version as the final one",
+      "Send both versions to staff and let them choose"
+    ],
+    "correct": 1,
+    "explanation": "B is correct: versions are judged against who will read the announcement and what it must achieve, and the manager then combines the best parts and edits as the owner. A is wrong because length isn't fitness for purpose. C is wrong because Claude doesn't know this audience better than the manager. D is wrong because two versions of one announcement split and confuse the message.",
+    "tags": [
+      "comparison",
+      "application",
+      "refinement"
+    ]
+  },
+  {
+    "domain": 2,
+    "id": "ccao-d2-015",
+    "difficulty": "medium",
+    "scenario": "A teacher uses Claude to draft a letter to parents. The draft is good, but one paragraph uses phrases the school would never use.",
+    "question": "What should she do?",
+    "options": [
+      "Send it as is, since most of the letter is good",
+      "Delete the draft and start again from scratch",
+      "Edit that paragraph into the school's voice, then check the letter",
+      "Ask Claude to rewrite the whole letter in a more formal tone throughout"
+    ],
+    "correct": 2,
+    "explanation": "C is correct: a draft is a starting point, so she edits the off-voice paragraph, checks the whole letter and owns what goes out under her name. A is wrong because it sends wording the school would never use. B is wrong because one weak paragraph doesn't make the draft worthless. D is wrong because a blanket rewrite can lose the good parts and still miss the school's voice.",
+    "tags": [
+      "best-practice",
+      "application",
+      "editing",
+      "ownership"
+    ]
+  },
+  {
+    "domain": 2,
     "id": "ccao-d2-034",
     "difficulty": "medium",
     "scenario": "A cinema chain's survey found 38% of customers want earlier weekend screenings. The board version says 38%, but Claude's customer newsletter version says \"about half of customers\".",
@@ -712,23 +670,44 @@
   },
   {
     "domain": 2,
-    "id": "ccao-d2-035",
-    "difficulty": "hard",
-    "scenario": "A water utility's customer team has findings from a review of billing complaints. The executive team reads three lines on their phones; the operations team needs each action with an owner and deadline.",
-    "question": "How should the findings be presented?",
+    "id": "ccao-d2-017",
+    "difficulty": "medium",
+    "scenario": "An operations analyst needs Claude to extract supplier name, contract value and renewal date from 30 contracts, then paste the results into a spreadsheet.",
+    "question": "Which output format should she ask for?",
     "options": [
-      "One full report with a short summary at the top",
-      "One full report sent to both teams, since the facts are the same",
-      "Separate versions for each team, stating identical figures",
-      "A three-line summary for both teams, with the report on request"
+      "A table or CSV: one row per contract, one column per field",
+      "A short narrative paragraph for each of the 30 contracts",
+      "A bullet list that groups the fields under each supplier",
+      "A slide deck that summarises the contracts for her manager"
+    ],
+    "correct": 0,
+    "explanation": "A is correct: data headed for a spreadsheet should come out as structured rows and columns that paste straight in. B is wrong because paragraphs have to be retyped field by field. C is wrong because bullets don't map to spreadsheet columns, so each value must be moved by hand. D is wrong because a deck is for presenting, not for loading data.",
+    "tags": [
+      "configuration",
+      "application",
+      "structured-data",
+      "output-format"
+    ]
+  },
+  {
+    "domain": 2,
+    "id": "ccao-d2-018",
+    "difficulty": "medium",
+    "scenario": "A colleague asks a quick question in passing: \"What's the difference between our two leave policies?\"",
+    "question": "Which response format is most appropriate?",
+    "options": [
+      "A full artifact document with a summary and appendices",
+      "A CSV file listing each clause in both leave policies",
+      "A short inline answer giving the main difference",
+      "A downloadable Word report comparing the two policies"
     ],
     "correct": 2,
-    "explanation": "C is correct: the deciding constraint is that the teams make different decisions with different reading time, so each needs its own version, checked to state the same figures. A is reasonable, but a full report on a phone still buries the actions and wastes executives' time. B is wrong because one report fits neither reader. D is wrong because the operations team needs actions and owners that three lines can't carry.",
+    "explanation": "C is correct: a quick question is read once, so a concise inline answer, curated to what was asked, fits best. A is wrong because a full document over-produces for a one-off question. B is wrong because raw clauses aren't curated and leave the colleague to find the difference. D is wrong because a downloadable report suits something that must leave Claude, not a quick answer.",
     "tags": [
       "comparison",
-      "evaluation",
-      "audience",
-      "versions"
+      "application",
+      "curation",
+      "inline"
     ]
   },
   {
@@ -774,6 +753,27 @@
   },
   {
     "domain": 2,
+    "id": "ccao-d2-035",
+    "difficulty": "hard",
+    "scenario": "A water utility's customer team has findings from a review of billing complaints. The executive team reads three lines on their phones; the operations team needs each action with an owner and deadline.",
+    "question": "How should the findings be presented?",
+    "options": [
+      "One full report with a short summary at the top",
+      "One full report sent to both teams, since the facts are the same",
+      "Separate versions for each team, stating identical figures",
+      "A three-line summary for both teams, with the report on request"
+    ],
+    "correct": 2,
+    "explanation": "C is correct: the deciding constraint is that the teams make different decisions with different reading time, so each needs its own version, checked to state the same figures. A is reasonable, but a full report on a phone still buries the actions and wastes executives' time. B is wrong because one report fits neither reader. D is wrong because the operations team needs actions and owners that three lines can't carry.",
+    "tags": [
+      "comparison",
+      "evaluation",
+      "audience",
+      "versions"
+    ]
+  },
+  {
+    "domain": 2,
     "id": "ccao-d2-038",
     "difficulty": "hard",
     "scenario": "A municipal events team has 300 attendee records to import into its registration system, and the events manager also wants to look through them before the import.",
@@ -791,6 +791,46 @@
       "evaluation",
       "structured-data",
       "output-format"
+    ]
+  },
+  {
+    "domain": 2,
+    "id": "ccao-d2-039",
+    "difficulty": "medium",
+    "scenario": "A fundraising officer at a hospice charity uses Claude to draft two things from the same donor spreadsheet: a quick summary for Friday's team huddle and a results section for a report to a major funder.",
+    "question": "What review should the funder report get that the huddle summary does not need?",
+    "options": [
+      "The same quick read-through, since both pieces come from the same spreadsheet",
+      "A request to Claude to confirm that its own figures are correct before sending",
+      "A line-by-line check of every figure and claim against the records",
+      "A colleague's check of tone and style, since the figures came from the data"
+    ],
+    "correct": 2,
+    "explanation": "C is correct: the funder report leaves the charity and she is accountable for every claim in it, so each figure is checked against the records; an internal huddle note can be read more lightly. A is wrong because a shared source does not mean shared stakes, and a wrong figure sent outside costs far more. B is wrong because Claude confirming its own work is not independent checking. D is wrong because a tone review leaves possible figure errors untouched.",
+    "tags": [
+      "review-depth",
+      "internal-vs-external",
+      "accountability"
+    ]
+  },
+  {
+    "domain": 2,
+    "id": "ccao-d2-040",
+    "difficulty": "hard",
+    "scenario": "A practice manager at a dental clinic asks Claude to draft a reply to a patient who says a treatment caused nerve damage and mentions a solicitor. The draft reads well and matches the clinic's tone.",
+    "question": "What should she do with the draft?",
+    "options": [
+      "Pass it to the principal dentist and the clinic's legal adviser before it goes",
+      "Check the treatment dates against the patient record, then send it herself",
+      "Send it with a short note telling the patient that an AI tool helped write it",
+      "Ask Claude to check the draft for legal risk, then send the improved version"
+    ],
+    "correct": 0,
+    "explanation": "A is correct: a possible negligence claim makes the consequence of error high, and the clinic, not Claude, is accountable, so the draft goes to the people with clinical and legal authority. B is wrong because checking dates is needed but does not cover the clinical or legal position, and she is not the right person to approve it. C is wrong because telling the patient about AI help does not move accountability or make the content safe. D is wrong because Claude's legal check is not a qualified review and leaves no accountable person having read it.",
+    "tags": [
+      "escalation",
+      "accountability",
+      "high-stakes"
     ]
   }
 ]

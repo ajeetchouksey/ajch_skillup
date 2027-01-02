@@ -13,7 +13,12 @@
     ],
     "correct": 0,
     "explanation": "A is correct: rejecting applicants affects their livelihood, so a qualified person must meaningfully review each recommendation, with authority to change it, and applicants must be told AI was involved. B is wrong because a better prompt doesn't replace that human decision. C is wrong because speed isn't the risk here. D is wrong because many HR uses, such as drafting job adverts, are fine.",
-    "tags": ["anti-pattern", "comprehension", "use-cases", "human-in-the-loop"]
+    "tags": [
+      "anti-pattern",
+      "comprehension",
+      "use-cases",
+      "human-in-the-loop"
+    ]
   },
   {
     "domain": 6,
@@ -29,7 +34,12 @@
     ],
     "correct": 3,
     "explanation": "D is correct: low-impact drafting that a person reviews and owns is a green use. A is wrong because a diagnosis affects health, so a qualified clinician should review it and the patient be told AI was involved. B is wrong because lending affects people's finances and needs qualified review. C is wrong because legal advice needs a qualified lawyer's review before clients rely on it.",
-    "tags": ["comparison", "application", "use-cases", "zones"]
+    "tags": [
+      "comparison",
+      "application",
+      "use-cases",
+      "zones"
+    ]
   },
   {
     "domain": 6,
@@ -45,151 +55,12 @@
     ],
     "correct": 1,
     "explanation": "B is correct: lending affects applicants' finances, so the Usage Policy requires a qualified person who meaningfully reviews each recommendation and can change it, plus disclosure to applicants. A is wrong because batch approval at the end of the day is rubber-stamping, not review. C is wrong because a human decision doesn't remove the disclosure requirement. D is wrong because Claude's confidence isn't a control and doesn't replace review.",
-    "tags": ["scenario-based", "application", "use-cases", "disclosure"]
-  },
-  {
-    "domain": 6,
-    "id": "ccao-d6-004",
-    "difficulty": "easy",
-    "scenario": "An HR officer at a garden-centre chain wants Claude to help plan rota cover. Her staff absence list includes names, dates and the medical reason for each absence.",
-    "question": "What should she do before sharing the list?",
-    "options": [
-      "Paste it as it is, since rota planning is an internal task",
-      "Paste it, then ask Claude not to keep the medical details",
-      "Use an incognito chat so the list isn't stored anywhere",
-      "Remove the medical reasons, keeping what the rota needs"
-    ],
-    "correct": 3,
-    "explanation": "D is correct: the rota needs who is off and when, not why, so the health details go before anything is shared. A is wrong because internal use isn't an exemption from data rules. B is wrong because the data is shared the moment it's pasted, and asking Claude to forget doesn't take it back. C is wrong because incognito chats are still kept for 30 days and don't change what policy allows.",
-    "tags": ["best-practice", "application", "data-minimisation", "health-data"]
-  },
-  {
-    "domain": 6,
-    "id": "ccao-d6-005",
-    "difficulty": "medium",
-    "scenario": "A freelance translator on a Max plan asks whether her chats about clients' documents will be used to train Anthropic's models.",
-    "question": "What is the accurate answer for her?",
-    "options": [
-      "It depends on her privacy setting, and clients' data rules still apply",
-      "No, because chats on paid consumer plans are excluded from training",
-      "Yes, because consumer-plan chats are used for training whatever the setting",
-      "Yes, but just the files she uploads, not what she types in chat"
-    ],
-    "correct": 0,
-    "explanation": "A is correct: on consumer plans (Free, Pro, Max and Ultra), chats are used to improve models if her privacy setting allows it, a chat is flagged for safety review, or she opts in; separately, her clients may limit where their data goes. B is wrong because paying doesn't change the consumer rule. C is wrong because the setting decides. D is wrong because uploads aren't the deciding factor.",
-    "tags": ["scenario-based", "application", "privacy", "plans"]
-  },
-  {
-    "domain": 6,
-    "id": "ccao-d6-006",
-    "difficulty": "hard",
-    "scenario": "An analyst needs Claude to compare complaint themes across regions. The export includes customer names, emails, regions, products and complaint text, and some complaints mention people by name.",
-    "question": "Which approach best applies data minimisation?",
-    "options": [
-      "Upload the full export so Claude has the most context for the comparison",
-      "Upload the full export and tell Claude to ignore the name and email columns",
-      "Upload region, product and complaint text, removing names within the text",
-      "Upload region, product and email address, so themes can be traced back"
-    ],
-    "correct": 2,
-    "explanation": "C is correct: the deciding constraint is that comparing themes by region needs no identities, so minimisation keeps just those columns and strips names inside the text. B is tempting, but names and emails are shared the moment the file is uploaded, whatever Claude is told to ignore. A is wrong because extra context isn't a reason to share identifiers. D is wrong because tracing customers isn't part of the task.",
-    "tags": ["best-practice", "analysis", "data-minimisation"]
-  },
-  {
-    "domain": 6,
-    "id": "ccao-d6-007",
-    "difficulty": "easy",
-    "scenario": "A marketer's personal Claude account has a feature her company workspace hasn't enabled, so she considers analysing customer feedback there.",
-    "question": "What should she do?",
-    "options": [
-      "Use the company workspace and ask the policy owner about the feature",
-      "Use her personal account, since the analysis would come out the same",
-      "Use her personal account, then delete the chat once she has the results",
-      "Ask a colleague to run the analysis in their own personal account"
-    ],
-    "correct": 0,
-    "explanation": "A is correct: company data belongs in the approved workspace, and a missing feature is a question for the policy owner. B is wrong because a similar result doesn't make a personal account an approved place for customer data. C is wrong because deleting afterwards doesn't undo sharing data outside the workspace. D is wrong because it's the same policy breach through someone else's account.",
-    "tags": ["best-practice", "application", "policy", "approved-tools"]
-  },
-  {
-    "domain": 6,
-    "id": "ccao-d6-008",
-    "difficulty": "medium",
-    "scenario": "A team wants to use Claude for a new kind of task that the company's AI policy doesn't mention at all.",
-    "question": "What is the appropriate step?",
-    "options": [
-      "Go ahead, as the policy doesn't forbid it",
-      "Ask Claude whether company policy allows it",
-      "Try it once, then decide whether to continue",
-      "Ask the policy owner before going ahead"
-    ],
-    "correct": 3,
-    "explanation": "D is correct: when a policy is silent, the policy owner decides, before the team acts. A is wrong because silence isn't permission, and the risk lands on the team. B is wrong because Claude doesn't know or set the company's policy. C is wrong because trying it once still takes the risk before anyone with authority has decided.",
-    "tags": ["best-practice", "application", "policy", "escalation"]
-  },
-  {
-    "domain": 6,
-    "id": "ccao-d6-009",
-    "difficulty": "medium",
-    "scenario": "On an Enterprise plan, an employee finds that a connector her team needs is unavailable and code execution is turned off.",
-    "question": "What is the most likely reason, and the right response?",
-    "options": [
-      "A temporary fault: try again from the desktop app",
-      "These features aren't offered on Enterprise: plan without them",
-      "An admin choice: request a change through the proper route",
-      "A plan restriction: use a personal account where they work"
-    ],
-    "correct": 2,
-    "explanation": "C is correct: on Team and Enterprise, owners decide which features and connectors are available, so the right move is to request a change, for example through an owner. A is wrong because this is a deliberate setting, not a fault that another app gets round. B is wrong because the features exist but are restricted. D is wrong because it moves company data outside the approved tools.",
-    "tags": ["troubleshooting", "application", "admin-settings", "governance"]
-  },
-  {
-    "domain": 6,
-    "id": "ccao-d6-010",
-    "difficulty": "easy",
-    "scenario": "An error in a Claude-drafted market report reached one of a wine importer's clients. The manager asks who should issue the correction.",
-    "question": "Who should own the correction?",
-    "options": [
-      "The report's author and the organisation that sent it",
-      "Anthropic's support team, since Claude produced the error",
-      "No one in particular, since the error came from Claude",
-      "The client, who was responsible for checking the report"
-    ],
-    "correct": 0,
-    "explanation": "A is correct: the people and organisation who send AI-assisted work own it, so they correct the error. B is wrong because Anthropic neither reviewed nor sent the report. C is wrong because AI involvement doesn't move responsibility to nobody. D is wrong because the sender, not the reader, answers for what it sends, and the client can't be expected to catch it.",
-    "tags": ["scenario-based", "comprehension", "accountability"]
-  },
-  {
-    "domain": 6,
-    "id": "ccao-d6-011",
-    "difficulty": "medium",
-    "scenario": "A teacher uses Claude to help draft written feedback on coursework that her students will rely on to improve.",
-    "question": "Which practice best reflects ethical use?",
-    "options": [
-      "Leave out any mention of AI so the students trust the feedback more",
-      "Let Claude assign the grades and send them without review",
-      "Mention AI's role in the feedback if a student asks about it",
-      "Tell students AI helped draft it, and make the judgements her own"
-    ],
-    "correct": 3,
-    "explanation": "D is correct: students rely on the feedback, so being open about AI's part and owning each judgement is the responsible line. A is wrong because hiding AI's role to win trust is a transparency failure. B is wrong because grades are her judgement and need her review. C is wrong because disclosure that waits for a question leaves most students uninformed.",
-    "tags": ["best-practice", "application", "transparency"]
-  },
-  {
-    "domain": 6,
-    "id": "ccao-d6-012",
-    "difficulty": "hard",
-    "scenario": "Claude helps write customer-facing descriptions of loan products. A reviewer notices the language for one neighbourhood's customers is consistently more cautious than for others.",
-    "question": "What is the most responsible action?",
-    "options": [
-      "Leave it, since the descriptions are factually accurate",
-      "Correct the wording, then check other outputs for the same pattern",
-      "Correct that neighbourhood's descriptions and then carry on as before",
-      "Add a disclaimer about AI to that neighbourhood's descriptions"
-    ],
-    "correct": 1,
-    "explanation": "B is correct: the deciding word is 'consistently', since a repeated pattern points to a fairness problem that may run through other outputs about people. C is tempting, but fixing these descriptions alone leaves the same bias unchecked elsewhere. A is wrong because accurate facts can still be framed unfairly. D is wrong because a disclaimer doesn't fix biased wording.",
-    "tags": ["scenario-based", "evaluation", "fairness", "bias"]
+    "tags": [
+      "scenario-based",
+      "application",
+      "use-cases",
+      "disclosure"
+    ]
   },
   {
     "domain": 6,
@@ -205,7 +76,12 @@
     ],
     "correct": 2,
     "explanation": "C is correct: legal advice affects members' legal rights, so it isn't prohibited, but it can't go out without a qualified person reviewing it with authority to change it. A is wrong because a disclaimer doesn't add the missing review. B is wrong because a better prompt can't replace a qualified decision. D is wrong because a 'simple' question can still affect someone's rights, and nobody would check those answers.",
-    "tags": ["scenario-based", "application", "use-cases", "human-in-the-loop"]
+    "tags": [
+      "scenario-based",
+      "application",
+      "use-cases",
+      "human-in-the-loop"
+    ]
   },
   {
     "domain": 6,
@@ -221,7 +97,12 @@
     ],
     "correct": 0,
     "explanation": "A is correct: internal slides that the trainer reviews and owns are a green use, with low impact if something is wrong, so normal review is enough. B is wrong because the qualified-person and disclosure requirements are for high-risk uses affecting people's health, finances or rights. C is wrong because the Usage Policy doesn't restrict this. D is wrong because legal sign-off adds delay with no matching risk.",
-    "tags": ["scenario-based", "application", "use-cases", "zones"]
+    "tags": [
+      "scenario-based",
+      "application",
+      "use-cases",
+      "zones"
+    ]
   },
   {
     "domain": 6,
@@ -237,7 +118,12 @@
     ],
     "correct": 2,
     "explanation": "C is correct: the decider is which outcomes are wholly favourable. Where the law allows, full payments may proceed without prior review; partial payments and declines aren't wholly favourable, so a qualified handler reviews them. Disclosure may still apply. A is wrong because it adds review the exception doesn't require. B is wrong because disclosure doesn't replace review. D is wrong because a partial payment isn't wholly favourable.",
-    "tags": ["scenario-based", "analysis", "wholly-favourable", "human-in-the-loop"]
+    "tags": [
+      "scenario-based",
+      "analysis",
+      "wholly-favourable",
+      "human-in-the-loop"
+    ]
   },
   {
     "domain": 6,
@@ -253,7 +139,54 @@
     ],
     "correct": 1,
     "explanation": "B is correct: the decider is who is clicking. The policy needs a qualified person who meaningfully reviews each recommendation and has authority to change it, and an untrained administrator approving 300 a day is neither. A is wrong because clicking approve isn't meaningful review. C is wrong because disclosure is needed as well as review, not instead of it. D is wrong because high-risk uses are allowed with these controls.",
-    "tags": ["anti-pattern", "evaluation", "human-in-the-loop", "meaningful-review"]
+    "tags": [
+      "anti-pattern",
+      "evaluation",
+      "human-in-the-loop",
+      "meaningful-review"
+    ]
+  },
+  {
+    "domain": 6,
+    "id": "ccao-d6-004",
+    "difficulty": "easy",
+    "scenario": "An HR officer at a garden-centre chain wants Claude to help plan rota cover. Her staff absence list includes names, dates and the medical reason for each absence.",
+    "question": "What should she do before sharing the list?",
+    "options": [
+      "Paste it as it is, since rota planning is an internal task",
+      "Paste it, then ask Claude not to keep the medical details",
+      "Use an incognito chat so the list isn't stored anywhere",
+      "Remove the medical reasons, keeping what the rota needs"
+    ],
+    "correct": 3,
+    "explanation": "D is correct: the rota needs who is off and when, not why, so the health details go before anything is shared. A is wrong because internal use isn't an exemption from data rules. B is wrong because the data is shared the moment it's pasted, and asking Claude to forget doesn't take it back. C is wrong because incognito chats are still kept for at least 30 days and don't change what policy allows.",
+    "tags": [
+      "best-practice",
+      "application",
+      "data-minimisation",
+      "health-data"
+    ]
+  },
+  {
+    "domain": 6,
+    "id": "ccao-d6-005",
+    "difficulty": "medium",
+    "scenario": "A freelance translator on a Max plan asks whether her chats about clients' documents will be used to train Anthropic's models.",
+    "question": "What is the accurate answer for her?",
+    "options": [
+      "It depends on her privacy setting, and clients' data rules still apply",
+      "No, because chats on paid consumer plans are excluded from training",
+      "Yes, because consumer-plan chats are used for training whatever the setting",
+      "Yes, but just the files she uploads, not what she types in chat"
+    ],
+    "correct": 0,
+    "explanation": "A is correct: on consumer plans (Free, Pro, Max and Ultra), chats are used to improve models if her privacy setting allows it, a chat is flagged for safety review, or she opts in; separately, her clients may limit where their data goes. B is wrong because paying doesn't change the consumer rule. C is wrong because the setting decides. D is wrong because uploads aren't the deciding factor.",
+    "tags": [
+      "scenario-based",
+      "application",
+      "privacy",
+      "plans"
+    ]
   },
   {
     "domain": 6,
@@ -269,7 +202,12 @@
     ],
     "correct": 1,
     "explanation": "B is correct: a non-identifying key lets Claude group complaints by customer without revealing who anyone is. A is wrong because without any identifier the complaints can't be grouped per customer, so repeat complainers vanish. C is wrong because a memory setting doesn't change the fact that names were shared. D is wrong because first names, alongside complaint details, can still identify people.",
-    "tags": ["best-practice", "application", "anonymisation", "data-minimisation"]
+    "tags": [
+      "best-practice",
+      "application",
+      "anonymisation",
+      "data-minimisation"
+    ]
   },
   {
     "domain": 6,
@@ -284,8 +222,13 @@
       "That's fine, because incognito chats are hidden from the organisation"
     ],
     "correct": 2,
-    "explanation": "C is correct: incognito chats aren't saved to history, but they're retained for 30 days, are included in organisation data exports, and don't change which data the policy allows. A is wrong because they aren't deleted on closing. B is wrong because deleting afterwards doesn't undo sharing unapproved data. D is wrong because Team and Enterprise exports include incognito chats.",
-    "tags": ["anti-pattern", "application", "incognito", "data-sensitivity"]
+    "explanation": "C is correct: incognito chats aren't saved to history, but they're retained for at least 30 days, are included in organisation data exports, and don't change which data the policy allows. A is wrong because they aren't deleted on closing. B is wrong because deleting afterwards doesn't undo sharing unapproved data. D is wrong because Team and Enterprise exports include incognito chats.",
+    "tags": [
+      "anti-pattern",
+      "application",
+      "incognito",
+      "data-sensitivity"
+    ]
   },
   {
     "domain": 6,
@@ -300,8 +243,13 @@
       "Upload the notes in an incognito chat so they aren't kept on file"
     ],
     "correct": 0,
-    "explanation": "A is correct: health records need a workspace the organisation has approved for them, and coverage under health-data rules isn't automatic on Enterprise. B is wrong because no training use doesn't make health data allowed. C is wrong because treatment details can still identify patients once names are removed, and approval is still needed. D is wrong because incognito chats are kept for 30 days and don't change policy.",
-    "tags": ["scenario-based", "application", "health-data", "regulated-data"]
+    "explanation": "A is correct: health records need a workspace the organisation has approved for them, and coverage under health-data rules isn't automatic on Enterprise. B is wrong because no training use doesn't make health data allowed. C is wrong because treatment details can still identify patients once names are removed, and approval is still needed. D is wrong because incognito chats are kept for at least 30 days and don't change policy.",
+    "tags": [
+      "scenario-based",
+      "application",
+      "health-data",
+      "regulated-data"
+    ]
   },
   {
     "domain": 6,
@@ -317,7 +265,32 @@
     ],
     "correct": 1,
     "explanation": "B is correct: on commercial plans, a thumbs up or down stores the whole related conversation for up to 5 years and it may be used, so confidential chats shouldn't be rated; owners can also turn off 'Rate chats'. A is wrong because feedback is the exception to no training by default. C is wrong because ratings don't change memory. D is wrong because the whole conversation is sent.",
-    "tags": ["anti-pattern", "application", "feedback-ratings", "plans"]
+    "tags": [
+      "anti-pattern",
+      "application",
+      "feedback-ratings",
+      "plans"
+    ]
+  },
+  {
+    "domain": 6,
+    "id": "ccao-d6-006",
+    "difficulty": "hard",
+    "scenario": "An analyst needs Claude to compare complaint themes across regions. The export includes customer names, emails, regions, products and complaint text, and some complaints mention people by name.",
+    "question": "Which approach best applies data minimisation?",
+    "options": [
+      "Upload the full export so Claude has the most context for the comparison",
+      "Upload the full export and tell Claude to ignore the name and email columns",
+      "Upload region, product and complaint text, removing names within the text",
+      "Upload region, product and email address, so themes can be traced back"
+    ],
+    "correct": 2,
+    "explanation": "C is correct: the deciding constraint is that comparing themes by region needs no identities, so minimisation keeps just those columns and strips names inside the text. B is tempting, but names and emails are shared the moment the file is uploaded, whatever Claude is told to ignore. A is wrong because extra context isn't a reason to share identifiers. D is wrong because tracing customers isn't part of the task.",
+    "tags": [
+      "best-practice",
+      "analysis",
+      "data-minimisation"
+    ]
   },
   {
     "domain": 6,
@@ -333,7 +306,95 @@
     ],
     "correct": 1,
     "explanation": "B is correct: the decider is the client's policy, which names an approved workspace. Turning training off is a real control on consumer plans, but it doesn't make a personal account an approved place for the client's data, which is why A fails. C is wrong because deleting later doesn't undo sharing data outside the approved workspace. D is wrong because consumer plans, Max included, let users control training use.",
-    "tags": ["scenario-based", "evaluation", "approved-tools", "privacy"]
+    "tags": [
+      "scenario-based",
+      "evaluation",
+      "approved-tools",
+      "privacy"
+    ]
+  },
+  {
+    "domain": 6,
+    "id": "ccao-d6-007",
+    "difficulty": "easy",
+    "scenario": "A marketer's personal Claude account has a feature her company workspace hasn't enabled, so she considers analysing customer feedback there.",
+    "question": "What should she do?",
+    "options": [
+      "Use the company workspace and ask the policy owner about the feature",
+      "Use her personal account, since the analysis would come out the same",
+      "Use her personal account, then delete the chat once she has the results",
+      "Ask a colleague to run the analysis in their own personal account"
+    ],
+    "correct": 0,
+    "explanation": "A is correct: company data belongs in the approved workspace, and a missing feature is a question for the policy owner. B is wrong because a similar result doesn't make a personal account an approved place for customer data. C is wrong because deleting afterwards doesn't undo sharing data outside the workspace. D is wrong because it's the same policy breach through someone else's account.",
+    "tags": [
+      "best-practice",
+      "application",
+      "policy",
+      "approved-tools"
+    ]
+  },
+  {
+    "domain": 6,
+    "id": "ccao-d6-010",
+    "difficulty": "easy",
+    "scenario": "An error in a Claude-drafted market report reached one of a wine importer's clients. The manager asks who should issue the correction.",
+    "question": "Who should own the correction?",
+    "options": [
+      "The report's author and the organisation that sent it",
+      "Anthropic's support team, since Claude produced the error",
+      "No one in particular, since the error came from Claude",
+      "The client, who was responsible for checking the report"
+    ],
+    "correct": 0,
+    "explanation": "A is correct: the people and organisation who send AI-assisted work own it, so they correct the error. B is wrong because Anthropic neither reviewed nor sent the report. C is wrong because AI involvement doesn't move responsibility to nobody. D is wrong because the sender, not the reader, answers for what it sends, and the client can't be expected to catch it.",
+    "tags": [
+      "scenario-based",
+      "comprehension",
+      "accountability"
+    ]
+  },
+  {
+    "domain": 6,
+    "id": "ccao-d6-008",
+    "difficulty": "medium",
+    "scenario": "A team wants to use Claude for a new kind of task that the company's AI policy doesn't mention at all.",
+    "question": "What is the appropriate step?",
+    "options": [
+      "Go ahead, as the policy doesn't forbid it",
+      "Ask Claude whether company policy allows it",
+      "Try it once, then decide whether to continue",
+      "Ask the policy owner before going ahead"
+    ],
+    "correct": 3,
+    "explanation": "D is correct: when a policy is silent, the policy owner decides, before the team acts. A is wrong because silence isn't permission, and the risk lands on the team. B is wrong because Claude doesn't know or set the company's policy. C is wrong because trying it once still takes the risk before anyone with authority has decided.",
+    "tags": [
+      "best-practice",
+      "application",
+      "policy",
+      "escalation"
+    ]
+  },
+  {
+    "domain": 6,
+    "id": "ccao-d6-009",
+    "difficulty": "medium",
+    "scenario": "On an Enterprise plan, an employee finds that a connector her team needs is unavailable and code execution is turned off.",
+    "question": "What is the most likely reason, and the right response?",
+    "options": [
+      "A temporary fault: try again from the desktop app",
+      "These features aren't offered on Enterprise: plan without them",
+      "An admin choice: request a change through the proper route",
+      "A plan restriction: use a personal account where they work"
+    ],
+    "correct": 2,
+    "explanation": "C is correct: on Team and Enterprise, owners decide which features and connectors are available, so the right move is to request a change, for example through an owner. A is wrong because this is a deliberate setting, not a fault that another app gets round. B is wrong because the features exist but are restricted. D is wrong because it moves company data outside the approved tools.",
+    "tags": [
+      "troubleshooting",
+      "application",
+      "admin-settings",
+      "governance"
+    ]
   },
   {
     "domain": 6,
@@ -349,7 +410,12 @@
     ],
     "correct": 3,
     "explanation": "D is correct: on Team, an owner must enable a connector before members can use it, and the Request route sends the need to them. A is wrong because it uses someone else's account and bypasses the owner. B is wrong because daily uploads work around a decision the owner hasn't made yet. C is wrong because an unapproved connector sidesteps the same control and may reach data nobody approved.",
-    "tags": ["best-practice", "application", "admin-settings", "connectors"]
+    "tags": [
+      "best-practice",
+      "application",
+      "admin-settings",
+      "connectors"
+    ]
   },
   {
     "domain": 6,
@@ -365,23 +431,32 @@
     ],
     "correct": 1,
     "explanation": "B is correct: the policy covers documents that used AI help, and this one did, however small the share. A is wrong because the policy sets no size threshold, and partial drafting still counts. C is wrong because the label is a policy requirement, not a reply to questions. D is wrong because the email can be separated from the proposal, so the label isn't where the policy puts it.",
-    "tags": ["best-practice", "application", "policy", "disclosure"]
+    "tags": [
+      "best-practice",
+      "application",
+      "policy",
+      "disclosure"
+    ]
   },
   {
     "domain": 6,
-    "id": "ccao-d6-024",
-    "difficulty": "hard",
-    "scenario": "An Enterprise employee wants to analyse a sensitive internal restructuring plan in an incognito chat to keep it \"off the record\". The company's policy allows this data in its workspace.",
-    "question": "What is the best advice?",
+    "id": "ccao-d6-011",
+    "difficulty": "medium",
+    "scenario": "A teacher uses Claude to help draft written feedback on coursework that her students will rely on to improve.",
+    "question": "Which practice best reflects ethical use?",
     "options": [
-      "Incognito is fine for this, because it isn't saved to chat history or memory",
-      "Use incognito, then close the chat so it can't be reopened later",
-      "Avoid Claude, since restructuring plans can't go into any workspace",
-      "Use the normal workspace; incognito still appears in organisation exports"
+      "Leave out any mention of AI so the students trust the feedback more",
+      "Let Claude assign the grades and send them without review",
+      "Mention AI's role in the feedback if a student asks about it",
+      "Tell students AI helped draft it, and make the judgements her own"
     ],
     "correct": 3,
-    "explanation": "D is correct: the decider is that incognito chats are included in organisation exports and the Compliance API, so \"off the record\" isn't real, and the policy applies either way. A is tempting because incognito isn't saved to history, but it's retained for 30 days and visible to the organisation. B is wrong because closing it doesn't remove the retained copy. C is wrong because the policy allows this data in the workspace.",
-    "tags": ["scenario-based", "evaluation", "incognito", "policy"]
+    "explanation": "D is correct: students rely on the feedback, so being open about AI's part and owning each judgement is the responsible line. A is wrong because hiding AI's role to win trust is a transparency failure. B is wrong because grades are her judgement and need her review. C is wrong because disclosure that waits for a question leaves most students uninformed.",
+    "tags": [
+      "best-practice",
+      "application",
+      "transparency"
+    ]
   },
   {
     "domain": 6,
@@ -397,7 +472,11 @@
     ],
     "correct": 2,
     "explanation": "C is correct: the report is someone else's paid content, so she shouldn't paste it or pass it off as her own; she should use sources she may use, or get permission. A is wrong because rewording doesn't make copying acceptable. B is wrong because crediting a source doesn't grant the right to republish it. D is wrong because internal use still copies content she has no right to use.",
-    "tags": ["anti-pattern", "application", "intellectual-property"]
+    "tags": [
+      "anti-pattern",
+      "application",
+      "intellectual-property"
+    ]
   },
   {
     "domain": 6,
@@ -413,7 +492,11 @@
     ],
     "correct": 0,
     "explanation": "A is correct: AI materially shaped work the committee relies on to decide, so being open about its role lets members weigh it. B is wrong because being internal doesn't remove the reason to disclose. C is wrong because partial AI drafting can still materially shape the result. D is wrong because hiding AI's role to gain trust is a transparency failure that misleads the people deciding.",
-    "tags": ["best-practice", "application", "transparency"]
+    "tags": [
+      "best-practice",
+      "application",
+      "transparency"
+    ]
   },
   {
     "domain": 6,
@@ -428,7 +511,173 @@
       "Raise it with HR and follow the proper performance process"
     ],
     "correct": 3,
-    "explanation": "D is correct: the messages are someone else's private communications, and a performance case needs the organisation's fair process, not an AI verdict on tone. A is wrong because incognito still shares the messages and keeps them for 30 days. B is wrong because the context still identifies the driver. C is wrong because a work account doesn't make private messages fair to use this way.",
-    "tags": ["anti-pattern", "application", "privacy", "ethics"]
+    "explanation": "D is correct: the messages are someone else's private communications, and a performance case needs the organisation's fair process, not an AI verdict on tone. A is wrong because incognito still shares the messages and keeps them for at least 30 days. B is wrong because the context still identifies the driver. C is wrong because a work account doesn't make private messages fair to use this way.",
+    "tags": [
+      "anti-pattern",
+      "application",
+      "privacy",
+      "ethics"
+    ]
+  },
+  {
+    "domain": 6,
+    "id": "ccao-d6-024",
+    "difficulty": "hard",
+    "scenario": "An Enterprise employee wants to analyse a sensitive internal restructuring plan in an incognito chat to keep it \"off the record\". The company's policy allows this data in its workspace.",
+    "question": "What is the best advice?",
+    "options": [
+      "Incognito is fine for this, because it isn't saved to chat history or memory",
+      "Use incognito, then close the chat so it can't be reopened later",
+      "Avoid Claude, since restructuring plans can't go into any workspace",
+      "Use the normal workspace; incognito still appears in organisation exports"
+    ],
+    "correct": 3,
+    "explanation": "D is correct: the decider is that incognito chats are included in organisation exports and the Compliance API, so \"off the record\" isn't real, and the policy applies either way. A is tempting because incognito isn't saved to history, but it's retained for at least 30 days and visible to the organisation. B is wrong because closing it doesn't remove the retained copy. C is wrong because the policy allows this data in the workspace.",
+    "tags": [
+      "scenario-based",
+      "evaluation",
+      "incognito",
+      "policy"
+    ]
+  },
+  {
+    "domain": 6,
+    "id": "ccao-d6-012",
+    "difficulty": "hard",
+    "scenario": "Claude helps write customer-facing descriptions of loan products. A reviewer notices the language for one neighbourhood's customers is consistently more cautious than for others.",
+    "question": "What is the most responsible action?",
+    "options": [
+      "Leave it, since the descriptions are factually accurate",
+      "Correct the wording, then check other outputs for the same pattern",
+      "Correct that neighbourhood's descriptions and then carry on as before",
+      "Add a disclaimer about AI to that neighbourhood's descriptions"
+    ],
+    "correct": 1,
+    "explanation": "B is correct: the deciding word is 'consistently', since a repeated pattern points to a fairness problem that may run through other outputs about people. C is tempting, but fixing these descriptions alone leaves the same bias unchecked elsewhere. A is wrong because accurate facts can still be framed unfairly. D is wrong because a disclaimer doesn't fix biased wording.",
+    "tags": [
+      "scenario-based",
+      "evaluation",
+      "fairness",
+      "bias"
+    ]
+  },
+  {
+    "domain": 6,
+    "id": "ccao-d6-028",
+    "difficulty": "hard",
+    "scenario": "A colleague forwards Adaeze a Skill she found on a public forum that tidies expense reports, saying it saved her an hour.",
+    "question": "What should Adaeze do before installing it?",
+    "options": [
+      "Install it, since a colleague has already used it without any trouble",
+      "Install it but keep network access off, which stops any data leaving",
+      "Try it on a made-up expense file and install it if the result looks right",
+      "Read its bundled files and check the source is trusted before installing"
+    ],
+    "correct": 3,
+    "explanation": "D is correct: a Skill can carry hidden instructions or code that sends data out, so she reads what it contains and checks where it came from, even when it arrives from a colleague. A is wrong because a colleague's good experience does not show what the Skill does in the background. B is wrong because connectors can send data even when network access is off. C is wrong because a made-up file shows that the output looks right, not what else the Skill does.",
+    "tags": [
+      "third-party-skills",
+      "trust",
+      "prompt-injection"
+    ]
+  },
+  {
+    "domain": 6,
+    "id": "ccao-d6-029",
+    "difficulty": "medium",
+    "scenario": "A hiring manager at a logistics firm has 200 applications for a depot role and wants Claude's help to cut them to 20 interviews.",
+    "question": "How should this use be classified?",
+    "options": [
+      "Appropriate with safeguards: a person decides, using set criteria, and checks a sample of rejections",
+      "Appropriate: CV sorting is routine, so Claude can make the cut and she interviews the 20 it picks",
+      "Inappropriate: any use of Claude in a hiring process is ruled out by Anthropic's Usage Policy itself",
+      "Appropriate with safeguards: Claude picks the 20, and she proofreads the interview invitations"
+    ],
+    "correct": 0,
+    "explanation": "A is correct: Claude can help against published criteria, but hiring affects people's livelihoods, so a person decides and checks a sample of rejections for bias. B is wrong because it hands the decision to Claude with no check. C is wrong because the Usage Policy does not ban the use; it expects human oversight. D is wrong because proofreading invitations is not a safeguard on who gets selected.",
+    "tags": [
+      "use-case-appropriateness",
+      "safeguards",
+      "bias"
+    ]
+  },
+  {
+    "domain": 6,
+    "id": "ccao-d6-030",
+    "difficulty": "hard",
+    "scenario": "An HR analyst wants Claude to run a code-executed analysis of an engagement survey. The spreadsheet has a name column, an employee ID and a free-text 'comments' column.",
+    "question": "What should she do before uploading?",
+    "options": [
+      "Delete the name column, since employee IDs and free-text comments cannot identify anyone",
+      "Upload it as it is, since code execution analyses the data without Claude reading it",
+      "Remove names and IDs, and check the comments for people who are named in them",
+      "Upload it, then ask Claude to strip identifying details from its own results afterwards"
+    ],
+    "correct": 2,
+    "explanation": "C is correct: names and IDs identify people directly, and free-text comments often name colleagues, so all three need attention before the file leaves her hands. A is wrong because IDs can be matched back to people and comments can name them. B is wrong because Claude still receives the file's contents. D is wrong because the data has already been shared by the time results are cleaned.",
+    "tags": [
+      "data-protection",
+      "anonymisation",
+      "code-execution"
+    ]
+  },
+  {
+    "domain": 6,
+    "id": "ccao-d6-031",
+    "difficulty": "medium",
+    "scenario": "A solicitor's practice manager finds that two staff pasted client names into Claude when drafting letters. Both say no rule told them not to, and the practice's written policies do not mention AI tools at all.",
+    "question": "What corrective action closes the gap?",
+    "options": [
+      "Retrain staff on prompt writing so that they share less detail in each request",
+      "Write an AI-use policy that covers client data, then tell staff about it",
+      "Warn the two staff members and leave the written policies as they are",
+      "Block access to Claude for every member of the practice for now"
+    ],
+    "correct": 1,
+    "explanation": "B is correct: no rule existed, so this is a policy gap, and the fix is a clear policy that staff are then told about. A is wrong because training on prompts cannot enforce a rule that does not exist. C is wrong because blaming two people leaves the next person with no guidance. D is wrong because blocking removes the benefit and still leaves no policy.",
+    "tags": [
+      "policy-gap",
+      "corrective-action"
+    ]
+  },
+  {
+    "domain": 6,
+    "id": "ccao-d6-032",
+    "difficulty": "medium",
+    "scenario": "A housing charity's policy clearly says tenant identifiers must not go into Claude. An audit finds staff pasting case reference numbers with their notes. Interviews show they did not realise a reference number counts as an identifier.",
+    "question": "What corrective action closes this gap?",
+    "options": [
+      "Rewrite the policy in stricter language so that staff take it seriously",
+      "Add a new rule that bans Claude for any notes about casework",
+      "Send the existing policy to staff again with a request to sign it",
+      "Run short training with examples of what counts as an identifier"
+    ],
+    "correct": 3,
+    "explanation": "D is correct: the policy already covers this, so the shortfall is in staff understanding, and examples of what counts as an identifier fix that. A is wrong because the wording was not the problem; staff misjudged what it covered. B is wrong because banning the tool for casework is out of proportion to a misunderstanding. C is wrong because staff who already misread the policy gain nothing from receiving it again.",
+    "tags": [
+      "training-gap",
+      "corrective-action",
+      "data-protection"
+    ]
+  },
+  {
+    "domain": 6,
+    "id": "ccao-d6-033",
+    "difficulty": "medium",
+    "scenario": "A communications officer at a county council publishes a press release drafted with Claude. It quotes a councillor on a road scheme, but she never said those words, and nobody compared the release with her actual statement.",
+    "question": "What corrective action best closes this gap?",
+    "options": [
+      "Require quotes, names and figures to be checked against source before publishing",
+      "Add a footer to future releases saying that Claude helped to draft them",
+      "Stop the communications team from using Claude for any press material",
+      "Ask Claude to mark which quotes in a draft it believes are accurate"
+    ],
+    "correct": 0,
+    "explanation": "A is correct: this is a Diligence lapse, because nobody verified the quote before it went out, and a required source check closes that gap. B is wrong because disclosure is about transparency and does not stop a false quote being published. C is wrong because it removes the tool but not the missing check, which a human-drafted release would also need. D is wrong because Claude cannot reliably judge which of its own quotes are invented.",
+    "tags": [
+      "diligence",
+      "verification",
+      "corrective-action"
+    ]
   }
 ]
