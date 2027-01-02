@@ -1,6 +1,6 @@
 {
   "schemaVersion": "1.0",
-  "contentVersion": "2.0.0",
+  "contentVersion": "2.0.1",
   "contentUpdatedAt": "2027-01-02",
   "provider": "Anthropic",
   "palette": {
@@ -12,16 +12,22 @@
   },
   "changelog": [
     {
+      "version": "1.0.0",
+      "date": "2026-11-03",
+      "type": "major",
+      "summary": "Initial release, built by the agent team against the official Claude Certified Developer – Foundations Exam Guide v1.0 (effective July 2026). 8 domains with the official weights and all 25 skills as lessons (titles verbatim) in the lessons format, with worked Python and configuration examples and one worked-example diagram per lesson. 249 single-answer questions (22% hard) allocated by skill weight with at least 6 per skill, and 6 case studies that reach all 25 skills. Product facts come from the live Claude documentation as read on 2 November 2026. Known limit: the real exam also has multiple-response items, which SkillUp's practice mode does not support yet."
+    },
+    {
       "version": "2.0.0",
       "date": "2027-01-02",
       "type": "major",
       "summary": "Rebuilt for the official Exam Guide v1.1 (effective 7 December 2026). Same 8 domains and weights, but 24 tasks in place of 25 skills, with new lesson titles and numbers. New lessons on evaluation design, customising Claude Code, and grounding and citations. 243 questions kept and re-sorted to the new tasks, 6 dropped as out of date or no longer on the exam, 63 added: 306 in all. The 6 case studies are mapped to the new tasks. Product facts checked against Anthropic's documentation on 2 January 2027."
     },
     {
-      "version": "1.0.0",
-      "date": "2026-11-03",
-      "type": "major",
-      "summary": "Initial release, built by the agent team against the official Claude Certified Developer – Foundations Exam Guide v1.0 (effective July 2026). 8 domains with the official weights and all 25 skills as lessons (titles verbatim) in the lessons format, with worked Python and configuration examples and one worked-example diagram per lesson. 249 single-answer questions (22% hard) allocated by skill weight with at least 6 per skill, and 6 case studies that reach all 25 skills. Product facts come from the live Claude documentation as read on 2 November 2026. Known limit: the real exam also has multiple-response items, which SkillUp's practice mode does not support yet."
+      "version": "2.0.1",
+      "date": "2027-01-02",
+      "type": "patch",
+      "summary": "Linked each domain to shared topics, so related use cases and labs can point to it."
     }
   ],
   "id": "ccdv",
@@ -45,56 +51,96 @@
       "title": "Agents and Workflows",
       "weight": 17,
       "color": "bg-violet-600",
-      "notesFile": "content/skillup/ccdv/notes/ccdv-d1-agents-workflows.md"
+      "notesFile": "content/skillup/ccdv/notes/ccdv-d1-agents-workflows.md",
+      "taxonomyIds": [
+        "agentic-loop",
+        "hooks",
+        "multi-agent",
+        "4-layer-agent-stack"
+      ]
     },
     {
       "id": 2,
       "title": "Applications and Integration",
       "weight": 20,
       "color": "bg-blue-600",
-      "notesFile": "content/skillup/ccdv/notes/ccdv-d2-applications-integration.md"
+      "notesFile": "content/skillup/ccdv/notes/ccdv-d2-applications-integration.md",
+      "taxonomyIds": [
+        "retry-pattern",
+        "error-handling",
+        "reliability"
+      ]
     },
     {
       "id": 3,
       "title": "Claude Code",
       "weight": 8,
       "color": "bg-emerald-600",
-      "notesFile": "content/skillup/ccdv/notes/ccdv-d3-claude-code.md"
+      "notesFile": "content/skillup/ccdv/notes/ccdv-d3-claude-code.md",
+      "taxonomyIds": [
+        "hooks",
+        "slash-commands"
+      ]
     },
     {
       "id": 4,
       "title": "Eval, Testing, and Debugging",
       "weight": 10,
       "color": "bg-amber-600",
-      "notesFile": "content/skillup/ccdv/notes/ccdv-d4-eval-testing-debugging.md"
+      "notesFile": "content/skillup/ccdv/notes/ccdv-d4-eval-testing-debugging.md",
+      "taxonomyIds": [
+        "evaluation-metrics",
+        "error-handling"
+      ]
     },
     {
       "id": 5,
       "title": "Model Selection and Optimization",
       "weight": 12,
       "color": "bg-sky-600",
-      "notesFile": "content/skillup/ccdv/notes/ccdv-d5-model-selection-optimization.md"
+      "notesFile": "content/skillup/ccdv/notes/ccdv-d5-model-selection-optimization.md",
+      "taxonomyIds": [
+        "latency",
+        "prompt-caching"
+      ]
     },
     {
       "id": 6,
       "title": "Prompt and Context Engineering",
       "weight": 15,
       "color": "bg-rose-600",
-      "notesFile": "content/skillup/ccdv/notes/ccdv-d6-prompt-context-engineering.md"
+      "notesFile": "content/skillup/ccdv/notes/ccdv-d6-prompt-context-engineering.md",
+      "taxonomyIds": [
+        "context-budget-rule",
+        "prompt-engineering",
+        "json-schema",
+        "hallucination"
+      ]
     },
     {
       "id": 7,
       "title": "Security and Safety",
       "weight": 8,
       "color": "bg-gray-600",
-      "notesFile": "content/skillup/ccdv/notes/ccdv-d7-security-safety.md"
+      "notesFile": "content/skillup/ccdv/notes/ccdv-d7-security-safety.md",
+      "taxonomyIds": [
+        "domain-boundary",
+        "security",
+        "least-privilege",
+        "hooks"
+      ]
     },
     {
       "id": 8,
       "title": "Tools and MCP",
       "weight": 10,
       "color": "bg-orange-600",
-      "notesFile": "content/skillup/ccdv/notes/ccdv-d8-tools-mcp.md"
+      "notesFile": "content/skillup/ccdv/notes/ccdv-d8-tools-mcp.md",
+      "taxonomyIds": [
+        "mcp",
+        "tool-design",
+        "tool-selection"
+      ]
     }
   ],
   "questionFiles": [

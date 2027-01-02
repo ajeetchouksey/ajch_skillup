@@ -1,6 +1,6 @@
 {
   "schemaVersion": "1.0",
-  "contentVersion": "1.0.0",
+  "contentVersion": "1.0.1",
   "contentUpdatedAt": "2027-01-02",
   "provider": "Anthropic",
   "palette": {
@@ -142,6 +142,12 @@
       "date": "2027-01-02",
       "type": "major",
       "summary": "Rebuilt for the official Exam Guide v1.1 (effective 7 December 2026): 7 domains with the new weights and 39 tasks, each now a short lesson in the lessons format. New lessons include deployment surface and agent runtime, effort and context lifecycle, production reliability, judge models, model migration and ownership of AI-generated code. 133 questions kept and re-sorted, with their answer options rewritten so length no longer gives the answer away; 6 dropped and 63 added: 196 in all. Six diagrams redrawn and three added. The 13 case studies are mapped to the new tasks and their options rewritten. Product facts checked against Anthropic's documentation on 2 January 2027."
+    },
+    {
+      "version": "1.0.1",
+      "date": "2027-01-02",
+      "type": "patch",
+      "summary": "Linked each domain to shared topics, so related use cases and labs can point to it."
     }
   ],
   "id": "ccap",
@@ -165,49 +171,96 @@
       "title": "Solution Design and Architecture",
       "weight": 18,
       "color": "bg-violet-600",
-      "notesFile": "content/skillup/ccap/notes/ccap-d1-solution-design-and-architecture.md"
+      "notesFile": "content/skillup/ccap/notes/ccap-d1-solution-design-and-architecture.md",
+      "taxonomyIds": [
+        "solution-design",
+        "architecture",
+        "multi-agent",
+        "human-in-the-loop",
+        "4-layer-agent-stack"
+      ]
     },
     {
       "id": 2,
       "title": "Claude Models, Prompting, and Context Engineering",
       "weight": 13,
       "color": "bg-blue-600",
-      "notesFile": "content/skillup/ccap/notes/ccap-d2-claude-models-prompting-and-context-engineering.md"
+      "notesFile": "content/skillup/ccap/notes/ccap-d2-claude-models-prompting-and-context-engineering.md",
+      "taxonomyIds": [
+        "prompt-engineering",
+        "few-shot",
+        "context-budget-rule",
+        "prompt-caching"
+      ]
     },
     {
       "id": 3,
       "title": "Integration",
       "weight": 21,
       "color": "bg-emerald-600",
-      "notesFile": "content/skillup/ccap/notes/ccap-d3-integration.md"
+      "notesFile": "content/skillup/ccap/notes/ccap-d3-integration.md",
+      "taxonomyIds": [
+        "mcp",
+        "least-privilege",
+        "rag",
+        "observability",
+        "retry-pattern",
+        "reliability",
+        "tool-selection"
+      ]
     },
     {
       "id": 4,
       "title": "Evaluation, Testing, and Optimization",
       "weight": 17,
       "color": "bg-amber-600",
-      "notesFile": "content/skillup/ccap/notes/ccap-d4-evaluation-testing-and-optimization.md"
+      "notesFile": "content/skillup/ccap/notes/ccap-d4-evaluation-testing-and-optimization.md",
+      "taxonomyIds": [
+        "evaluation-metrics",
+        "hallucination",
+        "latency",
+        "prompt-caching",
+        "observability"
+      ]
     },
     {
       "id": 5,
       "title": "Governance, Safety, and Risk Management",
       "weight": 16,
       "color": "bg-sky-600",
-      "notesFile": "content/skillup/ccap/notes/ccap-d5-governance-safety-and-risk-management.md"
+      "notesFile": "content/skillup/ccap/notes/ccap-d5-governance-safety-and-risk-management.md",
+      "taxonomyIds": [
+        "domain-boundary",
+        "human-in-the-loop",
+        "compliance",
+        "governance",
+        "security",
+        "responsible-ai"
+      ]
     },
     {
       "id": 6,
       "title": "Stakeholder Communication and Lifecycle Management",
       "weight": 7,
       "color": "bg-rose-600",
-      "notesFile": "content/skillup/ccap/notes/ccap-d6-stakeholder-communication-and-lifecycle-management.md"
+      "notesFile": "content/skillup/ccap/notes/ccap-d6-stakeholder-communication-and-lifecycle-management.md",
+      "taxonomyIds": [
+        "architecture",
+        "enterprise"
+      ]
     },
     {
       "id": 7,
       "title": "Developer Productivity and Operational Enablement",
       "weight": 8,
       "color": "bg-gray-600",
-      "notesFile": "content/skillup/ccap/notes/ccap-d7-developer-productivity-and-operational-enablement.md"
+      "notesFile": "content/skillup/ccap/notes/ccap-d7-developer-productivity-and-operational-enablement.md",
+      "taxonomyIds": [
+        "hooks",
+        "slash-commands",
+        "code-review",
+        "developer-productivity"
+      ]
     }
   ],
   "questionFiles": [
