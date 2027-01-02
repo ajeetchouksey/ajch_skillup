@@ -1067,5 +1067,125 @@
       "headless-mode"
     ],
     "difficulty": "medium"
+  },
+  {
+    "domain": 2,
+    "id": "d2-052",
+    "scenario": "Your project CLAUDE.md says \"Never read .env files\". In two sessions this month Claude opened one anyway while debugging a connection error.",
+    "question": "What is the most reliable fix?",
+    "options": [
+      "Move the line to the top of CLAUDE.md and write it in capital letters",
+      "Repeat the line in every subdirectory CLAUDE.md, close to the code",
+      "Add a deny rule for the file to the permissions in project settings",
+      "Ask each developer to put the line in their user-level CLAUDE.md"
+    ],
+    "correct": 2,
+    "explanation": "C is correct: this is a prohibition, and permission rules are enforced by Claude Code rather than left to the model, so a deny rule such as Read(./.env) in .claude/settings.json holds whatever the conversation says. A and B are wrong because position, capitals and repetition still leave the rule as guidance. D is wrong because user-level files are guidance too, and each developer would have to keep their own copy.",
+    "tags": [
+      "claude-md",
+      "permissions",
+      "settings"
+    ],
+    "difficulty": "easy"
+  },
+  {
+    "domain": 2,
+    "id": "d2-053",
+    "scenario": "A team has three requirements for Claude Code: prefer small functions, never push to the main branch, and run the formatter after each file edit.",
+    "question": "Where should the three requirements go, in that order?",
+    "options": [
+      "A CLAUDE.md instruction, a permission deny rule, and a PostToolUse hook",
+      "A permission allow rule, a CLAUDE.md instruction, and a PreToolUse hook",
+      "A PostToolUse hook, a permission deny rule, and a CLAUDE.md instruction",
+      "A CLAUDE.md instruction for all three, grouped under separate headings"
+    ],
+    "correct": 0,
+    "explanation": "A is correct: small functions is a preference, so guidance fits; pushing to main is a prohibition, so a deny rule enforces it; formatting must happen every time after an edit, which is what a PostToolUse hook does. B is wrong because a style preference can't be expressed as an allow rule, and a PreToolUse hook runs before the edit exists. C is wrong because a style preference isn't an action to run, and CLAUDE.md can't guarantee the formatter runs. D is wrong because it leaves the prohibition and the formatter to the model's judgement.",
+    "tags": [
+      "claude-md",
+      "permissions",
+      "hooks"
+    ],
+    "difficulty": "medium"
+  },
+  {
+    "domain": 2,
+    "id": "d2-054",
+    "scenario": "Project settings deny Bash(git push *). One maintainer needs to push from Claude Code, so they add an allow rule, Bash(git push origin docs), to their own user settings. Claude Code still blocks the command.",
+    "question": "Why does this happen?",
+    "options": [
+      "User settings load only after the maintainer restarts Claude Code twice",
+      "Allow rules apply to file tools, and Bash commands need a hook instead",
+      "The allow rule is less specific than the deny rule, so it loses to it",
+      "Deny rules are checked before allow rules, from any settings level"
+    ],
+    "correct": 3,
+    "explanation": "D is correct: rules from every settings level are combined and checked in the order deny, ask, allow, so a matching deny wins and an allow rule can't carve out an exception. The team has to narrow the deny rule itself. A is wrong because no such restart rule exists. B is wrong because allow rules cover Bash commands as well. C is wrong because how specific a rule is doesn't change the order; here the allow rule is in fact the narrower one.",
+    "tags": [
+      "permissions",
+      "settings",
+      "precedence"
+    ],
+    "difficulty": "hard"
+  },
+  {
+    "domain": 2,
+    "id": "d2-055",
+    "scenario": "A nightly job runs claude -p to fix failing lint checks. Last night it kept trying the same fix for hours, and the API bill was ten times the usual amount.",
+    "question": "What should you add to the job?",
+    "options": [
+      "A line in the prompt asking Claude to stop early if it isn't making progress",
+      "The --max-turns and --max-budget-usd flags, with values above a normal run",
+      "The --bare flag, so that the job skips project configuration and runs faster",
+      "The --output-format json flag, so that a script can total the cost afterwards"
+    ],
+    "correct": 1,
+    "explanation": "B is correct: both flags limit a non-interactive run from outside the model, one by number of turns and one by estimated spend, and setting them above a normal run leaves room for real work. A is wrong because it relies on the looping agent to notice the loop. C is wrong because skipping configuration doesn't limit turns or spend. D is wrong because a total reported afterwards doesn't stop the run.",
+    "tags": [
+      "ci-cd",
+      "max-turns",
+      "budget"
+    ],
+    "difficulty": "easy"
+  },
+  {
+    "domain": 2,
+    "id": "d2-056",
+    "scenario": "Your CI job fixes failing tests. You want it to follow two extra rules for this job only: keep public function names unchanged, and write commit messages in German.",
+    "question": "How should you pass these rules?",
+    "options": [
+      "Use --system-prompt with the two rules as the complete new system prompt",
+      "Use --system-prompt with the two rules, and repeat them in CLAUDE.md too",
+      "Use --append-system-prompt with the two rules, and keep the default prompt",
+      "Use --json-schema with a field for each rule, so the output has to comply"
+    ],
+    "correct": 2,
+    "explanation": "C is correct: the job is still ordinary coding work, so appending adds the two rules and keeps Claude Code's tool guidance and safety instructions, and it applies to this job only. A is wrong because replacing the prompt drops all of that default guidance. B is wrong for the same reason, and CLAUDE.md would spread job-only rules to every session. D is wrong because a schema shapes the final output; it doesn't govern how code is edited or commits are written.",
+    "tags": [
+      "ci-cd",
+      "system-prompt",
+      "cli-flags"
+    ],
+    "difficulty": "medium"
+  },
+  {
+    "domain": 2,
+    "id": "d2-057",
+    "scenario": "Automated reviews of your pull requests are full of comments on generated files and naming style. Developers also use Claude Code all day to write code, and that guidance works well.",
+    "question": "Where should you put \"skip src/gen/ and report at most five minor comments\"?",
+    "options": [
+      "In REVIEW.md at the root of the repository, which applies to reviews only",
+      "In the project CLAUDE.md, so that every Claude Code session will follow it",
+      "In each developer's user-level CLAUDE.md, since they open the pull requests",
+      "In a path-scoped rule for src/gen/, so it loads when those files are opened"
+    ],
+    "correct": 0,
+    "explanation": "A is correct: REVIEW.md holds instructions for code review alone, such as what to skip and how many minor findings to report, so day-to-day coding sessions are untouched. B is wrong because CLAUDE.md is read for every task, so review rules would add noise to coding sessions. C is wrong because user-level files aren't shared with the automated review. D is wrong because a rule tied to one folder can't set a limit on comments across the whole review.",
+    "tags": [
+      "code-review",
+      "review-md",
+      "claude-md"
+    ],
+    "difficulty": "medium"
   }
 ]

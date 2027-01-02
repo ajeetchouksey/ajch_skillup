@@ -1002,5 +1002,65 @@
       "codebase-exploration"
     ],
     "difficulty": "easy"
+  },
+  {
+    "domain": 5,
+    "id": "d5-049",
+    "scenario": "A support assistant sends the last ten turns word for word and drops older ones. In long chats it forgets the order number and the refund date the customer gave in turn two.",
+    "question": "What is the best change?",
+    "options": [
+      "Extend the window to the last forty turns, so most early details stay in view",
+      "Keep the window, and store exact facts in a block sent with every request",
+      "Replace the window with one summary of the whole conversation so far",
+      "Ask the customer to repeat the order number whenever the window moves on"
+    ],
+    "correct": 1,
+    "explanation": "B is correct: a sliding window drops early turns by design, so facts that must last are copied into a case-facts block that sits outside it, while the window keeps recent turns exact and cheap. A is wrong because it costs more on every request and still forgets in longer chats. C is wrong because a summary tends to blur exact numbers and dates. D is wrong because it pushes the system's memory problem onto the customer.",
+    "tags": [
+      "sliding-window",
+      "case-facts",
+      "context"
+    ],
+    "difficulty": "medium"
+  },
+  {
+    "domain": 5,
+    "id": "d5-050",
+    "scenario": "An agent connects to six MCP servers with 140 tools. A token count shows a large share of the context is used before the user's first message, and the system prompt is short.",
+    "question": "What should you look at first?",
+    "options": [
+      "The conversation history, which should be summarised after every few turns",
+      "The tool results, which should be trimmed to the fields that the agent uses",
+      "The system prompt, which should be split and moved into the user message",
+      "The tool definitions, which should be cut down or loaded when needed"
+    ],
+    "correct": 3,
+    "explanation": "D is correct: names, descriptions and schemas of every tool sent count towards the context on each request, and with 140 tools they fill it before any work begins; removing unused tools or using tool search to load definitions on demand fixes that. A and B are wrong because there is no history and there are no tool results yet. C is wrong because the system prompt is short, and moving it doesn't reduce the total.",
+    "tags": [
+      "tool-definitions",
+      "context",
+      "mcp"
+    ],
+    "difficulty": "medium"
+  },
+  {
+    "domain": 5,
+    "id": "d5-051",
+    "scenario": "A research agent retrieves about twenty passages per question over an hour-long session. Answers now mix up passages from earlier, unrelated questions, and each request is slow.",
+    "question": "Which approach fits best?",
+    "options": [
+      "Move to a model with a larger context window and keep every passage in it",
+      "Lower the number of passages retrieved per question from twenty to five",
+      "Keep only the latest passages in full, and save cited findings separately",
+      "Start each request with a reminder to ignore passages that are off topic"
+    ],
+    "correct": 2,
+    "explanation": "C is correct: a sliding window over retrieved results removes stale passages that distract the model and slow each request, and saving the findings with their citations keeps what later answers rely on. A is wrong because the old passages would still compete for attention. B is wrong because it weakens each answer while old passages still pile up, only more slowly. D is wrong because the passages still take up space and the model still has to sort them out.",
+    "tags": [
+      "sliding-window",
+      "retrieval",
+      "context"
+    ],
+    "difficulty": "hard"
   }
 ]
