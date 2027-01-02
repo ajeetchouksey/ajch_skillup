@@ -533,8 +533,8 @@
     {
       "schemaVersion": "1.0",
       "kind": "skill-track",
-      "contentVersion": "2.5.0",
-      "contentUpdatedAt": "2026-10-27",
+      "contentVersion": "2.6.0",
+      "contentUpdatedAt": "2027-01-02",
       "provider": "Microsoft",
       "palette": {
         "color": "#60a5fa",
@@ -585,6 +585,12 @@
           "date": "2026-10-27",
           "type": "minor",
           "summary": "Fact refresh against current Microsoft Learn docs for the Azure AI Foundry -> Microsoft Foundry rename (track id unchanged). Title now 'Microsoft Foundry Practitioner'. Rewrote 22 practice-bank questions (IDs kept) and the 14 knowledge checks that mirror them, for: hub-based projects now classic-only (Foundry resource + projects is the multi-team pattern); azure-ai-inference retired 2026-08-26 (openai + azure-ai-projects 2.x); Prompt flow retiring 2027-04-20 (migrate to Microsoft Agent Framework); Agents v2 runtime (agents/conversations/responses; classic threads/runs retire 2027-03-31); Connected Agents not in the new Agent Service (A2A tool or workflows); Agent Framework as successor to Semantic Kernel/AutoGen; guardrail blocking levels self-service, only turning off output filtering needs modified-guardrails approval; Foundry RBAC roles (Foundry User etc.; Azure AI Developer is hub-only); Discover/Protect/Govern responsible-AI framing; deprecated GPT-4o/Mistral-Large references removed. Added 7 questions (aif-d1-016..017, aif-d2-016..018, aif-d3-018..019: Foundry Tools rename, Data Zone Standard, hosted vs prompt agents, toolboxes, Responses API ephemeral agents, agent guardrail override, Foundry Agent Consumer) and repointed 2 knowledge checks to new topics (m2-l1-k5 -> hosted agents, m3-l1-k3 -> agent guardrail override); practice bank 47 -> 54. Updated all 6 lesson notes and objectives to match. Correct-answer positions rebalanced in the practice bank and lesson knowledge checks (almost all were A or B)."
+        },
+        {
+          "version": "2.6.0",
+          "date": "2027-01-02",
+          "type": "minor",
+          "summary": "Answer options rewritten in the practice bank so the correct one no longer stands out by length, and the same options used in the lesson quick checks. Correct answers in the practice bank spread evenly over A to D."
         }
       ],
       "id": "azure-ai-foundry",
@@ -657,7 +663,7 @@
                   "question": "A developer wants to evaluate several LLMs \u2014 an Azure OpenAI model, a Meta Llama model, and a Cohere model \u2014 before committing to one for a new chatbot. Where in Microsoft Foundry can the developer browse and compare these models from multiple providers side by side?",
                   "options": [
                     "The Azure Monitor workbook",
-                    "The Azure AI Search index",
+                    "The search index",
                     "The Content Safety Studio",
                     "The model catalog"
                   ],
@@ -669,9 +675,9 @@
                   "question": "Before committing to a model for a cost-sensitive, high-volume summarization feature, a team wants to compare quality, latency, and cost trade-offs across several catalog models. Which model catalog feature directly supports this comparison?",
                   "options": [
                     "Thread history",
-                    "Content filter severity settings",
+                    "Content filter settings",
                     "Model benchmarks",
-                    "Prompt Shields configuration"
+                    "Prompt Shields"
                   ],
                   "correct": 2,
                   "explanation": "Model benchmarks in the catalog show comparative quality, cost, and throughput/latency metrics across models on standard datasets, helping teams shortlist candidates before deployment."
@@ -694,8 +700,8 @@
                   "question": "A team wants to deploy a partner model from the model catalog, whose model card lists serverless deployment, without provisioning or managing any virtual machines, paying only for the tokens they consume. Which deployment option should they choose?",
                   "options": [
                     "Managed compute (real-time endpoint on a dedicated VM)",
-                    "Provisioned throughput units (PTU)",
-                    "A local ONNX export",
+                    "Provisioned throughput units (reserved PTU capacity)",
+                    "A local ONNX export run on the team's hardware",
                     "Serverless API (pay-per-token, model-as-a-service)"
                   ],
                   "correct": 3,
@@ -706,9 +712,9 @@
                   "question": "A financial-services customer needs an Azure OpenAI chat model deployment with guaranteed, consistent low latency for a real-time trading assistant and is willing to commit to reserved capacity. Which Azure OpenAI deployment type best fits this requirement?",
                   "options": [
                     "Global Standard",
-                    "Standard",
-                    "Provisioned throughput (PTU)",
-                    "Global Batch"
+                    "Standard (regional)",
+                    "Provisioned throughput",
+                    "Global Batch (24-hour)"
                   ],
                   "correct": 2,
                   "explanation": "Provisioned throughput (PTU) reserves dedicated model capacity for a customer, delivering predictable, consistent latency and throughput \u2014 ideal for latency-sensitive production workloads willing to commit to reserved units. Standard and Global Standard are shared, pay-as-you-go capacity with variable latency under load. Global Batch is for large, non-latency-sensitive asynchronous jobs processed within a 24-hour window at a discount."
@@ -730,7 +736,7 @@
                   "question": "A team wants to fine-tune a base model on their own labeled support-ticket conversations to improve response tone and format. What format must the training data file use when submitting a fine-tuning job in Microsoft Foundry?",
                   "options": [
                     "A CSV file with two columns: prompt and completion",
-                    "A JSONL file where each line is a conversation object with a messages array of role/content pairs",
+                    "A JSONL file with one messages array per line",
                     "A plain .txt file with one example per paragraph",
                     "A Parquet file exported from Azure AI Search"
                   ],
@@ -829,7 +835,7 @@
                     "Bing grounding, since it's a general integration tool",
                     "Code interpreter, which reimplements the API in Python",
                     "File search, by uploading the OpenAPI spec as a document",
-                    "The OpenAPI tool, which lets the agent call the API directly from its spec"
+                    "The OpenAPI tool, which reads the existing API spec"
                   ],
                   "correct": 3,
                   "explanation": "The OpenAPI tool lets you register an OpenAPI 3.0 specification directly, and the agent can call the described endpoints without you writing individual function wrappers."
@@ -839,9 +845,9 @@
                   "question": "A team already has a working LangGraph agent with custom orchestration code. They want Foundry to run it with a managed endpoint, automatic scaling and a dedicated Microsoft Entra identity, while keeping their code. Which Foundry Agent Service option fits?",
                   "options": [
                     "A prompt agent",
-                    "A voice-based prompt agent",
+                    "A voice agent",
                     "A hosted agent",
-                    "An ephemeral agent built by calling the Responses API from their own servers"
+                    "An ephemeral agent"
                   ],
                   "correct": 2,
                   "explanation": "C is correct: hosted agents run your own code (for example Agent Framework, LangGraph or the OpenAI Agents SDK), shipped as a container image or a .zip of source code, and Foundry provides the managed endpoint, autoscaling, a dedicated Entra identity and observability. A is wrong because a prompt agent is defined only by configuration (instructions, model and tools), so there is nowhere to put custom orchestration code. B is wrong because a voice-based prompt agent is a managed real-time voice agent, also defined by configuration. D is wrong because an ephemeral Responses API agent runs in the team's own process, so they would host and scale it themselves."
@@ -874,9 +880,9 @@
                   "question": "A team wants to build, in its own Python code, a research assistant where planner, researcher and critic agents work over several rounds to refine an answer, with explicit control over the execution path. Which Microsoft framework is designed for this code-first multi-agent orchestration?",
                   "options": [
                     "Microsoft Agent Framework",
-                    "Prompt flow",
+                    "Prompt flow in the portal",
                     "The Connected Agents tool",
-                    "Azure AI Search"
+                    "Azure AI Search indexers"
                   ],
                   "correct": 0,
                   "explanation": "A is correct: Microsoft Agent Framework is the direct successor to Semantic Kernel and AutoGen, built by the same teams. It combines AutoGen's agent abstractions with graph-based workflows that give explicit control over multi-agent execution paths, in Python and .NET. B is wrong because Prompt flow is retiring and was built for chaining LLM steps, not for agents conversing over several rounds. C is wrong because Connected Agents was a classic-only Agent Service tool for simple delegation, and it isn't available in the new Agent Service. D is wrong because Azure AI Search is a retrieval service, not an orchestration framework."
@@ -886,7 +892,7 @@
                   "question": "A .NET team built its agent on Semantic Kernel, exposing existing application functions to the model as plugins, and wants to align with Microsoft's current agent framework for new work. What is the recommended path?",
                   "options": [
                     "Rewrite each plugin as a Prompt flow Python node",
-                    "Migrate to Microsoft Agent Framework using the Semantic Kernel migration guide",
+                    "Migrate to Microsoft Agent Framework with the official guide",
                     "Wrap each plugin as a Connected Agents tool",
                     "Stay on Semantic Kernel, because Agent Framework only supports Python"
                   ],
@@ -900,7 +906,7 @@
                     "Compress files and encrypt them with a customer-managed key",
                     "Fine-tune the base model on the raw document text",
                     "Convert all documents to CSV and assign an agent ID",
-                    "Chunk the documents into passages and generate vector embeddings for each chunk"
+                    "Chunk the documents and generate an embedding for each chunk"
                   ],
                   "correct": 3,
                   "explanation": "A custom RAG pipeline needs documents split into retrieval-sized chunks and each chunk embedded into a vector representation so the search index can perform vector/hybrid similarity search at query time."
@@ -909,10 +915,10 @@
                   "id": "m2-l2-k5",
                   "question": "An architect is deciding whether a customer-support use case needs a single agent with several tools, or a multi-agent design (for example, a Foundry workflow or agents connected through the A2A tool). Which factor most strongly favors a multi-agent design over a single agent with many tools?",
                   "options": [
-                    "The task naturally decomposes into distinct specialist roles (e.g., billing vs. technical triage) each needing different instructions, tools, and guardrails",
-                    "The team wants to minimize the number of API calls at any cost",
-                    "The use case only ever needs code interpreter",
-                    "The team has no budget for additional model deployments"
+                    "The task splits into specialist roles that need different tools and guardrails",
+                    "The team wants to keep the number of model API calls as low as possible at any cost",
+                    "The use case only ever needs the code interpreter tool",
+                    "The team has no budget for any additional model deployments"
                   ],
                   "correct": 0,
                   "explanation": "A is correct: multi-agent designs pay off when the problem splits into specialist roles that each need their own instructions, tools and guardrails; a single generalist agent with many tools gets harder to control as its scope grows. B is wrong because adding agents usually adds model calls and hops, so minimizing calls argues for one agent. C is wrong because a use case that needs only code interpreter is a single-tool job with nothing to decompose. D is wrong because each extra agent adds model usage and operating overhead, so a tight budget argues for staying with one agent."
@@ -964,9 +970,9 @@
                   "question": "An attacker embeds hidden instructions inside a document that a RAG agent retrieves and summarizes, attempting to make the agent ignore its original instructions. Which Azure AI Content Safety capability is designed to detect this kind of attack?",
                   "options": [
                     "Groundedness detection",
-                    "Prompt Shields (indirect prompt injection detection)",
+                    "Prompt Shields for documents",
                     "Protected material detection",
-                    "Fine-tuning validation"
+                    "Fine-tuning data validation"
                   ],
                   "correct": 1,
                   "explanation": "Prompt Shields detects both direct jailbreak attempts in user input and indirect prompt injection hidden in third-party content (documents, tool/plugin outputs, emails) that the model processes."
@@ -988,7 +994,7 @@
                   "question": "A model deployment uses a guardrail that blocks Violence at the High level on user input and output. An agent built on that deployment is assigned its own custom guardrail with Violence at Low for user input and output, and no controls for tool calls or tool responses. How is Violence detected for this agent?",
                   "options": [
                     "The model's High setting applies, because the stricter guardrail always wins",
-                    "The agent's guardrail fully overrides the model's: Low on input and output, and tool calls and responses aren't scanned",
+                    "The agent's guardrail fully overrides the model's, so tool traffic isn't scanned",
                     "Both guardrails are merged, so input and output are scanned at High and tool calls at Low",
                     "Tool calls and tool responses inherit the model's High setting automatically"
                   ],
@@ -999,7 +1005,7 @@
                   "id": "m3-l1-k4",
                   "question": "A team wants an automated numeric score for how well their RAG chatbot's answers align with retrieved context, how coherent the text is, and how fluent the language is, across a test set of 200 Q&A pairs. Which Microsoft Foundry capability provides this kind of automated scoring?",
                   "options": [
-                    "Built-in evaluators (e.g., groundedness, coherence, fluency, relevance)",
+                    "Built-in quality evaluators",
                     "The model catalog benchmark page",
                     "Azure Monitor Application Map",
                     "Azure Key Vault access policies"
@@ -1011,9 +1017,9 @@
                   "id": "m3-l1-k5",
                   "question": "A security team wants to systematically probe their deployed agent with adversarial prompts to discover jailbreaks before a red-team engagement, using an automated, repeatable process integrated with Microsoft Foundry. Which capability supports this automated adversarial testing?",
                   "options": [
-                    "The AI Red Teaming Agent / PyRIT integration",
+                    "The AI Red Teaming Agent",
                     "Prompt flow variants",
-                    "Managed identity",
+                    "Managed identity access",
                     "Customer-managed keys"
                   ],
                   "correct": 0,
@@ -1036,7 +1042,7 @@
                   "question": "A security review flags that an application currently authenticates to its Microsoft Foundry endpoint using a long-lived API key stored in application configuration. What is the recommended alternative to reduce secret-management risk?",
                   "options": [
                     "Rotate the same API key more frequently",
-                    "Authenticate using Microsoft Entra ID-backed managed identity instead of an API key",
+                    "Use a Microsoft Entra ID managed identity instead of a key",
                     "Embed the key directly in client-side JavaScript for convenience",
                     "Disable authentication entirely for internal traffic"
                   ],
@@ -1059,9 +1065,9 @@
                   "id": "m3-l2-k3",
                   "question": "A healthcare customer's compliance team requires that the Foundry resource and the resources it connects to never be reachable from the public internet. Which networking configuration achieves this?",
                   "options": [
-                    "Enabling public network access with IP allow-listing only",
-                    "Disabling public network access and using private endpoints on the Foundry resource and each connected resource",
-                    "Relying solely on Content Safety filters",
+                    "Enabling public network access with only IP allow-listing in place",
+                    "Disabling public access and using private endpoints throughout",
+                    "Relying on Content Safety filters to block outside traffic",
                     "Using a shared API key with a long expiration"
                   ],
                   "correct": 1,
@@ -1071,10 +1077,10 @@
                   "id": "m3-l2-k4",
                   "question": "A financial institution's data-protection policy requires that encryption keys for data at rest be fully controlled and rotatable by the customer, not Microsoft. Which Microsoft Foundry capability satisfies this requirement?",
                   "options": [
-                    "Customer-managed keys (CMK) stored in Azure Key Vault",
+                    "Customer-managed keys in Azure Key Vault",
                     "Default Microsoft-managed encryption only",
                     "Content Safety severity overrides",
-                    "Prompt Shields"
+                    "Prompt Shields for stored data"
                   ],
                   "correct": 0,
                   "explanation": "Customer-managed keys let the customer supply and control the encryption key (via Azure Key Vault) used to protect data at rest, including rotation and revocation."
