@@ -5,20 +5,26 @@
     "scenario": "A sales manager wants to ask questions about their company's Q3 pipeline, which is stored in SharePoint, and get AI-generated summaries without leaving their workflow.",
     "question": "Which Microsoft AI product is designed for this use case?",
     "options": [
-      "Microsoft Copilot (free) — use Bing to search for pipeline information",
-      "Copilot Studio — build a SharePoint Q&A agent",
+      "The consumer Microsoft Copilot app — use web search to look for pipeline information",
+      "Copilot Studio — build a separate agent to answer questions about SharePoint",
       "Microsoft Foundry — build a custom RAG solution connected to SharePoint",
-      "Microsoft 365 Copilot — grounded in Microsoft Graph, it can access SharePoint and internal data"
+      "Microsoft 365 Copilot — works with SharePoint and other internal data"
     ],
     "correct": 3,
-    "explanation": "Microsoft 365 Copilot is purpose-built for this scenario. It connects to your organisation's Microsoft 365 data (SharePoint, Teams, Outlook, OneDrive) through Microsoft Graph and can answer natural language questions about internal data. The free Microsoft Copilot (A) only searches the public web — it cannot access private SharePoint. Microsoft Foundry (C) and Copilot Studio (B) would work but are overkill for a standard business user scenario and require technical setup.",
+    "explanation": "Microsoft 365 Copilot is purpose-built for this scenario. It connects to your organisation's Microsoft 365 data (SharePoint, Teams, Outlook, OneDrive) through Microsoft Graph and can answer natural language questions about internal data. The consumer Microsoft Copilot app (A) works from the public web — it cannot access private SharePoint. Microsoft Foundry (C) and Copilot Studio (B) would work but are overkill for a standard business user scenario and require technical setup.",
     "tags": [
       "m365-copilot",
       "microsoft-graph",
       "sharepoint",
       "use-case-mapping"
     ],
-    "difficulty": "easy"
+    "difficulty": "easy",
+    "source": {
+      "title": "Microsoft Copilot overview",
+      "url": "https://learn.microsoft.com/copilot/overview",
+      "checked": "2027-01-02"
+    },
+    "reviewedBy": null
   },
   {
     "domain": 2,
@@ -26,8 +32,8 @@
     "scenario": "An executive missed a 90-minute board meeting that was held in Microsoft Teams. She needs a concise summary of decisions made and action items assigned to her.",
     "question": "Which Microsoft 365 Copilot capability should she use?",
     "options": [
-      "Copilot in Teams — view the AI-generated meeting recap with decisions and action items",
-      "Copilot in Word — paste the transcript and ask for a summary",
+      "Copilot in Teams — open the AI-generated recap of the meeting",
+      "Copilot in Word — paste in the transcript and ask for a summary",
       "Copilot in Outlook — search her emails for meeting follow-ups",
       "Microsoft Copilot Chat — upload the meeting recording and ask for a summary"
     ],
@@ -38,7 +44,13 @@
       "meeting-recap",
       "m365-apps"
     ],
-    "difficulty": "easy"
+    "difficulty": "easy",
+    "source": {
+      "title": "Explore Copilot experiences",
+      "url": "https://learn.microsoft.com/training/modules/business-value-microsoft-copilot-solutions/3-explore-copilot-experiences",
+      "checked": "2027-01-02"
+    },
+    "reviewedBy": null
   },
   {
     "domain": 2,
@@ -48,8 +60,8 @@
     "options": [
       "Researcher in Copilot — research industry benchmarks for comparison",
       "Copilot in PowerPoint — generate a presentation from the data",
-      "Analyst in Copilot — analyse the spreadsheet data and generate visualisations using code",
-      "Copilot in Excel — use standard Excel Copilot to analyse the data"
+      "Analyst in Copilot — analyse the data and chart it using code",
+      "Copilot in Excel — use the standard Excel Copilot to analyse the data"
     ],
     "correct": 2,
     "explanation": "Analyst in Copilot is specifically designed for complex data analysis — it can run Python code to process large datasets, perform statistical analysis, and generate visualisations. It's significantly more powerful than standard Copilot in Excel for complex analytical tasks. Researcher (A) is for web/document research, not data analysis. Copilot in Excel (D) handles simpler analysis; Analyst handles complex programmatic analysis at scale.",
@@ -58,7 +70,13 @@
       "researcher-vs-analyst",
       "data-analysis"
     ],
-    "difficulty": "medium"
+    "difficulty": "medium",
+    "source": {
+      "title": "Examine the Analyst agent",
+      "url": "https://learn.microsoft.com/training/modules/explore-prebuilt-microsoft-365-copilot-agents/2-examine-analyst-agent",
+      "checked": "2027-01-02"
+    },
+    "reviewedBy": null
   },
   {
     "domain": 2,
@@ -69,7 +87,7 @@
       "Analyst in Copilot — analyse structured data from competitor datasets",
       "Copilot in Teams — search Teams messages for competitive intelligence",
       "Copilot in Word — draft a report based on a brief outline",
-      "Researcher in Copilot — deep research combining web sources and internal org data"
+      "Researcher in Copilot — combine web sources and internal data in a report"
     ],
     "correct": 3,
     "explanation": "Researcher in Copilot is designed for deep research tasks — it combines Bing web search with your organisation's internal data (via Microsoft Graph) to produce comprehensive, cited research reports. This is exactly the multi-source research + internal context scenario. Analyst (A) is for data analysis, not research synthesis. Copilot in Word (C) drafts documents but doesn't do research. Teams search (B) only covers Teams messages.",
@@ -78,7 +96,13 @@
       "researcher-vs-analyst",
       "deep-research"
     ],
-    "difficulty": "easy"
+    "difficulty": "easy",
+    "source": {
+      "title": "Get started with Researcher agent in Microsoft Copilot",
+      "url": "https://learn.microsoft.com/copilot/manage/researcher-agent",
+      "checked": "2027-01-02"
+    },
+    "reviewedBy": null
   },
   {
     "domain": 2,
@@ -86,9 +110,9 @@
     "scenario": "A company wants to ensure their employees can only access AI-generated answers about topics relevant to their role — for example, HR staff see HR data, finance staff see financial data.",
     "question": "What governs this data access boundary in Microsoft 365 Copilot?",
     "options": [
-      "Copilot needs to be configured with custom filters for each role",
-      "Microsoft Graph respects existing Microsoft 365 permissions — Copilot only surfaces data the user is already authorised to see",
-      "A Copilot Studio agent must be built for each role with restricted knowledge sources",
+      "Custom filters that an administrator has to configure in Copilot for each role",
+      "Microsoft 365 permissions: Copilot only surfaces what the user may already see",
+      "A separate Copilot Studio agent for each role, with restricted knowledge sources",
       "The IT team must manually approve each Copilot query before it retrieves data"
     ],
     "correct": 1,
@@ -99,7 +123,13 @@
       "security",
       "data-access"
     ],
-    "difficulty": "easy"
+    "difficulty": "easy",
+    "source": {
+      "title": "Data, privacy, and security for Microsoft Copilot",
+      "url": "https://learn.microsoft.com/copilot/plan/microsoft-365-copilot-privacy",
+      "checked": "2027-01-02"
+    },
+    "reviewedBy": null
   },
   {
     "domain": 2,
@@ -107,10 +137,10 @@
     "scenario": "A financial services company wants to extend Microsoft 365 Copilot to answer questions from their internal compliance knowledge base hosted in a legacy system, without rebuilding the whole AI stack.",
     "question": "What is the most appropriate approach using the M365 extensibility framework?",
     "options": [
-      "Build a declarative agent in Copilot Studio that uses a connector to the compliance system as its knowledge source",
-      "Fine-tune GPT-4 on the compliance knowledge base documents",
+      "Build a declarative agent that reaches the compliance system through a connector",
+      "Fine-tune a GPT model on the documents in the compliance knowledge base",
       "Ask employees to copy compliance content into SharePoint so Copilot can find it",
-      "Deploy Microsoft Foundry and build a completely separate AI application"
+      "Deploy Microsoft Foundry and build a completely separate AI application for compliance"
     ],
     "correct": 0,
     "explanation": "Copilot Studio's declarative agents are designed exactly for this scenario — they extend M365 Copilot with a custom knowledge source (the legacy compliance system via a connector), scoped to specific topics. This is the 'Extend' option in the Build/Buy/Extend framework. Fine-tuning (B) doesn't help with dynamic, query-time knowledge retrieval. Copying to SharePoint (C) is a data management workaround, not a sustainable solution. Building a separate application (D) is overkill when extending Copilot is available.",
@@ -120,7 +150,13 @@
       "build-buy-extend",
       "declarative-agent"
     ],
-    "difficulty": "medium"
+    "difficulty": "medium",
+    "source": {
+      "title": "Extend and customize Copilot",
+      "url": "https://learn.microsoft.com/training/modules/business-value-microsoft-copilot-solutions/5-extend-copilot-organization",
+      "checked": "2027-01-02"
+    },
+    "reviewedBy": null
   },
   {
     "domain": 2,
@@ -128,10 +164,10 @@
     "scenario": "An e-commerce company wants to build an AI solution that can analyse product images uploaded by customers, identify the product, and suggest compatible accessories from the catalogue.",
     "question": "Which combination of Foundry Tools is most appropriate?",
     "options": [
-      "Microsoft 365 Copilot + Microsoft Graph",
-      "Copilot Studio + SharePoint connector",
-      "Azure Vision in Foundry Tools (image analysis) + Azure AI Search (catalogue retrieval)",
-      "Azure AI Search alone (search the catalogue by product name)"
+      "Microsoft 365 Copilot for the photo + Microsoft Graph for the catalogue",
+      "Copilot Studio for the photo + a SharePoint connector for the catalogue",
+      "Azure Vision for the photo + Azure AI Search for the catalogue",
+      "Azure AI Search alone, searching the catalogue by product name"
     ],
     "correct": 2,
     "explanation": "This requires two capabilities: (1) Understanding what's in the uploaded image (Azure Vision in Foundry Tools — computer vision), and (2) Finding matching/compatible accessories in the catalogue (Azure AI Search — vector/semantic search for retrieval). M365 Copilot (A) doesn't process customer-uploaded images in e-commerce flows. Copilot Studio (B) doesn't handle image analysis. Azure AI Search alone (D) requires text input — it can't analyse an image.",
@@ -141,7 +177,13 @@
       "azure-ai-search",
       "use-case-mapping"
     ],
-    "difficulty": "hard"
+    "difficulty": "hard",
+    "source": {
+      "title": "Connect business scenarios to Foundry solutions",
+      "url": "https://learn.microsoft.com/training/modules/business-value-microsoft-azure-ai-solutions/3-business-scenarios-azure-ai",
+      "checked": "2027-01-02"
+    },
+    "reviewedBy": null
   },
   {
     "domain": 2,
@@ -149,20 +191,26 @@
     "scenario": "A startup is evaluating AI models for a customer service chatbot. They need low latency responses (under 1 second), very low cost, and the chatbot will only answer simple, structured FAQs.",
     "question": "Which model selection approach is most appropriate?",
     "options": [
-      "Use GPT-4o — it's the most capable model so it will produce the best answers",
+      "Use the largest frontier model — it's the most capable, so it will produce the best answers",
       "Use Azure Vision in Foundry Tools — it can process customer queries as visual inputs",
-      "Use fine-tuned GPT-4 on the FAQ dataset to maximise accuracy",
-      "Use a smaller, faster, cost-efficient model (such as Phi) — the task is simple and doesn't require large model reasoning"
+      "Fine-tune a large GPT model on the FAQ dataset to maximise accuracy",
+      "Use a small, fast, low-cost model (such as Phi) — the task is simple"
     ],
     "correct": 3,
-    "explanation": "For simple FAQ retrieval with strict latency and cost requirements, a small, fast model is the right choice. GPT-4o (A) is optimised for complex reasoning — it's significantly more expensive and slower for simple FAQ tasks. Fine-tuning GPT-4 (C) compounds the cost problem. Azure Vision (B) is for image analysis, not text FAQ. The key exam principle: match model capability to task complexity — don't over-engineer.",
+    "explanation": "For simple FAQ retrieval with strict latency and cost requirements, a small, fast model is the right choice. The largest model (A) is optimised for complex reasoning — it's significantly more expensive and slower for simple FAQ tasks. Fine-tuning a large model (C) compounds the cost problem. Azure Vision (B) is for image analysis, not text FAQ. The key exam principle: match model capability to task complexity — don't over-engineer.",
     "tags": [
       "model-selection",
       "cost-optimisation",
       "phi",
       "business-need"
     ],
-    "difficulty": "medium"
+    "difficulty": "medium",
+    "source": {
+      "title": "Choose the right Foundry model for your goals",
+      "url": "https://learn.microsoft.com/training/modules/business-value-microsoft-azure-ai-solutions/4-choose-ai-model-goals",
+      "checked": "2027-01-02"
+    },
+    "reviewedBy": null
   },
   {
     "domain": 2,
@@ -170,10 +218,10 @@
     "scenario": "A company wants to build a customer-facing helpdesk agent that can: (1) answer questions from a knowledge base, (2) look up order status via an API, and (3) escalate unresolved issues to a human agent in Dynamics 365. No developer coding budget.",
     "question": "Which Microsoft tool is most appropriate?",
     "options": [
-      "Microsoft Copilot Studio — low-code agent builder with connectors to external systems and human handoff",
-      "Microsoft Foundry — build a custom AI application with all integrations",
-      "Microsoft 365 Copilot — configure it for customer-facing use",
-      "Power BI — create dashboards showing common customer questions"
+      "Microsoft Copilot Studio — build a low-code agent with connectors and human handoff",
+      "Microsoft Foundry — build a custom AI application and code all the integrations",
+      "Microsoft 365 Copilot — configure the employee assistant for customer-facing use",
+      "Power BI — create dashboards that show the most common customer questions"
     ],
     "correct": 0,
     "explanation": "Copilot Studio is the low-code/no-code platform for building conversational agents with knowledge sources, API connectors (for order status), and human escalation (Dynamics 365 handoff). All three requirements can be met without developer coding. Microsoft Foundry (B) requires developers and is appropriate for more complex custom solutions. M365 Copilot (C) is internal-facing productivity, not customer-facing agent building. Power BI (D) is business intelligence, not agent building.",
@@ -183,7 +231,13 @@
       "customer-facing",
       "connectors"
     ],
-    "difficulty": "medium"
+    "difficulty": "medium",
+    "source": {
+      "title": "Hand off to a live agent",
+      "url": "https://learn.microsoft.com/microsoft-copilot-studio/advanced-hand-off",
+      "checked": "2027-01-02"
+    },
+    "reviewedBy": null
   },
   {
     "domain": 2,
@@ -192,19 +246,25 @@
     "question": "What is the correct approach?",
     "options": [
       "Disable Copilot for all users until SharePoint permissions are audited and corrected",
-      "Configure Copilot to exclude financial SharePoint sites",
-      "Review and correct SharePoint permissions BEFORE deploying Copilot — Copilot inherits existing M365 permissions, so over-permissioned data will be accessible via Copilot",
+      "Hide the financial sites from Copilot and leave their permissions as they are",
+      "Review and correct SharePoint permissions before deploying Copilot",
       "Deploy Copilot first, then audit permissions reactively as issues arise"
     ],
     "correct": 2,
-    "explanation": "Since Copilot respects and enforces existing M365 permissions, any SharePoint data that is over-permissioned (shared more broadly than intended) will be accessible via Copilot to those over-permissioned users. The correct pre-deployment step is to audit and fix SharePoint permissions. Disabling Copilot entirely (A) blocks all value. Copilot doesn't have a separate content exclusion per-site configuration (B) — it works through M365 permissions. Reactively fixing (D) means sensitive data exposure has already occurred.",
+    "explanation": "Since Copilot respects and enforces existing M365 permissions, any SharePoint data that is over-permissioned (shared more broadly than intended) will be accessible via Copilot to those over-permissioned users. The correct pre-deployment step is to audit and fix SharePoint permissions. Disabling Copilot entirely (A) blocks all value. Hiding sites from Copilot (B) is possible with restricted content discovery, but Microsoft describes it as a temporary measure: the permissions stay wrong, so the same people can still open the files. Reactively fixing (D) means sensitive data exposure has already occurred.",
     "tags": [
       "m365-copilot",
       "permissions",
       "pre-deployment",
       "sharepoint"
     ],
-    "difficulty": "medium"
+    "difficulty": "medium",
+    "source": {
+      "title": "Get ready for Microsoft Copilot and agents with SharePoint Advanced Management",
+      "url": "https://learn.microsoft.com/sharepoint/get-ready-copilot-sharepoint-advanced-management",
+      "checked": "2027-01-02"
+    },
+    "reviewedBy": null
   },
   {
     "domain": 2,
@@ -212,10 +272,10 @@
     "scenario": "A team is building a new AI application that needs to search through 10 million internal support tickets to find the most semantically relevant documents for a given customer query.",
     "question": "Which Foundry Tool is purpose-built for this retrieval requirement?",
     "options": [
-      "Microsoft Foundry — use its model catalog to run queries",
+      "Microsoft Foundry — use a model from its catalog to run the queries",
       "Copilot Studio — connect to the ticket database via a connector",
       "Azure Vision in Foundry Tools — analyse the visual content of support tickets",
-      "Azure AI Search — provides vector and semantic search over large document collections"
+      "Azure AI Search — vector and semantic search over large collections"
     ],
     "correct": 3,
     "explanation": "Azure AI Search is Microsoft's enterprise search service with vector and semantic search capabilities — it's the purpose-built retrieval layer for RAG architectures. It can index millions of documents and return semantically similar results, not just keyword matches. Microsoft Foundry (A) is the project management hub, not a search tool. Azure Vision (C) handles images, not text retrieval. Copilot Studio (B) can surface individual records via connectors but isn't designed for 10M-document semantic search.",
@@ -225,7 +285,13 @@
       "foundry-tools",
       "semantic-search"
     ],
-    "difficulty": "easy"
+    "difficulty": "easy",
+    "source": {
+      "title": "Connect business scenarios to Foundry solutions",
+      "url": "https://learn.microsoft.com/training/modules/business-value-microsoft-azure-ai-solutions/3-business-scenarios-azure-ai",
+      "checked": "2027-01-02"
+    },
+    "reviewedBy": null
   },
   {
     "domain": 2,
@@ -233,10 +299,10 @@
     "scenario": "A business leader wants to understand the difference between building a custom AI solution vs simply using Microsoft 365 Copilot out of the box. Their use case is generating weekly project status reports from the project's Teams channel conversations, meeting recaps, status emails and the tracker workbook stored in SharePoint.",
     "question": "What is the most appropriate recommendation?",
     "options": [
-      "Use Microsoft 365 Copilot as-is — it can reason over the user's Teams chats, meetings, emails and SharePoint files via Microsoft Graph without custom development",
-      "Build a custom AI solution using Microsoft Foundry — for full control over the output format",
-      "Fine-tune a custom model on historical status report examples",
-      "Hire a developer to build a dedicated reporting tool"
+      "Use Microsoft 365 Copilot as it is, since it can already draw on all these sources",
+      "Build a custom AI solution in Microsoft Foundry for full control over the output format",
+      "Fine-tune a custom model on examples of the team's past status reports",
+      "Hire a developer to build a dedicated reporting tool for the team"
     ],
     "correct": 0,
     "explanation": "A is correct: every source in this scenario (Teams conversations, meeting recaps, emails and a SharePoint workbook) is Microsoft 365 content that Microsoft 365 Copilot already reaches through Microsoft Graph, within the user's existing permissions, so it can draft the weekly report with no custom development. This is the 'Buy' option in the Build/Buy/Extend framework: use the product as-is first. B is wrong because a custom Foundry build is slower and costlier, and isn't needed when the out-of-box product already covers the data. C is wrong because fine-tuning changes style, not data access; the model still couldn't see this week's updates. D is wrong for the same reason as B: custom development is unnecessary when Copilot already reaches the data.",
@@ -245,7 +311,13 @@
       "m365-copilot",
       "microsoft-graph"
     ],
-    "difficulty": "medium"
+    "difficulty": "medium",
+    "source": {
+      "title": "Explore Copilot solutions",
+      "url": "https://learn.microsoft.com/training/modules/business-value-microsoft-copilot-solutions/2-explore-copilot-solutions",
+      "checked": "2027-01-02"
+    },
+    "reviewedBy": null
   },
   {
     "domain": 2,
@@ -255,7 +327,7 @@
     "options": [
       "Copilot in Word — each member creates their own Word document and shares it",
       "Copilot in Teams — use the meeting summary feature to capture research discussions",
-      "Copilot Pages — a persistent, collaborative AI canvas that multiple users can populate and edit together",
+      "Copilot Pages — a persistent page that the whole team can edit together",
       "Copilot Chat with the web toggle — each member uses their own chat session"
     ],
     "correct": 2,
@@ -266,7 +338,13 @@
       "m365-copilot",
       "copilot-experiences"
     ],
-    "difficulty": "medium"
+    "difficulty": "medium",
+    "source": {
+      "title": "Pattern 1: Employee AI enablement",
+      "url": "https://learn.microsoft.com/agents/adoption-patterns/pattern-employee-ai-enablement",
+      "checked": "2027-01-02"
+    },
+    "reviewedBy": null
   },
   {
     "domain": 2,
@@ -276,8 +354,8 @@
     "options": [
       "Judgment-heavy tasks — performance reviews and strategic vendor negotiations",
       "Relationship-based tasks — key account management and customer success calls",
-      "Automatable and augmentable tasks — meeting summaries, email drafts, report writing, and data analysis",
-      "Creative tasks — designing new store layouts and brand campaigns"
+      "Automatable and augmentable tasks — meeting summaries, email drafts and reports",
+      "Creative tasks — designing new store layouts and seasonal brand campaigns"
     ],
     "correct": 2,
     "explanation": "Automatable tasks (meeting summaries, email triage, data extraction) and augmentable tasks (drafting reports, analysing data, writing proposals) deliver the fastest Copilot ROI because they are high-frequency, time-consuming, and directly reduced by AI assistance. Judgment-heavy tasks (A) require deep human expertise and carry high risk if AI errors go unreviewed. Relationship tasks (B) derive value from human connection — AI assistance here is minimal. Creative direction (D) is high-judgment work where AI augments ideation but cannot replace human creative decision-making.",
@@ -288,7 +366,13 @@
       "copilot-roi",
       "business-process"
     ],
-    "difficulty": "medium"
+    "difficulty": "medium",
+    "source": {
+      "title": "Map business processes to Copilot solutions",
+      "url": "https://learn.microsoft.com/training/modules/business-value-microsoft-copilot-solutions/4-map-business-processes-to-copilot-solutions",
+      "checked": "2027-01-02"
+    },
+    "reviewedBy": null
   },
   {
     "domain": 2,
@@ -297,12 +381,12 @@
     "question": "What is the primary reason to switch from pay-as-you-go to provisioned throughput (PTU)?",
     "options": [
       "PTU provides access to newer, more capable models not available on pay-as-you-go",
-      "PTU offers a lower per-unit cost for predictable, high-volume workloads in exchange for a capacity commitment",
+      "PTU can cost less for steady, high-volume use when the capacity is reserved",
       "Pay-as-you-go does not support enterprise security and compliance requirements",
       "PTU is required once token usage exceeds 100 million tokens per month"
     ],
     "correct": 1,
-    "explanation": "Provisioned Throughput Units (PTU) reserve a fixed amount of model capacity at a discounted per-unit rate compared to pay-as-you-go, in exchange for committing to that capacity level. After 4 months of stable usage at 300M tokens/month, the company has the evidence needed to commit confidently and reduce cost. Model access (A) is the same on both plans. Security and compliance (C) apply to both billing models. There is no mandatory threshold (D) — the decision is business-driven based on usage predictability.",
+    "explanation": "Provisioned throughput units (PTU) set aside a fixed amount of model capacity, billed by the hour whether or not it's used. At steady, high volume that can work out cheaper than paying per token, and the discount comes from reserving the capacity for a month or a year. Response times are also more consistent. After 4 months of stable usage at 300M tokens/month, the company has the evidence needed to commit confidently and reduce cost. Model access (A) is the same on both plans. Security and compliance (C) apply to both billing models. There is no mandatory threshold (D) — the decision is business-driven based on usage predictability.",
     "tags": [
       "foundry-tools",
       "ptu",
@@ -310,7 +394,13 @@
       "cost-optimisation",
       "licensing"
     ],
-    "difficulty": "hard"
+    "difficulty": "hard",
+    "source": {
+      "title": "What is provisioned throughput for Foundry Models?",
+      "url": "https://learn.microsoft.com/azure/foundry/openai/concepts/provisioned-throughput",
+      "checked": "2027-01-02"
+    },
+    "reviewedBy": null
   },
   {
     "domain": 2,
@@ -321,7 +411,7 @@
       "Nothing further is required — since Copilot only surfaces content a user is already authorised to see, permission inheritance alone is a sufficient control regardless of how the environment has been shared historically",
       "Require every employee to individually re-request access to each SharePoint site they currently use, so Copilot has a completely fresh permission baseline to work from",
       "Disable Microsoft Graph connectivity for Copilot entirely so it cannot query any SharePoint content until every one of the organisation's sites has been manually reviewed one by one",
-      "Use SharePoint Advanced Management to identify and remediate oversharing, restrict content discoverability for sensitive or high-risk sites, and apply sensitivity labels — actively shrinking the pool of content Copilot and Graph-connected agents can retrieve before the broad rollout begins"
+      "Use SharePoint Advanced Management to find and fix oversharing, restrict discovery of high-risk sites and label sensitive content before the rollout"
     ],
     "correct": 3,
     "explanation": "Permission inheritance is a passive control — it stops Copilot from bypassing security, but it does nothing to fix an environment where access was already granted more broadly than intended. At Copilot scale, content that was technically accessible but practically hard to find (buried in a site nobody actively searched) becomes trivially discoverable through natural-language queries, which is exactly the risk the security team has identified. The proactive step is to actively reduce the exposed surface area before rollout: SharePoint Advanced Management tooling can surface and help remediate overshared sites, content discoverability restrictions can hide sensitive sites from org-wide search and Copilot retrieval even when technically shared, and sensitivity labels add classification and protection that travels with the content. This is an active governance step, distinct from simply trusting that permissions already exist. Option A repeats the passive-inheritance misconception directly — it is true that Copilot respects existing permissions, but 'existing' is precisely the problem when those permissions were never properly governed; inheritance is necessary but not sufficient. Option C solves the problem by eliminating Copilot's core value (Graph-grounded answers over internal data) rather than fixing the underlying oversharing, and a full manual site-by-site review before any rollout is not a scalable or realistic proactive control at 5,000-user scale. Option B is operationally impractical and doesn't address the real issue — the problem isn't that access grants are stale from an authentication standpoint, it's that they were too broad in the first place; re-requesting access to the same overshared sites would simply recreate the same exposure.",
@@ -331,7 +421,13 @@
       "sharepoint-advanced-management",
       "proactive-access-control"
     ],
-    "difficulty": "hard"
+    "difficulty": "hard",
+    "source": {
+      "title": "Get ready for Microsoft Copilot and agents with SharePoint Advanced Management",
+      "url": "https://learn.microsoft.com/sharepoint/get-ready-copilot-sharepoint-advanced-management",
+      "checked": "2027-01-02"
+    },
+    "reviewedBy": null
   },
   {
     "domain": 2,
@@ -339,20 +435,26 @@
     "scenario": "An HR shared-services team currently handles new-hire onboarding by having each hiring manager individually chat with Copilot in Outlook to draft a welcome email, an IT ticket, and an access request — one interaction at a time. Nothing connects these steps together: the manager must remember to trigger each request separately across payroll, IT provisioning, and facilities, and there is no automatic handoff or status tracking between systems.",
     "question": "The HR director wants to move from ad hoc Copilot chat assistance to a genuinely automated onboarding process. Which approach best achieves this?",
     "options": [
-      "Build an agent in Copilot Studio that triggers automatically when a new hire is added to the HR system, and orchestrates the multi-step workflow end-to-end — creating the IT ticket, initiating system access provisioning, and notifying facilities — with status tracked across steps and human approval inserted only where required",
+      "Build an agent in Copilot Studio that starts when a new hire is added, runs the steps across all three systems and asks a person only for approvals",
       "Keep using Copilot in Outlook, but give managers a more detailed prompt template that covers all onboarding steps in a single chat message",
       "Ask each system owner (IT, payroll, facilities) to separately pilot their own individual Copilot chat sessions for their portion of the onboarding process",
       "Use Researcher in Copilot to compile a weekly report of that week's new hires so managers can manually action any outstanding onboarding tasks themselves"
     ],
     "correct": 0,
-    "explanation": "Genuine business process automation means a defined workflow runs end-to-end across systems in response to a trigger, with the person only needing to intervene at defined checkpoints — not that a human has a slightly better single chat interaction. B Copilot Studio agent triggered by a new-hire event and connected to the HR system, ticketing system, and facilities system can carry out the full multi-step sequence itself, tracking status and routing only the necessary approvals to a human, which is what genuinely automating (rather than just assisting) the process looks like. Option A improves the quality of a single manual chat interaction but still requires the manager to remember to open Copilot and trigger every step themselves each time — it doesn't remove the manual, disconnected nature of the process, it just makes one message more thorough. Option C actually makes the fragmentation worse: three separate, uncoordinated Copilot chat efforts by three different teams still leave no single orchestrated workflow and no automatic handoff between IT, payroll, and facilities — it multiplies isolated assistance rather than creating one connected process. Option D produces a helpful report but is fundamentally a summarisation/reporting capability, not automation — the manager still has to read the report and manually go trigger each onboarding action across each system, which is exactly the bottleneck the HR director wants removed.",
+    "explanation": "Genuine business process automation means a defined workflow runs end-to-end across systems in response to a trigger, with the person only needing to intervene at defined checkpoints — not that a human has a slightly better single chat interaction. A Copilot Studio agent triggered by a new-hire event and connected to the HR system, ticketing system, and facilities system can carry out the full multi-step sequence itself, tracking status and routing only the necessary approvals to a human, which is what genuinely automating (rather than just assisting) the process looks like. Option B improves the quality of a single manual chat interaction but still requires the manager to remember to open Copilot and trigger every step themselves each time — it doesn't remove the manual, disconnected nature of the process, it just makes one message more thorough. Option C actually makes the fragmentation worse: three separate, uncoordinated Copilot chat efforts by three different teams still leave no single orchestrated workflow and no automatic handoff between IT, payroll, and facilities — it multiplies isolated assistance rather than creating one connected process. Option D produces a helpful report but is fundamentally a summarisation/reporting capability, not automation — the manager still has to read the report and manually go trigger each onboarding action across each system, which is exactly the bottleneck the HR director wants removed.",
     "tags": [
       "process-automation",
       "copilot-studio",
       "business-process",
       "workflow-orchestration"
     ],
-    "difficulty": "medium"
+    "difficulty": "medium",
+    "source": {
+      "title": "Extend and customize Copilot",
+      "url": "https://learn.microsoft.com/training/modules/business-value-microsoft-copilot-solutions/5-extend-copilot-organization",
+      "checked": "2027-01-02"
+    },
+    "reviewedBy": null
   },
   {
     "domain": 2,
@@ -360,20 +462,26 @@
     "scenario": "A national-security contractor must deploy a document-analysis model entirely within its own accredited, air-gapped facility — contractual and regulatory terms prohibit sending data to, or running inference through, any externally hosted or vendor-managed API, no matter how the endpoint is licensed. Leadership also does not want to commit to an ongoing per-token licence fee for a workload the team expects to run heavily once live. The AI lead is choosing a model from the Foundry Models catalog for this document-analysis workload.",
     "question": "Which model choice best satisfies both the air-gapped deployment constraint and the cost/licensing preference, and what trade-off should the team accept in return?",
     "options": [
-      "GPT-4o, accessed through Azure OpenAI in Foundry Models — it is the most capable model in the catalog, and its managed hosting means the team never has to worry about infrastructure",
-      "Phi-3 mini, accessed via a Foundry Tools managed endpoint — its small footprint keeps inference costs low even at high query volume",
-      "An open-source model such as Llama or Mistral, deployed entirely on the organisation's own infrastructure — published weights mean no per-token licence fee and the model can run fully inside the accredited facility, at the cost of the organisation now owning the hosting, scaling, and security work itself",
-      "A fine-tuned version of GPT-4o, trained on the contractor's own classified documents to improve domain accuracy — fine-tuning gives the organisation ownership of the resulting model"
+      "A frontier GPT model, accessed through Azure OpenAI in Foundry Models — it is the most capable model in the catalog, and its managed hosting means the team never has to worry about infrastructure",
+      "A small Phi model, accessed via a Foundry Tools managed endpoint — its small footprint keeps inference costs low even at high query volume",
+      "An open-source model such as Llama or Mistral, run on the organisation's own infrastructure — no per-token fee, but the organisation now owns hosting, scaling and security",
+      "A fine-tuned version of a frontier GPT model, trained on the contractor's own classified documents to improve domain accuracy — fine-tuning gives the organisation ownership of the resulting model"
     ],
     "correct": 2,
-    "explanation": "Llama and Mistral are open source, which means their weights are published rather than only reachable through a vendor's hosted API — the organisation can download and run them entirely inside its own accredited, air-gapped facility, satisfying the contractual requirement that no inference call ever leave infrastructure the organisation controls, and it pays no per-token licence fee for however heavily the workload runs. The trade-off the notes call out explicitly is that this shifts hosting, scaling, and security work from the vendor onto the organisation itself — there is no managed service to fall back on if the deployment needs to scale or gets attacked. Option A fails immediately on the deployment constraint: GPT-4o is only available through Azure OpenAI in Foundry Models's managed, cloud-hosted endpoint, which by definition cannot run inside an air-gapped facility, and the per-token fee continues regardless of how capable the model is. Option B makes the same mistake in a cheaper wrapper — Phi-3 mini's small footprint lowers cost, but accessing it 'via a Foundry Tools managed endpoint' still routes inference through a Microsoft-hosted service, which is exactly the dependency the regulatory requirement rules out; being lightweight doesn't make an endpoint self-hostable. Option D misreads what fine-tuning changes: fine-tuning GPT-4o still means running inference against a vendor-hosted model at query time (and, worse, would require sending classified documents into that tuning job in the first place), so it neither moves the workload inside the air-gapped facility nor removes the ongoing per-token cost — 'ownership' of a fine-tuned variant is not the same as owning the deployment infrastructure the requirement actually demands.",
+    "explanation": "Llama and Mistral are open source, which means their weights are published rather than only reachable through a vendor's hosted API — the organisation can download and run them entirely inside its own accredited, air-gapped facility, satisfying the contractual requirement that no inference call ever leave infrastructure the organisation controls, and it pays no per-token licence fee for however heavily the workload runs. The trade-off is that this shifts hosting, scaling, and security work from the vendor onto the organisation itself — there is no managed service to fall back on if the deployment needs to scale or gets attacked. Option A fails immediately on the deployment constraint: the model is reached through a managed, cloud-hosted endpoint, which by definition cannot run inside an air-gapped facility, and the per-token fee continues regardless of how capable the model is. Option B makes the same mistake in a cheaper wrapper — the small footprint lowers cost, but accessing it 'via a Foundry Tools managed endpoint' still routes inference through a Microsoft-hosted service, which is exactly the dependency the regulatory requirement rules out; a small open model could also run on the organisation's own hardware, but that isn't what this option describes. Option D misreads what fine-tuning changes: fine-tuning a hosted GPT model still means running inference against a vendor-hosted model at query time (and, worse, would require sending classified documents into that tuning job in the first place), so it neither moves the workload inside the air-gapped facility nor removes the ongoing per-token cost — 'ownership' of a fine-tuned variant is not the same as owning the deployment infrastructure the requirement actually demands.",
     "tags": [
       "model-selection",
       "foundry-models",
       "open-source-models",
       "licensing"
     ],
-    "difficulty": "hard"
+    "difficulty": "hard",
+    "source": {
+      "title": "Foundry Local on Azure Local in disconnected environments overview",
+      "url": "https://learn.microsoft.com/azure/azure-sovereign-clouds/private/foundry-local/disconnected-operations/concept-overview",
+      "checked": "2027-01-02"
+    },
+    "reviewedBy": null
   },
   {
     "domain": 2,
@@ -383,7 +491,7 @@
     "options": [
       "Purchase the Microsoft 365 Copilot licence for all 500 staff, so the shipment-tracking capability sits inside their existing Teams and Outlook experience",
       "Buy provisioned throughput (PTU) capacity sized for the warehouse's theoretical peak query volume, to lock in a discounted rate",
-      "Build the capability as a standalone Microsoft Foundry-based agent billed through pay-as-you-go consumption, so cost tracks the small, unpredictable query volume the trial observed",
+      "Build the capability as a standalone Foundry-based agent billed pay-as-you-go, so that cost follows the small, unpredictable query volume",
       "Rely on Copilot Chat alone, which is already included with the staff's existing Microsoft 365 subscription at no additional licence cost"
     ],
     "correct": 2,
@@ -394,59 +502,77 @@
       "foundry-tools",
       "pay-as-you-go"
     ],
-    "difficulty": "medium"
+    "difficulty": "medium",
+    "source": {
+      "title": "Set up Microsoft Copilot pay-as-you-go services",
+      "url": "https://learn.microsoft.com/copilot/implement/setup-pay-as-you-go",
+      "checked": "2027-01-02"
+    },
+    "reviewedBy": null
   },
   {
     "domain": 2,
     "id": "ab731-d2-020",
-    "scenario": "A financial services firm's compliance team uses AI to review complex, multi-document loan agreements for regulatory conflicts before submission to a regulator. An incorrect determination — missing a conflict that should have been flagged — triggers costly manual rework, potential regulatory penalties, and deal delays worth far more than the AI's running cost. Trying to 'optimise AI costs' for this workload, a junior analyst proposes routing every agreement through Phi-3 mini, the cheapest and fastest model in the Foundry Models catalog, instead of GPT-4o.",
+    "scenario": "A financial services firm's compliance team uses AI to review complex, multi-document loan agreements for regulatory conflicts before submission to a regulator. An incorrect determination — missing a conflict that should have been flagged — triggers costly manual rework, potential regulatory penalties, and deal delays worth far more than the AI's running cost. Trying to 'optimise AI costs' for this workload, a junior analyst proposes routing every agreement through a small language model, among the cheapest and fastest in the Foundry Models catalog, instead of a frontier reasoning model.",
     "question": "Which model strategy actually optimises total cost for this compliance-review task?",
     "options": [
-      "Use Phi-3 mini for every agreement, since it has the lowest per-token cost and optimising AI cost means minimising per-token spend on every task",
-      "Fine-tune Phi-3 mini on the firm's historical loan agreements so it can match GPT-4o's accuracy on regulatory conflicts while keeping Phi-3 mini's low per-token cost",
-      "Route every agreement through Phi-3 mini first, and only escalate to GPT-4o when Phi-3 mini reports low confidence in its own determination",
-      "Use GPT-4o for this task — its higher accuracy and larger context window on complex, multi-document reasoning reduce the far larger downstream cost of a missed regulatory conflict, even though its per-token price is higher than Phi-3 mini's"
+      "Use the small model for every agreement, since it has the lowest per-token cost and optimising AI cost means minimising per-token spend on every task",
+      "Fine-tune the small model on the firm's historical loan agreements so it can match the frontier model's accuracy on regulatory conflicts while keeping its low per-token cost",
+      "Route every agreement through the small model first, and only escalate to the frontier model when the small one reports low confidence in its own determination",
+      "Use the frontier model for this task, since its higher accuracy on complex documents avoids the far larger cost of a missed conflict"
     ],
     "correct": 3,
-    "explanation": "Optimising AI cost means minimising total cost, not per-token price — and for a task where a wrong output triggers rework, regulatory penalties, and deal delays worth far more than the model's running cost, the model with high accuracy and a large context window over complex, multi-document reasoning (GPT-4o, per the notes' own match for complex legal document analysis) is the cost-optimal choice even though it costs more per token than Phi-3 mini. Option A applies the 'smaller model = cheaper = better' shortcut the domain explicitly warns against: Phi-3 mini is built for simple, low-latency tasks, and its higher error rate on complex multi-document contract analysis means the per-token savings are dwarfed by the cost of the regulatory conflicts it misses. Option C sounds like a reasonable cost-saving compromise, but it assumes Phi-3 mini can reliably tell when it has missed something — the actual failure mode in complex regulatory analysis is a model confidently producing a wrong determination, not a model that flags its own uncertainty, so a confidence-gated handoff doesn't catch the errors that matter most here. Option B confuses fine-tuning with capability: fine-tuning can teach a small model the firm's specific wording and patterns, but it doesn't give a smaller model architecture the general reasoning depth and context window needed to reliably catch conflicts across long, complex, multi-document agreements — that gap is exactly why the notes reserve GPT-4o for this category of task rather than treating model choice as something fine-tuning can always compensate for.",
+    "explanation": "Optimising AI cost means minimising total cost, not per-token price — and for a task where a wrong output triggers rework, regulatory penalties, and deal delays worth far more than the model's running cost, the model with high accuracy and a large context window over complex, multi-document reasoning is the cost-optimal choice even though it costs more per token. Option A applies the 'smaller model = cheaper = better' shortcut: a small model is built for simple, low-latency tasks, and its higher error rate on complex multi-document contract analysis means the per-token savings are dwarfed by the cost of the regulatory conflicts it misses. Option C sounds like a reasonable cost-saving compromise, but it assumes the small model can reliably tell when it has missed something — the actual failure mode in complex regulatory analysis is a model confidently producing a wrong determination, not a model that flags its own uncertainty, so a confidence-gated handoff doesn't catch the errors that matter most here. Option B confuses fine-tuning with capability: fine-tuning can teach a small model the firm's specific wording and patterns, but it doesn't give a smaller model architecture the general reasoning depth and context window needed to reliably catch conflicts across long, complex, multi-document agreements — fine-tuning can't always make up for the choice of model.",
     "tags": [
       "model-selection",
       "cost-optimisation",
       "foundry-models",
       "risk"
     ],
-    "difficulty": "hard"
+    "difficulty": "hard",
+    "source": {
+      "title": "Choose the right Foundry model for your goals",
+      "url": "https://learn.microsoft.com/training/modules/business-value-microsoft-azure-ai-solutions/4-choose-ai-model-goals",
+      "checked": "2027-01-02"
+    },
+    "reviewedBy": null
   },
   {
     "domain": 2,
     "id": "ab731-d2-021",
-    "scenario": "A company on Microsoft 365 Business Standard wants its account managers to ask Copilot, inside Outlook, to 'summarise last week's emails about Project Atlas' from their own mailboxes.",
+    "scenario": "A company on Microsoft 365 Business Standard wants its account managers to ask Copilot in Word to draft a briefing on Project Atlas. The draft should draw automatically on their own emails, Teams chats, meetings and SharePoint files from the last month, without anyone uploading or opening each one.",
     "question": "Which Copilot version does this need?",
     "options": [
       "Microsoft Copilot, the consumer app at copilot.microsoft.com",
-      "Copilot Chat (Basic), included with the Microsoft 365 subscription",
-      "Any version, because every Copilot reads the user's mailbox",
-      "Microsoft 365 Copilot, the paid per-user licence, which grounds answers in the user's own Microsoft Graph data, including email; Business Standard is an eligible base plan"
+      "Microsoft 365 Copilot (Basic), included with the Microsoft 365 subscription",
+      "Any version, because every Copilot reads all of the user's work data",
+      "Microsoft 365 Copilot (Premium), the paid licence for each user"
     ],
     "correct": 3,
-    "explanation": "D is correct: only Microsoft 365 Copilot reasons broadly over a user's own email, meetings and files through Microsoft Graph, inside the apps, and Business plans are eligible for it. A is the consumer product and has no access to work mailboxes. B is included but web-grounded, without broad Graph grounding. C is the classic trap of treating the versions as the same.",
+    "explanation": "D is correct: only the paid Microsoft 365 Copilot licence grounds answers automatically across a user's emails, chats, meetings and files through Microsoft Graph, inside the apps. Business Standard is an eligible base plan. A is the consumer product and has no access to work data. B is included with the subscription and can help in Word, but there it works from the web and from files the user uploads or opens. Copilot Chat in Outlook can also use the person's own inbox and calendar without the paid licence, but that doesn't bring Teams chats and SharePoint files together in a Word draft. C treats different versions as the same.",
     "tags": [
       "copilot-versions",
       "microsoft-graph",
       "licensing"
     ],
-    "difficulty": "easy"
+    "difficulty": "easy",
+    "source": {
+      "title": "Microsoft Copilot overview",
+      "url": "https://learn.microsoft.com/copilot/overview",
+      "checked": "2027-01-02"
+    },
+    "reviewedBy": null
   },
   {
     "domain": 2,
     "id": "ab731-d2-022",
-    "scenario": "An employee drafts a client proposal in the free consumer Microsoft Copilot app, signed in with a personal account, pasting in confidential pricing. IT points out that the company already provides Copilot Chat to every employee.",
+    "scenario": "An employee drafts a client proposal in the consumer Microsoft Copilot app, signed in with a personal account, pasting in confidential pricing. IT points out that the company already provides Copilot Chat to every employee.",
     "question": "What is the key difference IT is concerned about?",
     "options": [
-      "Consumer Microsoft Copilot doesn't provide enterprise data protection for work content, while Copilot Chat signed in with a work account does, at no extra cost",
+      "Consumer Microsoft Copilot doesn't give work content enterprise data protection; Copilot Chat does",
       "Consumer Microsoft Copilot grounds answers in the company's SharePoint, so the pricing could leak to colleagues",
-      "There is no difference; both are the same product with different logos",
-      "Consumer Microsoft Copilot automatically saves prompts to the company's OneDrive"
+      "There is no difference, because both are the same product under different names and logos",
+      "Consumer Microsoft Copilot automatically saves each prompt to the company's OneDrive"
     ],
     "correct": 0,
     "explanation": "A is correct: enterprise data protection is the main difference between the consumer app and Copilot Chat for work accounts, and Copilot Chat is included for eligible Microsoft 365 users. B and D describe organisational integration the consumer app doesn't have. C is the trap the exam tests: a personal account and a work account don't get the same protection.",
@@ -454,7 +580,13 @@
       "copilot-versions",
       "enterprise-data-protection"
     ],
-    "difficulty": "medium"
+    "difficulty": "medium",
+    "source": {
+      "title": "Enterprise data protection in Microsoft Copilot and Microsoft Copilot Chat",
+      "url": "https://learn.microsoft.com/copilot/plan/enterprise-data-protection",
+      "checked": "2027-01-02"
+    },
+    "reviewedBy": null
   },
   {
     "domain": 2,
@@ -463,9 +595,9 @@
     "question": "What can they use?",
     "options": [
       "Nothing, because any Copilot experience on mobile requires a Microsoft 365 Copilot licence",
-      "Microsoft Copilot Chat in the Microsoft Copilot mobile app, included at no extra cost with enterprise data protection, including file upload",
-      "Only the consumer Microsoft Copilot app with a personal account",
-      "Only Copilot in the Word desktop app"
+      "Microsoft Copilot Chat in the mobile app, signed in with their work account",
+      "Only the consumer Microsoft Copilot app, signed in with a personal account",
+      "Only Copilot in the Word desktop app, once they are back at a computer"
     ],
     "correct": 1,
     "explanation": "B is correct: Copilot Chat is included for eligible Microsoft 365 work users, is available on web and mobile, supports file upload and comes with enterprise data protection. A is wrong because the paid licence adds work data, not access to Copilot Chat itself. C lacks enterprise data protection. D works on documents in the desktop app, not on a phone.",
@@ -474,7 +606,13 @@
       "mobile",
       "enterprise-data-protection"
     ],
-    "difficulty": "easy"
+    "difficulty": "easy",
+    "source": {
+      "title": "Microsoft Copilot overview",
+      "url": "https://learn.microsoft.com/copilot/overview",
+      "checked": "2027-01-02"
+    },
+    "reviewedBy": null
   },
   {
     "domain": 2,
@@ -482,10 +620,10 @@
     "scenario": "Finance staff without Microsoft 365 Copilot licences want to use a company agent in Copilot Chat that answers questions from internal finance policies stored in SharePoint. IT asks how this usage is paid for.",
     "question": "What is correct?",
     "options": [
-      "Agent usage in Copilot Chat is free and unlimited for every user",
-      "Each user needs a Microsoft 365 Copilot licence before they can use any agent",
-      "Agent usage by unlicensed Copilot Chat users is billed pay-as-you-go through an Azure subscription, linked by a billing policy in the Microsoft 365 admin center",
-      "The cost is charged to each employee's personal Microsoft account"
+      "It is included and unlimited for every Copilot Chat user",
+      "It isn't possible until each user has a Microsoft 365 Copilot licence",
+      "It is billed pay-as-you-go through an Azure subscription",
+      "It is charged to each employee's personal Microsoft account"
     ],
     "correct": 2,
     "explanation": "C is correct: unlicensed Copilot Chat users can use agents, and that usage is metered pay-as-you-go through an Azure subscription. A ignores the metering. B is wrong: pay-as-you-go exists precisely so unlicensed users can reach specific agents. D is not how organisational billing works.",
@@ -494,7 +632,13 @@
       "agents",
       "pay-as-you-go"
     ],
-    "difficulty": "medium"
+    "difficulty": "medium",
+    "source": {
+      "title": "Set up Microsoft Copilot pay-as-you-go services",
+      "url": "https://learn.microsoft.com/copilot/implement/setup-pay-as-you-go",
+      "checked": "2027-01-02"
+    },
+    "reviewedBy": null
   },
   {
     "domain": 2,
@@ -503,9 +647,9 @@
     "question": "Which is a genuine risk-mitigation benefit of the integrated Microsoft solution?",
     "options": [
       "Copilot never makes mistakes, so human review is no longer needed",
-      "Integrated tools don't need any AI governance",
+      "Integrated tools come already governed, so they need no AI governance",
       "Copilot can access all tenant data regardless of permissions, so answers are complete",
-      "Existing Purview labels, retention, DLP and audit, and existing Entra ID permissions, apply to Copilot interactions, so these controls don't have to be rebuilt for a new tool"
+      "Existing labels, retention, audit and permissions also apply to Copilot"
     ],
     "correct": 3,
     "explanation": "D is correct: the integrated stack's benefit is that AI inherits the identity, permission and compliance controls already in place. A and B overstate it: integration reduces risk but doesn't remove the need for review or governance. C is wrong and would be a risk: Copilot only surfaces what each user can already access.",
@@ -514,7 +658,13 @@
       "purview",
       "risk-mitigation"
     ],
-    "difficulty": "medium"
+    "difficulty": "medium",
+    "source": {
+      "title": "Enterprise data protection in Microsoft Copilot and Microsoft Copilot Chat",
+      "url": "https://learn.microsoft.com/copilot/plan/enterprise-data-protection",
+      "checked": "2027-01-02"
+    },
+    "reviewedBy": null
   },
   {
     "domain": 2,
@@ -522,9 +672,9 @@
     "scenario": "A team is building a customer-facing app on Microsoft Foundry. It is worried that users will try to make the app produce harmful content or trick it into ignoring its instructions.",
     "question": "Which built-in safety benefit of Microsoft's platform helps most?",
     "options": [
-      "Foundry's content filters and Prompt Shields, together with evaluations, applied to the app",
+      "Foundry's content filters and Prompt Shields, applied to the app",
       "Microsoft 365 permissions, which filter what anonymous customers can type",
-      "Copilot Pages, which keeps a record of each conversation",
+      "Copilot Pages, which keeps a record of each customer conversation",
       "None; safety for custom apps must always come from a third-party product"
     ],
     "correct": 0,
@@ -534,7 +684,13 @@
       "content-safety",
       "integrated-solution"
     ],
-    "difficulty": "medium"
+    "difficulty": "medium",
+    "source": {
+      "title": "Why Microsoft Foundry matters",
+      "url": "https://learn.microsoft.com/training/modules/business-value-microsoft-azure-ai-solutions/2-what-is-azure-ai",
+      "checked": "2027-01-02"
+    },
+    "reviewedBy": null
   },
   {
     "domain": 2,
@@ -544,8 +700,8 @@
     "options": [
       "(1) Microsoft Foundry, (2) Microsoft 365 Copilot, (3) Copilot Studio",
       "(1) Microsoft 365 Copilot, (2) Copilot Studio, (3) Microsoft Foundry",
-      "All three on Microsoft 365 Copilot",
-      "All three on Microsoft Foundry"
+      "All three on Microsoft 365 Copilot, so that there is one product to manage",
+      "All three on Microsoft Foundry, so that everything can be customised"
     ],
     "correct": 1,
     "explanation": "B is correct: employees working with their own Microsoft 365 content need Microsoft 365 Copilot; a low-code agent with knowledge, an API action and an external channel is Copilot Studio; training a custom model is Microsoft Foundry. A reverses the layers. C can't serve anonymous customers or train models. D over-engineers the first two needs.",
@@ -554,7 +710,13 @@
       "copilot-studio",
       "foundry"
     ],
-    "difficulty": "medium"
+    "difficulty": "medium",
+    "source": {
+      "title": "Extend and customize Copilot",
+      "url": "https://learn.microsoft.com/training/modules/business-value-microsoft-copilot-solutions/5-extend-copilot-organization",
+      "checked": "2027-01-02"
+    },
+    "reviewedBy": null
   },
   {
     "domain": 2,
@@ -562,10 +724,10 @@
     "scenario": "An insurer wants to automate claims intake. Customers upload photos of the damage and a scanned claim form. The system must read the fields on the form, describe the damage shown in the photos, and find similar past claims.",
     "question": "Which combination of Foundry Tools maps to these steps?",
     "options": [
-      "Speech, Translator and Azure AI Search",
-      "A single custom language model fine-tuned to do all three steps",
-      "Document Intelligence for the form fields, Azure Vision for the photos, and Azure AI Search to find similar past claims",
-      "Copilot Pages and the Analyst agent"
+      "Speech for the form, Translator for the photos and Azure AI Search",
+      "One custom language model, fine-tuned to do all three of the steps",
+      "Document Intelligence, Azure Vision and Azure AI Search",
+      "Copilot Pages for the form and photos, and the Analyst agent for past claims"
     ],
     "correct": 2,
     "explanation": "C is correct: each step maps to a prebuilt tool: forms to Document Intelligence, images to Azure Vision, and finding similar records to Azure AI Search. A includes tools for audio and translation that the process doesn't need. B rebuilds solved problems at high cost. D are Microsoft 365 Copilot features, not Foundry Tools for a custom intake process.",
@@ -575,7 +737,13 @@
       "azure-vision",
       "azure-ai-search"
     ],
-    "difficulty": "medium"
+    "difficulty": "medium",
+    "source": {
+      "title": "Connect business scenarios to Foundry solutions",
+      "url": "https://learn.microsoft.com/training/modules/business-value-microsoft-azure-ai-solutions/3-business-scenarios-azure-ai",
+      "checked": "2027-01-02"
+    },
+    "reviewedBy": null
   },
   {
     "domain": 2,
@@ -584,9 +752,9 @@
     "question": "Which description is best?",
     "options": [
       "A Microsoft 365 app for chatting about your emails and meetings",
-      "An image-recognition service for photos and scans",
-      "A low-code agent builder for business users",
-      "A platform for building, evaluating, deploying and monitoring custom AI apps and agents, with a catalog of models from many providers"
+      "An image-recognition service for photos and scanned documents",
+      "A low-code builder that business users open inside Microsoft Teams",
+      "A platform for building, deploying and monitoring custom AI apps"
     ],
     "correct": 3,
     "explanation": "D is correct: Microsoft Foundry is the platform for custom AI apps and agents, into which tools such as Azure Vision and Azure AI Search plug. A describes Microsoft 365 Copilot. B describes Azure Vision. C describes Copilot Studio.",
@@ -594,7 +762,13 @@
       "foundry",
       "foundry-tools"
     ],
-    "difficulty": "easy"
+    "difficulty": "easy",
+    "source": {
+      "title": "What is Microsoft Foundry?",
+      "url": "https://learn.microsoft.com/azure/foundry/what-is-foundry",
+      "checked": "2027-01-02"
+    },
+    "reviewedBy": null
   },
   {
     "domain": 2,
@@ -602,9 +776,9 @@
     "scenario": "A start-up's AI app on Microsoft Foundry grows from 1,000 to 2 million users after a launch. The security team requires access tied to corporate identity and wants traffic kept off the public internet.",
     "question": "Which benefits of Microsoft Foundry address these needs?",
     "options": [
-      "Only open-source models can scale to this size",
-      "Azure scalability from prototype to production, plus Microsoft Entra ID access control and private networking",
-      "Per-user Microsoft 365 Copilot licences for every app user",
+      "A rule that only open-source models can be used at this size",
+      "Azure scale, Microsoft Entra ID access control and private networking",
+      "Per-user Microsoft 365 Copilot licences for everyone who uses the app",
       "Moving the app to on-premises servers, since cloud platforms can't meet these needs"
     ],
     "correct": 1,
@@ -614,7 +788,13 @@
       "scalability",
       "security"
     ],
-    "difficulty": "medium"
+    "difficulty": "medium",
+    "source": {
+      "title": "What is Microsoft Foundry?",
+      "url": "https://learn.microsoft.com/azure/foundry/what-is-foundry",
+      "checked": "2027-01-02"
+    },
+    "reviewedBy": null
   },
   {
     "domain": 2,
@@ -622,10 +802,10 @@
     "scenario": "A CTO hesitates to build on Microsoft Foundry because they believe it will lock the company into a single model vendor.",
     "question": "Is the concern correct?",
     "options": [
-      "No: Foundry's model catalog includes models from many providers, such as OpenAI, Microsoft's Phi, and open models like Llama and Mistral, so the team can choose and change models",
-      "Yes: Foundry only offers OpenAI models",
-      "Yes: Foundry only offers Microsoft-built models",
-      "No, but only if every model is self-hosted outside Foundry"
+      "No: the catalog has models from many providers, so the team can switch",
+      "Yes: Foundry offers only OpenAI models, so the team would be tied to them",
+      "Yes: Foundry offers only models that Microsoft has built itself",
+      "No, but only if the team hosts every model itself, outside Foundry"
     ],
     "correct": 0,
     "explanation": "A is correct: model choice across providers is one of Foundry's stated benefits. B and C misstate the catalog. D is wrong: open models can be deployed within Foundry; self-hosting is a separate option chosen for other reasons, such as air-gapped requirements.",
@@ -633,6 +813,12 @@
       "foundry",
       "model-choice"
     ],
-    "difficulty": "easy"
+    "difficulty": "easy",
+    "source": {
+      "title": "Overview of Microsoft Foundry Models",
+      "url": "https://learn.microsoft.com/azure/foundry/concepts/foundry-models-overview",
+      "checked": "2027-01-02"
+    },
+    "reviewedBy": null
   }
 ]

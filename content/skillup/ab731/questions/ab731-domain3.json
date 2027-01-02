@@ -5,10 +5,10 @@
     "scenario": "An AI system used for employee performance reviews consistently gives lower scores to employees over age 50 compared to those under 35, despite similar performance metrics.",
     "question": "Which Responsible AI principle is being violated?",
     "options": [
-      "Fairness — the AI is discriminating based on age, producing inequitable outcomes",
-      "Transparency — employees are not told they are being evaluated by AI",
-      "Reliability — the AI produces inconsistent scores",
-      "Accountability — no human reviewed the AI's scoring"
+      "Fairness — the AI treats people differently because of their age",
+      "Transparency — employees are not told that they are being evaluated by AI",
+      "Reliability — the AI gives inconsistent scores for the same employee",
+      "Accountability — no human reviewed the scores before they were used"
     ],
     "correct": 0,
     "explanation": "Fairness requires that AI treats all people equitably regardless of characteristics like age, race, or gender. An AI that systematically disadvantages a protected group (age 50+) is violating the Fairness principle. While Transparency (B) and Accountability (D) might also be relevant issues, the primary violation described — discriminatory outcomes based on age — is a Fairness violation.",
@@ -18,7 +18,13 @@
       "bias",
       "ai-principles"
     ],
-    "difficulty": "easy"
+    "difficulty": "easy",
+    "source": {
+      "title": "Identify guiding principles for responsible AI",
+      "url": "https://learn.microsoft.com/training/modules/embrace-responsible-ai-principles-practices/3-identify-guiding-principles-responsible-ai",
+      "checked": "2027-01-02"
+    },
+    "reviewedBy": null
   },
   {
     "domain": 3,
@@ -39,7 +45,13 @@
       "explainability",
       "ai-principles"
     ],
-    "difficulty": "easy"
+    "difficulty": "easy",
+    "source": {
+      "title": "Identify guiding principles for responsible AI",
+      "url": "https://learn.microsoft.com/training/modules/embrace-responsible-ai-principles-practices/3-identify-guiding-principles-responsible-ai",
+      "checked": "2027-01-02"
+    },
+    "reviewedBy": null
   },
   {
     "domain": 3,
@@ -49,7 +61,7 @@
     "options": [
       "The AI vendor (Microsoft) is responsible for errors in their model",
       "The AI itself is responsible — AI systems can have legal personhood",
-      "The humans and organisation deploying the AI retain accountability — AI does not absolve human responsibility",
+      "The organisation deploying the AI stays accountable for the outcome",
       "Responsibility is split equally between the AI vendor and the deploying organisation"
     ],
     "correct": 2,
@@ -60,7 +72,13 @@
       "ai-principles",
       "governance"
     ],
-    "difficulty": "easy"
+    "difficulty": "easy",
+    "source": {
+      "title": "Identify guiding principles for responsible AI",
+      "url": "https://learn.microsoft.com/training/modules/embrace-responsible-ai-principles-practices/3-identify-guiding-principles-responsible-ai",
+      "checked": "2027-01-02"
+    },
+    "reviewedBy": null
   },
   {
     "domain": 3,
@@ -70,8 +88,8 @@
     "options": [
       "Let IT lead the deployment and manage all stakeholder concerns as they arise",
       "Postpone deployment until all concerns are fully resolved, which may take 6–12 months",
-      "Create a separate data governance committee focused only on compliance",
-      "Establish an AI Council with cross-functional representation (IT, Legal, HR, Finance, Business) to align strategy, governance, and rollout"
+      "Create a separate data governance committee that focuses only on compliance",
+      "Establish an AI Council with members from IT, Legal, HR, Finance and the business"
     ],
     "correct": 3,
     "explanation": "An AI Council brings together all relevant stakeholders to address concerns holistically before deployment. IT alone cannot resolve HR, legal, and financial concerns. A cross-functional AI Council is the standard governance model — it sets policies, aligns on risks and ROI, and creates a shared deployment plan. A data-only committee (C) ignores change management and ROI issues. Indefinite postponement (B) blocks business value needlessly.",
@@ -81,7 +99,13 @@
       "cross-functional",
       "deployment"
     ],
-    "difficulty": "medium"
+    "difficulty": "medium",
+    "source": {
+      "title": "Pillar 3: AI governance and security",
+      "url": "https://learn.microsoft.com/agents/adoption-maturity-model/maturity-model-security-governance",
+      "checked": "2027-01-02"
+    },
+    "reviewedBy": null
   },
   {
     "domain": 3,
@@ -89,7 +113,7 @@
     "scenario": "During a Microsoft 365 Copilot pilot programme, IT reports that only 20% of participants are actively using Copilot after 4 weeks. Interviews reveal employees feel they 'don't know where to start' and worry that using AI 'might make them look lazy.'",
     "question": "What adoption barrier is primarily at play, and what is the best mitigation?",
     "options": [
-      "Skills gap + cultural barrier — address through an AI champions programme where enthusiastic peer advocates coach colleagues",
+      "Skills gap + cultural barrier — start a champions programme where peers coach colleagues",
       "Technical barrier — the Copilot licence is not fully configured. Re-provision licences.",
       "Security concern — employees don't trust Microsoft's data handling. Share Microsoft's privacy documentation.",
       "Change fatigue — too many tools have been introduced. Remove other software tools first."
@@ -102,7 +126,13 @@
       "champions-programme",
       "change-management"
     ],
-    "difficulty": "hard"
+    "difficulty": "hard",
+    "source": {
+      "title": "Pattern 1: Employee AI enablement",
+      "url": "https://learn.microsoft.com/agents/adoption-patterns/pattern-employee-ai-enablement",
+      "checked": "2027-01-02"
+    },
+    "reviewedBy": null
   },
   {
     "domain": 3,
@@ -113,7 +143,7 @@
       "Buy Microsoft 365 Copilot licences for all 2,000 users now to secure the full rollout in advance",
       "Enable pay-as-you-go billing for Copilot Chat agents, which gives unlicensed pilot users the full in-app Copilot experience at a metered rate",
       "Assign Microsoft 365 Copilot per-user licences to just the 50 pilot users, and decide on the remaining seats after the pilot",
-      "Use the free consumer Microsoft Copilot app for the pilot to avoid any licence cost"
+      "Use the consumer Microsoft Copilot app for the pilot to avoid any licence cost"
     ],
     "correct": 2,
     "explanation": "C is correct: Microsoft 365 Copilot is licensed per user, so a pilot only needs licences for the 50 people taking part, and the company can measure value before buying the other 1,950. A is wrong because it commits to 2,000 seats before the pilot has shown any value. B is wrong because Microsoft's pay-as-you-go billing covers usage of agents in Copilot Chat (and SharePoint agents) for users without the licence. It does not provide the full Graph-grounded, in-app Word, Excel and PowerPoint experience the pilot is meant to test. D is wrong because the consumer Microsoft Copilot app has no access to the organisation's Microsoft 365 data, so the pilot wouldn't test the product being bought.",
@@ -123,7 +153,13 @@
       "pilot",
       "copilot-licence"
     ],
-    "difficulty": "medium"
+    "difficulty": "medium",
+    "source": {
+      "title": "Explore Copilot licensing",
+      "url": "https://learn.microsoft.com/training/modules/business-value-microsoft-copilot-solutions/7-explore-copilot-licensing-options",
+      "checked": "2027-01-02"
+    },
+    "reviewedBy": null
   },
   {
     "domain": 3,
@@ -132,7 +168,7 @@
     "question": "What subscription model change should be considered?",
     "options": [
       "Stay on pay-as-you-go — it is always the cheapest option for any workload",
-      "Move the Speech resource to a commitment tier — a fixed monthly fee for a committed quantity at a discounted rate, with any overage billed at the tier's overage price",
+      "Move the Speech resource to a commitment tier — a fixed monthly fee for a set quantity",
       "Switch the transcription workload to Microsoft 365 Copilot licences for the contact-centre agents",
       "Buy a commitment tier on a multi-service Foundry resource so that every Foundry Tool in the account gets the discount"
     ],
@@ -144,7 +180,13 @@
       "licensing",
       "cost-optimisation"
     ],
-    "difficulty": "medium"
+    "difficulty": "medium",
+    "source": {
+      "title": "Purchase commitment tier pricing",
+      "url": "https://learn.microsoft.com/azure/ai-services/commitment-tier",
+      "checked": "2027-01-02"
+    },
+    "reviewedBy": null
   },
   {
     "domain": 3,
@@ -155,7 +197,7 @@
       "Fairness and Inclusiveness",
       "Accountability and Reliability",
       "Privacy and Security",
-      "Transparency and Fairness"
+      "Transparency and Inclusiveness"
     ],
     "correct": 1,
     "explanation": "Requiring human review before external publication upholds: (1) Accountability — humans remain responsible for AI outputs that go public; (2) Reliability — human review catches errors, hallucinations, or inconsistencies before they reach customers. Privacy/Security (C) relates to data handling. Fairness/Inclusiveness (A) relates to equitable treatment. Transparency (D) is about disclosing AI use, not review processes.",
@@ -165,7 +207,13 @@
       "reliability",
       "governance-policy"
     ],
-    "difficulty": "medium"
+    "difficulty": "medium",
+    "source": {
+      "title": "Identify guiding principles for responsible AI",
+      "url": "https://learn.microsoft.com/training/modules/embrace-responsible-ai-principles-practices/3-identify-guiding-principles-responsible-ai",
+      "checked": "2027-01-02"
+    },
+    "reviewedBy": null
   },
   {
     "domain": 3,
@@ -174,9 +222,9 @@
     "question": "What programme is being described?",
     "options": [
       "An AI Council — the governance body for AI strategy",
-      "An AI Champions programme — peer advocates embedded in each business unit",
+      "An AI Champions programme — peer advocates in each team",
       "An AI Centre of Excellence — a centralised team of AI specialists",
-      "An AI Adoption Team — the programme management office for the rollout"
+      "An AI Adoption Team — the programme office that manages the rollout"
     ],
     "correct": 1,
     "explanation": "An AI Champions programme places enthusiastic early adopters ('champions') in each business unit as peer coaches. They are distinct from the AI Council (A — governance/strategy), the Centre of Excellence (C — centralised experts who provide guidance and reusable assets), and the Adoption Team (D — programme management). Champions are the grassroots, peer-to-peer layer of adoption.",
@@ -186,7 +234,13 @@
       "change-management",
       "peer-coaching"
     ],
-    "difficulty": "easy"
+    "difficulty": "easy",
+    "source": {
+      "title": "Enable makers and grow the community",
+      "url": "https://learn.microsoft.com/agents/center-of-excellence/enablement-community",
+      "checked": "2027-01-02"
+    },
+    "reviewedBy": null
   },
   {
     "domain": 3,
@@ -195,9 +249,9 @@
     "question": "What is the correct answer, aligned with Microsoft's data privacy commitments?",
     "options": [
       "Yes — all Copilot usage data is used to improve the foundation models",
-      "No — Microsoft 365 Copilot does not use customer data (emails, documents, chats) to train foundation models",
-      "Only anonymised data is used for model training",
-      "It depends on the privacy settings configured by the IT administrator"
+      "No — customer data isn't used to train the foundation models",
+      "Only partly — anonymised data is used to train the foundation models",
+      "It depends — the IT administrator decides in the privacy settings"
     ],
     "correct": 1,
     "explanation": "B is correct: Microsoft states that prompts, responses and data accessed through Microsoft Graph aren't used to train foundation LLMs, including those used by Microsoft 365 Copilot. That content is processed and stored in line with the organisation's existing Microsoft 365 contractual commitments. A is wrong because it contradicts that commitment directly. C is wrong because there is no anonymised-training exception for this content. D is wrong because the commitment isn't an admin setting that can be switched on or off. Optional user feedback may be used to improve the service, but it isn't used to train the foundation LLMs either.",
@@ -207,7 +261,13 @@
       "microsoft-commitments",
       "employee-trust"
     ],
-    "difficulty": "easy"
+    "difficulty": "easy",
+    "source": {
+      "title": "Data, privacy, and security for Microsoft Copilot",
+      "url": "https://learn.microsoft.com/copilot/plan/microsoft-365-copilot-privacy",
+      "checked": "2027-01-02"
+    },
+    "reviewedBy": null
   },
   {
     "domain": 3,
@@ -216,9 +276,9 @@
     "question": "Which Responsible AI concern should the leader raise BEFORE approving this deployment?",
     "options": [
       "Token cost — 50,000 personalised emails will be expensive to generate",
-      "Accountability and Reliability — removing human review means errors, off-brand content, or inappropriate messages could reach 50,000 customers before anyone catches them",
+      "Accountability and Reliability — errors could reach 50,000 customers unchecked",
       "Privacy — customers have not consented to receiving AI-generated emails",
-      "Inclusiveness — the AI may generate content that doesn't work for all demographics"
+      "Inclusiveness — the emails may not suit all of the customer groups"
     ],
     "correct": 1,
     "explanation": "The critical concern is removing human oversight for customer-facing communications at scale. A single AI fabrication, off-brand message, or inappropriate output could reach 50,000 customers before anyone catches it — reputational and legal damage at scale. The Accountability principle requires humans to remain responsible for AI outputs, especially external communications. While privacy consent (C) is a valid concern, the primary Responsible AI risk described is the removal of human review from mass communications.",
@@ -228,7 +288,13 @@
       "responsible-ai",
       "risk"
     ],
-    "difficulty": "medium"
+    "difficulty": "medium",
+    "source": {
+      "title": "Identify guiding principles for responsible AI",
+      "url": "https://learn.microsoft.com/training/modules/embrace-responsible-ai-principles-practices/3-identify-guiding-principles-responsible-ai",
+      "checked": "2027-01-02"
+    },
+    "reviewedBy": null
   },
   {
     "domain": 3,
@@ -236,10 +302,10 @@
     "scenario": "A company is building an internal AI tool for HR that will help managers draft performance improvement plans. The HR director asks: 'What should we put in place to ensure this is used responsibly?'",
     "question": "Which combination of measures best reflects a responsible AI deployment approach?",
     "options": [
-      "Deploy and monitor — track usage and act if problems emerge",
-      "Establish a usage policy defining approved/prohibited use cases, require manager training, mandate human review of all AI-drafted PIPs before delivery, and include the tool in the AI Council's quarterly review",
-      "Use the most capable model available to maximise output quality",
-      "Restrict access to only senior HR managers and limit use to document summarisation"
+      "Deploy it to all managers now, monitor usage, and act on any problems that emerge",
+      "Set a usage policy, train managers, and require a person to review every AI-drafted plan",
+      "Use the most capable model available, so that the quality of each draft is maximised",
+      "Limit access to senior HR managers, and allow them only to summarise documents"
     ],
     "correct": 1,
     "explanation": "A responsible deployment of a high-stakes HR tool requires: (1) Clear policy (approved/prohibited uses), (2) Training (managers understand the tool's limits), (3) Human review (PIPs affect people's careers — accountability requires human sign-off), and (4) Governance oversight (AI Council quarterly review). 'Deploy and monitor' (A) is reactive — issues with HR content can cause legal and employee harm before monitoring catches them. Restricting access (D) doesn't address responsible use; it just limits scale.",
@@ -250,7 +316,13 @@
       "hr-ai",
       "accountability"
     ],
-    "difficulty": "hard"
+    "difficulty": "hard",
+    "source": {
+      "title": "Design a system for AI governance",
+      "url": "https://learn.microsoft.com/training/modules/embrace-responsible-ai-principles-practices/4-design-system-ai-governance",
+      "checked": "2027-01-02"
+    },
+    "reviewedBy": null
   },
   {
     "domain": 3,
@@ -258,9 +330,9 @@
     "scenario": "An organisation's AI governance document states: 'We are committed to fairness, transparency, and accountability in all AI deployments.' The CTO asks: 'What needs to happen next to make this governance document meaningful?'",
     "question": "What step converts governance principles into operational reality?",
     "options": [
-      "Share the principles document with all employees via email",
-      "Translate principles into specific policies and controls: define what behaviours are permitted/prohibited, assign owners, and establish audit processes",
-      "Fine-tune the AI models to enforce the principles automatically",
+      "Share the principles document with all employees by email",
+      "Turn them into specific policies with named owners and audits",
+      "Fine-tune the AI models so that they enforce the principles automatically",
       "Hire an external AI ethics consultant to validate the document"
     ],
     "correct": 1,
@@ -271,7 +343,13 @@
       "policies-controls",
       "governance-framework"
     ],
-    "difficulty": "medium"
+    "difficulty": "medium",
+    "source": {
+      "title": "Design a system for AI governance",
+      "url": "https://learn.microsoft.com/training/modules/embrace-responsible-ai-principles-practices/4-design-system-ai-governance",
+      "checked": "2027-01-02"
+    },
+    "reviewedBy": null
   },
   {
     "domain": 3,
@@ -279,10 +357,10 @@
     "scenario": "A manufacturing company invested in three AI projects: (1) an AI that suggests marketing slogans — low business impact, easy to implement; (2) an AI that predicts equipment failures to prevent costly downtime — high business impact, moderate implementation effort; (3) an AI that redesigns the factory floor layout — extremely high potential, 18-month infrastructure project. The board asks: which should have been the top priority?",
     "question": "Which project best represents an AI investment aligned to core business priorities?",
     "options": [
-      "Project 1 — the easiest to implement should always go first to build AI momentum",
-      "Project 3 — the highest long-term value always justifies upfront investment regardless of timeline",
-      "Project 2 — high business value (preventing costly downtime) with achievable feasibility makes it the top priority",
-      "All three simultaneously — parallel AI investment maximises organisational learning"
+      "Project 1 — the easiest to implement should always go first",
+      "Project 3 — the highest long-term value always justifies the investment",
+      "Project 2 — high business value and achievable feasibility",
+      "All three at once — parallel AI investment maximises learning"
     ],
     "correct": 2,
     "explanation": "Project 2 maps directly to a core business priority (reducing operational costs by preventing downtime) and is achievable within a reasonable timeframe — this is the strategic sweet spot where value and feasibility align. Project 1 (A) is incremental — do it if capacity allows but don't prioritise it over high-value opportunities. Project 3 (B) is a legitimate strategic bet but an 18-month infrastructure dependency means no ROI this year. Parallel investment (D) dilutes focus and budget without ensuring the highest-value project receives the attention it needs.",
@@ -292,7 +370,13 @@
       "value-feasibility",
       "strategic-alignment"
     ],
-    "difficulty": "hard"
+    "difficulty": "hard",
+    "source": {
+      "title": "Plan for AI adoption",
+      "url": "https://learn.microsoft.com/azure/cloud-adoption-framework/ai/plan",
+      "checked": "2027-01-02"
+    },
+    "reviewedBy": null
   },
   {
     "domain": 3,
@@ -301,7 +385,7 @@
     "question": "Which combination of actions most directly addresses all three identified barriers?",
     "options": [
       "Upgrade to a more capable model, extend the rollout timeline, and schedule additional IT feature training",
-      "Leadership storytelling to reframe Copilot as amplifying expertise; publish a clear acceptable use policy; redesign training around actual daily workflows rather than features",
+      "Have leaders explain the purpose, publish a clear use policy, and train on daily workflows",
       "Make Copilot usage mandatory with daily usage reporting and a leaderboard of top users",
       "Roll back to a smaller pilot group until adoption metrics improve, then re-launch"
     ],
@@ -314,7 +398,13 @@
       "acceptable-use-policy",
       "training"
     ],
-    "difficulty": "hard"
+    "difficulty": "hard",
+    "source": {
+      "title": "Pattern 1: Employee AI enablement",
+      "url": "https://learn.microsoft.com/agents/adoption-patterns/pattern-employee-ai-enablement",
+      "checked": "2027-01-02"
+    },
+    "reviewedBy": null
   },
   {
     "domain": 3,
@@ -323,7 +413,7 @@
     "question": "Why does scaling AI at enterprise level typically require all three of these structures?",
     "options": [
       "They are redundant — the CoE can absorb the functions of both the AI Council and Champions",
-      "Each serves a distinct layer: the Council governs strategy and risk, the CoE ensures technical quality and reuse, and Champions drive grassroots adoption — removing any one layer creates a gap",
+      "Each covers a different need: the Council risk, the CoE quality, and Champions adoption",
       "The AI Council and CoE are sufficient — Champions form naturally without needing a formal programme",
       "Only the Champions programme matters at scale — peer adoption is the only lever that works in large organisations"
     ],
@@ -336,7 +426,13 @@
       "champions",
       "governance-structure"
     ],
-    "difficulty": "hard"
+    "difficulty": "hard",
+    "source": {
+      "title": "Pillar 3: AI governance and security",
+      "url": "https://learn.microsoft.com/agents/adoption-maturity-model/maturity-model-security-governance",
+      "checked": "2027-01-02"
+    },
+    "reviewedBy": null
   },
   {
     "domain": 3,
@@ -345,9 +441,9 @@
     "question": "Which licensing approach correctly matches each user segment's needs?",
     "options": [
       "All 3,000 employees need the paid Microsoft 365 Copilot add-on licence — Copilot capabilities are never included with a standard Microsoft 365 subscription",
-      "The general population can use Microsoft Copilot Chat, which is included with their existing Microsoft 365 E3/E5 subscription at no additional cost and provides enterprise-protected chat; the 400 power users who need Copilot to work with their own emails, files and meetings across the apps require the separately purchased Microsoft 365 Copilot add-on licence",
+      "Most employees can use Copilot Chat, included with Microsoft 365 E3; the 400 power users need the Microsoft 365 Copilot add-on licence",
       "Every user should be moved to pay-as-you-go metered billing, since it is the cheapest licensing model for any organisation regardless of usage pattern",
-      "The 400 power users should use the free consumer Microsoft Copilot app, since it provides the same in-app Word, Excel, and PowerPoint capabilities as the paid add-on licence"
+      "The 400 power users should use the consumer Microsoft Copilot app, since it provides the same in-app Word, Excel, and PowerPoint capabilities as the paid add-on licence"
     ],
     "correct": 1,
     "explanation": "B is correct: Copilot licensing spans three models: Copilot Chat included at no extra cost for eligible Microsoft 365 users (web-grounded chat with enterprise data protection), the paid per-user Microsoft 365 Copilot licence (Graph-grounded Copilot across the user's own data, inside Word, Excel, PowerPoint, Outlook and Teams, plus agents such as Analyst), and pay-as-you-go billing for agent usage in Copilot Chat. The general population's needs are already met by Copilot Chat under their E3 subscription, and only the 400 power users need the paid licence. A is wrong because it ignores the included Copilot Chat tier and over-licenses 2,600 people. C is wrong because pay-as-you-go meters agent usage for unlicensed users; it isn't inherently cheaper and doesn't give the power users Copilot with their own work data in every app. D is wrong because the consumer Microsoft Copilot app has no access to the organisation's Microsoft 365 data and doesn't provide in-app Copilot in the work versions of Word, Excel and PowerPoint.",
@@ -357,7 +453,13 @@
       "included-in-m365",
       "license-tiers"
     ],
-    "difficulty": "medium"
+    "difficulty": "medium",
+    "source": {
+      "title": "Microsoft Copilot overview",
+      "url": "https://learn.microsoft.com/copilot/overview",
+      "checked": "2027-01-02"
+    },
+    "reviewedBy": null
   },
   {
     "domain": 3,
@@ -366,7 +468,7 @@
     "question": "As part of responsible AI adoption planning, what should the team do BEFORE rollout to address the privacy and compliance impact of this multinational deployment?",
     "options": [
       "Confirm only that Microsoft does not use customer content to train its foundation models, since that single commitment satisfies all data protection and compliance obligations for a multinational rollout",
-      "Classify the data being processed (including EU citizens' personal data), determine which regulatory regimes apply to each region — such as GDPR-style data-residency and cross-border transfer rules — confirm Microsoft's applicable data-residency commitments for the relevant services, and document the findings as part of a formal compliance review before rollout",
+      "Classify the data, work out which rules apply in each region, confirm Microsoft's data-residency commitments and document the review",
       "Deploy the solution to all regions simultaneously, since Microsoft's global compliance certifications mean no region-specific review is required",
       "Restrict the compliance review to the IT security team only, since data residency and regulatory obligations are a purely technical matter rather than a governance and legal one"
     ],
@@ -378,7 +480,13 @@
       "data-protection",
       "data-residency"
     ],
-    "difficulty": "hard"
+    "difficulty": "hard",
+    "source": {
+      "title": "Data, privacy, and security for Microsoft Copilot",
+      "url": "https://learn.microsoft.com/copilot/plan/microsoft-365-copilot-privacy",
+      "checked": "2027-01-02"
+    },
+    "reviewedBy": null
   },
   {
     "domain": 3,
@@ -387,7 +495,7 @@
     "question": "Should this use case be approved directly by the talent acquisition team, or does it need to go before the AI Council first?",
     "options": [
       "The talent acquisition team can approve it themselves, since hiring decisions have always been an HR responsibility and this tool sits entirely within HR's existing authority",
-      "It must go before the AI Council before deployment — the automated reject decision affects candidates directly, draws on regulated background-check and litigation data spanning HR and Legal, and is exactly the kind of high-risk, cross-functional use case the Council exists to review",
+      "It must go before the AI Council first, because it rejects candidates automatically and draws on regulated data from both HR and Legal",
       "IT can approve it unilaterally once it confirms the Copilot Studio connectors are technically configured correctly, since the risk here is a data-integration risk, not a governance risk",
       "The Centre of Excellence can sign it off on its own once it confirms the agent follows Copilot Studio build standards, without needing the Council's separate review"
     ],
@@ -400,7 +508,13 @@
       "data-classification",
       "risk-escalation"
     ],
-    "difficulty": "hard"
+    "difficulty": "hard",
+    "source": {
+      "title": "Pillar 3: AI governance and security",
+      "url": "https://learn.microsoft.com/agents/adoption-maturity-model/maturity-model-security-governance",
+      "checked": "2027-01-02"
+    },
+    "reviewedBy": null
   },
   {
     "domain": 3,
@@ -408,7 +522,7 @@
     "scenario": "A regional facilities team wants to build a small Copilot Studio agent that summarises its own weekly internal stand-up notes — stored only in that team's private Teams channel — into a short recap posted back to the same channel. No customer data, personal data, or data from any other department is involved, and no automated decisions are made; the agent only produces a summary for the team's own reference.",
     "question": "Does this use case need to go before the full AI Council for approval before the team can turn it on?",
     "options": [
-      "No — it can be approved at the business-unit level by following the organisation's existing acceptable-use and data-handling policy, since it is narrowly scoped, touches no sensitive or cross-functional data, and makes no automated decision about anyone",
+      "No — the business unit can approve it under the existing policy, since it has a narrow scope, no sensitive data and no decisions about people",
       "Yes — every AI use case, regardless of scope, must go before the full AI Council before it can be switched on, since the Council is the organisation's single approval gate for all AI activity",
       "No — the team can turn it on without following any governance policy at all, since the data involved belongs entirely to the team itself",
       "No — but the team should wait until a formal AI Council has been fully staffed and holds its first meeting before building anything, even at low-code, department-internal scale"
@@ -422,7 +536,13 @@
       "risk-escalation",
       "governance-structure"
     ],
-    "difficulty": "medium"
+    "difficulty": "medium",
+    "source": {
+      "title": "Pillar 3: AI governance and security",
+      "url": "https://learn.microsoft.com/agents/adoption-maturity-model/maturity-model-security-governance",
+      "checked": "2027-01-02"
+    },
+    "reviewedBy": null
   },
   {
     "domain": 3,
@@ -431,7 +551,7 @@
     "question": "As AI usage grows from a single successful pilot toward enterprise scale, what is the best way to address this duplication and inconsistency?",
     "options": [
       "Let each department keep building independently, since Copilot Studio is low-code and the whole point of the pilot's success was proving that business units don't need central involvement",
-      "Route these builds through the Centre of Excellence's reusable asset library and technical standards, with Business Unit AI Leads bridging the CoE and each business team, so departments stop reinventing the same components at different quality levels",
+      "Route these builds through the Centre of Excellence's reusable assets and standards, with unit AI leads linking it to each team",
       "Have central IT take over and build every department's agent from scratch itself, so there is a single team responsible for all technical quality",
       "Pause all department-level building entirely and require the AI Council to personally review and approve the configuration of each individual agent before any team may proceed"
     ],
@@ -444,7 +564,13 @@
       "reusable-assets",
       "business-unit-ai-leads"
     ],
-    "difficulty": "hard"
+    "difficulty": "hard",
+    "source": {
+      "title": "Enable makers and grow the community",
+      "url": "https://learn.microsoft.com/agents/center-of-excellence/enablement-community",
+      "checked": "2027-01-02"
+    },
+    "reviewedBy": null
   },
   {
     "domain": 3,
@@ -453,7 +579,7 @@
     "question": "Consistent with Microsoft's scale-AI framework, what is the best way to resolve this bottleneck as the organisation moves from pilot toward enterprise-wide AI use?",
     "options": [
       "Keep IT as the sole builder of every department's agent and hire additional IT developers to work through the growing backlog faster",
-      "Empower the legal team's own subject-matter experts to build the contract-review agent themselves using low-code Copilot Studio, with the Centre of Excellence providing mentoring, technical standards, and a governance-gate review rather than building it centrally",
+      "Let the legal team's own experts build the agent in low-code Copilot Studio, with the Centre of Excellence giving mentoring, standards and a review",
       "Freeze all new agent requests across every department until a single company-wide agent-building tool is selected to replace Copilot Studio",
       "Have the AI Council build and configure the contract-review agent directly, since contract review is a high-risk activity that warrants the organisation's most senior oversight body handling it personally"
     ],
@@ -466,7 +592,13 @@
       "copilot-studio",
       "governance-structure"
     ],
-    "difficulty": "medium"
+    "difficulty": "medium",
+    "source": {
+      "title": "Empower subject matter experts with AI",
+      "url": "https://learn.microsoft.com/training/modules/scale-ai/5-empower-subject-matter-experts-ai",
+      "checked": "2027-01-02"
+    },
+    "reviewedBy": null
   },
   {
     "domain": 3,
@@ -475,9 +607,9 @@
     "question": "Which response best explains why responsible AI matters here?",
     "options": [
       "The executive is right: overall accuracy is the only measure that matters",
-      "Responsible AI applies only to public-sector organisations",
-      "Responsible AI applies only to generative AI, not to predictive models",
-      "The model makes the same decision thousands of times, so a hidden unfairness or an unexplained denial harms many people at once, damages trust and creates legal exposure; average accuracy can hide unequal outcomes for some groups"
+      "It matters only for public-sector organisations, which have a duty to citizens",
+      "It matters only for generative AI, and this is a predictive model",
+      "The model repeats each decision, so a hidden unfairness harms many people"
     ],
     "correct": 3,
     "explanation": "D is correct: AI decisions reach people at scale, so a flaw is repeated in every decision, and an average can hide that one group is treated worse (Fairness) or that customers can't understand denials (Transparency). A ignores both. B and C are wrong: Microsoft's principles apply to any AI system, in any sector, generative or predictive.",
@@ -486,7 +618,13 @@
       "fairness",
       "trust"
     ],
-    "difficulty": "medium"
+    "difficulty": "medium",
+    "source": {
+      "title": "Pillar 3: AI governance and security",
+      "url": "https://learn.microsoft.com/agents/adoption-maturity-model/maturity-model-security-governance",
+      "checked": "2027-01-02"
+    },
+    "reviewedBy": null
   },
   {
     "domain": 3,
@@ -494,10 +632,10 @@
     "scenario": "Three months into a Copilot rollout, the AI champions say they are overwhelmed: colleagues keep asking them whether specific use cases are allowed under company policy, and ask them to build custom agents.",
     "question": "How should the champions programme be adjusted?",
     "options": [
-      "Let champions approve use cases themselves to speed things up",
+      "Let champions approve use cases themselves, to speed things up",
       "Disband the programme, since champions can't answer every question",
-      "Keep champions focused on peer coaching ('how do I use this well in my job'), and route policy questions to governance (the acceptable use policy and the AI council) and build requests to the Centre of Excellence",
-      "Promote champions to managers so they have authority to decide"
+      "Keep them on peer coaching, and send policy and build requests elsewhere",
+      "Promote champions to managers, so that they have the authority to decide"
     ],
     "correct": 2,
     "explanation": "C is correct: champions are peer coaches; they don't replace governance or technical expertise. Policy questions belong to the acceptable use policy and the council, and build requests to the CoE. A gives approval authority to people who aren't accountable for risk. B throws away the main team-level adoption lever. D misunderstands that champions work because they are trusted peers, not managers.",
@@ -506,6 +644,12 @@
       "governance",
       "centre-of-excellence"
     ],
-    "difficulty": "medium"
+    "difficulty": "medium",
+    "source": {
+      "title": "Enable makers and grow the community",
+      "url": "https://learn.microsoft.com/agents/center-of-excellence/enablement-community",
+      "checked": "2027-01-02"
+    },
+    "reviewedBy": null
   }
 ]
