@@ -1,18 +1,46 @@
 [
   {
     "domain": 1,
+    "id": "ccap-d5-008",
+    "scenario": "An HR technology company's Claude-based assistant drafts termination letters. Company policy requires that every draft be reviewed and explicitly approved by a human HR manager before it is sent to an employee — no letter goes out without that sign-off.",
+    "question": "What human-in-the-loop pattern does this design represent, and what is its primary safety benefit?",
+    "options": [
+      "Human-on-the-loop monitoring, where a human periodically reviews aggregate metrics after letters have already been sent",
+      "Autonomous execution with post-hoc logging, where a human reads the log after letters have gone out and any harm has occurred",
+      "Pre-execution human-in-the-loop review, where a human validates each high-stakes, irreversible letter before it takes effect",
+      "Red-teaming, where testers probe the system for vulnerabilities before deployment, then sign off the release as a whole"
+    ],
+    "correct": 2,
+    "explanation": "**Why C is correct**: Approval before any letter is sent is a pre-execution gate. It sits where a legal problem, a wrong date or a poor tone can still be fixed before it reaches the employee.\n\n**Why the others fail**:\n- A: On-the-loop monitoring samples outcomes after the fact. It cannot stop an individual bad letter.\n- B: The scenario is the opposite of this: nothing is sent without sign-off.\n- D: Red-teaming is pre-deployment testing, not a review step applied to each production output.\n\n**In practice**: For irreversible actions, ask whether review happens before harm is possible or only after it.",
+    "tags": [
+      "human-in-the-loop",
+      "HITL",
+      "review-gate",
+      "scenario-based",
+      "comprehension"
+    ],
+    "difficulty": "easy"
+  },
+  {
+    "domain": 1,
     "id": "ccap-d1-001",
     "scenario": "A regional bank's loan operations team manually reviews 200-page commercial loan documents to extract covenant terms, taking analysts 6 hours per file and creating a 3-week backlog before funding decisions can be made. Leadership wants 'AI to fix this' but hasn't defined success metrics.",
     "question": "As the architect, what is the first and most important step in translating this business problem into a Claude-based solution?",
     "options": [
-      "Immediately design a RAG pipeline over the loan documents, since document question-answering is a well-established Claude use case",
-      "Interview the loan operations team to quantify the specific bottleneck (time and accuracy per covenant extraction) and define a measurable success target before selecting an architecture",
-      "Propose an autonomous agent that extracts covenants and auto-approves loans without human review, to maximize speed",
-      "Select the most capable available Claude model to minimize the risk of extraction errors, then start building"
+      "Design a RAG pipeline over the loan documents first, since document question-answering is a well-established Claude use case and the quickest to demonstrate",
+      "Quantify the bottleneck with the operations team (hours and accuracy per covenant extraction) and agree a success target before choosing an architecture",
+      "Propose an agent that extracts covenants and auto-approves loans that meet policy, to clear the three-week backlog quickly",
+      "Select the most capable Claude model available to minimize extraction errors, and start building the extraction step"
     ],
     "correct": 1,
-    "explanation": "**The principle**: Translating a business problem into a Claude-based solution starts with quantifying the actual bottleneck and defining measurable success criteria — architecture, model, and pattern choices should be derived from that target, not assumed upfront.\n\n**Why B is correct**: Without a baseline (6 hours/file, unknown accuracy) and a target (e.g., 95% extraction accuracy in 30 minutes), you can't evaluate whether any architecture actually solves the business problem, and stakeholders can't agree on 'done.'\n\n**Why the distractors fail**:\n- A: Assumes the solution is a conversational RAG Q&A pattern before confirming the workflow need is structured extraction into covenant fields, which may call for a different pattern (e.g., an extraction workflow with schema-validated output) — premature pattern lock-in.\n- C: Skips human review entirely for a regulated lending decision, introducing compliance and financial risk the business never asked to accept.\n- D: Treats model selection as a proxy for requirements definition; a stronger model doesn't fix an undefined success metric and may be needlessly expensive for a task simpler models could handle once scoped.\n\n**In practice**: Senior architects run a discovery pass — bottleneck, current cost/time, target metric, risk tier — before touching an architecture diagram; skipping it is the single most common root cause of AI projects that ship but don't move the metric leadership cared about.",
-    "tags": ["requirements-translation", "business-problem-framing", "solution-design", "scenario-based", "application"],
+    "explanation": "**Why B is correct**: Architecture, model and pattern should follow from a measured baseline (6 hours a file, unknown accuracy) and an agreed target. Without them nobody can say whether a design solves the problem.\n\n**Why the others fail**:\n- A: It locks in a Q&A pattern before confirming the need is structured extraction into covenant fields.\n- C: It removes human review from a regulated lending decision.\n- D: A stronger model does not define success, and may cost more than the task needs.\n\n**In practice**: Run discovery first: bottleneck, current cost and time, target metric and risk tier.",
+    "tags": [
+      "requirements-translation",
+      "business-problem-framing",
+      "solution-design",
+      "scenario-based",
+      "application"
+    ],
     "difficulty": "medium"
   },
   {
@@ -21,14 +49,20 @@
     "scenario": "A national apparel retailer's VP of Customer Experience wants 'a chatbot like everyone else has' to reduce contact-center costs. Support ticket data shows 40% of contacts are return-status lookups (structured order data), 25% are static policy questions, and 20% require actually processing a return exception (writing to the order-management system).",
     "question": "Which framing best translates this business problem into distinct Claude-based solution requirements?",
     "options": [
-      "Build one general-purpose chatbot with broad instructions to 'help customers with anything,' since a single agent is simplest to maintain",
-      "Reject the chatbot request and build only a return-exception agent, since that segment has the highest per-contact cost",
-      "Decompose by contact type: an augmented-LLM for status lookups and policy Q&A (read-only, low risk), and a separate tool-using agent scoped to return-exception processing with write access, since each segment has different risk and tooling needs",
-      "Build three fully autonomous agents, one per contact type, each granted full write access to the order-management system for consistency"
+      "Build one general-purpose chatbot with broad instructions to help customers with anything, since a single agent is simplest to maintain and to explain",
+      "Build a return-exception agent first and defer the rest, since that segment has the highest per-contact cost",
+      "Split by contact type: a read-only augmented LLM for status and policy questions, and a separate write-scoped agent for return exceptions",
+      "Build three agents, one per contact type, each given the same write access to the order-management system for consistency"
     ],
     "correct": 2,
-    "explanation": "**The principle**: Decomposing a business problem by risk and tooling profile (read-only vs. write access, deterministic lookup vs. judgment-based action) yields an architecture where each component's permissions match its actual task — this is a core input to pattern selection.\n\n**Why C is correct**: Separating low-risk read-only lookups from write-capable exception handling lets you apply least-privilege and different architectural patterns (simple augmented LLM vs. tool-using agent) matched to each risk tier.\n\n**Why the distractors fail**:\n- A: Mixes risk tiers under one broad instruction set, making the system harder to secure and evaluate, and over-permissioning the low-risk 65% of traffic.\n- B: Ignores the 65% of contact volume that's cheap to automate with a simpler, lower-risk pattern, leaving easy wins on the table and underestimating total business value.\n- D: Grants full write access to every agent regardless of task, violating least-privilege for the 65% of traffic that never needs it and multiplying blast radius if any one agent misbehaves.\n\n**In practice**: An architect segments the workload by risk/tooling first, then assigns pattern and permission scope per segment, rather than picking one architecture for an entire heterogeneous workload.",
-    "tags": ["requirements-translation", "decomposition", "solution-design", "scenario-based", "application"],
+    "explanation": "**Why C is correct**: Splitting by risk and tooling profile lets each component hold only the permissions its task needs: read-only for lookups, write access just for exceptions.\n\n**Why the others fail**:\n- A: It mixes risk tiers under one broad prompt and over-permissions the 65% of traffic that is low risk.\n- B: It leaves the cheap, low-risk 65% of volume unautomated.\n- D: Full write access on every agent breaks least privilege and multiplies the blast radius.\n\n**In practice**: Segment the workload by risk and tooling first, then pick pattern and permissions per segment.",
+    "tags": [
+      "requirements-translation",
+      "decomposition",
+      "solution-design",
+      "scenario-based",
+      "application"
+    ],
     "difficulty": "medium"
   },
   {
@@ -37,62 +71,20 @@
     "scenario": "A hospital network's CMIO wants to reduce physician time spent on clinical note documentation, which currently averages 90 minutes per day per physician and is cited as the top driver of burnout in exit interviews. The network has not yet decided whether the fix should be ambient note-drafting during visits, post-visit summarization from dictation, or full autonomous chart completion.",
     "question": "Before selecting among ambient drafting, dictation summarization, or autonomous chart completion, what should the architect establish first?",
     "options": [
-      "Which point in the physician's actual workflow the AI needs to intervene at, and what a physician must still review and sign off on, since this determines both the input source (live audio vs. dictation) and the required human-in-the-loop checkpoint for a clinical record",
-      "Which of the three approaches uses the fewest tokens per note, to minimize inference cost",
-      "Whether Claude's context window is large enough to hold a full patient chart",
-      "Whether the hospital's EHR vendor has a published Claude integration, since that determines feasibility more than workflow"
+      "Establish where in the workflow the AI steps in and what a physician must review and sign before it enters the record",
+      "Compare the three approaches by tokens used per note, so that inference cost is minimized from the start for every physician",
+      "Check that the context window is large enough to hold a full patient chart plus the visit transcript and prior notes",
+      "Confirm that the EHR vendor publishes a Claude integration, since feasibility depends on that more than on the workflow"
     ],
     "correct": 0,
-    "explanation": "**The principle**: For clinical and other regulated workflows, the input source and mandatory human checkpoint are determined by where in the real-world workflow the AI intervenes — that decision must precede any architecture or vendor comparison because it changes what data you ingest and what output requires sign-off.\n\n**Why A is correct**: Ambient drafting needs live audio input and a physician-review checkpoint before the note enters the legal record; dictation summarization needs a different, post-hoc input; autonomous chart completion changes the human-in-the-loop model entirely — you cannot compare the three options meaningfully until you know the intervention point and required sign-off.\n\n**Why the distractors fail**:\n- B: Optimizes cost before requirements are fixed, risking an underpowered pattern that fails the actual review requirement.\n- C: Context-window sizing is a downstream engineering detail, irrelevant until the input format is chosen.\n- D: Vendor integration is a real constraint but is an integration detail, not the requirement that defines what the solution must do — feasibility follows requirements, not the reverse.\n\n**In practice**: In regulated domains (healthcare, finance, legal) architects anchor on 'what must a human review before this becomes an official record' before anything else, because that decision drives input design, output format, and audit-trail requirements.",
-    "tags": ["requirements-translation", "human-in-the-loop", "solution-design", "scenario-based", "application"],
-    "difficulty": "medium"
-  },
-  {
-    "domain": 1,
-    "id": "ccap-d1-004",
-    "scenario": "An insurance carrier is designing a claims-intake solution: a claimant uploads photos and a description, Claude extracts damage details and drafts a settlement estimate, an adjuster reviews and can edit the estimate, and the final approved estimate is sent to the claimant. The carrier also wants the system to get better over time as adjusters make corrections.",
-    "question": "Which architectural element is most critical to add so the system 'gets better over time' as described?",
-    "options": [
-      "A larger context window so more historical claims can be included in every prompt",
-      "A faster model so adjusters get estimates instantly and correct them more often",
-      "A second Claude instance that double-checks the first Claude's output before the adjuster sees it",
-      "A feedback loop that captures adjuster corrections (original estimate vs. final approved estimate) as structured data, which is periodically reviewed to refine prompts, extraction logic, or few-shot examples"
+    "explanation": "**Why A is correct**: The intervention point fixes the input (live audio or dictation) and the mandatory human checkpoint for a clinical record. The three options cannot be compared until both are known.\n\n**Why the others fail**:\n- B: It optimises cost before the requirements are fixed.\n- C: Context sizing is a downstream detail that depends on the chosen input.\n- D: Integration is a real constraint, but it follows the requirement rather than defining it.\n\n**In practice**: In regulated domains, start from what a human must review before something becomes an official record.",
+    "tags": [
+      "requirements-translation",
+      "human-in-the-loop",
+      "solution-design",
+      "scenario-based",
+      "application"
     ],
-    "correct": 3,
-    "explanation": "**The principle**: An end-to-end architecture only improves over time if there's an explicit feedback loop that captures the delta between AI output and human-corrected ground truth, and a process that feeds that delta back into the system — without it, the system is static no matter how good the initial design is.\n\n**Why D is correct**: Capturing adjuster corrections as structured data creates the raw material for identifying systematic error patterns (e.g., consistently underestimating water damage) and closing the loop by updating the prompt, examples, or logic.\n\n**Why the distractors fail**:\n- A: A bigger context window just gives the model more static reference data per call — it doesn't capture what went wrong or feed anything back.\n- B: A faster model speeds up throughput but doesn't affect whether the system learns from mistakes.\n- C: A second-pass reviewer improves accuracy per call but is a validation step, not a feedback loop across calls over time — it doesn't accumulate learning from adjuster behavior.\n\n**In practice**: Architects distinguish 'accuracy at time of call' (validation, review) from 'accuracy improving over time' (feedback loop) — the latter requires deliberately instrumenting and storing the human-correction delta, which many teams omit and then wonder why quality plateaus.",
-    "tags": ["feedback-loop", "end-to-end-architecture", "solution-design", "scenario-based", "application"],
-    "difficulty": "medium"
-  },
-  {
-    "domain": 1,
-    "id": "ccap-d1-005",
-    "scenario": "A logistics company is designing a system to handle shipment exceptions (delayed customs, damaged pallets, missing paperwork). Exceptions arrive from multiple sources: EDI messages, carrier emails, and driver phone photos of damage. The output must update the shipment status in the TMS and, for high-value shipments, notify the account manager.",
-    "question": "Which end-to-end architecture design correctly sequences input handling for this system?",
-    "options": [
-      "A single prompt that receives all three input types (EDI, email, photo) concatenated as raw text, since Claude can handle multimodal and unstructured text together",
-      "Separate normalization steps per input type (structured parser for EDI, email-parsing for carrier emails, a vision-capable Claude call for photos) that convert each into a common exception schema before a single downstream processing step reasons over the normalized exception",
-      "One agent per input source, each independently authorized to update the TMS directly, to reduce coordination overhead",
-      "Route every input type to a human triage queue first, then feed only the human's summary to Claude for status updates"
-    ],
-    "correct": 1,
-    "explanation": "**The principle**: Heterogeneous input sources should be normalized into a common schema before the reasoning/processing step, so downstream logic operates on consistent structured data rather than re-deriving meaning from each raw format every time.\n\n**Why B is correct**: Normalizing EDI, email, and photo inputs into one exception schema means the processing step has one contract to reason over, making the system easier to test, extend to new input sources, and less prone to format-specific reasoning errors.\n\n**Why the distractors fail**:\n- A: Treats structurally different inputs (structured EDI, prose email, image) as equivalent raw text, forcing ad hoc parsing inline every call — fragile and doesn't scale to new input types.\n- C: Grants independent write access per source without coordination, risking conflicting or duplicate TMS updates when multiple sources report the same exception.\n- D: Reintroduces a human bottleneck for every single exception, defeating the purpose of automating triage.\n\n**In practice**: 'Normalize inputs to a common schema, then reason once' is a recurring pattern for multi-source ingestion — it's also what makes adding a fourth input source later a schema-mapping change rather than a redesign.",
-    "tags": ["end-to-end-architecture", "multimodal", "solution-design", "scenario-based", "application"],
-    "difficulty": "medium"
-  },
-  {
-    "domain": 1,
-    "id": "ccap-d1-006",
-    "scenario": "A SaaS company's support ticket volume has tripled. They want Claude to triage incoming tickets (severity, product area, suggested response), route them to the right queue, and let support engineers approve or edit the suggested response before it's sent. Leadership also wants a weekly report of triage accuracy.",
-    "question": "Which component, if omitted from the architecture, would most directly prevent leadership from getting the accuracy report they asked for?",
-    "options": [
-      "A caching layer for repeated ticket patterns",
-      "A larger system prompt with more examples of correctly triaged tickets",
-      "Logging of Claude's original triage output alongside the engineer's final edited response and routing decision, so the two can be compared",
-      "A second Claude call that re-triages every ticket to check the first call's work"
-    ],
-    "correct": 2,
-    "explanation": "**The principle**: Any 'accuracy' reporting requires storing both the AI's original output and the ground-truth (human-approved) outcome for the same item, so they can be diffed — without that paired log, there's no data source for the metric, regardless of how good the model or prompt is.\n\n**Why C is correct**: Logging Claude's original triage next to the engineer's final decision is the only option that actually produces the comparable pair of records leadership's accuracy report depends on.\n\n**Why the distractors fail**:\n- A: Caching is a cost optimization unrelated to measuring accuracy, and caching stale results could even hide drift.\n- B: Better prompting may improve accuracy going forward but produces no historical record to report on.\n- D: A second re-triage creates a second opinion, not a ground-truth signal tied to what a human actually decided — comparing two model outputs to each other isn't the same as measuring real-world accuracy.\n\n**In practice**: 'Can we measure this' is a question architects must answer during design, not after launch — if the observability layer doesn't capture the specific paired data a stakeholder's report needs, the report is undeliverable no matter how the rest of the system performs.",
-    "tags": ["feedback-loop", "end-to-end-architecture", "solution-design", "scenario-based", "application"],
     "difficulty": "medium"
   },
   {
@@ -101,15 +93,131 @@
     "scenario": "A telecom operator wants Claude to help network operations engineers respond to incidents: ingest alert data from monitoring systems, correlate related alerts, propose a likely root cause and remediation steps, and let the on-call engineer execute or reject the proposed remediation. Remediation actions include restarting network elements, which can cause brief service interruptions if wrong.",
     "question": "Which design correctly places the human checkpoint in this end-to-end architecture?",
     "options": [
-      "Claude ingests and correlates alerts, proposes root cause and remediation as output, and the on-call engineer must explicitly approve before any remediation action (e.g., a restart) is executed",
-      "Claude ingests alerts and executes remediation immediately, logging the action for the engineer to review afterward",
-      "Claude only summarizes alerts for the engineer and takes no role in proposing root cause or remediation, to avoid any risk",
-      "The on-call engineer reviews raw alert data before Claude sees it, then Claude only drafts the post-incident report"
+      "Claude correlates alerts and proposes a root cause and fix; the on-call engineer approves before any restart or other action runs",
+      "Claude correlates alerts and executes the remediation it proposes, then logs each action for the on-call engineer to review afterward",
+      "Claude summarizes the alerts for the engineer and leaves root cause and remediation to the engineer, to keep risk low",
+      "The on-call engineer screens the raw alert data before Claude sees it, and Claude then drafts the post-incident report"
     ],
     "correct": 0,
-    "explanation": "**The principle**: The human checkpoint in an end-to-end architecture belongs immediately before any action with real-world, potentially disruptive side effects — the AI can reason and propose freely up to that point, but execution of risky actions requires explicit approval.\n\n**Why A is correct**: It lets Claude do the high-value reasoning work (correlation, root-cause hypothesis) at machine speed while gating only the disruptive action (restart) behind human approval, matching risk to review effort.\n\n**Why the distractors fail**:\n- B: Executes a potentially service-impacting action before review, turning human oversight into a post-hoc audit that can't prevent the outage it was meant to prevent.\n- C: Withholds Claude's reasoning entirely, forcing the engineer to redo root-cause analysis manually and forfeiting the main value of the system out of excess caution not justified by where the actual risk lies.\n- D: Reviews the low-risk input (raw alerts) instead of the high-risk output (remediation action), gating the wrong step and leaving the actually dangerous action unchecked.\n\n**In practice**: Architects place HITL gates at the point of irreversible or costly action, not uniformly at the start or end of the pipeline — gating everything is as much a design failure as gating nothing.",
-    "tags": ["human-in-the-loop", "end-to-end-architecture", "solution-design", "scenario-based", "application"],
+    "explanation": "**Why A is correct**: Claude does the high-value reasoning at machine speed, and the gate sits immediately before the disruptive action.\n\n**Why the others fail**:\n- B: Review after a restart cannot prevent the outage it was meant to guard against.\n- C: It throws away the correlation and root-cause work that is the main value, out of caution the risk does not justify.\n- D: It gates the low-risk input and leaves the risky action unchecked.\n\n**In practice**: Put the checkpoint at the irreversible or costly action. Gating everything is as much a design failure as gating nothing.",
+    "tags": [
+      "human-in-the-loop",
+      "end-to-end-architecture",
+      "solution-design",
+      "scenario-based",
+      "application"
+    ],
     "difficulty": "medium"
+  },
+  {
+    "domain": 1,
+    "id": "ccap-d1-004",
+    "scenario": "An insurance carrier is designing a claims-intake solution: a claimant uploads photos and a description, Claude extracts damage details and drafts a settlement estimate, an adjuster reviews and can edit the estimate, and the final approved estimate is sent to the claimant. The carrier also wants the system to get better over time as adjusters make corrections.",
+    "question": "Which architectural element is most critical to add so the system 'gets better over time' as described?",
+    "options": [
+      "A larger context window, so that more historical claims can be included as reference material in every prompt the system sends",
+      "A faster model, so adjusters receive estimates within seconds and have more time to correct them across a day",
+      "A second Claude instance that re-checks each estimate against the uploaded photos before the adjuster sees it",
+      "Structured capture of each adjuster correction (original versus approved estimate), reviewed regularly to refine prompts"
+    ],
+    "correct": 3,
+    "explanation": "**Why D is correct**: Improvement over time needs the difference between the AI's output and the human-corrected result, stored as data and fed back into prompts, examples or logic.\n\n**Why the others fail**:\n- A: More static reference data per call captures nothing about what went wrong.\n- B: Speed changes throughput, not learning.\n- C: A second pass improves accuracy on one call. It is validation, not a loop across calls.\n\n**In practice**: Separate accuracy at the time of the call (validation, review) from accuracy improving over time, which needs the correction delta to be stored.",
+    "tags": [
+      "feedback-loop",
+      "end-to-end-architecture",
+      "solution-design",
+      "scenario-based",
+      "application"
+    ],
+    "difficulty": "medium"
+  },
+  {
+    "domain": 1,
+    "id": "ccap-d1-005",
+    "scenario": "A logistics company is designing a system to handle shipment exceptions (delayed customs, damaged pallets, missing paperwork). Exceptions arrive from multiple sources: EDI messages, carrier emails, and driver phone photos of damage. The output must update the shipment status in the TMS and, for high-value shipments, notify the account manager.",
+    "question": "Which end-to-end architecture design correctly sequences input handling for this system?",
+    "options": [
+      "Send EDI, email text and the photo together in a single prompt as raw input, since Claude handles mixed and unstructured content",
+      "Normalize each input type (EDI parser, email parser, vision call for photos) into one exception schema, then reason once over it",
+      "Run one agent per input source, each authorized to update the TMS directly, so that sources do not need to coordinate",
+      "Route every input to a human triage queue first, and pass a human-written summary of each exception to Claude for status updates"
+    ],
+    "correct": 1,
+    "explanation": "**Why B is correct**: Normalising to one schema gives the processing step a single contract. It is easier to test, and a fourth source later is a mapping change rather than a redesign.\n\n**Why the others fail**:\n- A: It makes the model re-derive meaning from each raw format on every call, which is fragile.\n- C: Independent write access per source risks conflicting or duplicate TMS updates for the same exception.\n- D: It puts a human bottleneck on every exception and defeats the automation.\n\n**In practice**: Normalise inputs to a common schema, then reason once.",
+    "tags": [
+      "end-to-end-architecture",
+      "multimodal",
+      "solution-design",
+      "scenario-based",
+      "application"
+    ],
+    "difficulty": "medium"
+  },
+  {
+    "domain": 1,
+    "id": "ccap-d1-006",
+    "scenario": "A SaaS company's support ticket volume has tripled. They want Claude to triage incoming tickets (severity, product area, suggested response), route them to the right queue, and let support engineers approve or edit the suggested response before it's sent. Leadership also wants a weekly report of triage accuracy.",
+    "question": "Which component, if omitted from the architecture, would most directly prevent leadership from getting the accuracy report they asked for?",
+    "options": [
+      "A caching layer for repeated ticket patterns, so that common tickets are triaged at lower cost and with lower latency each time",
+      "A larger system prompt with more examples of correctly triaged tickets, to raise triage quality from launch",
+      "A log pairing Claude's original triage with the engineer's final response and routing decision for each ticket",
+      "A second Claude call that re-triages every ticket, so that disagreement between the two calls can be counted"
+    ],
+    "correct": 2,
+    "explanation": "**Why C is correct**: Accuracy needs the AI's original output and the human-approved outcome for the same item, so they can be compared. Only this option produces that pair.\n\n**Why the others fail**:\n- A: Caching is a cost optimisation and could even hide drift.\n- B: Better prompting may help going forward but leaves no record to report on.\n- D: Two model outputs compared with each other are not accuracy against what a human decided.\n\n**In practice**: Ask 'can we measure this?' at design time. If the logs do not capture the paired data, the report cannot be delivered.",
+    "tags": [
+      "feedback-loop",
+      "end-to-end-architecture",
+      "solution-design",
+      "scenario-based",
+      "application"
+    ],
+    "difficulty": "medium"
+  },
+  {
+    "domain": 1,
+    "id": "ccap-d1-023",
+    "scenario": "A claims pipeline receives about 40,000 scanned claim PDFs between 06:00 and 07:00 each day. The design is: upload bucket, then one worker process that calls the Messages API synchronously for one claim at a time (about 30 seconds per call), then a structured result written to the claims database, which adjusters read from 09:00.",
+    "question": "Under this load, which component fails first, and why?",
+    "options": [
+      "The claims database, which has to absorb 40,000 result writes in the same hour as the uploads",
+      "The adjuster interface, because every reviewer opens a queue at 09:00 and reads results at the same moment as the others",
+      "The context window, because each claim PDF is long and several PDFs could land in one request",
+      "The single sequential worker: at about 30 seconds a call it needs roughly 333 hours to clear one morning's arrivals"
+    ],
+    "correct": 3,
+    "explanation": "**Why D is correct**: The worker clears 120 claims an hour (3,600 s divided by 30 s) against 40,000 arriving. 40,000 x 30 s is about 1.2 million seconds, or 333 hours. Every other stage has headroom.\n\n**Why the others fail**:\n- A: 40,000 writes an hour is about 11 a second, which a database handles easily.\n- B: Reading happens after processing and is spread across reviewers.\n- C: Each claim is processed in its own call, so PDFs do not share a request.\n\n**In practice**: Find the stage whose capacity is below the arrival rate. Here the fix is a queue feeding parallel workers within rate limits, or the Batch API (asynchronous, half price), since nobody needs results before 09:00.",
+    "tags": [
+      "end-to-end-architecture",
+      "scalability",
+      "throughput",
+      "scenario-based",
+      "analysis"
+    ],
+    "difficulty": "hard"
+  },
+  {
+    "domain": 1,
+    "id": "ccap-d1-024",
+    "scenario": "An HR assistant lets employees ask questions in chat. The design: single sign-on, then an orchestration service, then Claude with a retrieval tool over one search index that holds every HR document, including grade-specific salary bands and open investigation files. The requirement is that an employee sees only documents meant for their own grade and role. The system prompt currently says: \"Do not reveal documents the employee is not entitled to see.\"",
+    "question": "Which change closes the access-control gap in this architecture?",
+    "options": [
+      "Filter every retrieval query by the signed-in employee's entitlements, so restricted documents never enter the model's context",
+      "Extend the system prompt with a list of restricted document titles and repeat the instruction not to quote them",
+      "Add an output check that removes any salary figure from answers before they reach the employee",
+      "Limit the index to documents published in the last twelve months, which reduces how much restricted material it holds"
+    ],
+    "correct": 0,
+    "explanation": "**Why A is correct**: The identity is known at sign-in, but retrieval ignores it, so restricted text reaches the model and only a prompt instruction stands between it and the user. Enforcing entitlements in the retrieval layer means the model never sees what the employee must not.\n\n**Why the others fail**:\n- B: A prompt is guidance, not enforcement. A crafted question can bypass it, and the documents are still in context.\n- C: It covers one data type and misses investigation files and other restricted content.\n- D: Recency says nothing about who may read a document.\n\n**In practice**: Make the access decision in code at the data boundary, using the caller's identity. Treat the prompt as a second layer.",
+    "tags": [
+      "end-to-end-architecture",
+      "access-control",
+      "retrieval",
+      "scenario-based",
+      "analysis"
+    ],
+    "difficulty": "hard"
   },
   {
     "domain": 1,
@@ -119,12 +227,18 @@
     "options": [
       "An agentic pattern where Claude autonomously decides which data sources to query and how many drafts to iterate before publishing",
       "A multi-agent system with a coordinator and separate research, writing, and editing subagents running in parallel",
-      "An augmented LLM with no tool use, relying on the model's training knowledge of typical market conditions",
-      "A fixed workflow: a deterministic step fetches market data, a prompted Claude call drafts the article in a defined style, and the output is handed to the human editor — no autonomous branching or tool-selection needed"
+      "An augmented LLM with no tool use, drafting from the model's training knowledge of typical market conditions and the publication's style guide",
+      "A fixed workflow: a deterministic step fetches the market data, one prompted Claude call drafts the article, and the editor reviews it"
     ],
     "correct": 3,
-    "explanation": "**The principle**: Workflow patterns (fixed, predictable step sequences) fit tasks whose steps and order don't change call-to-call; agentic patterns are reserved for tasks with genuine open-ended branching — choosing agentic for a fixed sequence adds cost, latency, and non-determinism without benefit.\n\n**Why D is correct**: The task has an identical, unvarying sequence every day (fetch data, draft in style, human review), which is exactly what a workflow pattern is designed for — deterministic, auditable, and cheaper than letting the model decide each step.\n\n**Why the distractors fail**:\n- A: Grants autonomy to decide data sources and iteration count for a task that has neither ambiguity — unpredictable behavior and higher token cost for a problem that doesn't need discretion.\n- B: Adds coordination overhead for a task with no parallelizable subtasks or independent domains of expertise — pure overhead.\n- C: Ignores that the task explicitly requires pulling current, structured market data — relying on training knowledge would produce stale or fabricated figures, a factual-accuracy failure for a data journalism use case.\n\n**In practice**: 'Does the sequence of steps ever need to change based on what's discovered mid-task' is the deciding question between workflow and agentic — if the answer is no, a workflow is simpler, cheaper, and more predictable to operate.",
-    "tags": ["architectural-patterns", "workflow-pattern", "solution-design", "scenario-based", "comprehension"],
+    "explanation": "**Why D is correct**: The steps and their order never change, which is what a workflow is for: deterministic, auditable and cheaper than letting the model choose each step.\n\n**Why the others fail**:\n- A: It gives discretion to a task with nothing to decide, adding cost and unpredictability.\n- B: There are no parallel subtasks or separate domains, so coordination is pure overhead.\n- C: The task needs current market data. Training knowledge would be stale or invented.\n\n**In practice**: Ask whether the sequence ever needs to change based on what is found mid-task. If not, use a workflow.",
+    "tags": [
+      "architectural-patterns",
+      "workflow-pattern",
+      "solution-design",
+      "scenario-based",
+      "comprehension"
+    ],
     "difficulty": "easy"
   },
   {
@@ -133,14 +247,20 @@
     "scenario": "An e-commerce marketplace wants Claude to investigate pricing anomalies: when a seller's price for an item deviates sharply from competitor prices, the system should look up competitor listings, check the seller's inventory and cost data, decide whether the anomaly is an error or a legitimate promotion, and take a different action depending on what it finds (flag for review, auto-correct, or ignore) — the right sequence of checks varies case by case.",
     "question": "Which architectural pattern best matches this task's requirements?",
     "options": [
-      "A fixed workflow that always checks competitor prices, then inventory, then cost data, in that exact order, before deciding",
-      "An agentic pattern where Claude has tools to look up competitor prices, inventory, and cost data, and decides which to call, in what order, and when it has enough information to reach a decision",
-      "An augmented LLM that answers based only on the anomaly description text, without tool access to live data",
-      "A multi-agent system where a separate agent is created for every individual product SKU"
+      "A fixed workflow that checks competitor prices, then inventory, then cost data, in the same order for every anomaly before it reaches a decision",
+      "An agentic loop where Claude has lookup tools for competitor prices, inventory and cost, and decides which to call and when to stop",
+      "An augmented LLM that judges the anomaly from its description text, with no tool access to live competitor, inventory or cost data",
+      "A multi-agent system that creates a separate agent for each product SKU, each with the same three lookup tools"
     ],
     "correct": 1,
-    "explanation": "**The principle**: Agentic patterns are the right fit when the task requires the model to decide, case by case, which actions to take, in what order, and when to stop — i.e., genuine open-ended investigation, as opposed to a task where the same fixed steps always apply.\n\n**Why B is correct**: The scenario explicitly says the right sequence of checks varies case by case and the outcome branches based on what's discovered, which is the definition of a task needing autonomous tool selection and stopping-condition judgment — an agentic loop.\n\n**Why the distractors fail**:\n- A: Forces every anomaly through the same rigid order even when it's obviously a pricing error needing no cost lookup, wasting calls and failing to match the variable-investigation nature of the task.\n- C: Can't verify anything against live competitor, inventory, or cost data, so its 'decision' about a real-time pricing anomaly would be an unverified guess.\n- D: Massively over-provisions the architecture — spinning up a distinct agent per SKU adds orchestration cost with no benefit, since the investigation logic is identical across SKUs.\n\n**In practice**: 'Does the model need to decide what to check next based on what it just found' is the litmus test for agentic vs. workflow — pricing and fraud investigation tasks are a classic case where the branching is inherent to the problem, not a design choice.",
-    "tags": ["architectural-patterns", "agentic-pattern", "solution-design", "scenario-based", "comprehension"],
+    "explanation": "**Why B is correct**: The sequence of checks varies and the outcome branches on what is found. That is the mark of a task needing autonomous tool selection and a stopping judgment.\n\n**Why the others fail**:\n- A: A rigid order wastes calls when an anomaly is obviously an error and needs no cost lookup.\n- C: Without live data its decision is an unverified guess.\n- D: An agent per SKU adds orchestration cost, because the investigation logic is the same for every SKU.\n\n**In practice**: Ask whether the model needs to decide what to check next from what it just found. Investigation tasks usually do.",
+    "tags": [
+      "architectural-patterns",
+      "agentic-pattern",
+      "solution-design",
+      "scenario-based",
+      "comprehension"
+    ],
     "difficulty": "easy"
   },
   {
@@ -149,14 +269,20 @@
     "scenario": "A law firm wants help reviewing NDAs against a fixed checklist of 12 standard clauses (confidentiality term length, governing law, indemnification cap, etc.), flagging any clause that deviates from firm-approved language. The checklist and comparison logic are the same for every NDA; the only variable is which clauses actually appear and how they're worded.",
     "question": "Which architectural pattern fits this task, and why?",
     "options": [
-      "An agentic pattern, because contract review requires judgment",
-      "A multi-agent system with one subagent per clause type running in parallel to maximize throughput",
-      "An augmented LLM that receives the contract text and the fixed checklist in context, and outputs a structured comparison — no external tools or autonomous branching needed since the checklist and process don't change per document",
+      "An agentic loop with tools, because reviewing each clause against the firm's approved language requires judgment",
+      "A multi-agent system with one subagent per clause type running in parallel to maximize review throughput",
+      "An augmented LLM: one call with the contract and the checklist in context, returning a structured clause-by-clause comparison",
       "A fixed workflow that first classifies the contract type, then routes to a different Claude call depending on the classification"
     ],
     "correct": 2,
-    "explanation": "**The principle**: An augmented LLM pattern — a single well-scoped call, optionally with tools, but without agentic looping or multi-step orchestration — fits tasks that are single-shot judgment applied against fixed, known context, with no external data lookup or multi-step planning required.\n\n**Why C is correct**: The checklist is fixed and the input (contract text) is fully available upfront — 'compare this document against this rubric' is fully covered by one well-designed prompt with structured output, without the overhead of agentic loops or multi-agent coordination.\n\n**Why the distractors fail**:\n- A: Calls this 'agentic' on the basis of 'requires judgment,' but judgment within a single call is exactly what an augmented LLM already does — agentic implies autonomous multi-step tool use and branching, which this task doesn't need.\n- B: Introduces coordination and result-merging overhead for a task better handled as one pass over one document, since the 12 clauses aren't independent enough to justify separate agents.\n- D: Invents a branching step the scenario never asked for — the checklist and process are explicitly the same for every NDA, so type-based routing adds complexity without a corresponding requirement.\n\n**In practice**: Not every task that 'requires thinking' needs agentic tooling — architects reserve workflow, agentic, or multi-agent complexity for when the process genuinely branches or spans multiple steps/data sources; otherwise a well-scoped augmented LLM call is simpler, cheaper, and easier to evaluate.",
-    "tags": ["architectural-patterns", "augmented-llm", "structured-output", "scenario-based", "comprehension"],
+    "explanation": "**Why C is correct**: All the information is available up front and the process is fixed, so one well-scoped call with structured output does the job without loops or coordination.\n\n**Why the others fail**:\n- A: Judgment inside one call is what an augmented LLM already provides. Agentic means multi-step tool use and branching, which is not needed.\n- B: The 12 clauses are not independent enough to justify separate agents and result merging.\n- D: It adds a branch the scenario never asked for, since the checklist is the same for every NDA.\n\n**In practice**: Reserve workflow, agent or multi-agent complexity for processes that branch or span several data sources.",
+    "tags": [
+      "architectural-patterns",
+      "augmented-llm",
+      "structured-output",
+      "scenario-based",
+      "comprehension"
+    ],
     "difficulty": "easy"
   },
   {
@@ -165,15 +291,86 @@
     "scenario": "A manufacturer wants Claude to inspect photos of finished parts against a static reference spec (dimensions, surface finish criteria) and output pass/fail plus defect location, using only the photo and the spec document provided in the same request. No external system lookups or follow-up actions are needed — a separate downstream system handles what happens to failed parts.",
     "question": "Which pattern most efficiently matches this requirement?",
     "options": [
-      "An augmented LLM: a single vision-capable Claude call given the part photo and spec, returning structured pass/fail and defect-location output — no tool use or multi-step orchestration required",
+      "An augmented LLM: one vision-capable Claude call given the photo and spec, returning structured pass/fail and defect location",
       "An agentic pattern where Claude can query the manufacturing execution system for the part's production history before deciding pass/fail",
       "A multi-agent system with separate agents for dimension-checking and surface-finish-checking coordinating their findings",
-      "A workflow with a human-review step inserted before every single Claude call, regardless of the classification outcome"
+      "A workflow with a human-review step inserted before each Claude call, whatever the classification outcome turns out to be"
     ],
     "correct": 0,
-    "explanation": "**The principle**: When all necessary information is available in a single request and no external action or lookup is required, the simplest pattern — an augmented LLM, single call, structured output — is the correct architectural choice; added complexity should be justified by an actual requirement, not added by default.\n\n**Why A is correct**: The scenario explicitly states all needed information (photo plus spec) is provided in one request and no external lookups or actions are needed, which is precisely the case an augmented LLM handles without additional orchestration.\n\n**Why the distractors fail**:\n- B: Introduces a tool call (production history lookup) the scenario never asked for — adding latency and cost and risking irrelevant history being treated as decision-relevant.\n- C: Splits a single-image classification task across two coordinating agents for no stated reason — coordination overhead outweighs any parallelism benefit for a single photo.\n- D: Inserts a human-review checkpoint before every call regardless of outcome, defeating the purpose of automating a high-volume, low-risk classification task and bottlenecking a manufacturing line without a justified risk basis.\n\n**In practice**: Architects default to the simplest pattern that satisfies the requirement and only add tools, agentic autonomy, or multi-agent coordination when the task genuinely needs external data, multi-step branching, or clearly separable subdomains of expertise.",
-    "tags": ["architectural-patterns", "augmented-llm", "multimodal", "scenario-based", "comprehension"],
+    "explanation": "**Why A is correct**: Everything needed arrives in one request and no lookup or action follows, so the simplest pattern is the right one.\n\n**Why the others fail**:\n- B: It adds a tool call nobody asked for, with latency, cost and the risk of irrelevant history influencing the decision.\n- C: Splitting a single-image classification across two agents adds coordination for no stated gain.\n- D: Review before every call defeats a high-volume, low-risk classification and stalls the line.\n\n**In practice**: Default to the simplest pattern that meets the requirement and add complexity only for a real need.",
+    "tags": [
+      "architectural-patterns",
+      "augmented-llm",
+      "multimodal",
+      "scenario-based",
+      "comprehension"
+    ],
     "difficulty": "easy"
+  },
+  {
+    "domain": 1,
+    "id": "ccap-d1-016",
+    "scenario": "A utility company wants Claude to help plan preventive maintenance schedules across a regional power grid: given equipment sensor data, historical failure records, crew availability, and weather forecasts, produce a prioritized maintenance schedule that minimizes outage risk within budget and crew-hour constraints. Early attempts at a single monolithic prompt asking Claude to 'just produce the schedule' from all four data sources at once produced inconsistent, hard-to-audit results.",
+    "question": "Which decomposition of this complex problem is most likely to fix the inconsistency and auditability issues?",
+    "options": [
+      "Combine all four data sources into one larger prompt with more detailed instructions, since more context should improve consistency",
+      "Drop the weather forecast data from the problem, since it is the hardest input to reason about and the noisiest",
+      "Ask Claude to decide for itself, with no defined sub-steps, which data sources matter most for each piece of equipment",
+      "Split it into checked steps: score each item's failure risk, rank by outage impact, then allocate crew-hours and budget"
+    ],
+    "correct": 3,
+    "explanation": "**Why D is correct**: Each step has a defined output that can be checked. When the final schedule looks wrong, you can tell which stage produced the error.\n\n**Why the others fail**:\n- A: It repeats the failed approach with more input and adds no structure.\n- B: It discards relevant signal to avoid fixing the design.\n- C: It removes structure, which is the opposite of the fix.\n\n**In practice**: For multi-factor problems, name the intermediate steps and check each output before the next.",
+    "tags": [
+      "decomposition",
+      "workflow-pattern",
+      "solution-design",
+      "scenario-based",
+      "application"
+    ],
+    "difficulty": "medium"
+  },
+  {
+    "domain": 1,
+    "id": "ccap-d1-013",
+    "scenario": "A pharmaceutical R&D team wants a system that reviews new scientific literature weekly, identifies papers relevant to their active drug targets, summarizes findings, and cross-references them against the company's internal experiment database to flag contradictions or confirmations. The literature-review task and the internal-database cross-referencing task require very different tools and access permissions (public API access vs. restricted internal database access).",
+    "question": "What is the strongest architectural reason to split this into two separate subagents (literature-reviewer and internal-cross-referencer) coordinated by a controller, rather than one agent with both toolsets?",
+    "options": [
+      "Two subagents give more accurate summaries than one agent, because each one can concentrate on a narrower task",
+      "Each subagent gets just the tools its job needs, so a compromised literature-reviewer cannot reach the internal database",
+      "Splitting is required, because a Claude agent cannot be given both public API tools and database tools in the same configuration",
+      "Two subagents can run on cheaper model tiers than one combined agent, which lowers the cost of the weekly review"
+    ],
+    "correct": 1,
+    "explanation": "**Why B is correct**: Permission boundaries are a real reason to split. The public-facing reviewer never needs the restricted database, so an injection or bug there cannot reach it (least privilege).\n\n**Why the others fail**:\n- A: A blanket accuracy claim that is not guaranteed and is not the scenario's reason.\n- C: Factually wrong. An agent can hold several tool types.\n- D: Tier choice depends on each subagent's task complexity, not on the split itself.\n\n**In practice**: In a design review, 'what access does each piece need, and what is exposed if it is compromised' is a stronger argument than accuracy or cost.",
+    "tags": [
+      "multi-agent",
+      "delegation",
+      "solution-design",
+      "scenario-based",
+      "application"
+    ],
+    "difficulty": "medium"
+  },
+  {
+    "domain": 1,
+    "id": "ccap-d1-021",
+    "scenario": "A code-migration tool must move a large repository to a new logging library. Which files need changes, and what kind of change each one needs, can only be worked out after reading the codebase, and the answer differs from repository to repository.",
+    "question": "Which decomposition pattern fits this task best?",
+    "options": [
+      "Prompt chaining, with a fixed sequence of steps defined in advance and a programmatic gate check between each step",
+      "Orchestrator-workers, where a central model plans the subtasks after reading the code and delegates each to a worker",
+      "Parallelization by voting, running the whole migration several times and keeping the result most of the runs agree on",
+      "Routing, classifying the repository into one category and sending it to a prompt specialized for that category"
+    ],
+    "correct": 1,
+    "explanation": "**Why B is correct**: Anthropic's guide to building effective agents describes orchestrator-workers as a central LLM that breaks a task down dynamically, delegates to workers and synthesizes the results. It recommends it when you cannot predict the subtasks. Here they are only known after reading each repository.\n\n**Why the others fail**:\n- A: A chain suits subtasks known in advance. A predefined sequence cannot anticipate which files change.\n- C: Voting repeats the same task for confidence. It does not split the job, and whole-repository results are hard to compare.\n- D: Routing picks one specialised path. It does not decompose the work inside the repository.\n\n**In practice**: Ask whether you could list the subtasks before seeing the input. If yes, chain with gates. If no, let an orchestrator plan.",
+    "tags": [
+      "task-decomposition",
+      "architecture",
+      "scenario-based",
+      "application"
+    ],
+    "difficulty": "medium"
   },
   {
     "domain": 1,
@@ -183,29 +380,19 @@
     "options": [
       "Run all three agents in parallel and have the containment agent act as soon as it independently flags a host as compromised",
       "Use a single agent that performs triage, enrichment, and containment sequentially within one prompt, to avoid coordination overhead",
-      "Let the triage agent call the containment agent directly, bypassing threat-intel enrichment for alerts it classifies as high-confidence",
-      "Use a coordinator that sequences the incident through triage then threat-intel enrichment, and only after both complete, presents the containment agent's proposed action to a human for approval before execution"
+      "Let the triage agent call the containment agent directly, bypassing threat-intel enrichment for alerts it classifies as high-confidence matches",
+      "Use a coordinator that runs triage, then enrichment, and after both finish sends the containment proposal to a human for approval"
     ],
     "correct": 3,
-    "explanation": "**The principle**: In multi-agent systems, orchestration strategy must be derived from the real dependency and approval constraints of the task — agents that must not act independently of each other's output or of a human gate need a coordinator enforcing that sequence, not an architecture that lets them race or skip steps.\n\n**Why D is correct**: It directly implements the stated constraint — containment only happens after enrichment completes and only with human approval — by routing everything through a coordinator that enforces both the sequencing dependency and the HITL gate before the risky action executes.\n\n**Why the distractors fail**:\n- A: Directly violates the requirement that containment never happens without enrichment plus approval — a race condition where containment fires before enrichment finishes is exactly the failure mode being guarded against.\n- B: Removes the multi-agent structure entirely and has no natural point to insert a human approval gate between enrichment and containment within one prompt.\n- C: Lets triage bypass threat-intel for 'high-confidence' alerts, directly violating the stated business rule that enrichment must occur before containment regardless of triage confidence.\n\n**In practice**: Multi-agent orchestration design starts from the hard constraints ('X must never happen without Y') and works backward to a topology that makes violating the constraint structurally difficult, rather than relying on each agent's judgment to honor it.",
-    "tags": ["multi-agent", "coordinator-subagent", "human-in-the-loop", "scenario-based", "analysis"],
-    "difficulty": "hard"
-  },
-  {
-    "domain": 1,
-    "id": "ccap-d1-013",
-    "scenario": "A pharmaceutical R&D team wants a system that reviews new scientific literature weekly, identifies papers relevant to their active drug targets, summarizes findings, and cross-references them against the company's internal experiment database to flag contradictions or confirmations. The literature-review task and the internal-database cross-referencing task require very different tools and access permissions (public API access vs. restricted internal database access).",
-    "question": "What is the strongest architectural reason to split this into two separate subagents (literature-reviewer and internal-cross-referencer) coordinated by a controller, rather than one agent with both toolsets?",
-    "options": [
-      "Two subagents will always produce more accurate summaries than one agent",
-      "Separating the subagents lets you scope tool permissions narrowly — the literature-reviewer never needs access to the restricted internal database, and the cross-referencer never needs public internet access — reducing the blast radius if either agent is compromised or misused, per least-privilege",
-      "Splitting into subagents is required because Claude cannot use more than one tool type per agent",
-      "Two subagents can be run on cheaper models than one combined agent, regardless of task complexity"
+    "explanation": "**Why D is correct**: The coordinator makes the constraint structural: containment cannot start before enrichment completes, and a human gate sits before execution.\n\n**Why the others fail**:\n- A: Containment can fire before enrichment finishes, which is the failure being guarded against.\n- B: One prompt has no natural point for a human approval between enrichment and containment.\n- C: It lets triage skip enrichment, which breaks the stated rule whatever the confidence.\n\n**In practice**: Start from the hard constraints ('X never without Y') and pick a topology that makes breaking them structurally difficult.",
+    "tags": [
+      "multi-agent",
+      "coordinator-subagent",
+      "human-in-the-loop",
+      "scenario-based",
+      "analysis"
     ],
-    "correct": 1,
-    "explanation": "**The principle**: A key driver for decomposing a single agent into multiple subagents is permission scoping — when different parts of a task require access to different, especially sensitive, resources, splitting by permission boundary limits what any single compromised or misbehaving component can reach.\n\n**Why B is correct**: It identifies the actual architectural reason grounded in the scenario — literature review needs public API access and cross-referencing needs restricted internal database access, and keeping those tool grants separate means a prompt injection or bug in one subagent can't reach the other's resources.\n\n**Why the distractors fail**:\n- A: Asserts a general accuracy benefit that isn't guaranteed and isn't the reason given in the scenario — decomposition should be justified by specific requirements, not a blanket claim.\n- C: Factually wrong — Claude agents are not limited to one tool type each; this isn't a technical constraint driving the design.\n- D: Claims a cost benefit that doesn't necessarily follow — model tier choice depends on each subagent's task complexity, not simply the fact that the work was split.\n\n**In practice**: When justifying multi-agent decomposition in a design review, 'what access does each piece need, and what's exposed if this piece is compromised' is a stronger and more defensible answer than general appeals to accuracy or cost — least-privilege is often the real driver behind subagent boundaries.",
-    "tags": ["multi-agent", "delegation", "solution-design", "scenario-based", "application"],
-    "difficulty": "medium"
+    "difficulty": "hard"
   },
   {
     "domain": 1,
@@ -213,14 +400,20 @@
     "scenario": "An airline is building a disruption-rebooking system: when a flight is cancelled, a rebooking agent must find alternative flights, check fare rules, and rebook affected passengers, coordinating with a notifications agent that messages passengers and a compensation agent that calculates EU261/DOT compensation eligibility. All three must act on the same disrupted flight's passenger list without duplicating work or racing each other.",
     "question": "Which orchestration approach best prevents duplicated work and race conditions across the three agents for a given disruption event?",
     "options": [
-      "Each agent independently polls for cancelled flights and processes any it finds, relying on database unique constraints to prevent duplicate rebookings after the fact",
-      "Merge all three responsibilities into the rebooking agent's toolset so there's only one agent to coordinate",
-      "A coordinator agent creates a single disruption record per cancelled flight and delegates rebooking, notification, and compensation as distinct subtasks against that shared record, sequencing or parallelizing them based on their actual dependencies (e.g., notification waits for rebooking to complete so it can include the new itinerary)",
-      "Run the three agents in a fixed round-robin, each taking a turn to act on the passenger list regardless of whether their subtask's prerequisites are met"
+      "Each agent polls for cancelled flights and processes what it finds, with database unique constraints blocking duplicate rebookings afterward",
+      "Merge all three responsibilities into the rebooking agent's toolset, so that one agent handles rebooking, messages and compensation",
+      "A coordinator opens one disruption record per cancelled flight and delegates the three subtasks, ordered by real dependencies",
+      "Run the three agents in a fixed round-robin, each taking a turn on the passenger list whether or not its prerequisites are met"
     ],
     "correct": 2,
-    "explanation": "**The principle**: Coordinator-mediated delegation — a coordinator that owns the shared unit of work and assigns subtasks to specialized subagents according to their real dependencies — is the standard way to prevent duplicate work and races in multi-agent systems, because it centralizes the state that would otherwise be independently and inconsistently acted on.\n\n**Why C is correct**: It creates one authoritative record per disruption event and sequences dependent subtasks correctly (notification needs the new itinerary from rebooking), directly addressing both duplication and race-condition risks.\n\n**Why the distractors fail**:\n- A: Treats duplication as an acceptable side effect to be cleaned up after the fact — unique constraints can stop a duplicate rebooking write, but can't stop duplicate notification messages being sent to a passenger.\n- B: Discards the benefit of specialized subagents with scoped tools/permissions (e.g., compensation logic separate from rebooking logic) and creates a monolith that's harder to reason about.\n- D: Ignores actual task dependencies — forcing notification to 'take its turn' before rebooking has finished means passengers could be notified with no new itinerary yet.\n\n**In practice**: 'Who owns the shared state, and what are the real dependencies between subtasks' are the two questions a coordinator design must answer — orchestration strategies that ignore either one produce duplicated work or out-of-order actions in production.",
-    "tags": ["multi-agent", "coordinator-subagent", "parallel-execution", "scenario-based", "analysis"],
+    "explanation": "**Why C is correct**: One authoritative record per event, with subtasks sequenced by real dependencies, stops both duplication and races. Notification, for example, waits for the new itinerary from rebooking.\n\n**Why the others fail**:\n- A: Unique constraints can block a duplicate rebooking write but not duplicate notification messages.\n- B: It gives up specialised agents with scoped tools and builds a monolith.\n- D: Turn-taking ignores dependencies, so a passenger could be notified before any new itinerary exists.\n\n**In practice**: Ask who owns the shared state and what the real dependencies are between subtasks.",
+    "tags": [
+      "multi-agent",
+      "coordinator-subagent",
+      "parallel-execution",
+      "scenario-based",
+      "analysis"
+    ],
     "difficulty": "hard"
   },
   {
@@ -229,31 +422,21 @@
     "scenario": "A city permitting office wants to automate parts of building-permit review: an intake agent validates that submitted documents are complete, a zoning-compliance agent checks the application against zoning rules, and a fee-calculation agent computes applicable fees. Zoning-compliance checking is slow (can take the agent several tool calls to cross-reference maps and codes) while fee calculation is fast and has no dependency on zoning results.",
     "question": "Given these characteristics, which orchestration choice best minimizes total processing time without violating any dependency?",
     "options": [
-      "Run the zoning-compliance agent and the fee-calculation agent in parallel after intake validation completes, since fee calculation doesn't depend on zoning results, then merge both outputs before presenting the final review to a permitting officer",
-      "Run all three agents (intake, zoning, fee) strictly sequentially in a fixed order to guarantee correctness",
-      "Run zoning-compliance and fee-calculation before intake validation, to save time in case intake fails",
-      "Skip fee calculation until a human explicitly requests it, to reduce unnecessary agent calls"
+      "After intake validation, run zoning and fee calculation in parallel, then merge both outputs for the permitting officer's review",
+      "Run intake, zoning and fee calculation one after another in a fixed order, so that each step sees the previous result",
+      "Start zoning and fee calculation as soon as an application arrives, in parallel with intake validation, to save elapsed time on every file",
+      "Hold fee calculation until a permitting officer asks for it, to reduce unnecessary agent calls and keep the run focused on zoning"
     ],
     "correct": 0,
-    "explanation": "**The principle**: Orchestration should parallelize subtasks that have no dependency on each other while respecting subtasks that do have a dependency — sequencing everything by default wastes time on independent work, and parallelizing everything by default risks running steps before their prerequisites are met.\n\n**Why A is correct**: Intake validation is a genuine prerequisite, but zoning and fee calculation have no dependency on each other, so running them in parallel after intake reduces total latency versus running all three sequentially, without violating the one real dependency.\n\n**Why the distractors fail**:\n- B: Is safe but unnecessarily slow — it forces fee calculation to wait on the slow zoning-compliance step even though there's no dependency between them.\n- C: Runs zoning and fee checks before intake validation, meaning the system may spend the expensive multi-call zoning check on an application that turns out to be incomplete and gets rejected at intake.\n- D: Removes fee calculation from the automated flow entirely for a task described as fast and independent, reintroducing a manual step with no stated reason to gate it.\n\n**In practice**: Identifying true dependencies versus independent subtasks is the core analysis behind sequential-vs-parallel orchestration decisions — architects map the dependency graph first, then decide what can run concurrently.",
-    "tags": ["multi-agent", "parallel-execution", "sequential-execution", "scenario-based", "analysis"],
-    "difficulty": "hard"
-  },
-  {
-    "domain": 1,
-    "id": "ccap-d1-016",
-    "scenario": "A utility company wants Claude to help plan preventive maintenance schedules across a regional power grid: given equipment sensor data, historical failure records, crew availability, and weather forecasts, produce a prioritized maintenance schedule that minimizes outage risk within budget and crew-hour constraints. Early attempts at a single monolithic prompt asking Claude to 'just produce the schedule' from all four data sources at once produced inconsistent, hard-to-audit results.",
-    "question": "Which decomposition of this complex problem is most likely to fix the inconsistency and auditability issues?",
-    "options": [
-      "Combine all four data sources into an even larger single prompt with more detailed instructions, since more context should improve consistency",
-      "Remove weather forecast data from the problem entirely, since it's the hardest input to reason about",
-      "Ask Claude to decide independently, without any defined sub-steps, which data sources matter most for each piece of equipment",
-      "Decompose into distinct sub-steps with defined, auditable outputs: (1) score each equipment item's failure risk from sensor and historical data, (2) rank items by risk-adjusted outage impact, (3) allocate available crew-hours and budget to the ranked list respecting constraints — each step's output is checked before feeding the next"
+    "explanation": "**Why A is correct**: Intake is a true prerequisite. Zoning and fees are independent of each other, so running them in parallel after intake cuts total time without breaking a dependency.\n\n**Why the others fail**:\n- B: Safe, but fees wait on the slow zoning step for no reason.\n- C: The expensive multi-call zoning check may run on an application that intake then rejects as incomplete.\n- D: It reintroduces a manual step for a fast, independent task with no stated reason.\n\n**In practice**: Map the dependency graph first, then run independent branches concurrently.",
+    "tags": [
+      "multi-agent",
+      "parallel-execution",
+      "sequential-execution",
+      "scenario-based",
+      "analysis"
     ],
-    "correct": 3,
-    "explanation": "**The principle**: Complex, multi-factor optimization problems become inconsistent and unauditable when handled as one undifferentiated reasoning step — decomposing into sub-steps with well-defined, individually checkable outputs makes each stage's logic inspectable and its errors localizable, which a single monolithic prompt cannot offer.\n\n**Why D is correct**: Breaking the problem into risk-scoring, ranking, and constrained allocation gives each step a defined, checkable output, so if the final schedule looks wrong, you can identify which stage produced the error.\n\n**Why the distractors fail**:\n- A: Is the same failed approach with more input volume — it adds no structure or intermediate checkpoints, so opacity and inconsistency are likely to persist or worsen.\n- B: Discards a relevant input to the actual business problem (outage risk) rather than fixing the decomposition, trading away solution quality instead of solving the auditability issue.\n- C: Removes structure rather than adding it, the opposite of the fix needed, since the whole reason for the inconsistency was a lack of a defined reasoning process.\n\n**In practice**: When a single prompt produces inconsistent, hard-to-audit output for a multi-factor problem, the fix is almost always to decompose the reasoning into named intermediate steps with checkable outputs, not to add more raw data or remove structure — the same principle behind chain-of-thought and multi-step workflows generally.",
-    "tags": ["decomposition", "workflow-pattern", "solution-design", "scenario-based", "application"],
-    "difficulty": "medium"
+    "difficulty": "hard"
   },
   {
     "domain": 1,
@@ -261,14 +444,20 @@
     "scenario": "A staffing agency wants to automate initial resume screening for a high-volume role: match resumes against a job requisition's required skills, years of experience, and location constraints, then rank qualifying candidates. A junior engineer proposes a single Claude call per resume that reads the job requisition and resume together and outputs a rank score directly.",
     "question": "What is the strongest architectural critique of the junior engineer's single-call-per-resume proposal for this use case?",
     "options": [
-      "A single call per resume is too expensive regardless of the task, and should always be avoided",
-      "It conflates two logically separate sub-tasks — objective eligibility filtering (skills/experience/location match against explicit requisition criteria) and relative ranking of qualified candidates against each other — into one call, making it hard to audit why a specific candidate was excluded versus ranked lower, and hard to guarantee consistent application of hard eligibility criteria across all resumes",
-      "Claude cannot process job requisitions and resumes in the same prompt",
-      "Ranking candidates requires a multi-agent system with one agent per candidate to ensure fairness"
+      "A single call per resume costs too much at this volume, so each resume should be screened in a cheaper batch pass",
+      "It mixes eligibility filtering with ranking in one call, so exclusions cannot be audited and hard criteria may be applied inconsistently",
+      "Claude cannot take a job requisition and a resume in the same prompt, so they have to be sent as two separate calls",
+      "Ranking candidates fairly calls for a multi-agent system with one agent per candidate, each scoring against the requisition and the others"
     ],
     "correct": 1,
-    "explanation": "**The principle**: Decomposition should separate sub-tasks that have fundamentally different logic and auditability requirements — an objective eligibility check is a different kind of judgment than relative ranking among an already-qualified pool, and conflating them into one call makes it hard to guarantee the hard criteria were applied consistently.\n\n**Why B is correct**: It identifies the real architectural problem — mixing a criteria-matching step with a relative-ranking step in one call means you can't cleanly audit or guarantee consistent application of eligibility rules, and can't isolate whether a low outcome was due to failing eligibility or losing on ranking, which matters for compliance in hiring contexts.\n\n**Why the distractors fail**:\n- A: Makes a blanket cost claim without engaging with the actual design problem in the scenario — cost is a separate concern from the architectural flaw being tested here.\n- C: Factually wrong — Claude can process a job requisition and a resume together in one prompt; that's not the limitation causing the design problem.\n- D: Proposes a disproportionate architecture for what's fundamentally a two-step decomposition problem (filter, then rank), and 'ensuring fairness' isn't achieved merely by adding more agents.\n\n**In practice**: In screening and eligibility contexts (hiring, lending, benefits), decomposing 'does this meet the hard requirements' from 'how does this compare to peers' is often a compliance necessity, not just a design nicety — regulators frequently want to see the eligibility decision made and logged independently of ranking logic.",
-    "tags": ["decomposition", "structured-output", "solution-design", "scenario-based", "evaluation"],
+    "explanation": "**Why B is correct**: Checking hard requirements and ranking qualified candidates are different judgments. Mixing them means you cannot tell whether someone was excluded or simply ranked lower, and you cannot show the hard criteria were applied consistently. In hiring that matters for compliance.\n\n**Why the others fail**:\n- A: It makes a cost claim and ignores the design flaw the question is about.\n- C: Factually wrong. A requisition and a resume fit in one prompt.\n- D: It is a heavy design for a two-step problem (filter, then rank), and more agents do not create fairness.\n\n**In practice**: In screening and eligibility work, log the eligibility decision separately from the ranking.",
+    "tags": [
+      "decomposition",
+      "structured-output",
+      "solution-design",
+      "scenario-based",
+      "evaluation"
+    ],
     "difficulty": "hard"
   },
   {
@@ -277,14 +466,43 @@
     "scenario": "A real estate analytics firm wants Claude to estimate a property's fair market value using comparable sales, current listing data, neighborhood trend data, and property condition notes from a recent inspection. The current single-prompt approach sometimes anchors heavily on whichever data source appears first in the prompt and underweights the others, producing valuations that don't track well against actual sale prices.",
     "question": "Which decomposition strategy most directly addresses the anchoring/underweighting problem described?",
     "options": [
-      "Randomize the order of data sources in the prompt on every call, so no source is consistently favored",
-      "Remove property condition notes from the input, since inspection language is the hardest data source to reason about consistently",
-      "Decompose valuation into per-source sub-estimates (a comparable-sales-based estimate, a listing-based estimate, a trend-adjusted estimate) computed independently, then a final explicit synthesis step that states how each sub-estimate was weighted and combined into the final value",
-      "Ask Claude to state a single final number without any supporting reasoning, to reduce the chance of bias creeping into the explanation"
+      "Randomize the order of the data sources in the prompt on every call, so that no source is consistently favored",
+      "Remove the property condition notes from the input, since inspection language is the hardest data source to reason about consistently",
+      "Have Claude produce an independent sub-estimate per source, then run an explicit synthesis step that states how each was weighted",
+      "Ask Claude for a single final number with no supporting reasoning, to reduce the chance of bias creeping into the explanation"
     ],
     "correct": 2,
-    "explanation": "**The principle**: When a single-pass estimate anchors on whichever input the model encounters first, decomposing into independent per-source estimates followed by an explicit, separately-reasoned synthesis step forces the model to actually consider each source's signal on its own terms before combining them, rather than letting positional order implicitly dominate.\n\n**Why C is correct**: Computing each source's contribution as its own sub-estimate first, then requiring an explicit weighting/synthesis step, directly counters positional anchoring because no single source is silently privileged just by appearing earlier — the combination step becomes an inspectable reasoning artifact.\n\n**Why the distractors fail**:\n- A: Might reduce systematic bias toward one source across many calls in aggregate, but doesn't fix any individual valuation and doesn't create the auditable weighting the business likely also wants.\n- B: Discards real signal relevant to valuation accuracy to sidestep the harder-to-reason-about source, rather than fixing the architecture that mishandles it.\n- D: Removes the very transparency needed to catch and correct anchoring — a bare number gives no visibility into which source dominated the estimate.\n\n**In practice**: 'Produce and expose intermediate reasoning per input before combining them' is a common decomposition technique for problems where a single combined pass shows position or recency bias — it converts an implicit weighting decision into an explicit, checkable one.",
-    "tags": ["decomposition", "structured-output", "solution-design", "scenario-based", "evaluation"],
+    "explanation": "**Why C is correct**: Independent per-source estimates force each signal to be considered on its own terms. The weighting then becomes a visible, checkable step instead of an accident of prompt order.\n\n**Why the others fail**:\n- A: It may spread bias across many calls but fixes no single valuation and gives no auditable weighting.\n- B: It discards real signal instead of fixing the design.\n- D: A bare number hides which source dominated.\n\n**In practice**: Expose intermediate reasoning per input before combining, so an implicit weighting becomes an explicit one.",
+    "tags": [
+      "decomposition",
+      "structured-output",
+      "solution-design",
+      "scenario-based",
+      "evaluation"
+    ],
+    "difficulty": "hard"
+  },
+  {
+    "domain": 1,
+    "id": "ccap-d5-007",
+    "scenario": "A multi-agent system for infrastructure incident response uses a planning agent that delegates diagnostic subtasks to specialized worker agents with tool access to query monitoring systems. During a real incident, one worker agent's tool call returns a malformed reading due to a monitoring-system bug, but the orchestrator incorporates it as fact and directs remediation actions based on it, worsening the outage.",
+    "question": "Which failure mode is being exhibited here, and what architectural change would best address it?",
+    "options": [
+      "Prompt injection: add input sanitization to each worker agent's system prompt so that tool output is cleaned",
+      "Context window overflow: reduce the number of worker agents so that less tool output reaches the orchestrator and fills its context",
+      "Hallucination: add more few-shot examples to the orchestrator's prompt so that it reasons more carefully",
+      "Error propagation across handoffs: add range and cross-signal checks between worker output and the orchestrator's actions"
+    ],
+    "correct": 3,
+    "explanation": "**Why D is correct**: Every handoff is a trust boundary. A bad worker output flowed straight into remediation because nothing validated it. Range checks, a second signal, or confirmation before acting catch it where it enters.\n\n**Why the others fail**:\n- A: Nothing adversarial is present. A monitoring bug produced a bad reading, and sanitisation targets attacker-controlled text.\n- B: With one worker and no validation, the same bad reading would still reach the orchestrator.\n- C: The orchestrator faithfully relayed what the tool returned. That is not hallucination.\n\n**In practice**: At every handoff ask what happens if this output is wrong, malformed or malicious.",
+    "tags": [
+      "error-propagation",
+      "multi-agent",
+      "failure-modes",
+      "risk-assessment",
+      "scenario-based",
+      "analysis"
+    ],
     "difficulty": "hard"
   },
   {
@@ -293,14 +511,42 @@
     "scenario": "A national auto dealer network's finance team approved budget for a Claude-based parts-lookup assistant for service technicians, with a hard requirement that per-lookup cost stay under $0.02 and response time stay under 3 seconds, since technicians are paid hourly and stand at the parts counter waiting. An architect proposes a design using the most capable available Claude model with a large retrieved-context window on every lookup to maximize answer quality.",
     "question": "Why does the proposed design likely fail to align with the stated business value pillars, and what should the architect do instead?",
     "options": [
-      "The design over-optimizes for output quality at the expense of the cost and latency SLAs the business explicitly defined; the architect should right-size the model and context to the smallest combination that reliably meets the accuracy bar within the $0.02/3-second budget, since additional quality beyond what technicians need doesn't add business value but does violate the cost/performance constraints they set",
-      "The design is correct because using the most capable model always produces the best business outcome, and cost concerns should be handled separately by finance after launch",
-      "The design should be scrapped entirely in favor of a static printed parts catalog, since any AI system risks exceeding the cost target",
-      "The architect should keep the large model and context but ask technicians to wait longer, since accuracy matters more than speed for parts lookups"
+      "It puts quality ahead of the $0.02 and 3-second limits; right-size the model and context to the smallest setup that still meets the accuracy bar",
+      "The design is sound because the most capable model gives the best business outcome, and finance can handle cost after launch",
+      "The design should be dropped in favor of a printed parts catalog, since an AI lookup risks exceeding the cost target",
+      "The architect should keep the large model and context and ask technicians to accept longer waits, since accuracy matters more than speed for parts lookups"
     ],
     "correct": 0,
-    "explanation": "**The principle**: Aligning a solution to business value pillars means treating stated constraints (cost per call, latency SLA) as first-class design requirements, not secondary concerns to optimize around after the fact — the best architecture is the one that meets the actual business constraints, not the one that maximizes a single dimension like output quality in isolation.\n\n**Why A is correct**: It correctly diagnoses that maximizing model capability and context size directly trades against the two explicit constraints finance set, and proposes right-sizing to the minimum architecture that clears the accuracy bar within budget — the definition of aligning to the stated cost/performance-SLA pillars rather than an unstated 'maximize quality' goal.\n\n**Why the distractors fail**:\n- B: Treats cost as someone else's problem to fix later, inverting the correct process — architects are responsible for designing within stated business constraints.\n- C: Overcorrects by abandoning the AI solution entirely rather than adjusting the architecture to fit the constraints, throwing away the productivity value the assistant could still deliver if right-sized.\n- D: Proposes changing the business requirement (technician wait time) to fit the architecture, rather than changing the architecture to fit the business requirement.\n\n**In practice**: When a stated cost or latency SLA conflicts with a 'maximize quality' instinct, senior architects ask 'what's the minimum capability that clears the required bar within the constraint,' since exceeding a quality bar the business didn't ask for while blowing through a cost/latency target it did ask for is a value misalignment, not a strength.",
-    "tags": ["business-value", "cost-optimization", "performance-sla", "scenario-based", "application"],
+    "explanation": "**Why A is correct**: The cost and latency limits are first-class requirements. The best design is the smallest one that clears the accuracy bar inside them, not the one that maximises quality alone.\n\n**Why the others fail**:\n- B: It treats cost as someone else's problem, when the architect designs within stated constraints.\n- C: It abandons the productivity value instead of right-sizing.\n- D: It changes the business requirement to fit the architecture.\n\n**In practice**: Ask for the minimum capability that clears the required bar within the constraint. Extra quality nobody asked for, bought by breaking a limit they did ask for, is a misalignment.",
+    "tags": [
+      "business-value",
+      "cost-optimization",
+      "performance-sla",
+      "scenario-based",
+      "application"
+    ],
+    "difficulty": "medium"
+  },
+  {
+    "domain": 1,
+    "id": "ccap-d1-026",
+    "scenario": "A legal-operations team has budget for one feature this quarter. The sponsor's target is to cut the cost of a contract review, currently $41, by at least 30%. Reviews are done by contract paralegals billed at $48 an hour, so saved minutes are saved cash. Proposals: (1) a clause-comparison assistant that cuts a review from 50 to 30 minutes at $1.20 of model cost per contract; (2) a multilingual interface for a market the company wants to enter, with no baseline figures; (3) a friendlier chat persona expected to lift satisfaction scores.",
+    "question": "Which proposal should the architect put forward, and on what numbers?",
+    "options": [
+      "The multilingual interface, since entering a new market is transformation and outweighs a single efficiency target",
+      "The clause-comparison assistant: about $14.80 saved per review is 36% of the $41 cost, which clears the 30% target",
+      "The chat persona, since satisfaction scores are quick to measure and the change adds no model cost",
+      "The clause-comparison assistant, valued at the full $16 time saving because its $1.20 usage cost sits in another budget"
+    ],
+    "correct": 1,
+    "explanation": "**Why B is correct**: 20 minutes saved at $0.80 a minute is $16. Subtract the $1.20 model cost and the net saving is $14.80, or 36% of $41. It is the only proposal with a number against the sponsor's target.\n\n**Why the others fail**:\n- A: It may be valuable, but it has no baseline and does not address the stated efficiency target.\n- C: Satisfaction is a different pillar from the cost target the sponsor set.\n- D: Solution cost is one of the value pillars. Leaving it out overstates the saving by about 8%.\n\n**In practice**: Tie each proposal to the sponsor's own metric, and net the solution cost against the gain.",
+    "tags": [
+      "business-value",
+      "solution-cost",
+      "efficiency",
+      "scenario-based",
+      "evaluation"
+    ],
     "difficulty": "medium"
   },
   {
@@ -312,28 +558,18 @@
       "A system that summarizes the moderators' daily workload each morning to help them prioritize their own queue manually",
       "A system that processes the entire backlog in bulk order, oldest messages first, to reduce the 20-hour backlog number as quickly as possible",
       "A system that auto-clears the largest volume categories of low-severity flags first, since that reduces the total open-ticket count fastest",
-      "A system that triages incoming flagged messages in real time, immediately escalating anything classified as severe (harassment, threats) to a moderator's queue with highest priority — even if total backlog or average message volume isn't reduced as fast — since the board KPI is time-to-action specifically on severe violations, not overall backlog size"
+      "A system that triages flags in real time and escalates severe ones (harassment, threats) first, even if total backlog falls more slowly"
     ],
     "correct": 3,
-    "explanation": "**The principle**: Solution design must align to the metric that actually matters to the business, which can diverge from an informal, well-intentioned framing of the problem — architects should design around the real success metric, since optimizing the wrong metric can look like progress while missing the actual business goal.\n\n**Why D is correct**: It directly targets time-to-action on severe violations by prioritizing real-time triage and escalation of the specific category the KPI is about, even at the cost of not moving the overall backlog number as fast — the correct tradeoff because the board KPI is about severe-violation response time, not total ticket count.\n\n**Why the distractors fail**:\n- A: Leaves prioritization entirely to manual human judgment with no change to how quickly severe cases are surfaced, likely leaving time-to-action on severe violations largely unchanged.\n- B: Improves the general backlog number the informal framing cared about but does nothing to specifically prioritize severe violations — an old low-severity message could get cleared before a five-minute-old harassment threat.\n- C: Optimizes to shrink the visible ticket count fastest, which looks good on a dashboard but deprioritizes exactly the severe, low-volume cases the KPI is about.\n\n**In practice**: 'What number is leadership actually being measured on' is a question architects must ask explicitly, because the team's colloquial description of a problem and the metric reported to the board can diverge — designing for the wrong one produces a system that looks successful internally while missing the business value it was funded to deliver.",
-    "tags": ["business-value", "performance-sla", "solution-design", "scenario-based", "evaluation"],
-    "difficulty": "hard"
-  },
-  {
-    "domain": 1,
-    "id": "ccap-d1-021",
-    "scenario": "A code-migration tool must move a large repository to a new logging library. Which files need changes, and what kind of change each one needs, can only be worked out after reading the codebase, and the answer differs from repository to repository.",
-    "question": "Which decomposition pattern fits this task best?",
-    "options": [
-      "Prompt chaining, with a fixed sequence of steps defined in advance and a programmatic gate check between each step",
-      "Orchestrator-workers, where a central model decides the subtasks after reading the code and delegates each one to a worker",
-      "Parallelization by voting, running the whole migration several times and keeping the result most of the runs agree on",
-      "Routing, classifying the repository into one category and sending it to a prompt specialized for that category"
+    "explanation": "**Why D is correct**: The board measures time-to-action on severe violations, so the design must surface those first, even if the overall backlog number moves more slowly.\n\n**Why the others fail**:\n- A: Prioritisation stays manual, so time-to-action on severe cases barely changes.\n- B: It shrinks the general backlog but an old low-severity message could clear before a five-minute-old threat.\n- C: It lowers the visible ticket count while deprioritising the low-volume severe cases the KPI is about.\n\n**In practice**: Ask what number leadership is actually measured on. The team's description and the board metric can differ.",
+    "tags": [
+      "business-value",
+      "performance-sla",
+      "solution-design",
+      "scenario-based",
+      "evaluation"
     ],
-    "correct": 1,
-    "explanation": "**The principle**: Choose the decomposition pattern by whether the subtasks are known before the input arrives. Fixed subtasks suit a chain; subtasks that depend on the input suit an orchestrator.\n\n**Why B is correct**: Anthropic's guide to building effective agents describes orchestrator-workers as a central LLM that dynamically breaks down tasks, delegates them to workers, and synthesizes the results, and recommends it for complex tasks where you can't predict the subtasks needed. Here the set of files and the type of change are only known after reading each repository.\n\n**Why the distractors fail**:\n- A: Prompt chaining is ideal when a task can be cleanly decomposed into fixed subtasks; a predefined sequence can't anticipate which files each repository needs changed.\n- C: Voting runs the same task several times for higher confidence; it doesn't break a large job into pieces, and comparing whole-repository migrations is expensive and hard to aggregate.\n- D: Routing classifies an input and sends it to one specialized follow-up. It picks a path but doesn't decompose the work inside the repository.\n\n**In practice**: Ask whether you could write the list of subtasks before seeing the input. If you can, build a chain with gates; if you can't, let an orchestrator plan, and keep the workers' tools scoped to their piece.",
-    "tags": ["task-decomposition", "architecture", "scenario-based", "application"],
-    "difficulty": "medium"
+    "difficulty": "hard"
   },
   {
     "domain": 1,
@@ -341,14 +577,195 @@
     "scenario": "A Claude assistant cut average handling time on insurance-policy questions from 12 minutes to 7. The contact center kept the same headcount and is now clearing a backlog it could never reach before. The CFO's steering deck labels the result \"a 40% cost reduction\".",
     "question": "Which framing of the business value should the architect recommend?",
     "options": [
-      "Productivity: the same team handles more work per hour, and cost savings follow only if the freed capacity is later reduced or redeployed",
+      "Productivity: the same team clears more work per hour; cost savings follow if the freed capacity is reduced or redeployed",
       "Cost: handling time fell by about 40%, so operating cost fell by about 40%, which is the clearest single number for the committee",
       "Transformation: the contact center now runs on a fundamentally new AI-driven operating model and should be presented that way",
-      "Performance SLAs: faster handling proves the system meets its latency SLA, which is the only value pillar that finance needs to see"
+      "Performance SLAs: faster handling proves the system meets its latency SLA, which is the value pillar finance most needs to see"
     ],
     "correct": 0,
-    "explanation": "**The principle**: Name the value pillar the evidence actually supports. A time saving becomes a cost saving only when spend changes.\n\n**Why A is correct**: Handling time fell by about 42%, but headcount and payroll are unchanged, so spend hasn't moved. What has changed is output per person: the same team now clears work it couldn't reach before. That is a productivity gain, and it can be converted into cost savings later through reduced hiring or redeployment, which is a decision to show explicitly.\n\n**Why the distractors fail**:\n- B: It treats handling time as if it were spend. With the same headcount, the cost line is flat, and a claimed 40% reduction will fail the first finance review.\n- C: One assistant speeding up one task is an incremental gain, not a new operating model; overclaiming transformation erodes credibility for later phases.\n- D: Handling time is a business outcome, not a latency SLA, and an SLA framing ignores the backlog value the business is actually seeing.\n\n**In practice**: Architects who frame value honestly keep sponsor trust. Report the measured change (minutes per case, backlog cleared), name the pillar it supports, and state what would have to happen for it to become a cost saving.",
-    "tags": ["business-value", "stakeholder-communication", "scenario-based", "evaluation"],
+    "explanation": "**Why A is correct**: Handling time fell by about 42%, but headcount and payroll are unchanged, so spend has not moved. Output per person has. That is a productivity gain, which becomes a cost saving only if capacity is later reduced or redeployed.\n\n**Why the others fail**:\n- B: It treats handling time as spend. The cost line is flat and a 40% claim will fail the first finance review.\n- C: One assistant speeding up one task is an incremental gain, and overclaiming erodes trust for later phases.\n- D: Handling time is a business outcome, not a latency SLA, and the framing ignores the backlog value.\n\n**In practice**: Report the measured change, name the pillar it supports, and state what would turn it into a cost saving.",
+    "tags": [
+      "business-value",
+      "stakeholder-communication",
+      "scenario-based",
+      "evaluation"
+    ],
+    "difficulty": "hard"
+  },
+  {
+    "domain": 1,
+    "id": "ccap-d1-025",
+    "scenario": "A support team must pick one design for a ticket-resolution assistant. The sponsor's ceilings are at most $0.04 per ticket in model cost and p95 latency under 6 seconds. Every ticket the assistant does not resolve goes to a human agent at $6 per ticket. Measured on 500 labelled tickets:\n\nOption 1: largest tier, 20 chunks retrieved. Resolves 88%, $0.07 per ticket, p95 9 s.\nOption 2: mid tier, 4 re-ranked chunks. Resolves 84%, $0.03 per ticket, p95 4 s.\nOption 3: smallest tier, 4 re-ranked chunks. Resolves 71%, $0.008 per ticket, p95 1.5 s.",
+    "question": "Which design should the architect recommend?",
+    "options": [
+      "Option 1, because the highest resolution rate leaves the fewest $6 escalations and the lowest total cost per ticket",
+      "Option 3, because at $0.008 a ticket it is the cheapest and sits well inside both ceilings",
+      "Option 2, because it is the only design inside both ceilings and resolves more tickets than the other one that is",
+      "Option 3 first, repeating on Option 1 any ticket that Option 3 fails to resolve, which keeps average cost under $0.04"
+    ],
+    "correct": 2,
+    "explanation": "**Why C is correct**: Both ceilings are stated constraints. Option 1 breaks both ($0.07 and 9 s). Options 2 and 3 fit, and Option 2 resolves 84% against 71%. All-in cost per ticket: Option 2 is $0.03 + 16% x $6 = $0.99. Option 3 is $0.008 + 29% x $6 = $1.75.\n\n**Why the others fail**:\n- A: Option 1 does have the lowest all-in cost ($0.07 + 12% x $6 = $0.79), but it breaks both ceilings. That is a conversation with the sponsor, not a design to ship quietly.\n- B: Its model cost is lowest, but the extra 13 points of escalations cost far more than the saving.\n- D: The 29% that fall through would take about 10.5 s (1.5 + 9), so p95 is well over 6 s.\n\n**In practice**: Compare options on all-in cost and check every stated ceiling before ranking them.",
+    "tags": [
+      "business-value",
+      "cost-optimization",
+      "performance-sla",
+      "scenario-based",
+      "evaluation"
+    ],
+    "difficulty": "hard"
+  },
+  {
+    "domain": 1,
+    "id": "ccap-d1-027",
+    "scenario": "A bank runs its whole estate in AWS. Its security policy requires that model inference runs on AWS-managed infrastructure with no vendor personnel able to access it, and that usage is billed through the existing AWS agreement. The team already uses the Messages API shape.",
+    "question": "Which deployment surface fits these constraints?",
+    "options": [
+      "Claude in Amazon Bedrock on the bedrock-mantle endpoint, which runs on AWS-managed infrastructure with zero operator access",
+      "Claude Platform on AWS, because AWS Marketplace billing means the inference itself runs inside the bank's AWS boundary",
+      "The Claude API with inference_geo set to \"us\", which keeps inference on US infrastructure under the bank's control",
+      "Claude on Google Vertex AI, now called Claude Models on Google Cloud (Google managed), where Google operates the service"
+    ],
+    "correct": 0,
+    "explanation": "**Why A is correct**: Anthropic's documentation describes Claude in Amazon Bedrock as running on AWS-managed infrastructure with zero operator access, so Anthropic personnel have no access to the inference infrastructure. It bills through AWS and keeps the Messages API shape.\n\n**Why the others fail**:\n- B: Claude Platform on AWS is the Anthropic-operated option on AWS, with Marketplace billing. Billing through AWS does not change who operates the inference.\n- C: inference_geo controls geography, not who operates the infrastructure.\n- D: Google operates that service, in a cloud the bank does not use.\n\n**In practice**: Separate three questions: who operates the service, where it runs, and who bills it. Only the first decides this case.",
+    "tags": [
+      "deployment-surface",
+      "amazon-bedrock",
+      "data-custody",
+      "scenario-based",
+      "application"
+    ],
+    "difficulty": "medium"
+  },
+  {
+    "domain": 1,
+    "id": "ccap-d1-029",
+    "scenario": "A platform team wants an agent that reviews every pull request in CI. Runs are unattended, take 5 to 10 minutes and must run on the company's own Kubernetes runners. The organisation's contract includes zero data retention.",
+    "question": "Which agent runtime fits?",
+    "options": [
+      "Claude Managed Agents with a cloud environment, so Anthropic hosts the session and nobody on the team runs the loop",
+      "The Agent SDK or headless Claude Code inside the CI job, so the loop, hosting and state stay on the company's runners",
+      "A hand-written Messages API loop in a long-running service, because only a hand-written loop can be covered by zero data retention",
+      "Claude Managed Agents with a self-hosted sandbox, because the conversation history then stays inside the cluster"
+    ],
+    "correct": 1,
+    "explanation": "**Why B is correct**: The Agent SDK and headless Claude Code run the agent loop in your own process, so a CI job on your runners is a natural home. They call the Messages API, and the state lives and ends with the job.\n\n**Why the others fail**:\n- A: Managed Agents is in beta and, in its hosted form, is not eligible for zero data retention. Sessions are stateful and transcripts persist until deleted.\n- C: Nothing limits zero data retention to hand-written loops, and writing your own loop repeats work the SDK already does.\n- D: A self-hosted sandbox moves tool execution only. History and tool results still go to Anthropic.\n\n**In practice**: Choose the runtime by who must own hosting, state and data custody, then check the retention terms for it.",
+    "tags": [
+      "agent-runtime",
+      "agent-sdk",
+      "managed-agents",
+      "scenario-based",
+      "application"
+    ],
+    "difficulty": "medium"
+  },
+  {
+    "domain": 1,
+    "id": "ccap-d1-031",
+    "scenario": "A team plans to put Claude Managed Agents behind a customer-facing workflow. The release manager asks how the architecture should treat the service's maturity.",
+    "question": "Which statement should the architecture record?",
+    "options": [
+      "The service is generally available and is the recommended default runtime, so ordinary API versioning is enough",
+      "The service is in beta, so behaviour can change between releases: keep a regression eval suite and an exit path to an SDK loop",
+      "Only self-hosted sandboxes are in beta; cloud environments are generally available and need no extra regression checks",
+      "The service is in beta, so it is unsuitable for any production workload until Anthropic announces general availability and ends the beta header requirement"
+    ],
+    "correct": 1,
+    "explanation": "**Why B is correct**: All Managed Agents endpoints need the managed-agents beta header, and Anthropic says it might refine behaviour between releases. A regression suite catches drift and an exit path limits lock-in.\n\n**Why the others fail**:\n- A: The service is in beta.\n- C: The whole service is in beta, not only the self-hosted sandboxes.\n- D: Beta calls for controls. It is not a ban on production use.\n\n**In practice**: Record maturity as an explicit assumption in the decision record, with the control that covers it.",
+    "tags": [
+      "managed-agents",
+      "beta",
+      "risk-assessment",
+      "scenario-based",
+      "application"
+    ],
+    "difficulty": "medium"
+  },
+  {
+    "domain": 1,
+    "id": "ccap-d1-032",
+    "scenario": "A five-person team wants an agent that writes and runs code for analysts. A session can last three hours, and the generated files must survive between messages. The team has no platform engineers and no data-residency restriction.",
+    "question": "Which agent runtime fits?",
+    "options": [
+      "Managed Agents with a cloud environment, where Anthropic runs the sandbox and keeps files and history across turns",
+      "A Messages API loop, which stores the session's files and history and provides a sandbox for generated code",
+      "Managed Agents with a self-hosted sandbox, which removes the need for the team to run any infrastructure for sessions",
+      "Headless Claude Code on one shared VM, which isolates each analyst's generated code without extra hardening or monitoring"
+    ],
+    "correct": 0,
+    "explanation": "**Why A is correct**: A cloud environment gives each session its own Anthropic-run Linux container, and sessions are stateful, with a persistent filesystem and history. Nothing is left for a small team to host, and no residency rule rules it out.\n\n**Why the others fail**:\n- B: The Messages API is stateless. You would build the sandbox and the state store yourself.\n- C: With a self-hosted sandbox you operate the worker hosts, their hardening and the network limits.\n- D: One shared VM puts every analyst's code in one place. Isolation would be yours to build.\n\n**In practice**: Start with a cloud environment and move to self-hosted only when tools must run on infrastructure you control.",
+    "tags": [
+      "agent-runtime",
+      "managed-agents",
+      "session-state",
+      "scenario-based",
+      "application"
+    ],
+    "difficulty": "medium"
+  },
+  {
+    "domain": 1,
+    "id": "ccap-d1-033",
+    "scenario": "A US healthcare company uses the Claude API directly. Its policy requires that model inference runs in US infrastructure and that stored data stays in the US too.",
+    "question": "Which configuration meets both parts of the policy?",
+    "options": [
+      "Set inference_geo to \"us\" on each request, which then also controls where the data is stored at rest and processed",
+      "Set the workspace geo in the Console, because inference then follows the workspace automatically",
+      "Pin inference_geo to \"us\" per request or as the workspace default, and set the workspace geo in the Console for storage",
+      "Use an Amazon Bedrock global endpoint, which keeps processing inside one geography by routing dynamically"
+    ],
+    "correct": 2,
+    "explanation": "**Why C is correct**: Two independent settings apply. inference_geo (\"us\" or \"global\", per request or as a workspace default) controls where inference runs. Workspace geo, set in the Console, controls where data is stored at rest and where endpoint processing happens.\n\n**Why the others fail**:\n- A: It covers inference only.\n- B: It covers storage only. Inference stays on the default, which can run anywhere.\n- D: Global endpoints use dynamic routing. Regional endpoints are the ones with guaranteed data routing.\n\n**In practice**: Map each clause of the policy to the setting that enforces it, then check usage.inference_geo in the response.",
+    "tags": [
+      "deployment-surface",
+      "data-residency",
+      "compliance",
+      "scenario-based",
+      "application"
+    ],
+    "difficulty": "medium"
+  },
+  {
+    "domain": 1,
+    "id": "ccap-d1-028",
+    "scenario": "A bank wants to run a Claude Managed Agents agent in a self-hosted sandbox so that ledger exports never leave its network. The agent reads the exports with bash on the bank's worker hosts and returns a written summary. Compliance asks what will and will not reach Anthropic.",
+    "question": "What should the architect tell compliance?",
+    "options": [
+      "Nothing leaves the network: the worker runs every tool call locally, and Anthropic sees just the prompts the team writes",
+      "Everything leaves the network: a self-hosted sandbox changes which machine is billed, and the files are still uploaded",
+      "The files and processes stay on the worker, but the conversation history and tool results still go to Anthropic",
+      "The files and tool results stay on the worker, and Anthropic receives the conversation history and memory stores"
+    ],
+    "correct": 2,
+    "explanation": "**Why C is correct**: The worker runs bash and file tools on the bank's hosts, so files and processes stay there. Claude still runs on Anthropic's side, so tool inputs and outputs flow to the service, as do the history, skills and memory stores. Whatever a command prints is therefore outside the network.\n\n**Why the others fail**:\n- A: Tool results reach Anthropic. That is how the model sees each result.\n- B: The sandbox's files and processes stay on the worker, unlike a cloud environment.\n- D: Tool results go to the service too.\n\n**In practice**: Have tools return summaries or redacted output rather than raw ledger rows, and check the design against the retention terms. Managed Agents is in beta.",
+    "tags": [
+      "managed-agents",
+      "self-hosted-sandbox",
+      "data-custody",
+      "scenario-based",
+      "analysis"
+    ],
+    "difficulty": "hard"
+  },
+  {
+    "domain": 1,
+    "id": "ccap-d1-030",
+    "scenario": "A team's evals show that only Claude Opus 5.6 reaches the 88% quality bar (Opus 5.5 reaches 84%). The company's policy says prompts and completions must be processed on Azure infrastructure. The team plans to use Claude in Microsoft Foundry.",
+    "question": "What is the right architectural response?",
+    "options": [
+      "Deploy Opus 5.6 on the Anthropic-hosted option, since reaching the quality bar outranks where processing happens",
+      "Call the Claude API directly from the Azure application for Opus 5.6 traffic and use Foundry for the rest",
+      "Deploy Opus 5.6 on the Azure-hosted option, because Foundry hosts every Claude model on Azure infrastructure",
+      "Deploy Opus 5.5 on the Azure-hosted option, sweep effort against the evals, and report any remaining gap to the sponsor"
+    ],
+    "correct": 3,
+    "explanation": "**Why D is correct**: On Foundry, Opus 5.6 is offered only when hosted on Anthropic, where inference runs on Anthropic infrastructure. Hosted on Azure, Anthropic processes prompts and completions on Azure infrastructure, but the model list is shorter and includes Opus 5.5. The policy is a hard constraint, so meet it, push Opus 5.5 as far as effort allows, and state the residual gap openly.\n\n**Why the others fail**:\n- A: It quietly breaks the processing policy.\n- B: It does the same by another route.\n- C: Opus 5.6 is not offered on the Azure-hosted option.\n\n**In practice**: The hosting option decides the model list, the features (Agent Skills, Files API and code execution are unavailable when hosted on Azure) and where inference runs. Check all three.",
+    "tags": [
+      "deployment-surface",
+      "microsoft-foundry",
+      "model-availability",
+      "scenario-based",
+      "analysis"
+    ],
     "difficulty": "hard"
   }
 ]

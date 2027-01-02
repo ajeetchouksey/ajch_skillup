@@ -6,7 +6,14 @@
   "examId": "ccap",
   "difficulty": "medium",
   "estimatedMinutes": 14,
-  "domains": [6],
+  "domains": [
+    6
+  ],
+  "taskIds": [
+    "6.1",
+    "6.2",
+    "6.3"
+  ],
   "scenario": {
     "background": "A mid-size insurance company asks an architect to build something with Claude to help claims adjusters work faster. Six months later, the system needs to be handed off to the internal platform team, who will own it going forward.",
     "characters": [
@@ -27,49 +34,49 @@
       "id": "ccap-scenario-012-q1",
       "stem": "During discovery, adjuster interviews and process shadowing reveal the actual bottleneck is cross-referencing policy documents against claim details, not drafting claim summaries as the initial request implied. What should the architect do with this finding?",
       "options": [
-        "Proceed with the original request (drafting summaries) since that's what was asked for",
-        "Quietly redesign around the real bottleneck without updating the discovery brief, to save time",
-        "Capture the reframed objective in the discovery brief — along with a baseline metric, a target, the data landscape, and the stakeholder map — and get sign-off before design starts",
-        "Escalate immediately to build both capabilities in parallel without validating either"
+        "Carry on with drafting summaries as requested, and raise the cross-referencing finding at the first review after launch, once adoption data exists",
+        "Record the reframed objective, baseline, target and stakeholders in the discovery brief, and get sign-off before design",
+        "Redesign around the real bottleneck now and tell stakeholders at the first demo, to avoid reopening the original request",
+        "Build both the summary drafting and the cross-referencing in parallel, and let usage data show which one adjusters prefer"
       ],
-      "correct": 2,
-      "explanation": "C is correct because discovery exists to catch exactly this kind of gap between the initial framing and the real bottleneck, and the reframed objective — along with the baseline, target, data landscape, and stakeholder map — needs explicit stakeholder sign-off before design starts so everyone is aligned on what's actually being built. A ships the wrong solution because it never revisits the original, incorrect framing. B skips the accountability step of getting stakeholders to agree to the new framing, risking a design built on an assumption nobody validated. D commits to building two things before either has been scoped or validated."
+      "correct": 1,
+      "explanation": "B is correct: discovery exists to catch this gap, and the reframed goal needs a baseline, a target and stakeholder agreement before design starts. A ships the wrong solution. C skips the agreement, so the design rests on an assumption nobody approved. D commits to two builds before either is scoped. In practice, write the reframing down and get it signed."
     },
     {
       "id": "ccap-scenario-012-q2",
       "stem": "Two design options exist: a RAG system over two API-accessible policy sources only (6 weeks, closes ~18% of the time gap) versus adding a document-ingestion pipeline for a third, PDF-only source (11 weeks, closes closer to the full 30% target). Who should decide, and how should the architect present it?",
       "options": [
-        "The architect should decide unilaterally and pick whichever option is technically cleaner",
-        "The architect should ask engineering to vote on which option to build",
-        "The architect should build the faster option first and add the PDF pipeline later if anyone complains",
-        "The architect should present both options with their trade-off explicitly named — timeline versus outcome — in an ADR, and let Grace, who owns sign-off authority, make the call since it trades resources for outcome"
+        "Set out both options in an ADR with the timeline-versus-outcome trade-off named, and let Grace, who holds sign-off, decide",
+        "Choose the 11-week option yourself, because it closes the full 30% target and the delay is an engineering cost to absorb",
+        "Ask the engineering team to vote on the option, because they will be the ones to build and support the system",
+        "Build the 6-week option first and add the PDF pipeline later if adjusters ask, so that nothing is held up"
       ],
-      "correct": 3,
-      "explanation": "D is correct because this is a business trade-off — timeline versus how much of the target gap actually closes — that only the business sponsor should own, and an ADR naming the trade-off explicitly is what lets Grace make an informed decision with real numbers. A takes a decision away from the person accountable for weighing timeline against outcome. C silently commits to an incomplete solution without ever surfacing the trade-off to the person who should decide. B routes a business decision through engineering preference rather than the stakeholder with actual sign-off authority."
+      "correct": 0,
+      "explanation": "A is correct: time versus outcome is a business trade-off, and the person with sign-off should choose it from a written comparison. B takes the decision from the person accountable. C turns it into an engineering preference. D commits to the smaller result without telling the sponsor. In practice, put the trade-off and the remaining gap in the record."
     },
     {
       "id": "ccap-scenario-012-q3",
       "stem": "What should the architect produce for Tobi's platform team at handoff, and why?",
       "options": [
-        "A single, exhaustive line-by-line pseudocode document, so the platform team never has to make an implementation decision",
-        "Just a system diagram, since Tobi's team is technical and can infer the rest",
-        "Three documents at three altitudes: an architecture overview with rationale and links to the ADRs, implementation guidance (contracts, configuration, acceptance criteria), and a runbook (failure playbooks, monitoring metrics, escalation contacts) — validated with a live incident-response drill before sign-off",
-        "The original sales pitch deck, since it explains why the project was approved"
+        "One detailed pseudocode document covering every component, so that the platform team never has to make an implementation decision",
+        "A system diagram and the repository link, because an engineering team can infer the rationale from the code itself",
+        "The discovery brief and the project's original business case, which explain why the system was approved and what it should achieve",
+        "Three documents: architecture and rationale with ADR links, implementation guidance and a runbook, tested in a drill"
       ],
-      "correct": 2,
-      "explanation": "C is correct because good handoff documentation captures decisions and their rationale at multiple altitudes — architecture-level, implementation-level, and operational-level — and validating it with a live drill confirms the platform team can actually operate the system using only the documents, not tribal knowledge from the original architect. A over-specifies implementation and removes the platform team's ability to make reasonable engineering choices. B omits the rationale needed to know whether a future change would violate an original constraint. D is written to persuade a buyer, not to inform a builder, and is the wrong artifact for a technical handoff."
+      "correct": 3,
+      "explanation": "D is correct: decisions and reasons at three altitudes, proved by a drill, let the team operate without the original architect. A removes their engineering judgement. B loses the rationale, so they cannot tell whether a change breaks a constraint. C explains approval, not operation. In practice, test a handoff by having the receiving team handle a failure."
     },
     {
       "id": "ccap-scenario-012-q4",
       "stem": "Four months post-handoff, adjusters repeatedly request the system also flag potential fraud indicators — a capability outside the original discovery brief's scope, and one that legal has flagged as needing its own compliance review. What should happen with this request?",
       "options": [
-        "Quietly bolt fraud-flagging onto the existing retrieval system, since it's a small addition to what's already built",
-        "Approve it immediately without legal review, since the platform team already has engineering capacity",
-        "Reject it outright, since it wasn't part of the original scope",
-        "Route it back to a fresh discovery pass, since it's a materially new use case with its own risk profile, not a tweak to the existing system"
+        "Add fraud flagging to the existing retrieval system as a small extension, because the platform team has capacity and the data is there",
+        "Send it back through a fresh discovery pass with the legal review, because it is a new use case with its own risk profile",
+        "Decline it, because it was outside the original discovery brief and changing scope after handoff would undermine the documented design",
+        "Approve it now and ask legal to review it during the first month, so that adjusters get the feature without waiting"
       ],
-      "correct": 3,
-      "explanation": "D is correct because fraud-flagging is a materially different capability with its own risk profile (as legal has already flagged), and treating new capabilities with genuinely new risk as requiring their own discovery and design pass — rather than quietly extending an existing system's scope — is exactly the discipline this lifecycle stage exists to apply. A skips the compliance review legal has already said is needed and expands scope without re-validating requirements. C is overly rigid and ignores that scope legitimately evolves as real usage reveals new needs — the fix is a proper process, not a blanket refusal. B skips the compliance review a stakeholder has explicitly required."
+      "correct": 1,
+      "explanation": "B is correct: a capability with a new risk profile needs its own discovery, design and compliance review. A folds it in quietly. C is rigid; scope may grow through a proper process. D ships before the review legal has asked for. In practice, treat a new risk as a new project."
     }
   ],
   "keyLearnings": [

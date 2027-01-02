@@ -1,7 +1,7 @@
 {
   "schemaVersion": "1.0",
-  "contentVersion": "0.2.0",
-  "contentUpdatedAt": "2026-10-27",
+  "contentVersion": "1.0.0",
+  "contentUpdatedAt": "2027-01-02",
   "provider": "Anthropic",
   "palette": {
     "color": "#a78bfa",
@@ -136,15 +136,22 @@
       "date": "2026-10-27",
       "type": "minor",
       "summary": "Syllabus and fact refresh. Exam guide v1.0 (July 2026) unchanged: domains, weights and objectives already matched. Remapped 13 existing questions to the objectives they test (3.6, 3.8 and 4.2 had none mapped; 2.5 and 6.5 had one). Added 15 questions (d1-021..022, d2-017..020, d3-024..025, d4-020..021, d5-018..019, d6-018, d7-013..014) on effort/adaptive thinking, Skills loading, caching minimums, few-shot diversity, tool search, eval design, stop_reason monitoring, knowledge cutoff, counterfactual bias tests, decomposition patterns, value framing, model deprecation, --bare CI runs and settings precedence; every official objective now has at least 3 mapped questions. Rewrote d2-003 and d3-007 and two options of d2-009 (extended thinking budget_tokens is rejected on Claude 4.7+, effort replaces it; d2-009 now matches the 3-5 example guidance), updated d7-002 and d7-004 (managed settings sources; commands merged into skills), and noted on 6 temperature distractors that Claude 4.7+ accepts only default sampling values. Notes: current model lineup and effort (D2), caching/Skills facts (D2), tool-selection threshold and tool search (D3), batch pricing, effort tuning and removed temperature fix (D4), model deprecation (D6), settings precedence, skills and --bare (D7). 3 scenarios updated for the same facts. Scenario correct-answer positions rebalanced (B had been correct in 87%); ccap-d7-012 options rebalanced so the answer isn't the conspicuously long one."
+    },
+    {
+      "version": "1.0.0",
+      "date": "2027-01-02",
+      "type": "major",
+      "summary": "Rebuilt for the official Exam Guide v1.1 (effective 7 December 2026): 7 domains with the new weights and 39 tasks, each now a short lesson in the lessons format. New lessons include deployment surface and agent runtime, effort and context lifecycle, production reliability, judge models, model migration and ownership of AI-generated code. 133 questions kept and re-sorted, with their answer options rewritten so length no longer gives the answer away; 6 dropped and 63 added: 196 in all. Six diagrams redrawn and three added. The 13 case studies are mapped to the new tasks and their options rewritten. Product facts checked against Anthropic's documentation on 2 January 2027."
     }
   ],
   "id": "ccap",
   "examCode": "CCAR-P",
+  "syllabus": "1.1",
   "title": "Claude Certified Architect – Professional",
   "shortTitle": "CCA-P",
   "contentLevel": "301",
   "description": "Validate your expertise designing, building, and delivering production-grade Claude solutions — enterprise integration, evaluation, governance, and stakeholder lifecycle management.",
-  "questions": 139,
+  "questions": 196,
   "duration": "120 min",
   "passScore": "720/1000",
   "passThreshold": 72,
@@ -155,138 +162,52 @@
   "domains": [
     {
       "id": 1,
-      "title": "Solution Design & Architecture",
-      "weight": 17,
+      "title": "Solution Design and Architecture",
+      "weight": 18,
       "color": "bg-violet-600",
-      "notesFile": "content/skillup/ccap/notes/ccap-d1-solution-design-and-architecture.md",
-      "taxonomyIds": [
-        "solution-design",
-        "scenario-based",
-        "application",
-        "human-in-the-loop",
-        "comprehension",
-        "retry-pattern",
-        "multi-agent",
-        "analysis",
-        "evaluation",
-        "prompt-caching"
-      ]
+      "notesFile": "content/skillup/ccap/notes/ccap-d1-solution-design-and-architecture.md"
     },
     {
       "id": 2,
-      "title": "Claude Models, Prompting & Context Engineering",
+      "title": "Claude Models, Prompting, and Context Engineering",
       "weight": 13,
       "color": "bg-blue-600",
-      "notesFile": "content/skillup/ccap/notes/ccap-d2-claude-models-prompting-and-context-engineering.md",
-      "taxonomyIds": [
-        "scenario-based",
-        "application",
-        "analysis",
-        "domain-boundary",
-        "few-shot",
-        "prompt-engineering",
-        "comprehension",
-        "context-budget-rule",
-        "evaluation",
-        "prompt-caching"
-      ]
+      "notesFile": "content/skillup/ccap/notes/ccap-d2-claude-models-prompting-and-context-engineering.md"
     },
     {
       "id": 3,
       "title": "Integration",
-      "weight": 19,
+      "weight": 21,
       "color": "bg-emerald-600",
-      "notesFile": "content/skillup/ccap/notes/ccap-d3-integration.md",
-      "taxonomyIds": [
-        "least-privilege",
-        "scenario-based",
-        "comprehension",
-        "mcp",
-        "application",
-        "evaluation",
-        "analysis",
-        "observability",
-        "context-budget-rule"
-      ]
+      "notesFile": "content/skillup/ccap/notes/ccap-d3-integration.md"
     },
     {
       "id": 4,
-      "title": "Evaluation, Testing & Optimization",
-      "weight": 16,
+      "title": "Evaluation, Testing, and Optimization",
+      "weight": 17,
       "color": "bg-amber-600",
-      "notesFile": "content/skillup/ccap/notes/ccap-d4-evaluation-testing-and-optimization.md",
-      "taxonomyIds": [
-        "evaluation-metrics",
-        "latency",
-        "observability",
-        "scenario-based",
-        "analysis",
-        "prompt-caching",
-        "application",
-        "comprehension",
-        "evaluation",
-        "hallucination",
-        "monitoring"
-      ]
+      "notesFile": "content/skillup/ccap/notes/ccap-d4-evaluation-testing-and-optimization.md"
     },
     {
       "id": 5,
-      "title": "Governance, Safety & Risk Management",
-      "weight": 14,
-      "color": "bg-rose-600",
-      "notesFile": "content/skillup/ccap/notes/ccap-d5-governance-safety-and-risk-management.md",
-      "taxonomyIds": [
-        "domain-boundary",
-        "human-in-the-loop",
-        "scenario-based",
-        "application",
-        "least-privilege",
-        "comprehension",
-        "hallucination",
-        "rag",
-        "monitoring",
-        "multi-agent",
-        "analysis",
-        "compliance",
-        "evaluation"
-      ]
+      "title": "Governance, Safety, and Risk Management",
+      "weight": 16,
+      "color": "bg-sky-600",
+      "notesFile": "content/skillup/ccap/notes/ccap-d5-governance-safety-and-risk-management.md"
     },
     {
       "id": 6,
-      "title": "Stakeholder Communication & Lifecycle Management",
-      "weight": 14,
-      "color": "bg-sky-600",
-      "notesFile": "content/skillup/ccap/notes/ccap-d6-stakeholder-communication-and-lifecycle-management.md",
-      "taxonomyIds": [
-        "scenario-based",
-        "comprehension",
-        "application",
-        "analysis",
-        "evaluation",
-        "monitoring"
-      ]
+      "title": "Stakeholder Communication and Lifecycle Management",
+      "weight": 7,
+      "color": "bg-rose-600",
+      "notesFile": "content/skillup/ccap/notes/ccap-d6-stakeholder-communication-and-lifecycle-management.md"
     },
     {
       "id": 7,
-      "title": "Developer Productivity & Operational Enablement",
-      "weight": 7,
+      "title": "Developer Productivity and Operational Enablement",
+      "weight": 8,
       "color": "bg-gray-600",
-      "notesFile": "content/skillup/ccap/notes/ccap-d7-developer-productivity-and-operational-enablement.md",
-      "taxonomyIds": [
-        "scenario-based",
-        "application",
-        "analysis",
-        "slash-commands",
-        "automation",
-        "comprehension",
-        "ci-cd",
-        "context-budget-rule",
-        "observability",
-        "multi-agent",
-        "hooks",
-        "evaluation-metrics",
-        "evaluation"
-      ]
+      "notesFile": "content/skillup/ccap/notes/ccap-d7-developer-productivity-and-operational-enablement.md"
     }
   ],
   "questionFiles": [
@@ -315,8 +236,8 @@
   ],
   "resources": [
     {
-      "label": "Official Exam Page",
-      "url": "https://anthropic-partners.skilljar.com/claude-certified-architect-professional-certification"
+      "label": "Official Exam Guide, version 1.1 (7 December 2026)",
+      "url": "https://cc.sj-cdn.net/instructor/6nizmqk8tpzpfjvt6qmmav7rh/public/1794946420/Claude_Certified_Architect_-_Professional_Exam_Guide_Updated_Dec_7.pdf"
     },
     {
       "label": "Official Exam Guide (PDF)",

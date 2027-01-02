@@ -6,7 +6,16 @@
   "examId": "ccap",
   "difficulty": "medium",
   "estimatedMinutes": 11,
-  "domains": [7],
+  "domains": [
+    2,
+    7
+  ],
+  "taskIds": [
+    "2.5",
+    "2.6",
+    "7.1",
+    "7.2"
+  ],
   "scenario": {
     "background": "A 15-engineer platform team adopted Claude Code for internal tooling development three months ago. Velocity gains have plateaued, and there's been a rise in confused 'Claude isn't working right' support tickets.",
     "characters": [
@@ -27,49 +36,49 @@
       "id": "ccap-scenario-013-q1",
       "stem": "A configuration audit finds every engineer has their own personal settings.json with individually-chosen permission rules, and no committed CLAUDE.md exists. What is the correct fix?",
       "options": [
-        "Ask each engineer to standardize their own personal settings.json informally, without any shared file",
-        "Introduce a project-level CLAUDE.md and a managed-policy permission baseline (deny destructive commands and force-pushes org-wide; allow read-only operations and the standard test runner without prompting), leaving only genuinely personal preferences at the user level",
-        "Grant every engineer blanket shell access to eliminate confirmation prompts entirely",
-        "Deny all shell access org-wide to eliminate any risk of destructive commands"
+        "Ask each engineer to align their personal settings.json informally, and share the best rules in the team channel",
+        "Commit a CLAUDE.md for conventions, and set managed permissions: deny destructive commands, allow read-only ones and the test runner",
+        "Grant all engineers blanket shell access through managed settings, so that confirmation prompts stop interrupting routine work for the team",
+        "Deny shell access across the organisation through managed settings, and ask engineers to run commands themselves"
       ],
       "correct": 1,
-      "explanation": "B is correct because a committed project-level CLAUDE.md plus a managed permission baseline gives the whole team consistent, safe defaults (denying genuinely destructive actions, allowing routine safe ones without friction) while still leaving room for real personal preference at the user level — directly fixing both the missing-conventions problem and Sana's friction problem. A leaves the inconsistency and drift in place, just asking people to informally align without any shared source of truth. C removes friction by removing safety, reintroducing exactly the risk a managed baseline is meant to prevent. D removes the friction problem's cause but at the cost of blocking routine, safe actions the team needs daily."
+      "explanation": "B is correct: CLAUDE.md carries shared conventions as context, and managed settings enforce permissions, with deny rules winning and no way for a user to override them. A keeps the drift. C removes the friction by removing the safety. D blocks routine work the team needs daily. In practice, use CLAUDE.md for guidance and settings for anything that must hold."
     },
     {
       "id": "ccap-scenario-013-q2",
       "stem": "Interviews reveal nearly everyone independently re-prompts Claude for the same PR-review checklist and the same test-scaffolding pattern, each with slightly different phrasing and results. What should the architect do?",
       "options": [
-        "Leave it as-is, since each engineer's phrasing reflects their own working style",
-        "Codify both as shared project skills checked into .claude/skills/ (each invoked as a slash command), and add a PostToolUse hook that runs the team's linter automatically after any file edit",
-        "Ban individual engineers from writing their own prompts for these tasks, without providing any shared alternative",
-        "Write a wiki page describing the ideal PR-review prompt phrasing for engineers to copy manually each time"
+        "Leave the prompts personal, and ask each engineer to save their best version as a personal skill in their own user settings",
+        "Write the ideal review prompt on a wiki page, and ask engineers to paste it at the start of each review session",
+        "Check both in as shared skills under .claude/skills/, and add a PostToolUse hook that runs the team linter after every file edit",
+        "Put the full checklist and scaffolding pattern into CLAUDE.md, so that every session loads them and nobody needs to ask"
       ],
-      "correct": 1,
-      "explanation": "B is correct because codifying a repeated, inconsistent prompt sequence into a shared, version-controlled slash command turns variable phrasing and results into one consistent, reusable invocation, and a PostToolUse hook enforces the linting step deterministically instead of depending on someone remembering to run it. A leaves the inconsistency (and the resulting variable quality) in place. C removes the current (bad) practice without giving engineers a working replacement. D still depends on manual, error-prone copying rather than an enforced, reusable artifact."
+      "correct": 2,
+      "explanation": "C is correct: shared, version-controlled skills make the workflow one repeatable invocation, and a hook runs the linter every time instead of when someone remembers. A keeps the variation between engineers. B depends on manual copying. D loads the content into every session whether it is needed or not. In practice, use a skill for a workflow and a hook for a step that must always happen."
     },
     {
       "id": "ccap-scenario-013-q3",
       "stem": "Reviewing the support-ticket backlog, most 'Claude isn't working' reports turn out to be a permission ask rule firing unexpectedly, an MCP server losing its auth token periodically, and long sessions where context quietly fills with dozens of prior tool-call outputs. What best addresses the third pattern?",
       "options": [
-        "Increase the model's context window so more tool-call history fits without degrading quality",
-        "Add session-reset guidance to the team's CLAUDE.md and train engineers to delegate long investigative subtasks to a scoped subagent instead of continuing in one saturated session",
-        "Instruct engineers to simply type shorter messages to save context space",
-        "Disable tool use entirely during long sessions to prevent context saturation"
+        "Add session-reset guidance to CLAUDE.md, and hand long investigations to a scoped subagent with its own context",
+        "Move to a model with a larger context window, so that dozens of earlier tool outputs fit without losing quality",
+        "Ask engineers to write shorter prompts, so that more of the window is left for tool results as the session grows longer",
+        "Turn off tool use in sessions that pass a set length, so that no further tool output is added to the context window"
       ],
-      "correct": 1,
-      "explanation": "B is correct because a session saturated with dozens of prior tool-call outputs is exactly the case for delegating investigative sub-tasks to a scoped subagent (which keeps its own context isolated) and for session-reset guidance once a session's context is clearly overloaded — this directly targets why response quality degrades over a long session. A doesn't fix a quality-degradation pattern caused by an overloaded, undifferentiated context; a bigger window just delays the same problem. C addresses the wrong side of the token budget (the human's input, not the accumulated tool-call history). D removes the capability that makes the tool useful in the first place, rather than managing context within long sessions."
+      "correct": 0,
+      "explanation": "A is correct: a subagent does the noisy work in its own context and returns a summary, and a reset clears a saturated session. B delays the same problem. C trims the small part of the budget, not the tool output. D removes what makes the tool useful. In practice, push noisy exploration into a subagent."
     },
     {
       "id": "ccap-scenario-013-q4",
       "stem": "After all three fixes (shared config, codified workflows, debugging discipline), what should the architect attribute the resulting velocity improvement to?",
       "options": [
-        "A change in the underlying Claude Code product itself",
-        "Converting individual, inconsistent habits into shared, governed, and diagnosable team infrastructure — nothing about the underlying product changed",
-        "A coincidental drop in ticket volume unrelated to any of the changes made",
-        "The team simply working longer hours to compensate for the plateau"
+        "A product improvement in Claude Code that shipped during the same period, which happened to coincide with the team's fixes",
+        "The drop in support-ticket volume, which reflects engineers becoming more familiar with the tool over three months",
+        "Engineers working longer hours to compensate for the plateau, which the audit did not measure directly",
+        "Turning individual habits into shared, governed team infrastructure, since no product change was involved"
       ],
-      "correct": 1,
-      "explanation": "B is correct because every fix applied — CLAUDE.md, managed permissions, shared slash commands, a lint hook, session-reset guidance, subagent delegation — targeted team-level configuration and workflow consistency, not the underlying product, which is exactly why the gains are attributable to converting individual habits into shared infrastructure. A is not supported by anything in the scenario; no product change is described. C ignores that the specific fixes applied map directly to the specific problems diagnosed. D isn't a sustainable or evidenced explanation and contradicts the actual root causes identified in the audit."
+      "correct": 3,
+      "explanation": "D is correct: every fix targeted team configuration and workflow, and the scenario describes no product change. A has no support in the scenario. B treats a symptom as the cause. C is neither evidenced nor a sustainable explanation. In practice, tie each gain to the specific change that produced it."
     }
   ],
   "keyLearnings": [

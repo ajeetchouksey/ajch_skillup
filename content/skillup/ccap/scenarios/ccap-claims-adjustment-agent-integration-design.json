@@ -6,7 +6,15 @@
   "examId": "ccap",
   "difficulty": "hard",
   "estimatedMinutes": 14,
-  "domains": [3],
+  "domains": [
+    3
+  ],
+  "taskIds": [
+    "3.2",
+    "3.3",
+    "3.5",
+    "3.6"
+  ],
   "scenario": {
     "background": "A financial services company is building an internal agent for its claims-adjustment team. The agent needs to: (1) look up policy details from a structured claims database by policy number, (2) search a 40,000-document corpus of historical claim adjudication notes and internal guidelines, (3) call an external fraud-scoring API operated by a third-party vendor, and (4) hand off complex disputed claims to a specialized appeals agent that runs its own multi-step investigation workflow. The claims team has a 5-second latency budget for the initial triage response; appeals can run asynchronously over minutes.",
     "characters": [
@@ -27,49 +35,49 @@
       "id": "ccap-scenario-009-q1",
       "stem": "Which retrieval/integration approach is correct for policy lookup (1) versus historical adjudication-notes search (2)?",
       "options": [
-        "Use RAG with vector search for both, since both involve retrieving claims-related information",
-        "Skip retrieval entirely for both and rely on the model's training knowledge",
-        "Use RAG for the policy lookup and a direct database call for the historical notes, since notes are more structured than policy records",
-        "Use a direct API/database call for the exact-match policy lookup, and RAG with hybrid dense+sparse retrieval, semantic chunking, and metadata filtering (claim category, date, region) for the unstructured notes search"
+        "Use RAG with hybrid retrieval for both lookups, so that one retrieval stack serves the policy record and the historical notes alike",
+        "Use a direct database call for the historical notes, because adjudication notes follow a consistent format, and RAG for the policy lookup",
+        "Query the claims database directly by policy number, and use hybrid dense and sparse retrieval with metadata filters for the notes",
+        "Load the policy table and all 40,000 notes into the context window on each request, and let the model find the matching records"
       ],
-      "correct": 3,
-      "explanation": "D is correct because policy lookup is a structured, exact-match query against a system of record — a direct API/database call is faster and more accurate than RAG for a deterministic lookup — while the historical notes are unstructured prose with natural-language queries, which is genuine RAG territory, and hybrid retrieval plus metadata filtering (so recent guidelines outrank a superseded one) matches how adjusters actually search. A misapplies RAG to a task that has one deterministic correct answer per policy number. C reverses the two data shapes. B discards both a system of record and a real retrieval corpus for no reason."
+      "correct": 2,
+      "explanation": "C is correct: a policy number is an exact key on a system of record, so a direct query is faster and deterministic, while free-text notes suit hybrid retrieval with filters such as category, date and region. A sends an exact lookup through a ranked, approximate search. B swaps the two data shapes. D pays for 40,000 documents on every call and buries the answer. In practice, ask whether the query has one right answer (query it) or many relevant passages (retrieve them)."
     },
     {
       "id": "ccap-scenario-009-q2",
       "stem": "Which integration mechanism is correct for the external fraud-scoring API (3) versus the appeals-agent handoff (4)?",
       "options": [
-        "MCP for the fraud API (for future discoverability) and a direct tool call for the appeals handoff",
-        "A single shared tool definition that handles both the fraud check and the appeals investigation",
-        "Agent-to-agent delegation for both, since both involve calling an external capability",
-        "A direct API integration for the fraud-scoring call (a fixed, single-purpose, well-known endpoint with no discovery or reuse benefit), and genuine agent-to-agent delegation for the appeals handoff (independent multi-step reasoning owned by a distinct capability domain)"
+        "Call the fraud-scoring API directly as a fixed endpoint, and delegate the appeals case to the appeals agent as its own multi-step task",
+        "Expose the fraud-scoring API through an MCP server for discoverability, and call the appeals agent as a single tool with a fixed input schema",
+        "Delegate fraud scoring to a dedicated scoring agent, and call the appeals workflow as a direct API because it has one fixed entry point",
+        "Wrap both in one shared tool definition, so that the triage agent has a single integration to maintain, authorise and monitor"
       ],
-      "correct": 3,
-      "explanation": "D is correct because the fraud API is a fixed, single-vendor endpoint called the same way every time — there's no discovery benefit (the endpoint never changes) and no reuse benefit worth MCP's protocol overhead in a latency-sensitive triage path, so a direct integration is simpler and faster; the appeals handoff, by contrast, needs the appeals agent to plan, gather evidence, and reason over its own multi-step investigation independently, which is genuine agent-to-agent delegation, not a tool call. A over-engineers the fraud call. C misapplies agent-to-agent delegation to a simple, fixed API call. B conflates two capabilities with entirely different shapes and risk profiles into one tool."
+      "correct": 0,
+      "explanation": "A is correct: the fraud endpoint is fixed and single-purpose, so a direct call is simplest and fastest on the triage path, while the appeals case needs its own planning and evidence gathering, which is delegation. B adds MCP overhead with no discovery benefit and squeezes an investigation into one tool call. C reverses the two shapes. D merges capabilities with different risk and latency profiles. In practice, a tool call returns a result; a delegated agent reasons."
     },
     {
       "id": "ccap-scenario-009-q3",
       "stem": "Marcus requires that a junior adjuster's session never retrieve claims data the adjuster isn't personally authorized to see. What authorization design satisfies this?",
       "options": [
-        "A single shared service credential for the claims database and fraud API, since all adjusters are trusted employees",
-        "Rely on the system prompt to instruct the agent not to show unauthorized claims to junior adjusters",
-        "Authorize each request against the individual adjuster's own entitlements at the data/service layer, rather than a shared service credential, so a junior adjuster's session cannot retrieve claims above their authorized threshold",
-        "Restrict access by IP address of the office network only"
+        "Use one shared service credential for the claims database and the fraud API, and log each adjuster's queries for later review",
+        "Tell the agent in the system prompt which claim tiers each adjuster may see, and test that instruction with adversarial requests",
+        "Restrict access by office network address, and have adjusters sign in to the agent once a day with their normal credentials",
+        "Pass each adjuster's own identity through to the data layer, so every query is authorised against that person's entitlements"
       ],
-      "correct": 2,
-      "explanation": "C is correct because authorization has to be enforced at the layer that actually controls data access, scoped to the individual adjuster's real entitlements — a shared service credential (A) means every adjuster's session inherits the same broad access regardless of their actual permission level, which is exactly the gap Marcus is worried about. B is a soft, prompt-level instruction that doesn't structurally prevent the retrieval. D authenticates a network location, not an individual's entitlements, and says nothing about which specific claims a given adjuster may see."
+      "correct": 3,
+      "explanation": "D is correct: authorisation has to be enforced where the data is served, against the individual's real entitlements. A gives every session the broadest shared access, and logging only tells you afterwards. B is advisory; a prompt cannot structurally stop a retrieval. C authenticates a place, not a person or a claim. In practice, authorise at the data layer as the person, not as the agent."
     },
     {
       "id": "ccap-scenario-009-q4",
       "stem": "Given Elena's 5-second triage SLA, which configuration correctly matches latency budget to task depth across the triage path and the appeals workflow?",
       "options": [
-        "Run full reranking and higher-effort thinking on the historical-notes retrieval during initial triage, and skip it entirely during the appeals investigation",
-        "Remove the historical-notes retrieval from the triage path entirely to guarantee the 5-second SLA",
-        "Apply the same retrieval configuration everywhere, since consistency matters more than latency",
-        "Use a lighter, reranking-skipped hybrid-search configuration for historical-notes retrieval during the 5-second triage path, and reserve full reranking and higher-effort thinking for the asynchronous appeals workflow, which isn't bound by the same latency budget"
+        "Run full reranking and a high effort setting on the notes retrieval during triage, and use a lighter configuration in the appeals workflow",
+        "Skip reranking in the 5-second triage path, and keep reranking and higher effort for the asynchronous appeals workflow",
+        "Drop the notes retrieval from triage and return only the policy lookup and fraud score, so that the 5-second budget is never at risk on a busy day",
+        "Use the same retrieval configuration on both paths, and raise the triage timeout so that the slower setting still completes"
       ],
-      "correct": 3,
-      "explanation": "D is correct because the triage path's hard 5-second SLA means the more expensive reranking pass has to be skipped there in favor of a lighter hybrid-search-only configuration, while the appeals workflow — explicitly unconstrained by that budget — can afford the deeper reasoning and reranking that improves accuracy on a harder, asynchronous task. A inverts the actual constraint, applying the expensive step exactly where the latency budget can't absorb it. C ignores that the two paths have fundamentally different latency requirements. B discards a retrieval step the triage response actually needs, rather than right-sizing its depth to the available budget."
+      "correct": 1,
+      "explanation": "B is correct: the hard 5-second budget rules out the extra reranking pass on triage, while appeals has no such limit and can spend time where accuracy gains are largest. A puts the expensive steps where the budget cannot absorb them. C removes evidence that triage needs. D breaks the SLA by definition. In practice, size retrieval depth and effort to each path's latency budget."
     }
   ],
   "keyLearnings": [

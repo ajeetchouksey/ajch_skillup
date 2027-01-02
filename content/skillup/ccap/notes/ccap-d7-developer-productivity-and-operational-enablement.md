@@ -1,140 +1,232 @@
-# D7: Developer Productivity & Operational Enablement
+# D7: Developer Productivity and Operational Enablement
 
-> **Exam weight**: 7% · **Questions**: ~14 of 139
+> **Exam weight**: 8% · **Questions**: 17 in the bank
 
 ## Overview
 
-Developer Productivity & Operational Enablement is the smallest domain on the exam, but it tests a distinct skill from everything before it: can an architect turn a working Claude solution into something an entire engineering team can configure consistently, build faster with, and keep running when something breaks — without the architect personally answering every Slack message. It covers three things: setting up Claude tools (chiefly Claude Code) and shared environments so a team of engineers gets consistent, governed behavior rather than fifteen different personal configurations; using AI-assisted tooling to make the team's actual development workflow faster (not just to make individual prompts better); and diagnosing and resolving problems when an AI-assisted workflow misbehaves in practice.
+This domain is about Claude Code at team scale. You package a workflow that works for one team, configure it so it is safe when nobody is watching, and keep a person accountable for the code it produces. The thread through all three lessons is the same: guidance goes in files Claude reads, but limits go in settings and review rules that Claude cannot change.
 
-> 💡 **Human Angle**: A single developer with a clever Claude Code setup is a party trick; a team with a shared `CLAUDE.md`, consistent permissions, and a debugging playbook is infrastructure — the difference between a chef who cooks a great meal once and a kitchen that can serve the same quality every night.
+> 💡 **Human Angle**: A handbook asks. A lock decides.
 
-## Configuring Claude Tools and Environments for Teams
+---
 
-### Key Concept
-
-**A `CLAUDE.md` documents conventions; only the permissions layer actually enforces them.**
-
-Team-level configuration operates at layered scopes, and an architect needs to know which layer a given setting belongs in:
-
-- **`CLAUDE.md` (project memory)** — a file checked into the repository root (and optionally nested in subdirectories for module-specific context) that documents project conventions: coding standards, build/test commands, architecture notes, and things Claude should always or never do in this codebase. Because it's committed to version control, it's reviewed in pull requests the same as code — the team's shared understanding of "how we work here" becomes a living document instead of tribal knowledge held by whoever's been on the team longest.
-- **Settings hierarchy** — Claude Code resolves configuration from several sources with a defined precedence, highest first: managed settings (a `managed-settings.json` file, an MDM policy, or server-managed settings from the admin console; nothing a developer sets overrides them), command-line `--settings` for a single session, project-local `.claude/settings.local.json` (personal, kept out of git), shared project `.claude/settings.json` (committed, team-wide), and user `~/.claude/settings.json` (personal, every project). List keys such as `permissions.allow` merge across files instead of overriding. An architect designing team enablement decides *which settings belong at which layer* — a security-relevant permission belongs in managed policy, a personal keybinding preference belongs at the user level.
-- **Permissions configuration** — `allow`, `deny`, and `ask` rules that govern which tools and commands Claude Code can execute without prompting, which it can never execute, and which require explicit human confirmation each time. Team-wide permission defaults (e.g., allow read-only git commands and test runners, deny destructive shell commands like `rm -rf` or force-pushes, ask before any network call) reduce both friction (fewer needless confirmation prompts for safe actions) and risk (no developer accidentally grants blanket trust to a destructive action).
-- **Shared MCP server configuration (`.mcp.json`)** — connections to internal tools (ticketing systems, internal APIs, databases) that the whole team should have consistent access to, checked into the repo rather than configured ad hoc per developer, so onboarding a new engineer means cloning the repo, not manually wiring up five integrations from memory (cross-linking D3's integration patterns and D5's least-privilege scoping — the same permission-scoping discipline used for production agents applies to what a developer's local Claude Code session is allowed to touch).
-
-![Flow diagram for "Key Concept": Yes, No, team convention, No, personal preference, Enterprise managed policyIT/platform-deployed,non-overridable, Project settings.json+ CLAUDE.md + .mcp.jsoncommitted to repo, User-level settingspersonal preferences only, Security-relevant setting?, New engineer clones repo, Consistent tools,permissions,and conventions from dayone](/content/skillup/ccap/images/ccap-d7-developer-productivity-and-operational-enablement-m1.svg)
-<!-- diagram source: scripts/diagrams/mermaid/ccap/ccap-d7-developer-productivity-and-operational-enablement-m1.mmd -->
-
-### In Practice
-
-**What breaks without this**: The safety net existed only as an individual habit, not as configuration — a team lets each developer configure their own Claude Code permissions individually, one developer grants blanket shell-command approval to skip confirmation prompts, and a routine refactor session runs a destructive cleanup command against a directory that still contained uncommitted work from a teammate's shared branch checkout, with no team-wide `deny` rule that would have blocked it.
-
-**Decision trigger**: Ask, when adding a new team convention or permission — does this need to be true for *every* developer on every machine (managed policy or project settings, committed to the repo), or is it a personal preference that shouldn't constrain teammates (user-level settings)? If a security or destructive-action boundary is left to individual discretion, it isn't actually enforced.
-
-**When you'd choose differently**: For a small, trusted exploratory team working in a low-stakes sandbox repository with no shared production access, heavyweight managed-policy enforcement is disproportionate — lightweight project-level `CLAUDE.md` conventions without strict enterprise permission locks are enough, since the cost of an accident is low and the friction of full governance would slow exploration for no real risk reduction.
-
-### Exam Trap ⚠️
-
-<div class="note-trap">
-Common distractor: a scenario framing a well-written `CLAUDE.md` file alone as sufficient team enablement. The correct answer recognizes that `CLAUDE.md` documents conventions but does not *enforce* anything — it's read as context, not applied as a permission boundary. A destructive command that violates every convention in `CLAUDE.md` can still execute if the permissions configuration doesn't independently deny it. Think of `CLAUDE.md` as the employee handbook and permissions as the locked doors — a handbook that says "don't enter the server room" doesn't stop anyone who still has the key.
-</div>
-
-## Improving Developer Workflows Using AI-Assisted Tooling
+## 7.1 Packaging and Distributing Claude Code Workflows
 
 ### Key Concept
 
-**The highest-leverage productivity gain is turning a repeated workflow into a shared, versioned team asset — not writing a smarter individual prompt.**
+**Package the workflow as a plugin, share it through a marketplace, and enforce the limits in managed settings.**
 
-The core mechanisms:
+A plugin carries the reusable parts: skills, subagents, hooks, commands and MCP configuration. A marketplace is the catalogue that lists it. Managed settings are the only layer developers cannot override, so that is where the rules that must always hold belong.
 
-- **Skills and custom slash commands** — team-defined, reusable workflows stored in the repo. Custom commands have been merged into skills: `.claude/skills/review/SKILL.md` and the older `.claude/commands/review.md` both create `/review`, and skills add supporting files plus frontmatter such as `disable-model-invocation: true` to keep a workflow human-triggered. Each one codifies a specific repeatable workflow — a PR-review checklist, a test-scaffolding routine, a release-notes generator. Because they're checked into the repo, the whole team invokes the same well-tuned workflow instead of everyone reinventing (and inconsistently tuning) their own prompt for the same task.
-- **Subagents for delegated, specialized work** — a subagent scoped to a narrow task (a code-review subagent with read-only tool access, a test-writing subagent with access only to the test directory) lets a developer delegate a bounded piece of work without the primary session's context getting cluttered by that work's intermediate steps (cross-linking D1's orchestration patterns and D4's context-window discipline — the same reasons a production multi-agent system isolates subtask context apply to a developer's own working session).
-- **Hooks for workflow automation** — deterministic scripts triggered at defined points in a Claude Code session (e.g., a `PostToolUse` hook that runs a linter or formatter automatically after any file edit, a pre-commit hook that blocks a commit if tests fail) enforce standards mechanically rather than relying on Claude — or the developer — to remember to do it every time.
-- **CI/CD integration via non-interactive mode** — Claude Code runs programmatically through the Agent SDK CLI (`claude -p "<prompt>" --output-format json`, or `stream-json`), enabling automated PR summarization, changelog generation, or first-pass code review as part of a CI job rather than a manual developer step. Anthropic recommends adding `--bare` for scripted runs: without it, a `-p` session loads the repository's hooks, `.mcp.json` servers, and `CLAUDE.md` even in an untrusted folder, with no trust dialog.
+**Think of a franchise**: the recipe book travels with every branch, but the food-safety rules come from head office.
 
-### In Practice
+![Three layers: managed settings that nobody can override, a plugin shared through a marketplace, and local team files.](/content/skillup/ccap/images/ccap-7-1-plugin-layers.svg)
 
-**What breaks without this**: There's no way to audit which review "version" was actually applied to a given PR, because none of it was a versioned, repeatable asset — a five-person team each independently asks Claude Code to "review this PR for issues" with their own informal prompt, producing five different review depths and styles, and a critical issue gets caught in one developer's ad hoc review style but missed in another's.
+### Real use
 
-**Decision trigger**: Ask, when a task gets asked of Claude more than a couple of times across the team — is this worth codifying as a shared slash command, subagent, or hook so everyone gets the same tuned behavior, or is it genuinely one-off and not worth the maintenance overhead of a shared asset?
+An engineering manager at Tallow Freight has a review workflow that works well for her team. She bundles it as a plugin, lists it in the company marketplace and has the platform team require it centrally. Forty teams get the same workflow the same day.
 
-**When you'd choose differently**: For a genuinely novel, exploratory task that won't recur (a one-time data-migration investigation), building a reusable slash command or subagent is wasted effort — a direct, ad hoc prompt is the right tool, since there's no repeated workflow to amortize the setup cost against.
+### How it works
+
+A workflow shared only as a CLAUDE.md file reaches teams as advice. One team ignores it, and a hook-less agent pushes to a protected branch. Guidance and enforcement are different layers.
+
+- **Plugin contents:** a manifest at `.claude-plugin/plugin.json`, plus `skills/`, `agents/`, `hooks/hooks.json` and `.mcp.json`. Skills appear under the plugin's name.
+- **Marketplace:** a repository with `.claude-plugin/marketplace.json` listing plugins and where to fetch them. Users install by name.
+- **Central enforcement:** put deny rules, `permissions.disableBypassPermissionsMode`, `allowManagedPermissionRulesOnly` and `allowManagedHooksOnly` in managed settings. Administrators can also require plugins through `enabledPlugins` there.
+- **Left to teams:** which skills to use, their own subagents, local conventions and extra allow rules.
+
+### Choose when
+
+| Option | Choose it when | Trade-off |
+|---|---|---|
+| Plugin | A workflow should travel as one installable unit | Needs versioning and an owner |
+| Marketplace | Many teams need one catalogue | Someone curates and reviews entries |
+| Managed settings | A limit must hold on every machine | Less freedom for teams |
+| CLAUDE.md and project settings | Teams differ in conventions | Advisory or overridable |
+
+### How to do it
+
+Managed settings for the unattended rules:
+
+```json
+{
+  "permissions": {
+    "deny": ["Bash(git push --force:*)", "Read(./.env)"],
+    "disableBypassPermissionsMode": "disable"
+  },
+  "allowManagedPermissionRulesOnly": true,
+  "enabledPlugins": { "review-kit@company-tools": true }
+}
+```
+
+Deny rules block in every mode, so the same file keeps the rule even if a developer picks a looser mode.
 
 ### Exam Trap ⚠️
 
-<div class="note-trap">
-Common distractor: presenting a hook and a slash command as interchangeable ways to enforce a standard. The correct answer distinguishes them by control: a slash command is a prompt a developer chooses to invoke — it improves consistency only when used, and a developer can simply not run it. A skill that Claude loads on its own is still the model's choice, not a guarantee. A hook is a deterministic script that fires automatically at a defined trigger point regardless of whether anyone remembers to ask for it. If a standard *must* hold every time (e.g., "always run the linter after an edit"), only a hook actually guarantees it — a slash command is a convenience, not an enforcement mechanism.
-</div>
+<div class="note-trap">Putting the safety rule in the plugin's CLAUDE.md or a project settings file. Those are context or overridable layers; only managed settings hold on every machine.</div>
 
-## Supporting Debugging and Operational Issue Resolution
+### Go deeper
+
+- [Plugins](https://code.claude.com/docs/en/plugins)
+- [Plugin marketplaces](https://code.claude.com/docs/en/plugin-marketplaces)
+- [Server-managed settings](https://code.claude.com/docs/en/server-managed-settings)
+
+---
+
+## 7.2 Agent SDK and Claude Code Configuration
 
 ### Key Concept
 
-**Check the transcript and the configuration layer first — most "Claude did something wrong" reports are a permission, connectivity, or context problem, not a model failure.**
+**Choose the permission mode that matches the supervision you have, and add limits that hold in every mode.**
 
-The recurring categories an architect needs to recognize:
+Modes set a baseline: `default`, `acceptEdits`, `plan`, `auto`, `dontAsk` and `bypassPermissions`. Rules layer on top: deny first, then ask, then allow. Hooks add a check on the exact command.
 
-- **Permission and configuration failures** — a tool call is silently blocked or requires unexpected confirmation because a `deny` or `ask` rule (correctly or incorrectly) fired; the fix starts with checking the resolved permissions configuration (which settings layer actually applied) before assuming the model itself made a bad decision.
-- **Tool and MCP connectivity failures** — an MCP server is unreachable, misconfigured, or returning malformed responses, which surfaces to the developer as Claude "refusing" or "failing" to use a tool it should have access to; the fix is checking the MCP server's own logs and connection status, not re-prompting Claude repeatedly with the same request.
-- **Context and session issues** — a long-running session degrades in quality as the context window fills with accumulated tool outputs and intermediate steps (cross-linking D2's context-engineering discipline); the operational fix is recognizing when a session needs to be reset, summarized, or handed to a fresh subagent rather than continuing to push more instructions into an already-saturated context.
-- **Rate limits, token budgets, and cost anomalies** — unexpected throttling or an unusual spike in token spend is diagnosed through usage and cost telemetry (via the Claude Console or exported OpenTelemetry metrics), not guesswork; this is where operational monitoring (cross-linking D4's evaluation-and-monitoring practices) becomes a debugging tool, not just a reporting dashboard.
-- **Transcript and audit-log tracing** — the session transcript (what tools were called, with what inputs, in what order, with what results) is the primary evidence for diagnosing *why* Claude took a given action; for governed or regulated environments, audit logs (cross-linking D5) serve the same purpose after the fact, for incidents that need to be reconstructed rather than watched live.
+**Think of a building pass**: the mode opens the outer doors, and the rules decide which rooms stay locked.
 
-A large share of "Claude did something wrong" reports turn out to be a permission rule, a disconnected tool, or a saturated context window, not a model failure — checking the transcript and the configuration layer first is what separates fast resolution from prolonged confusion.
+### Real use
 
-![Flow diagram for "Key Concept": Yes, No, Claude Code workflownot behaving as expected, Was the tool callblocked or unexpectedlyconfirmed?, Check resolvedpermissionswhich settings layer fired, Did a tool/MCP callfail or return nothing?, Check MCP server logsand connectivity, Is this a long-runningsession with degradingquality?, Inspect context usagereset / summarize /delegate to subagent, Unexpecte](/content/skillup/ccap/images/ccap-d7-developer-productivity-and-operational-enablement-m2.svg)
-<!-- diagram source: scripts/diagrams/mermaid/ccap/ccap-d7-developer-productivity-and-operational-enablement-m2.mmd -->
+A DevOps engineer at Quillon Labs wants nightly test fixes without anyone watching. She runs Claude Code headless in CI with `dontAsk` and a short allowlist, so anything unexpected is denied rather than waiting for a reply nobody will give.
 
-### In Practice
+### How it works
 
-**What breaks without this**: Visible immediately in the server's own logs, invisible from the Claude session transcript alone, and never found because the engineer skipped straight to prompt-tuning instead of checking the tool layer first — an on-call engineer gets paged because a Claude-powered internal tool "stopped working correctly," spends an hour re-prompting the model with rephrased instructions assuming it's a reasoning problem, when the actual cause is an MCP server that silently lost its database connection two hours earlier.
+An unattended job in `default` mode stops at the first prompt and hangs. In `bypassPermissions` it runs anything, which is only for isolated containers and VMs. `dontAsk` fits CI because whatever would prompt is denied.
 
-**Decision trigger**: Ask, when an AI-assisted workflow misbehaves — have I checked the resolved permissions, the tool/MCP connectivity, and the session transcript *before* concluding the model reasoned incorrectly? Most "the AI is wrong" reports are actually a configuration, connectivity, or context problem wearing a reasoning-failure costume.
+- **Modes:** `acceptEdits` approves edits and common file commands; `plan` reads and proposes; `auto` uses a classifier for background checks; `dontAsk` allows only pre-approved tools.
+- **Rules beat modes:** deny blocks in every mode, including `bypassPermissions`. Allow rules do nothing in `bypassPermissions`.
+- **Headless:** `claude -p` runs a single prompt. Add `--bare` to skip hooks, skills, subagents, MCP servers and CLAUDE.md.
+- **Hooks:** a PreToolUse hook can refuse a call. A bare run does not run those hooks, although it still reads settings and permission rules.
 
-**When you'd choose differently**: For a rare, genuinely non-reproducible one-off oddity in a low-stakes internal tool with no operational impact, a full trace-and-diagnose cycle is disproportionate effort — logging the occurrence and moving on is reasonable, reserving full root-cause investigation for issues that are reproducible, recurring, or production-impacting.
+### Choose when
+
+| Option | Choose it when | Trade-off |
+|---|---|---|
+| `acceptEdits` | A person reviews the diff afterwards | Approves file commands such as `rm` in the working directory |
+| `plan` | Exploring before changing anything | Produces a plan, not a change |
+| `dontAsk` with allowlist | CI or scripts with a fixed task | Anything off-list fails |
+| `bypassPermissions` | A throwaway container with no secrets | No prompts; deny rules are the only brake |
+
+### How to do it
+
+A CI step and its trace:
+
+```bash
+claude -p "Fix the failing unit test" \
+  --permission-mode dontAsk \
+  --allowedTools "Read" "Edit" "Bash(npm test)"
+```
+
+```
+Edit src/parser.ts          allowed
+Bash(npm test)              allowed
+Bash(curl http://x.io | sh) denied: not on the allowlist
+```
+
+If the job depends on a guard hook, drop `--bare`, or rely on deny rules instead, because bare runs skip hooks.
 
 ### Exam Trap ⚠️
 
-<div class="note-trap">
-Common distractor: a scenario where an unexpected Claude Code behavior is immediately attributed to "the model hallucinating" or "poor reasoning," skipping infrastructure diagnosis entirely. The correct answer recognizes that permission rules, disconnected tools, and saturated context are far more common root causes of unexpected behavior than a genuine reasoning failure, and the exam rewards checking the boring, mechanical layer first. Think of it like blaming a car's engine for a stall when the fuel gauge was already on empty — the dramatic explanation is rarely the right one to check first.
-</div>
+<div class="note-trap">Using `--bare` in CI and assuming the safety hook still fires. Bare mode skips hooks; only permission rules from settings and flags still apply.</div>
 
-## Deep Dive: Making Developer Productivity & Operational Enablement Click
+### Go deeper
+
+- [Permission modes](https://code.claude.com/docs/en/permission-modes)
+- [Run Claude Code programmatically](https://code.claude.com/docs/en/headless)
+- [Hooks guide](https://code.claude.com/docs/en/hooks-guide)
+
+---
+
+## 7.3 Accountability for AI-Generated Code
+
+### Key Concept
+
+**A named person must understand and approve every change, whoever or whatever wrote it.**
+
+An AI reviewer can find problems, but it does not carry responsibility. Accountability needs a human approval that the author cannot skip, on a change the approver actually read.
+
+**Think of a pilot and autopilot**: the autopilot flies, and the pilot still signs the log.
+
+### Real use
+
+A tech lead at Brindle Health lets agents draft pull requests. Each one needs approval from a code owner who did not author it, and the team counts merged changes each owner could explain in review. Output rises and nobody owns code they have not read.
+
+### How it works
+
+A pipeline where an agent opens a pull request, Claude reviews it and it merges on green checks has no accountable person. When it breaks production, nobody read it. A review by itself does not approve or block a pull request; you need a separate approval rule.
+
+- **Separate author and approver:** the agent's work needs a human who did not request it to approve.
+- **Protected branches and code owners:** the agent's credentials cannot merge, and owners cover each area.
+- **Automated review as a first pass:** it adds findings; it does not replace the approver.
+- **Review rules from the base branch:** `REVIEW.md` is read from the default branch, never from the pull request, so a change cannot rewrite its own review.
+
+### Choose when
+
+| Option | Choose it when | Trade-off |
+|---|---|---|
+| Required human approval | Any change reaches production | Adds review time |
+| Code owners | Areas need specialist judgement | Owners can become a bottleneck |
+| Automated Claude review | Volume is high | Advisory; may miss design flaws |
+| Smaller pull requests | Reviewers cannot follow large diffs | More requests to manage |
+
+### How to do it
+
+Audit the pipeline against four questions:
+
+1. Who approves, and did they write or prompt it?
+2. Can the agent's token merge or bypass checks?
+3. Do tests cover the behaviour changed, not just what exists?
+4. Can the approver explain the change in their own words?
+
+A "no" to any one is the control to add.
+
+### Exam Trap ⚠️
+
+<div class="note-trap">Choosing "run a second AI review and auto-merge on pass". Automated findings are useful input, but accountability needs a person who approves the change.</div>
+
+### Go deeper
+
+- [Code Review](https://code.claude.com/docs/en/code-review)
+- [Best practices for Claude Code](https://code.claude.com/docs/en/best-practices)
+
+---
+
+## Deep Dive: Making Developer Productivity and Operational Enablement Click
 
 ### 1. The connective narrative
 
-The three parts of this domain are really one continuous lifecycle applied to the *developer's own tooling*, the same discipline this exam applies elsewhere to production systems. Configuration is what makes a team's use of Claude Code consistent and governed instead of fifteen individually-invented setups — it's the foundation everything else depends on, because a shared workflow built on top of inconsistent permissions or missing MCP connections will behave differently for every developer who runs it. Workflow tooling (slash commands, subagents, hooks, CI integration) is what turns that consistent foundation into actual speed — codifying a repeated task once, correctly, instead of re-inventing it per developer, per occasion. And debugging discipline is what keeps both of those working reliably once they're in daily use, because any sufficiently used piece of infrastructure eventually breaks, and the team's productivity gain evaporates the moment "Claude Code isn't working" becomes a mystery every developer has to independently re-solve.
+Three layers of control sit side by side. Guidance (CLAUDE.md, skills, the plugin's workflow) shapes what Claude usually does. Enforcement (managed settings, deny rules, permission modes, hooks) limits what it can do. Accountability (required human approval) decides who answers for the result.
 
-The reason this domain sits last and smallest isn't that it matters least — it's that it's the domain that assumes everything else (architecture, integration, evaluation, governance, stakeholder handoff) has already happened, and asks a narrower, practical question: now that the system is real, can the *team building and running it* actually work efficiently and recover quickly when something goes wrong? A team with excellent architecture but no shared configuration, no codified workflows, and no debugging discipline will still be slow and fragile day to day — the same way a well-designed office building with no shared conventions for who books which room and no facilities team when the elevator breaks is still a frustrating place to work.
+Lesson 7.1 decides which layer each rule lives in and how the workflow travels. Lesson 7.2 sets the limits for a job with no one watching. Lesson 7.3 makes sure a person stands behind the output. Each layer covers what the last one cannot.
+
+### 2. Worked scenario
+
+> **Scenario.** Ashdown Retail's payments team has a Claude Code workflow that fixes flaky tests. The platform group wants it in all 30 teams by Friday.
+>
+> 1. **Packaging.** They bundle the skill, a test-runner subagent and an MCP config into a plugin, list it in the company marketplace and require it through `enabledPlugins` in managed settings.
+> 2. **Limits.** A deny rule blocks force pushes and reading `.env`. `disableBypassPermissionsMode` is set to `disable`. Teams keep their own allow rules for local tools.
+> 3. **CI.** The nightly job runs `claude -p` with `dontAsk` and an allowlist of `npm test` and file edits. The team first used `--bare`, then noticed its guard hook never ran, and switched to deny rules.
+> 4. **Accountability.** Fixes arrive as pull requests. A code owner approves each one, and the agent's token cannot merge. In the first month, 6 of 41 fixes were rejected for weakening a test rather than repairing it.
 
 ### 3. Memory aid
 
-**CAR** — the three load-bearing pillars of this domain, in the order they build on each other:
-- **C**onfigure — `CLAUDE.md`, the settings hierarchy (managed → command line → local → project → user), permissions, and shared MCP config — the governed foundation every developer inherits
-- **A**utomate — slash commands, subagents, hooks, and CI/headless integration — turning repeated tasks into shared, versioned team assets instead of reinvented prompts
-- **R**esolve — check permissions, then tool/MCP connectivity, then context saturation, then telemetry, then the transcript — in that order, before assuming the model reasoned badly
+**PLAN**: **P**ackage the workflow, **L**ock limits centrally, **A**utomate with the right mode, **N**ame a human owner.
 
 ### 4. Exam strategy for this domain
 
-- The exam's signature move here is offering a plausible-sounding but wrong root cause for a debugging scenario — "the model made a bad decision" — when the real cause is one settings layer, one disconnected tool, or one saturated context window down. The correct answer is almost always the boring, mechanical explanation, checked first.
-- Expect a question distinguishing documentation (`CLAUDE.md`) from enforcement (permissions) — a written convention and an enforced boundary are not the same thing, and only one of them actually stops a destructive action.
-- Expect a question distinguishing a slash command (developer-invoked, skippable) from a hook (automatic, unconditional) — know which one is appropriate when a standard must hold *every time* versus when it just needs to be *available*.
-- The one sentence to remember five minutes before the exam: *team productivity comes from shared, governed configuration and codified workflows, not individual skill — and most "the AI is broken" incidents are a permission, connectivity, or context problem wearing a reasoning-failure costume.*
+- Wrong options lean on text: a note in CLAUDE.md, a stronger instruction, a second AI reviewer.
+- Right options use a layer Claude cannot edit: managed settings, deny rules, a required approval.
+- Five minutes before: ask "can the developer or the agent change this?" If yes, it is not enforcement.
+
+---
 
 ## Cheat Sheet 📋
 
-| Concept | Key Rule |
-|---------|----------|
-| `CLAUDE.md` | Project-level (and nested) conventions doc, committed to the repo, reviewed like code — documents behavior, does **not** enforce it |
-| Settings hierarchy | Managed (non-overridable) > command line `--settings` > project local `.claude/settings.local.json` > shared project `.claude/settings.json` > user `~/.claude/settings.json` |
-| Permissions (`allow`/`deny`/`ask`) | The actual enforcement layer — security-relevant boundaries belong here, not only in `CLAUDE.md` |
-| `.mcp.json` | Shared team tool/integration config, checked into the repo, so onboarding doesn't mean manually rewiring integrations |
-| Skills / slash commands | Reusable workflows in `.claude/skills/<name>/SKILL.md` (older `.claude/commands/` files still work) — consistency only when actually used |
-| Subagents (dev use) | Delegate bounded, specialized work to keep the primary session's context clean |
-| Hooks | Deterministic scripts fired automatically at defined trigger points — the only mechanism that *guarantees* a standard holds every time |
-| CI/headless integration | `claude --bare -p "<prompt>" --output-format json` in pipelines — automated PR review, summaries, changelogs; `--bare` stops repo hooks and MCP servers loading |
-| Debugging order | Permissions → tool/MCP connectivity → context saturation → usage/cost telemetry → session transcript — mechanical layers before blaming model reasoning |
-| Telemetry & audit logs | Usage/cost anomalies diagnosed via Console/OpenTelemetry export; audit logs reconstruct governed-environment incidents after the fact |
-
-## What to Remember
-
-This domain tests whether an architect can turn Claude tooling into reliable team infrastructure, not just a personal productivity trick. Every scenario reduces to the same underlying check: is the team's configuration shared, layered correctly, and actually enforced (not just documented); are repeatable workflows codified as shared, versioned assets (slash commands, subagents, hooks, CI integration) instead of reinvented per developer; and when something breaks, is the diagnostic path mechanical and evidence-based (permissions, connectivity, context, telemetry, transcript) before jumping to "the model reasoned badly." When an exam question offers a `CLAUDE.md` file as sufficient enforcement, a slash command as a guaranteed standard, or a confused "the AI is broken" conclusion without checking the boring infrastructure layers first, the gap between what looks like a fix and what actually resolves the issue is the skill this domain is built to test.
+| Situation | What to do |
+|---|---|
+| Workflow works for one team | Bundle as a plugin; list in a marketplace |
+| A rule must hold on every machine | Managed settings |
+| Teams need different conventions | Project settings and CLAUDE.md |
+| Block bypass mode organisation-wide | `disableBypassPermissionsMode: "disable"` in managed settings |
+| Unattended CI job | `-p` with `dontAsk` and an allowlist |
+| Job relies on a guard hook | Do not use `--bare` |
+| Container with no secrets, full automation | `bypassPermissions`; deny rules still apply |
+| Agent writes code | Required approval by a person who did not request it |

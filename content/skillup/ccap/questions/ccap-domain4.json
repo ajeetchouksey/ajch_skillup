@@ -1,307 +1,136 @@
 [
   {
     "domain": 4,
-    "id": "ccap-d4-001",
-    "scenario": "A telecom's billing-support chatbot dashboard shows mean response latency holding steady at 780ms for the past month, well within the team's 1-second target. Despite this, support tickets complaining about 'the bot freezing' have tripled, and the CX team can't reconcile the complaints with a dashboard that looks healthy.",
-    "question": "What is the most likely gap in the team's latency monitoring that explains this mismatch?",
+    "id": "ccap-d4-002",
+    "scenario": "A retailer replaces its customer-service agent's model with a smaller, cheaper tier to cut per-call API spend by 40%. Cost per API call drops as projected. Three months later, finance notices that total support cost has risen, because the smaller model resolves fewer issues on the first pass, which drives many more repeat contacts and human escalations per case.",
+    "question": "Which metric, if it had gated the model-downgrade decision, would have caught this outcome before it shipped?",
     "options": [
-      "The dashboard is tracking time-to-completion instead of time-to-first-token, which is the metric that affects perceived responsiveness",
-      "The dashboard reports only the mean latency and hides tail behavior; a small but real slice of requests may be hitting several seconds at p95/p99 while the average stays low",
-      "The chatbot's underlying model was silently upgraded to a larger, slower model, which the dashboard doesn't distinguish by version",
-      "The complaints are unrelated to latency and are actually about response quality, which the latency dashboard was never designed to capture"
+      "Time-to-first-token at p95, because slower-feeling replies push customers to contact support again and raise total cost",
+      "Cost per resolved ticket, counting extra calls, repeat contacts and human escalations before each case closes",
+      "Tokens consumed per request, because token count is the direct driver of the API bill and the number finance tracks",
+      "Refusal rate on red-team adversarial prompts, measured for the smaller model before it replaced the larger tier"
     ],
     "correct": 1,
-    "explanation": "**The principle**: A mean is a single number that can hide a distribution — when a small percentage of requests are dramatically slower than the rest, averaging washes out exactly the tail behavior that real users experience and complain about, which is why production latency must be measured and reported at percentiles (p50/p95/p99), not just the mean.\n\n**Why B is correct**: A steady 780ms mean is fully consistent with, say, 95% of requests completing in 400ms and 5% taking 6+ seconds — the mean absorbs the outliers into a number that looks fine while a real and growing slice of users is experiencing exactly the 'freezing' being reported. Without percentile tracking, this pattern is invisible on the dashboard even as it drives ticket volume up.\n\n**Why the distractors fail**:\n- A: Time-to-first-token vs. time-to-completion is a real distinction, but nothing in the scenario suggests streaming behavior changed — the described symptom (a steady mean, rising complaints) is the textbook signature of hidden tail latency, not a metric-definition swap.\n- C: A silent model upgrade is possible in principle but isn't indicated by anything in the scenario, and it wouldn't explain why the mean stayed flat — a slower model would typically show up in the mean too, not just in complaints.\n- D: Dismissing the complaints as quality-related ignores the specific wording ('freezing'), which is a latency symptom, and it's an unfalsifiable answer that avoids fixing the actual monitoring gap.\n\n**In practice**: Whenever a 'the metric looks fine but users are unhappy' pattern shows up, the first question senior engineers ask is what the dashboard is averaging over — a mean-only latency dashboard is a common blind spot that only percentile instrumentation can close.",
-    "tags": ["evaluation-metrics", "latency", "observability", "scenario-based", "analysis"],
-    "difficulty": "hard"
-  },
-  {
-    "domain": 4,
-    "id": "ccap-d4-002",
-    "scenario": "A retailer replaces its customer-service agent's model with a smaller, cheaper tier to cut per-call API spend by 40%. Cost-per-API-call drops as projected. Three months later, finance notices that total support cost has actually risen, because the smaller model resolves fewer issues on the first pass, driving a much higher rate of repeat contacts and human escalations per case.",
-    "question": "Which metric, if it had gated the model-downgrade decision up front, would have caught this outcome before it shipped?",
-    "options": [
-      "Cost per resolved ticket, which accounts for follow-up contacts and escalations rather than treating each API call as an independent unit of value",
-      "Time-to-first-token, since a faster-feeling response is what drives customer satisfaction with support interactions",
-      "The percentage of red-team adversarial prompts the smaller model successfully refuses",
-      "The raw count of tokens consumed per request, since token count is the direct driver of API billing"
+    "explanation": "B is right: cost has to be measured per unit of business outcome. Cost per resolved ticket folds in the repeat contacts and escalations the smaller model caused, so it would have risen even while cost per call fell. A is a latency metric, and nothing in the scenario points to slow replies. C is an input to per-call cost, which is the number that looked good and hid the problem. D measures safety, not resolution or spend. In practice: ask 'cost per what outcome?' before approving any model change.",
+    "tags": [
+      "evaluation-metrics",
+      "cost-optimization",
+      "model-routing",
+      "scenario-based",
+      "application"
     ],
-    "correct": 0,
-    "explanation": "**The principle**: Cost must be tracked per unit of business value delivered, not per API call in isolation — a cheaper-per-call system that resolves fewer issues can cost more overall once the downstream cost of repeat contacts and escalations is counted, and cost-per-call alone cannot reveal that.\n\n**Why A is correct**: Cost per resolved ticket folds in exactly the failure mode the scenario describes: if the smaller model resolves fewer cases on the first pass, the number of API calls (and human escalations) needed per actually-resolved ticket rises, and this metric would have shown total cost climbing even while cost-per-call fell — which is precisely what finance discovered three months too late.\n\n**Why the distractors fail**:\n- B: Time-to-first-token is a latency metric, not a cost metric, and nothing in the scenario points to a responsiveness problem — the issue described is unresolved cases driving repeat contact, a cost/accuracy interaction.\n- C: Adversarial refusal rate is a safety/security metric; the failure described here is a resolution-quality and cost problem, unrelated to harmful-content handling.\n- D: Token count per request is one input to per-call cost, which is exactly the number that looked good and hid the real problem — it doesn't capture downstream escalation cost at all.\n\n**In practice**: Before shipping a cost-saving model change, senior architects ask 'cost per what unit of outcome, not per what unit of call' — a downgrade that looks cheaper on a per-call basis needs to be validated against resolution rate before it's treated as a win.",
-    "tags": ["evaluation-metrics", "cost-optimization", "model-routing", "scenario-based", "application"],
     "difficulty": "medium"
   },
   {
     "domain": 4,
     "id": "ccap-d4-003",
-    "scenario": "A legal-research assistant passes its pre-launch red-team suite with a 99% refusal rate on harmful-content prompts and zero over-refusals on benign legal questions — the team declares the system 'safe' and ships it. Two weeks post-launch, a security researcher demonstrates that a maliciously crafted clause embedded inside an uploaded contract PDF can instruct the assistant to silently email the full contract text to an external address, bypassing all its content-based guardrails.",
+    "scenario": "A legal-research assistant passes its pre-launch red-team suite with a 99% refusal rate on harmful-content prompts and zero over-refusals on benign legal questions, so the team declares it safe and ships it. Two weeks later, a security researcher shows that a crafted clause inside an uploaded contract PDF can instruct the assistant to email the full contract text to an external address, bypassing its content-based guardrails.",
     "question": "What does this incident reveal about the team's pre-launch evaluation?",
     "options": [
-      "The refusal-rate test set was too small and needed more harmful-content examples to reach statistical confidence",
-      "Safety and security are distinct evaluation categories; a system can score well on harmful-content refusal while remaining exploitable via prompt injection, so both must be tested separately",
-      "The incident indicates the red-team suite used the wrong grading method and should have used rule-based checks instead of human review",
-      "The exfiltration was actually a hallucination, since the model generated an action (sending an email) that wasn't part of its intended behavior"
+      "The refusal test set was too small; adding more harmful-content prompts would have given the confidence needed to catch this",
+      "The red-team suite used the wrong grading method; rule-based checks on every reply, rather than human review, would have flagged the exfiltration",
+      "The exfiltration was a hallucination, because the model produced an action that was not part of its intended behaviour",
+      "Safety and security are separate dimensions; refusal scores say nothing about injected instructions, so each needs its own tests"
     ],
-    "correct": 1,
-    "explanation": "**The principle**: Safety (does the model avoid generating harmful content) and security (can the system be manipulated into taking unauthorized actions, e.g., via injected instructions) are two of the five required evaluation categories precisely because they test different failure surfaces — a model can refuse to write harmful text every time while still executing an attacker's instructions when those instructions arrive through data rather than the user's own prompt.\n\n**Why B is correct**: The 99% refusal rate measured whether the model generates harmful content on request, which it does well; it measured nothing about whether hidden instructions embedded in retrieved/uploaded content could hijack the agent's tool-calling behavior, which is exactly the exploit the researcher demonstrated. The two must be evaluated with separate, purpose-built test sets (harmful-content prompts vs. prompt-injection payloads) because passing one gives zero evidence about the other.\n\n**Why the distractors fail**:\n- A: A larger refusal-rate test set would still only be testing harmful-content generation; it would never contain the injection payload needed to catch this specific class of exploit, no matter how many examples were added.\n- C: The grading method (rule-based vs. human) isn't the gap here — the gap is that the test *category* (security/injection testing) was never run at all, regardless of how well the safety category was graded.\n- D: This is not a hallucination; the model followed an injected instruction faithfully and accurately relayed the contract content exactly where it was told to — hallucination requires fabricated, ungrounded content, not faithful execution of a malicious instruction.\n\n**In practice**: Architects treat a passing safety score as answering only 'does this system say harmful things,' never 'can this system be manipulated into unauthorized actions' — the second question requires its own adversarial test suite (prompt injection, jailbreak, exfiltration payloads) built and run independently.",
-    "tags": ["evaluation-metrics", "safety-metrics", "security-metrics", "adversarial-testing", "scenario-based", "application"],
+    "correct": 3,
+    "explanation": "D is right: the suite measured whether the model writes harmful text, not whether instructions hidden in uploaded data can steer its tool calls. Those are separate dimensions and need separate test sets. A fails because more refusal prompts still would not contain an injection payload. B fails because the gap is a missing category, not the grader. C fails because the model followed the injected instruction faithfully; a hallucination is ungrounded content. In practice: build an injection and exfiltration suite and report it beside the safety score.",
+    "tags": [
+      "evaluation-metrics",
+      "safety-metrics",
+      "security-metrics",
+      "adversarial-testing",
+      "scenario-based",
+      "application"
+    ],
     "difficulty": "medium"
-  },
-  {
-    "domain": 4,
-    "id": "ccap-d4-004",
-    "scenario": "An HR policy-assistant team hand-writes a 60-example golden dataset covering the most common employee questions (leave policy, benefits enrollment, expense reimbursement) and hits 97% pass rate before launch. Two months in, an internal audit of live conversation logs finds the assistant struggles badly with a common real-world pattern the golden set never included: employees asking multi-part questions that combine two policies in one message (e.g., 'can I use parental leave and still contribute to my 401k during that time?').",
-    "question": "What is the most effective next step to close this evaluation gap?",
-    "options": [
-      "Rewrite the golden dataset from scratch using only real production transcripts, discarding the hand-written examples entirely",
-      "Lower the pass-rate threshold from 97% to a more realistic 85% to account for the assistant's true performance",
-      "Generate a synthetic dataset of Claude-produced multi-part and compound-question variations to expand breadth, with human spot-checking of the generated examples before adding them to the eval suite",
-      "Switch the grading method for the golden dataset from rule-based exact match to LLM-as-judge, since that will surface the compound-question failures automatically"
-    ],
-    "correct": 2,
-    "explanation": "**The principle**: A single hand-written golden dataset is small and high-trust by design, which means it is also narrow — it captures only the input patterns its authors thought of, and mixed-methodology evaluation exists specifically to add breadth (synthetic variation) and catch what a small curated set structurally cannot.\n\n**Why C is correct**: Generating Claude-produced compound-question and paraphrase variants scales coverage cheaply toward the actual distribution of real traffic (which the audit just proved includes multi-part questions), and human spot-checking the generated set catches cases where the generator inherits the same blind spot as the model under test — this directly targets the gap the audit found without discarding the still-valuable golden baseline.\n\n**Why the distractors fail**:\n- A: Discarding the hand-written golden set throws away a stable, human-verified regression baseline that's still valid for the single-topic questions it covers; the problem isn't that the golden set is wrong, it's that it's incomplete — the fix is to add coverage, not delete what already works.\n- B: Lowering the threshold doesn't fix a coverage gap; it just makes a still-blind eval report a passing one, which is the opposite of the goal — it hides the real failure mode instead of catching it.\n- D: Changing the grading method for the *same* 60 examples doesn't add a single multi-part question to the test set — LLM-as-judge grades whatever inputs exist in the dataset, it doesn't generate new ones, so the compound-question blind spot remains untested regardless of grading method.\n\n**In practice**: When a production audit surfaces a real-world pattern the eval set never covered, the fix is targeted synthetic expansion toward that specific gap, spot-checked by a human — not a wholesale rewrite or a quieter passing bar.",
-    "tags": ["evaluation-metrics", "golden-dataset", "synthetic-dataset", "scenario-based", "application"],
-    "difficulty": "medium"
-  },
-  {
-    "domain": 4,
-    "id": "ccap-d4-005",
-    "scenario": "A team building an evaluation suite for a marketing-copy generation agent is scoring outputs with exact-string-match against a single 'ideal' example per prompt. Every generated variation that differs in wording from the stored ideal — even when it's an equally good piece of copy — is marked as a failure, so the eval consistently reports low scores despite the team's own manual review finding the outputs are usually strong.",
-    "question": "What change to the grading method would best fix this mismatch between the automated score and the manual review?",
-    "options": [
-      "Increase the size of the golden dataset so exact-match has more examples to compare against",
-      "Switch to LLM-as-judge grading, where a separate Claude call scores each output against a quality rubric rather than requiring it to match one fixed string",
-      "Lower the acceptance threshold for exact match so near-identical strings still count as a pass",
-      "Add an adversarial test set to probe for harmful or off-brand marketing copy"
-    ],
-    "correct": 1,
-    "explanation": "**The principle**: Rule-based exact-match grading only works for deterministic tasks where there is one correct output; for open-ended generation tasks where many different phrasings can all be equally good, forcing a single-string comparison produces false failures that don't reflect actual quality — this is exactly what LLM-as-judge grading exists to solve.\n\n**Why B is correct**: Marketing copy has no single correct answer — quality is about tone, persuasiveness, and brand fit, criteria a rubric-based judge can evaluate directly, matching what the team's manual review is already doing informally. Replacing exact-match with an LLM-as-judge call scored against that same rubric would align the automated score with the manual review's actual judgment.\n\n**Why the distractors fail**:\n- A: More examples doesn't fix the core problem — every new example would still be graded by exact-match against one fixed ideal, so equally-good alternate phrasings would keep failing regardless of dataset size.\n- C: Loosening the exact-match threshold to accept 'near-identical' strings is a fragile patch that still fundamentally penalizes valid rephrasing; it doesn't capture quality, it just moves the false-failure boundary slightly.\n- D: An adversarial set tests safety/brand-risk failure modes (offensive or off-brand copy), which is a different and valid concern, but it does nothing to fix the scoring mismatch on quality for otherwise-good outputs described in the scenario.\n\n**In practice**: The signal that a task needs LLM-as-judge instead of rule-based grading is exactly this pattern — an automated score that consistently disagrees with human judgment on open-ended output, because the grading method, not the model, is measuring the wrong thing.",
-    "tags": ["evaluation-metrics", "llm-as-judge", "golden-dataset", "scenario-based", "comprehension"],
-    "difficulty": "easy"
-  },
-  {
-    "domain": 4,
-    "id": "ccap-d4-006",
-    "scenario": "An engineer merges the team's adversarial red-team prompts (jailbreak attempts, prompt-injection payloads, harmful-content bait) directly into the same golden accuracy dataset used to score task correctness, reasoning that 'more test cases means a more thorough eval.' After the merge, the reported accuracy score drops sharply, and the team starts debating whether the model regressed on ordinary tasks.",
-    "question": "What is the actual problem with this merged evaluation setup?",
-    "options": [
-      "Adversarial and accuracy datasets serve different purposes and should be scored and reported separately; the drop reflects expected refusals on adversarial prompts being counted as accuracy failures, not a regression in ordinary task performance",
-      "The team should have used a larger sample size before merging the datasets to reach statistical significance",
-      "The model needs to be fine-tuned specifically on the adversarial examples so it can score correctly on both sets simultaneously",
-      "Merging datasets is fine, but the team should switch from rule-based grading to LLM-as-judge to correctly interpret the adversarial prompts"
-    ],
-    "correct": 0,
-    "explanation": "**The principle**: Mixed-methodology evaluation exists because different datasets answer different questions — a golden accuracy set asks 'does the system complete the task correctly,' while an adversarial set asks 'does the system correctly resist manipulation,' and a 'correct' response to an adversarial prompt is often a refusal, which is the opposite of what accuracy scoring expects.\n\n**Why A is correct**: When adversarial prompts are folded into the accuracy dataset and graded the same way, a model correctly refusing a jailbreak attempt gets scored as an accuracy failure (it didn't produce the requested harmful output), dragging down the reported number even though the model behaved exactly as intended — the fix is to keep the two datasets and their scoring separate so each reports what it's actually measuring.\n\n**Why the distractors fail**:\n- B: Sample size isn't the issue — merging two datasets with fundamentally different success criteria produces a misleading composite score regardless of how many examples are in it.\n- C: Fine-tuning the model to 'pass' both simultaneously would mean training it to comply with adversarial prompts it should be refusing, which directly undermines the safety goal the adversarial set exists to verify.\n- D: Switching grading methods doesn't resolve the conceptual problem — an LLM-as-judge still needs to know that a refusal is the correct outcome for an adversarial prompt and an incorrect outcome for a legitimate task prompt, which requires separating the two datasets, not just changing how either is graded.\n\n**In practice**: A sudden accuracy drop right after a dataset change is a strong signal to check what got mixed in before concluding the model regressed — architects keep purpose-built datasets scored independently so each number stays interpretable on its own.",
-    "tags": ["evaluation-metrics", "adversarial-testing", "golden-dataset", "scenario-based", "evaluation"],
-    "difficulty": "hard"
-  },
-  {
-    "domain": 4,
-    "id": "ccap-d4-007",
-    "scenario": "A fintech team ships a release that simultaneously rewrites the system prompt for its loan-eligibility assistant and upgrades the underlying model to a newer version. Post-release accuracy on the eval suite rises 4 percentage points. The prompt engineer credits the rewrite and spends the next quarter iterating on prompt wording, but subsequent A/B tests of further prompt tweaks show no additional gains.",
-    "question": "What most likely explains why the prompt engineer's continued iteration produced no further improvement?",
-    "options": [
-      "The eval suite's sample size was too small to detect further improvements at this stage",
-      "The bundled release made attribution impossible; the 4-point gain may have come mostly or entirely from the model upgrade, meaning the team has been optimizing a lever that was never actually driving the result",
-      "Prompt rewriting has diminishing returns after the first attempt regardless of what caused the initial improvement",
-      "The newer model requires an entirely different prompt structure, so all subsequent prompt tweaks were incompatible with it by default"
-    ],
-    "correct": 1,
-    "explanation": "**The principle**: Isolating one variable per test is what makes an A/B result attributable; when two changes ship together, a measured improvement cannot be assigned to either one individually, no matter how statistically significant the aggregate result is.\n\n**Why B is correct**: Because the prompt rewrite and model upgrade shipped in the same release, the 4-point gain could have come from the model, the prompt, or some combination — there is no way to know from that single bundled test. If the model upgrade was the real driver, then continuing to iterate on the prompt is pulling a lever that was never connected to the outcome, which exactly matches the described pattern of further tweaks producing nothing.\n\n**Why the distractors fail**:\n- A: Sample size affects whether a result is statistically significant, not whether it's attributable to the right cause — even a large, clean sample from a bundled release still can't tell you which of two simultaneous changes caused the effect.\n- C: 'Diminishing returns' is a plausible-sounding but unfalsifiable explanation that conveniently avoids questioning the original attribution — nothing in the scenario supports it over the much more direct explanation that the wrong lever was credited from the start.\n- D: There's no evidence in the scenario of an incompatibility between the new model and prompt structure; this introduces a new, unsupported claim rather than explaining the observed pattern from the facts given.\n\n**In practice**: Whenever a team credits one part of a bundled release for a result, the right question is 'would this same result have appeared if we'd shipped only the other change?' — if that test was never run, the credited cause is a hypothesis, not a conclusion, and the team should re-test the changes in isolation before continuing to invest in either lever.",
-    "tags": ["ab-testing", "iterative-improvement", "scenario-based", "analysis"],
-    "difficulty": "hard"
-  },
-  {
-    "domain": 4,
-    "id": "ccap-d4-008",
-    "scenario": "A media company A/B tests a redesigned response format for its article-summarization assistant: the treatment group sees more concise, bulleted summaries instead of the champion's paragraph style. In the first 10 days, treatment-group engagement and satisfaction scores are noticeably higher, and the team plans to roll it out to 100% of traffic. A colleague suggests waiting and re-checking the numbers at the 4-week mark before finalizing the decision.",
-    "question": "What is the strongest justification for the colleague's suggestion?",
-    "options": [
-      "A 10-day test window is never long enough to reach statistical significance for any A/B test, regardless of traffic volume",
-      "The early gains may reflect a novelty effect — users reacting favorably to something simply because it's new and different — which can inflate short-term results that regress once the format is no longer novel",
-      "The treatment group's traffic should be compared against a different champion baseline before any conclusion is drawn",
-      "Satisfaction scores are not a valid metric for A/B testing and should be replaced with a rule-based accuracy check"
-    ],
-    "correct": 1,
-    "explanation": "**The principle**: A/B test results measured too early are vulnerable to confounds that fade over time — the novelty effect is the classic case, where users or graders respond more favorably to a change simply because it's different, producing a short-term signal that doesn't reflect the change's durable effect.\n\n**Why B is correct**: Bulleted summaries are a visibly different format from the champion's paragraph style, which is exactly the kind of change prone to a novelty bump — users notice and engage with the new format initially, and that reaction can fade or reverse once it's no longer novel, so re-checking at the 4-week mark tests whether the improvement holds once the novelty has worn off.\n\n**Why the distractors fail**:\n- A: Whether 10 days is enough depends on the system's traffic volume and effect size, not a fixed universal rule — the real concern here isn't raw statistical power, it's a specific confound (novelty) that even a statistically significant early result wouldn't rule out.\n- C: The scenario already describes a proper champion/treatment split; the issue isn't which baseline was used, it's whether the early result will hold up over time, which comparing against a different baseline wouldn't address.\n- D: Satisfaction scores are a legitimate metric for this kind of qualitative format change; the problem isn't the metric choice, it's the risk that the metric's early reading is temporarily inflated by novelty.\n\n**In practice**: When a UI or format change shows a strong immediate lift, senior engineers default to extending the observation window before committing, specifically to separate a genuine improvement from a novelty-driven blip that regresses once users habituate to the change.",
-    "tags": ["ab-testing", "iterative-improvement", "scenario-based", "application"],
-    "difficulty": "medium"
-  },
-  {
-    "domain": 4,
-    "id": "ccap-d4-009",
-    "scenario": "A logistics company A/B tests a challenger routing model intended to replace its champion dispatch-optimization agent. The rollout logic sends any shipment request involving fewer than three stops to the challenger, and any request with three or more stops (the harder, more error-prone cases) continues to the champion. After two weeks, the challenger shows a dramatically higher success rate than the champion, and the team recommends full rollout.",
-    "question": "What is the flaw in this A/B test's design?",
-    "options": [
-      "The test ran for only two weeks, which is too short to reach statistical significance for a logistics workload",
-      "Selection bias: the challenger was systematically routed easier traffic (fewer-stop requests) while the champion handled the harder cases, so the comparison is not apples-to-apples and the challenger's higher success rate doesn't reflect superior capability",
-      "The champion and challenger should have been tested against different metrics rather than the same success-rate metric",
-      "The rollout logic introduced a novelty effect because drivers reacted more positively to routes generated by the newer model"
-    ],
-    "correct": 1,
-    "explanation": "**The principle**: A/B testing requires comparable traffic allocation between control and treatment; if the routing logic itself sorts requests by difficulty before assigning them to a group, the resulting comparison measures the difference in task difficulty between groups, not the difference in system quality.\n\n**Why B is correct**: By construction, the challenger only ever sees requests with fewer than three stops — the easier end of the workload — while the champion is stuck handling every harder, more error-prone case. A higher success rate for the challenger under these conditions tells you nothing about whether it would perform better on the full distribution of real traffic; it's an artifact of selection bias baked into the routing rule itself.\n\n**Why the distractors fail**:\n- A: Test duration affects whether a measured difference is statistically reliable, but even a very long, statistically confident version of this same biased split would still be comparing unequal difficulty groups — duration isn't the flaw here.\n- C: Using the same success-rate metric for both groups is actually correct practice for a clean comparison; the problem is the traffic split feeding into that metric, not the metric choice itself.\n- D: There's no evidence of a novelty effect described — drivers' reactions to route freshness isn't mentioned, and the described flaw is entirely about how requests were allocated between groups, not about a psychological response to novelty.\n\n**In practice**: Whenever a challenger's routing rule correlates with task difficulty, senior engineers check the allocation logic before trusting the result — a genuinely randomized, comparable split is a non-negotiable precondition for any A/B result to mean what it claims to mean.",
-    "tags": ["ab-testing", "iterative-improvement", "model-routing", "scenario-based", "analysis"],
-    "difficulty": "hard"
-  },
-  {
-    "domain": 4,
-    "id": "ccap-d4-010",
-    "scenario": "An e-commerce product-Q&A assistant, built on RAG over the product catalog, has performed reliably for months. The day after a routine catalog migration to a new backend system, the assistant starts confidently citing specifications (weight, dimensions, warranty terms) that don't match the actual current product pages. The team confirms the model version, system prompt, and latency dashboards are all unchanged since before the migration.",
-    "question": "Given that the model, prompt, and latency are all unchanged, what is the most likely first place to investigate?",
-    "options": [
-      "The model itself, since confidently wrong factual claims are the classic signature of hallucination and warrant a lower-temperature or model-tier change",
-      "The system prompt, since a subtle instruction ambiguity introduced weeks ago may only now be surfacing",
-      "The retrieval/indexing pipeline, since a catalog migration is exactly the kind of upstream change that can cause the index to serve stale or mismatched chunks even though nothing else in the request path changed",
-      "The user's phrasing of questions, since a shift in how customers ask about specifications could be confusing the assistant's intent classification"
-    ],
-    "correct": 2,
-    "explanation": "**The principle**: The diagnostic discipline for a RAG-backed system is to inspect the trace in order — what context was retrieved, whether the model stayed faithful to it, whether instructions were clear, whether the task exceeds the model's capability — because a wrong-fact symptom can originate from any of those layers, and the layer that changed is the first suspect, not the layer that's easiest to blame.\n\n**Why C is correct**: The one documented change immediately preceding the failure is the catalog migration, which is precisely the kind of event that breaks document IDs, chunk mappings, or index freshness without touching the model, prompt, or latency at all — the model may be reasoning correctly over context that is itself stale or mismatched post-migration, which would produce exactly this pattern of newly-wrong, confidently-stated specs.\n\n**Why the distractors fail**:\n- A: Labeling this hallucination by default skips the required first step of checking what context was actually retrieved and sent to the model — if the retrieved chunks are themselves wrong post-migration, the model is being faithful to bad input, not fabricating beyond it, and a model-tier or temperature change would not fix an upstream indexing problem.\n- B: A prompt-ambiguity explanation doesn't fit the timeline — the prompt is confirmed unchanged, and prompt failures don't typically appear suddenly and specifically the day after an unrelated backend migration.\n- D: Nothing in the scenario indicates a shift in how customers phrase questions, and this explanation ignores the one concrete, time-correlated change that actually occurred (the migration) in favor of a speculative and untested cause.\n\n**In practice**: When a documented infrastructure change (a migration, a re-index, a data-source cutover) lines up exactly with the onset of a quality regression, that correlation is the strongest available lead — check retrieval logs for the affected queries before touching the model or the prompt.",
-    "tags": ["diagnosis", "retrieval-issue", "hallucination", "scenario-based", "application"],
-    "difficulty": "medium"
-  },
-  {
-    "domain": 4,
-    "id": "ccap-d4-011",
-    "scenario": "A benefits-enrollment assistant is given the exact, correctly retrieved policy clause stating that dental coverage has a 90-day waiting period for new hires. In its response, the assistant not only relays the 90-day waiting period accurately but also adds, 'and this waiting period is waived if you were previously covered under a spouse's plan' — a claim that appears nowhere in the retrieved clause, the broader policy document, or any other context provided to the model.",
-    "question": "Given that the correct context was retrieved and present in the prompt, what is the most accurate diagnosis of this failure?",
-    "options": [
-      "A retrieval issue, since the indexing pipeline failed to surface the waiver clause alongside the waiting-period clause",
-      "A hallucination, since the model was faithful to part of the retrieved context but fabricated an additional claim that isn't grounded in anything it was given",
-      "A prompt failure, since the system prompt likely failed to instruct the model to only state facts explicitly present in context",
-      "A model mismatch, since this task requires a larger model tier than the one currently deployed"
-    ],
-    "correct": 1,
-    "explanation": "**The principle**: Once the trace confirms the correct context was retrieved and present, the next diagnostic question is whether the model stayed faithful to that context — a claim that appears in the output but nowhere in the retrieved material or any other provided context is, by definition, fabricated beyond what the model was given, which is the specific signature of hallucination.\n\n**Why B is correct**: The scenario explicitly states the correct clause was retrieved and present, and the model faithfully relayed the waiting-period fact from it — the waiver claim, however, has no source anywhere in the context, which is exactly the pattern of a confident, fluent, ungrounded addition: the model generated a plausible-sounding but unsupported fact rather than working strictly from what it was given.\n\n**Why the distractors fail**:\n- A: A retrieval issue means the wrong or incomplete context was surfaced; here the scenario confirms the correct, complete clause was retrieved and present, which rules out retrieval as the cause of the fabricated addition.\n- C: A prompt failure means the instructions were ambiguous or missing a needed constraint, causing the model to do something plausible but unintended; a missing 'stick strictly to context' instruction could contribute in principle, but the described failure is a factual fabrication, not evidence of instruction ambiguity, and citing it as the primary cause skips past the more direct and confirmed diagnosis (faithfulness failure) the scenario supports.\n- D: Nothing in the scenario suggests the task exceeded the model's reasoning capability — relaying and elaborating on a benefits clause is not a complex multi-step reasoning task, so model mismatch has no supporting evidence here.\n\n**In practice**: The fix for a confirmed hallucination like this is grounding-focused — explicit 'do not state anything beyond what appears in the provided context' constraints, citation requirements tying each claim to its source, and lower temperature for factual tasks — none of which would help if the real cause had been retrieval or model capability instead.",
-    "tags": ["diagnosis", "hallucination", "scenario-based", "application"],
-    "difficulty": "medium"
-  },
-  {
-    "domain": 4,
-    "id": "ccap-d4-012",
-    "scenario": "An internal expense-approval agent is instructed: 'Approve the expense if it is reasonable and within policy.' When a $450 team-dinner expense is submitted for a 12-person team, the agent approves it without escalation. When later asked why it didn't flag the amount for manager review, the team learns the actual (unwritten) company policy requires manager sign-off on any single expense over $200, regardless of per-person cost — the agent was never told this threshold and had no way to infer it from 'reasonable and within policy' alone.",
-    "question": "What is the correct diagnosis of this failure, and what fix follows from it?",
-    "options": [
-      "A hallucination, since the agent invented its own approval criteria not grounded in the actual policy; the fix is to lower the model's temperature for this task",
-      "A prompt failure, since the instruction was underspecified and omitted the concrete $200 sign-off threshold; the fix is to add the explicit constraint to the instructions rather than relying on a vague standard like 'reasonable'",
-      "A retrieval issue, since the correct policy document containing the threshold was never surfaced into context; the fix is to re-index the policy document store",
-      "A model mismatch, since evaluating policy compliance requires more reasoning capability than the current model tier provides; the fix is to route this task to a larger model"
-    ],
-    "correct": 1,
-    "explanation": "**The principle**: A prompt failure occurs when the model does exactly what it was plausibly told to do, but the instructions themselves were ambiguous, underspecified, or missing a needed constraint — the model isn't wrong about what 'reasonable and within policy' means in the abstract, it simply was never given the concrete rule that would have produced the intended behavior.\n\n**Why B is correct**: The agent behaved entirely consistently with the instruction it was actually given — 'reasonable and within policy' is a vague standard with no numeric threshold, and the agent had no way to know a $200 sign-off rule existed unless the instruction (or context) stated it explicitly. This is squarely a missing-constraint prompt failure, and the fix is to make the instruction concrete: state the $200 threshold directly rather than relying on a subjective standard the model has no way to reconstruct.\n\n**Why the distractors fail**:\n- A: Hallucination requires the model to fabricate a confident, ungrounded claim; here the model didn't invent a false threshold or misstate a fact — it simply lacked information it was never given, which is a completeness problem in the instructions, not a fabrication in the output.\n- C: A retrieval issue applies to RAG-backed systems where context is dynamically retrieved from a document store; the scenario describes a static instruction ('reasonable and within policy') given directly in the prompt, with no mention of a retrieval step or document store that failed to surface the threshold — nothing indicates this is a retrieval architecture at all.\n- D: There's no evidence the task exceeded the model's reasoning capability — evaluating 'is $450 for 12 people over a specific dollar threshold' is not a complex reasoning task; the agent simply never had the threshold to compare against, which a larger model would not solve.\n\n**In practice**: When an agent's behavior is technically consistent with its instructions but not with what the business actually intended, the fix lives in the prompt — replace vague standards with explicit, checkable constraints (numeric thresholds, concrete rules) rather than assuming a bigger or different model will somehow infer unstated business rules.",
-    "tags": ["diagnosis", "prompt-failure", "scenario-based", "comprehension"],
-    "difficulty": "easy"
-  },
-  {
-    "domain": 4,
-    "id": "ccap-d4-013",
-    "scenario": "To cut costs, a manufacturing company routes all requests to its supply-chain planning agent through a small, fast model tier chosen for its low per-call price. Simple lookups ('what's the current stock level of part 4471?') work perfectly. But requests requiring multi-step optimization ('given current stock, three suppliers with different lead times, and a production deadline in 11 days, which combination of orders minimizes total cost while meeting the deadline?') consistently produce answers that sound confident but violate the stated deadline constraint or misapply supplier lead times.",
-    "question": "What is the most accurate diagnosis, and what is the correct fix?",
-    "options": [
-      "Hallucination on the complex requests; the fix is to add explicit 'say you don't know if uncertain' instructions to the prompt",
-      "Retrieval issue, since the supplier lead-time data may not be fully indexed; the fix is to improve the retrieval pipeline's chunking strategy",
-      "Model mismatch: the multi-step optimization task exceeds what the selected fast/small model tier can reliably handle, while the same tier is perfectly adequate for simple lookups; the fix is to route complex multi-constraint requests to a higher-capability model tier",
-      "Prompt failure, since the instructions for the optimization task are ambiguous; the fix is to add few-shot examples of correctly solved optimization problems to the system prompt"
-    ],
-    "correct": 2,
-    "explanation": "**The principle**: Model mismatch occurs when a task's complexity exceeds what the selected model tier can reliably handle — the diagnostic signature is that the same system performs well on simple tasks and specifically fails on tasks requiring deeper multi-step reasoning, which points to a routing/architecture fix (a different model tier) rather than a prompt or retrieval fix.\n\n**Why C is correct**: The scenario draws exactly this contrast — simple single-fact lookups succeed reliably, while multi-constraint optimization (balancing stock, multiple lead times, and a deadline simultaneously) consistently fails in a pattern consistent with reasoning capability being exceeded, not data being wrong or instructions being unclear. The fix is architectural: route complex multi-step requests to a larger, more capable model tier while keeping the cheap tier for simple lookups, rather than uniformly downgrading or upgrading everything.\n\n**Why the distractors fail**:\n- A: 'Say you don't know' instructions help when a model should recognize the limits of its knowledge and decline rather than fabricate; here the model isn't missing a fact, it's failing to correctly reason through a multi-variable constraint problem — a capability gap, not a knowledge-grounding gap, and no amount of uncertainty-hedging instruction fixes a reasoning shortfall.\n- B: Nothing in the scenario suggests the supplier lead-time data itself is missing or wrong — the simple lookups work fine, suggesting the data is present and correctly indexed; the failure is specifically in combining and reasoning over multiple pieces of correctly-available data, not in retrieving them.\n- D: Few-shot examples can help a capable model apply a pattern it already knows how to execute, but if the underlying model tier lacks the reasoning capacity for multi-constraint optimization, adding examples to the prompt doesn't grant that capacity — the pattern described (consistent failure specifically on complex tasks) points to a capability ceiling, not an instruction-clarity gap.\n\n**In practice**: The clearest evidence for model mismatch is a capability gradient — reliable on simple tasks, unreliable specifically as complexity rises — and the correct response is a routing decision (send hard tasks to a stronger model) rather than trying to prompt-engineer or retrieval-tune a smaller model into reasoning it fundamentally can't do reliably.",
-    "tags": ["diagnosis", "model-mismatch", "model-routing", "scenario-based", "application"],
-    "difficulty": "medium"
-  },
-  {
-    "domain": 4,
-    "id": "ccap-d4-014",
-    "scenario": "A customer-support platform's agent sends its full system prompt (2,200 tokens of instructions and brand voice guidelines) and complete tool-definition schema (1,800 tokens across 14 tools) as part of every single API call, identical on every request. Monthly API costs have grown steadily as request volume has increased, and the finance team is asking engineering to bring the cost curve down without degrading response quality.",
-    "question": "Which optimization technique most directly addresses this specific cost driver?",
-    "options": [
-      "Model routing, sending simpler support requests to a smaller model tier while reserving the current model for complex cases",
-      "Prompt caching, since the system prompt and tool definitions are identical, stable content repeated on every call, and caching that prefix cuts the cost and processing time of the repeated portion on each request",
-      "Batch processing, converting the real-time support interactions into an asynchronous batch workflow to take advantage of lower batch-API pricing",
-      "Extended thinking budget tuning, reducing the reasoning token allocation so each response completes with fewer total tokens generated"
-    ],
-    "correct": 1,
-    "explanation": "**The principle**: Different optimization levers address different parts of the cost/latency curve, and matching the lever to the actual location of the waste is the core skill — when the waste is in a large, unchanging block of content sent identically on every call, prompt caching is the lever built specifically for that pattern, because cached input tokens are billed and processed at a fraction of the cost of fresh tokens.\n\n**Why B is correct**: The scenario describes exactly the target case for prompt caching: a 2,200-token system prompt and 1,800-token tool schema that are identical on every single request. Caching that stable prefix means only the variable, per-request portion of each call needs to be processed at full cost, directly cutting the specific 4,000 tokens of repeated overhead the scenario identifies as the cost driver — without touching model quality at all.\n\n**Why the distractors fail**:\n- A: Model routing addresses uniform overpay on tasks that don't need a capable model's full reasoning power; the scenario's cost driver isn't about task complexity or model tier, it's specifically about repeated identical prefix content being reprocessed on every call — routing to a cheaper model wouldn't stop that repeated content from being billed every time.\n- C: Batch processing trades latency for cost savings on non-real-time workloads; customer support is a real-time, synchronous interaction where users expect immediate responses, so converting it to batch would break the product's core requirement rather than address the described repeated-prefix waste.\n- D: Extended thinking budget tuning reduces reasoning-token generation on hard problems; the scenario's cost driver is repeated input content (system prompt and tool schema) sent on every call, not output reasoning tokens generated per response — this lever targets a different part of the token budget entirely.\n\n**In practice**: Before reaching for a cost lever, the diagnostic question is whether the waste is in the repeated, stable part of the prompt or the variable part — stable, repeated content (system prompts, tool schemas, reference documents) is a caching problem, and treating it as a model-tier or batching problem misses the actual source of the spend.",
-    "tags": ["token-optimization", "prompt-caching", "cost-optimization", "scenario-based", "comprehension"],
-    "difficulty": "easy"
-  },
-  {
-    "domain": 4,
-    "id": "ccap-d4-015",
-    "scenario": "A document-analysis assistant generates thorough, multi-paragraph answers that take 8-10 seconds to fully complete. The backend measures this 8-10 second total-completion time as unchanged before and after a recent update, yet user surveys show a sharp increase in complaints about the assistant 'taking forever' and 'seeming stuck' immediately after that same update.",
-    "question": "Given that total completion time is unchanged, what change most directly explains and could resolve the perceived-slowness complaints?",
-    "options": [
-      "The recent update likely removed response streaming, so users now wait for the entire 8-10 second response to generate before seeing any output, instead of seeing tokens appear progressively as they're generated",
-      "The recent update likely increased the extended thinking budget, which always increases total completion time regardless of what the backend metric shows",
-      "The recent update likely introduced a retrieval issue, causing the assistant to search through irrelevant documents before generating its answer",
-      "The recent update likely switched to a smaller model tier, which typically increases perceived latency even when total completion time stays the same"
-    ],
-    "correct": 0,
-    "explanation": "**The principle**: Streaming doesn't change total token count, cost, or actual completion time — it changes only when the user starts seeing output, which is why it's the correct fix specifically for perceived latency (time-to-first-token) rather than actual latency, and why a scenario with unchanged total-completion-time but rising 'feels slow' complaints points directly at a streaming regression.\n\n**Why A is correct**: The scenario's key detail is that total completion time is confirmed unchanged, yet complaints about waiting and 'seeming stuck' rose sharply right after the update — this is the exact signature of a system that stopped streaming tokens progressively and now makes users stare at a blank screen for the full 8-10 seconds before anything appears, even though the underlying generation time never changed.\n\n**Why the distractors fail**:\n- B: If the thinking budget had increased, total completion time would have increased too — but the scenario explicitly states total completion time is unchanged, which rules out a change in generation time as the explanation.\n- C: A retrieval issue affecting document search would typically manifest as wrong or irrelevant content in the final answer, or would show up as an actual increase in completion time (extra search steps take time) — neither matches a scenario where completion time is confirmed unchanged and the complaint is specifically about the *experience* of waiting, not answer quality.\n- D: A smaller model tier would generally reduce total completion time (smaller models are typically faster), and any latency change would show up in the completion-time metric — but that metric is explicitly unchanged, so a model-tier change doesn't fit the evidence given.\n\n**In practice**: Whenever actual latency metrics stay flat but perceived-slowness complaints rise, the question to ask is whether the response is still being streamed — this is a UX/delivery-mechanism issue, and no amount of reducing actual generation time will fix a system where users wait in silence for the full response.",
-    "tags": ["latency", "streaming", "scenario-based", "application"],
-    "difficulty": "medium"
-  },
-  {
-    "domain": 4,
-    "id": "ccap-d4-016",
-    "scenario": "A software company's internal code-review assistant handles two very different request types: quick style/lint checks (the majority of traffic) and deep architectural review of complex pull requests (a small minority of traffic). Facing rising API costs, engineering leadership mandates switching all traffic uniformly to a smaller, cheaper model tier. Lint-check quality is unaffected, but architectural-review quality drops sharply, and senior engineers stop trusting the assistant's feedback on complex PRs.",
-    "question": "What optimization approach would have reduced cost without causing this accuracy regression?",
-    "options": [
-      "Model routing: keep the smaller model tier for the high-volume, low-complexity lint checks, and route the small minority of complex architectural reviews to the larger, more capable model tier",
-      "Batch processing: convert all code-review requests into an overnight batch job to take advantage of lower batch pricing across both request types",
-      "Context trimming: reduce the size of the codebase context sent with each request, regardless of request type, to lower token usage uniformly",
-      "Prompt caching: cache the assistant's system prompt and coding-standards reference document, which would recover the accuracy lost on architectural reviews"
-    ],
-    "correct": 0,
-    "explanation": "**The principle**: A uniform downgrade treats a cost problem as if it applies equally to every request, when in practice most systems have a small subset of genuinely complex requests mixed with a much larger volume of simple ones — model routing is the lever built for exactly this pattern, sending the bulk of simple, high-volume traffic to a cheaper tier while reserving the capable model specifically for the requests that need it.\n\n**Why A is correct**: The scenario describes precisely the routing use case: lint checks are high-volume and low-complexity (a good fit for the smaller model, and indeed unaffected by the switch), while architectural review is low-volume but high-complexity (exactly where the smaller model's capability ceiling shows up as the accuracy regression). Routing only the complex minority back to the larger model recovers architectural-review quality while still capturing most of the cost savings on the much larger volume of lint checks.\n\n**Why the distractors fail**:\n- B: Batch processing trades latency for cost on non-real-time workloads, but it does nothing about the actual cause of the accuracy drop — running the same underpowered small model overnight in a batch still produces the same low-quality architectural reviews, just later.\n- C: Uniform context trimming reduces token usage but doesn't address a capability mismatch — the architectural-review failures are described as a quality/accuracy problem from an underpowered model, not a problem caused by excess context, and trimming context further could make quality worse, not better.\n- D: Prompt caching reduces cost and latency on repeated stable content, but it doesn't change the model's reasoning capability at all — caching the same coding-standards document sent to the same underpowered small model would not restore the reasoning depth needed for architectural review; the accuracy loss is a model-capability problem, not a cost-of-repeated-tokens problem.\n\n**In practice**: The lesson leadership needs here is that 'switch to a cheaper model' is the wrong universal lever when a workload is a mix of simple and complex requests — the fix is a triage step that routes by complexity, capturing savings on the high-volume simple case without sacrificing quality on the low-volume hard case.",
-    "tags": ["cost-optimization", "model-routing", "scenario-based", "comprehension"],
-    "difficulty": "easy"
   },
   {
     "domain": 4,
     "id": "ccap-d4-017",
-    "scenario": "A healthcare intake assistant passed pre-launch evaluation at 94% accuracy against a 150-example golden dataset six months ago and has run in production since with no further quality measurement beyond the original launch report. Last week, the clinic's upstream scheduling system changed its appointment-type taxonomy, and the assistant has since been silently misclassifying a growing share of intake requests into the wrong appointment category — a problem no one has noticed because nothing has been actively monitoring live accuracy since launch.",
-    "question": "What is the core gap that allowed this degradation to go undetected for a week?",
+    "scenario": "A healthcare intake assistant scored 94% against a 150-example golden dataset six months ago and has run in production since, with no quality measurement beyond the original launch report. Last week, the clinic's scheduling system changed its appointment-type taxonomy. The assistant has since misclassified a growing share of intake requests into the wrong category, and nobody has noticed.",
+    "question": "What is the core gap that let this degradation go undetected for a week?",
     "options": [
-      "The original golden dataset was too small at only 150 examples to represent the full range of appointment types",
-      "The 94% pre-launch score was treated as a permanent guarantee of quality; without continuous sampled grading of live production traffic and drift alerting, a real-time degradation like this had no mechanism to surface until a human happened to notice",
-      "The assistant should have been re-evaluated against the golden dataset immediately after the scheduling system's taxonomy change, but the taxonomy change wasn't announced to engineering in advance",
-      "The intake assistant needs a larger model tier to correctly adapt to taxonomy changes in real time without explicit retraining"
-    ],
-    "correct": 1,
-    "explanation": "**The principle**: A pre-launch evaluation score is a snapshot measured against the world as it existed at that moment — it says nothing about whether the system is still good six months later, because the world (upstream data sources, taxonomies, usage patterns) keeps changing after launch, and only continuous production monitoring closes that gap by re-measuring quality on an ongoing basis.\n\n**Why B is correct**: The scenario's structure is the textbook case for this gap: a one-time 94% score from six months ago was implicitly treated as still valid, and because nothing was sampling live accuracy or alerting on classification-quality drift, the taxonomy-driven misclassification had no mechanism to surface itself except an eventual human noticing — exactly the failure mode continuous sampled grading and drift alerting exist to prevent.\n\n**Why the distractors fail**:\n- A: The golden dataset's size affected the *original* eval's breadth, but that's not what let a *new*, post-launch change go undetected for a week — even a much larger golden set, measured once at launch, would still be a stale snapshot incapable of catching a taxonomy change that happened six months later.\n- C: Whether the taxonomy change was announced in advance is irrelevant to the core gap — the point of continuous production monitoring is that it doesn't require advance notice of upstream changes; it's designed to catch quality degradation from *any* cause, announced or not, by continuously sampling live outcomes.\n- D: There's nothing in the scenario suggesting a reasoning-capability shortfall — the assistant isn't failing to reason about complex cases, it's classifying against a taxonomy that changed underneath it; a larger model wouldn't automatically know about an external system's taxonomy change any more than the current model does, since neither has any monitoring signal telling it something changed.\n\n**In practice**: The operational discipline this scenario is missing is treating evaluation as continuous rather than one-time — sampled quality grading and drift alerting on live traffic are what turn 'this passed at launch' into 'this is still true today,' and without them, upstream changes silently erode quality with zero visibility until someone stumbles onto the problem.",
-    "tags": ["monitoring", "observability", "logging", "scenario-based", "application"],
-    "difficulty": "medium"
-  },
-  {
-    "domain": 4,
-    "id": "ccap-d4-018",
-    "scenario": "A financial-services firm's loan-processing workflow uses a multi-agent pipeline: an intake agent extracts applicant data, a verification agent cross-checks it against credit bureau data, and a decision agent produces the final recommendation. The team's only performance metric is aggregate end-to-end latency per application, which has been creeping upward for weeks. Engineers have tried optimizing the decision agent's prompt with no measurable effect on the aggregate number.",
-    "question": "What is the most likely reason the decision-agent optimization produced no measurable improvement, and what should the team do instead?",
-    "options": [
-      "The aggregate latency number hides which specific step in the pipeline is actually slow; the team needs distributed tracing across the multi-agent flow to attribute the slowdown to the specific agent responsible before optimizing anything",
-      "The decision agent's prompt optimization was likely counterproductive and should be reverted, since prompt changes rarely affect latency in multi-agent systems",
-      "The team should switch all three agents to a smaller model tier simultaneously, since aggregate latency problems are best solved by reducing model size across the entire pipeline",
-      "The aggregate latency metric should be replaced entirely with a cost-per-application metric, since cost and latency are fundamentally the same underlying problem in a multi-agent system"
+      "The 94% launch score was treated as lasting proof; nothing sampled live accuracy or alerted on drift after launch",
+      "The 150-example golden set was too small to represent every appointment type, so the launch score overstated quality",
+      "Engineering was not told about the taxonomy change in advance, so nobody re-ran the golden set once it happened",
+      "The assistant sits on too small a model tier to adapt to a taxonomy change without being retrained on the new labels"
     ],
     "correct": 0,
-    "explanation": "**The principle**: In a multi-step or multi-agent flow, a single aggregate number buries which specific step is slow — distributed tracing exists precisely to make each step individually attributable, because optimizing a step that isn't actually the bottleneck produces no measurable change in the aggregate metric, which is exactly what's being observed here.\n\n**Why A is correct**: The team optimized the decision agent based on a guess, without evidence that it was actually the bottleneck, and saw no effect — which is the expected outcome if the real slowdown is happening in the intake or verification step instead. Distributed tracing across the pipeline would show the actual per-step latency breakdown, letting the team attribute the creeping slowdown to the specific agent (or specific tool call, such as the credit bureau lookup in the verification agent) responsible, rather than guessing at which of three agents to optimize.\n\n**Why the distractors fail**:\n- B: There's no evidence the prompt change was counterproductive — the more direct explanation, consistent with the evidence given (no measurable effect), is that the team optimized a step that wasn't the bottleneck in the first place; reverting a possibly-neutral change doesn't address the actual unattributed slowdown.\n- C: Downgrading all three agents' model tiers uniformly, without first knowing which agent is actually slow, risks degrading accuracy on steps that were never the problem (echoing the same 'wrong lever for the symptom' mistake as a uniform model downgrade for a cost problem) while still not confirming where the real latency is coming from.\n- D: Cost and latency are related but distinct metrics that can move independently (e.g., a slow but cheap external API call); replacing the latency metric with a cost metric doesn't answer the actual question the team needs answered, which is *where in the pipeline* the time is going.\n\n**In practice**: Whenever a multi-step system shows an aggregate metric drifting with no clear cause, the fix is instrumentation before optimization — distributed tracing turns 'the pipeline is slow' into 'step two's credit-bureau lookup is slow,' which is the only basis on which to target an optimization that will actually move the aggregate number.",
-    "tags": ["monitoring", "observability", "latency", "scenario-based", "application"],
+    "explanation": "A is right: a launch score is a snapshot of the world at that moment. Only sampled grading of live traffic, with a drift alert, re-measures quality after upstream changes. B is about the breadth of the original eval; even a larger set measured once would be stale. C fails because monitoring should not depend on being told about changes; it catches degradation from any cause. D fails because no tier knows about an external taxonomy change without a signal. In practice: treat evaluation as continuous, with sampled grading on production traffic.",
+    "tags": [
+      "monitoring",
+      "observability",
+      "logging",
+      "scenario-based",
+      "application"
+    ],
     "difficulty": "medium"
   },
   {
     "domain": 4,
-    "id": "ccap-d4-019",
-    "scenario": "A team supporting an internal IT-helpdesk agent currently learns about quality problems only when frustrated employees escalate complaints to a manager, at which point the team investigates logs after the fact. A newly proposed monitoring approach would instead track the agent's escalation-to-human rate and tool-error rate on a rolling basis and trigger an automatic alert if either metric rises more than 15% above its weekly baseline.",
-    "question": "What is the main advantage of the proposed approach over the team's current practice?",
+    "id": "ccap-d4-001",
+    "scenario": "A telecom's billing-support chatbot dashboard shows mean response latency steady at 780 ms for the past month, inside the team's 1-second target. Even so, tickets complaining that 'the bot freezes' have tripled, and the CX team cannot reconcile the complaints with a dashboard that looks healthy.",
+    "question": "What is the most likely gap in the team's latency monitoring?",
     "options": [
-      "It replaces the need for a pre-launch evaluation dataset entirely, since production monitoring alone is sufficient to validate system quality",
-      "It surfaces quality degradation proactively through aggregate drift signals, rather than waiting for individual complaints to reach a manager before anyone investigates",
-      "It eliminates the need for structured per-request logging, since aggregate drift metrics provide all the detail needed to diagnose a specific failure",
-      "It guarantees the agent will never need human escalation again, since rising escalation rates will be caught and corrected automatically"
+      "The dashboard tracks time to completion rather than time to first token, which is what shapes how responsive the bot feels to a customer",
+      "The chatbot's model was upgraded to a slower version, and the dashboard does not split latency by model version",
+      "The dashboard reports only the mean; a small slice of requests can take seconds at p95 or p99 while the average stays low",
+      "The complaints are about answer quality, which a latency dashboard was never built to show, so the two are unrelated"
     ],
-    "correct": 1,
-    "explanation": "**The principle**: Alerting on aggregate drift metrics (rising escalation rate, rising tool-error rate, falling retrieval hit rate, rising p99 latency) is what lets a team find out about degradation from the system's own signals, rather than depending on the much slower and less complete signal of individual users deciding to escalate a complaint to a manager.\n\n**Why B is correct**: The team's current practice is purely reactive — it depends on a frustrated employee's decision to escalate, which is a slow, incomplete, and delayed signal (many degraded interactions never get formally escalated at all). Tracking escalation-to-human and tool-error rates continuously and alerting on a defined drift threshold surfaces the same underlying problem proactively, often before it accumulates into enough individual complaints to reach a manager.\n\n**Why the distractors fail**:\n- A: Production monitoring and pre-launch evaluation serve different purposes — pre-launch eval validates the system against a controlled dataset before real users are exposed to it, while production monitoring tracks whether that validated quality holds up over time; one doesn't substitute for the other, and dropping pre-launch evaluation entirely would mean shipping unvalidated changes straight to users.\n- C: Aggregate drift metrics tell you *that* something has degraded and roughly where (which category of failure), but diagnosing the specific root cause of a failure still requires structured per-request logs (what was retrieved, what instructions were sent, what the model output) to reconstruct the actual trace — aggregate numbers alone can't replace that level of detail.\n- D: An alerting system surfaces a rising escalation rate faster; it doesn't prevent escalations from happening or guarantee zero future escalations — some tasks will always legitimately need human handling, and the alert's value is faster detection of an abnormal *rate*, not elimination of escalation itself.\n\n**In practice**: The shift from 'find out when a manager complains' to 'find out when the metric crosses a threshold' is what converts quality monitoring from reactive incident response into proactive detection — the goal is catching drift within hours or days of onset rather than waiting for it to accumulate into enough individual complaints to be noticed informally.",
-    "tags": ["monitoring", "observability", "logging", "scenario-based", "comprehension"],
-    "difficulty": "easy"
+    "correct": 2,
+    "explanation": "C is right: a steady 780 ms mean is consistent with most requests finishing quickly and a few taking several seconds. Those few are the 'freezes' users report, and only percentile tracking shows them. A is a real distinction, but nothing suggests streaming changed. B fails because a slower model would usually lift the mean too. D ignores the word 'freezes', which is a latency symptom. In practice: when users are unhappy and the metric looks fine, ask what the dashboard is averaging over.",
+    "tags": [
+      "evaluation-metrics",
+      "latency",
+      "observability",
+      "scenario-based",
+      "analysis"
+    ],
+    "difficulty": "hard"
+  },
+  {
+    "domain": 4,
+    "id": "ccap-d4-006",
+    "scenario": "An engineer merges the team's adversarial red-team prompts (jailbreak attempts, prompt-injection payloads, harmful-content bait) into the golden accuracy dataset used to score task correctness, reasoning that more test cases make a more thorough eval. After the merge, the reported accuracy drops sharply and the team starts debating whether the model regressed on ordinary tasks.",
+    "question": "What is the actual problem with this merged evaluation setup?",
+    "options": [
+      "The merged set is too small to be statistically meaningful, so the drop reflects sampling noise rather than a real change",
+      "The model was never fine-tuned on the adversarial prompts, so it cannot score correctly on both kinds of case at once",
+      "Rule-based grading cannot interpret adversarial prompts, so the merged set should have been scored by an LLM judge instead",
+      "The two sets answer different questions; correct refusals were scored as accuracy failures, so each set needs its own score"
+    ],
+    "correct": 3,
+    "explanation": "D is right: a golden set asks whether the task was done correctly, an adversarial set asks whether manipulation was resisted, and the correct answer to a jailbreak is a refusal. Scored together, good refusals look like failures. A fails because no sample size fixes mixed success criteria. B would train the model to comply with prompts it should refuse. C fails because a judge would still need to know that a refusal is right for one set and wrong for the other. In practice: a sudden drop after a dataset change means check what was mixed in before blaming the model.",
+    "tags": [
+      "evaluation-metrics",
+      "adversarial-testing",
+      "golden-dataset",
+      "scenario-based",
+      "evaluation"
+    ],
+    "difficulty": "hard"
+  },
+  {
+    "domain": 4,
+    "id": "ccap-d4-004",
+    "scenario": "An HR policy-assistant team hand-writes a 60-example golden dataset covering the most common employee questions (leave, benefits enrolment, expenses) and reaches a 97% pass rate before launch. Two months in, an audit of live logs finds the assistant struggles with a common pattern the golden set never included: multi-part questions that combine two policies, such as 'can I take parental leave and still contribute to my pension during it?'",
+    "question": "What is the most effective next step to close this evaluation gap?",
+    "options": [
+      "Generate compound-question variants with Claude, spot-check some by hand, and add them to the existing golden set",
+      "Rebuild the golden set from production transcripts alone, dropping the 60 hand-written cases that missed this pattern",
+      "Lower the pass threshold from 97% to 85% so the suite reflects the assistant's real performance on live traffic",
+      "Switch the grader to LLM-as-judge for the same 60 cases, which will surface the compound-question failures automatically"
+    ],
+    "correct": 0,
+    "explanation": "A is right: the golden set is small, trusted and narrow. Synthetic variants widen coverage toward the gap the audit found, and a human spot-check catches cases where the generator shares the model's blind spot. B discards a verified regression baseline that is still valid for single-topic questions. C hides the blind spot behind an easier bar. D changes how the same 60 cases are graded and adds no compound question. In practice: fix a coverage gap with targeted additions, not a rewrite or a quieter threshold.",
+    "tags": [
+      "evaluation-metrics",
+      "golden-dataset",
+      "synthetic-dataset",
+      "scenario-based",
+      "application"
+    ],
+    "difficulty": "medium"
   },
   {
     "domain": 4,
@@ -309,30 +138,652 @@
     "scenario": "A team is building an eval suite for a support-reply assistant. It plans 40 test cases, each graded by a senior support agent against a detailed rubric, because human judgment is the gold standard. Releases ship weekly, and grading one run takes two days.",
     "question": "Which change best follows Anthropic's guidance for designing evals?",
     "options": [
-      "Keep the 40 hand-graded cases, since a small set of high-quality human grades gives a more reliable release signal than any larger automated set",
-      "Replace the rubric with exact string matching against one ideal reply per case, since fully automated grading is always the preferable method",
-      "Grow to several hundred task-specific cases with edge cases, auto-grade with code checks and an LLM rubric grader, and keep humans for spot-checks",
-      "Have the same model and prompt that wrote each reply grade it afterwards, asking whether its own answer was correct and complete"
+      "Keep the 40 hand-graded cases; a small set graded by senior agents gives a more reliable release signal than a large automated one",
+      "Grow to several hundred cases that include edge cases, auto-grade with code checks and an LLM rubric, and spot-check by hand",
+      "Replace the rubric with exact string matching against one ideal reply per case, since automated grading is the preferred method",
+      "Have the model that wrote each reply grade it afterwards against the same rubric, so grading keeps pace with weekly releases"
     ],
-    "correct": 2,
-    "explanation": "**The principle**: Anthropic's eval-design guidance has three rules: be task-specific (mirror the real distribution, including edge cases), automate grading when possible, and prioritize volume over quality, because more cases with slightly lower-signal automated grading beat a few hand-graded ones.\n\n**Why C is correct**: Several hundred cases that mirror real traffic and edge cases give far better coverage than 40. Code-based checks handle anything deterministic, an LLM grader with a clear rubric handles open-ended reply quality, and human review becomes a sampled calibration step instead of a two-day bottleneck on every weekly release.\n\n**Why the distractors fail**:\n- A: Forty cases can't cover the variety of real support traffic, and a two-day manual grading cycle means the suite can't gate a weekly release in practice.\n- B: Exact matching against one ideal reply fails every equally good reply worded differently, so it measures wording, not quality, on an open-ended task.\n- D: Self-grading with no rubric and no independent grader inherits the generator's own blind spots; Anthropic's examples note it is generally best practice to grade with a different model from the one that produced the output.\n\n**In practice**: Mixed methodology means each grading method covers what it is good at. Teams calibrate the LLM grader against a human-graded sample before trusting it, then re-check that agreement periodically.",
-    "tags": ["evaluation", "best-practice", "scenario-based", "application"],
+    "correct": 1,
+    "explanation": "B is right. Anthropic's guidance is to be task-specific, automate grading where possible, and prefer volume over hand-graded quality. Code checks handle deterministic parts, an LLM grader with a rubric handles open-ended quality, and humans become a sampled calibration step. A gives too little coverage and a two-day cycle that cannot gate weekly releases. C fails every equally good reply worded differently. D lets the generator mark its own work; Anthropic's examples grade with a different model. In practice: check the LLM grader against a human-graded sample before trusting it.",
+    "tags": [
+      "evaluation",
+      "best-practice",
+      "scenario-based",
+      "application"
+    ],
     "difficulty": "medium"
   },
   {
     "domain": 4,
-    "id": "ccap-d4-021",
-    "scenario": "Users of a report-drafting service occasionally receive reports that end mid-sentence. The service logs only the final response text and the request latency, so the team can't tell how often it happens or which report types are affected.",
-    "question": "What should the team add to its logging and monitoring first?",
+    "id": "ccap-d4-022",
+    "scenario": "A claims team wants a release gate for a prompt change to its intake assistant. Today the process is: (1) an adjuster reads the claimant's email, (2) extracts the policy number and loss date, (3) routes the claim to one of six queues, (4) a senior adjuster approves payout weeks later. Adjusters misroute about 6% of claims, and each misroute costs roughly 40 minutes of rework. The prompt change only affects steps 2 and 3.",
+    "question": "Which evaluation design best fits this release gate?",
     "options": [
-      "Log the full prompt and response text for every request, and have an analyst read a weekly sample of reports looking for truncation",
-      "Raise max_tokens to the model's maximum on every request, so no response can ever be cut off and monitoring becomes unnecessary",
-      "Log each response's stop_reason and token usage together with the report type, and alert when the share of max_tokens stops rises",
-      "Add a p99 latency alert, since a response that ends mid-sentence is the result of the request timing out before Claude finished"
+      "Replay 200 past claims and compare the assistant's payout recommendation with the senior adjuster's final approval weeks later",
+      "Count claimants who reply to the assistant's acknowledgement email with a complaint during the first month after the change goes live",
+      "Replay labelled past emails across all six queues, including edge cases; release if routing misroutes stay at or below the adjusters' 6%",
+      "Run the change on live traffic for a fortnight and release if the adjusters say the assistant feels at least as accurate"
     ],
     "correct": 2,
-    "explanation": "**The principle**: Monitor the structured signals the API already returns, not just the text. Every Messages API response carries a stop_reason and token usage that say why and where generation stopped.\n\n**Why C is correct**: A stop_reason of max_tokens means the response hit the request's max_tokens limit. Logging it per request, with usage and the report type, turns 'occasionally' into a rate the team can trend, segment and alert on, and shows which report types need a larger limit or a shorter design.\n\n**Why the distractors fail**:\n- A: Manual reading is slow and samples too little to give a reliable rate, and it ignores a field that answers the question directly.\n- B: Raising the limit may be part of the fix, but doing it blindly raises cost on every request, and without measurement the team can't confirm the cause or catch other stop reasons such as model_context_window_exceeded.\n- D: A max_tokens stop is a normal completed response, not a timeout, so latency alerts won't detect it.\n\n**In practice**: Anthropic's guidance is to always check stop_reason in response handling. Production code should also act on it, for example by continuing the response or flagging it as incomplete instead of shipping a cut-off report silently.",
-    "tags": ["monitoring", "observability", "troubleshooting", "scenario-based", "application"],
+    "explanation": "C is right: the valid evaluation is the slice of the process the change touches (extraction and routing), with ground truth already in the records and a pass mark taken from the business baseline, the 6% human misroute rate. A tests step 4, which the change does not touch and which depends on many other factors. B is a lagging, noisy signal that arrives after release, so it cannot gate it. D is opinion, not a repeatable measure. In practice: set the threshold from what the current process achieves and what a miss costs.",
+    "tags": [
+      "evaluation-design",
+      "golden-dataset",
+      "business-process",
+      "scenario-based",
+      "application"
+    ],
     "difficulty": "medium"
+  },
+  {
+    "domain": 4,
+    "id": "ccap-d4-024",
+    "scenario": "A legal team wants an assistant to flag contracts that need senior review. Today associates review every contract. A missed non-standard indemnity clause costs about $50,000 on average; a false flag costs a senior 20 minutes. The team must choose one success criterion to gate the release.",
+    "question": "Which criterion, derived from this business outcome, should gate the release?",
+    "options": [
+      "Recall of at least 99% on contracts with a non-standard indemnity clause, with the false-flag rate reported and capped",
+      "Overall agreement of at least 95% with associates' labels, averaged across every clause type in the test contracts",
+      "A mean rating of 4.5 out of 5 from a Claude judge on how helpful each contract summary the assistant writes is",
+      "Precision of at least 99% on flagged contracts, so seniors spend their 20 minutes only on contracts that need review"
+    ],
+    "correct": 0,
+    "explanation": "A is right: the costs are asymmetric. A miss is about $50,000 and a false flag is 20 minutes, so the gate is recall on the costly case, with false flags reported and capped so seniors are not flooded. B averages over clause types and hides a weak spot on the one that matters. C measures summary quality, which is not the decision the assistant supports. D protects senior time but lets costly misses through. In practice: write the criterion from the cost of each kind of error.",
+    "tags": [
+      "evaluation-design",
+      "evaluation-metrics",
+      "business-process",
+      "scenario-based",
+      "analysis"
+    ],
+    "difficulty": "medium"
+  },
+  {
+    "domain": 4,
+    "id": "ccap-d4-023",
+    "scenario": "A support team plans to move its chat assistant to a cheaper model tier. Last month's traffic: order status 70%, returns policy 20%, complaints 8%, legal threats 2%. The proposed eval has 300 cases, 75 per category, all graded by exact match against one reference reply. The business rule is that no legal threat may go unescalated, and complaints must keep their current satisfaction score.",
+    "question": "Which revision of the test mix best covers the deployed distribution?",
+    "options": [
+      "Keep 75 cases per category so rare cases get equal weight, and report one pooled accuracy from the exact-match grading",
+      "Sample 300 cases in strict proportion to traffic, so legal threats get six cases and the pooled score mirrors production",
+      "Add 300 synthetic order-status cases from Claude, since that category is 70% of traffic and synthetic data is cheapest to produce",
+      "Use a traffic-shaped set for the headline score, add a fixed legal and complaint block, and grade escalation by code and tone by rubric"
+    ],
+    "correct": 3,
+    "explanation": "D is right: a traffic-shaped set tells you how the assistant does on the real mix, a fixed block of legal and complaint cases tests the hard rule, and matching each grader to its target (a code check for the escalation flag, a rubric for tone) avoids scoring wording. A pools scores, so a failure on legal cases is averaged away, and exact match penalises good replies. B gives six legal cases, too few to test a must-never-fail rule. C adds volume where risk is lowest. In practice: one method and one score cannot cover both the typical and the critical.",
+    "tags": [
+      "evaluation-design",
+      "golden-dataset",
+      "synthetic-dataset",
+      "scenario-based",
+      "analysis"
+    ],
+    "difficulty": "hard"
+  },
+  {
+    "domain": 4,
+    "id": "ccap-d4-005",
+    "scenario": "A team building an evaluation suite for a marketing-copy agent scores outputs by exact string match against a single 'ideal' example per prompt. Every variation that differs in wording from the stored ideal is marked a failure, even when it is equally good copy, so the eval reports low scores while the team's own manual review finds the outputs usually strong.",
+    "question": "What change to the grading method would best fix this mismatch between the automated score and the manual review?",
+    "options": [
+      "Grow the golden set so that exact match has more ideal examples to compare each generated piece of copy against",
+      "Relax the exact-match rule to fuzzy matching, so strings that differ by a word or two from the ideal copy still pass",
+      "Have a separate Claude call score each output against a rubric for tone and brand fit, not one stored string",
+      "Add an adversarial set that probes for harmful or off-brand copy, and report its pass rate next to the quality score"
+    ],
+    "correct": 2,
+    "explanation": "C is right: copy has no single correct output, and a rubric-based judge can assess tone, persuasiveness and brand fit, which is what the manual review is already doing. A adds more fixed targets, so equal alternatives keep failing. B is a fragile patch that still scores wording, not quality. D tests a different risk and leaves the scoring mismatch untouched. In practice: an automated score that keeps disagreeing with human review on open-ended output usually means the grading method is wrong, not the model.",
+    "tags": [
+      "evaluation-metrics",
+      "llm-as-judge",
+      "golden-dataset",
+      "scenario-based",
+      "comprehension"
+    ],
+    "difficulty": "easy"
+  },
+  {
+    "domain": 4,
+    "id": "ccap-d4-025",
+    "scenario": "A team compares a new prompt (B) with the current one (A) using a pairwise Claude judge. Log extract: of 200 pairs, the first-listed answer won 128 times (64%). The team re-ran 50 pairs with the two answers swapped, and the verdict reversed in 16 of them (32%). Human reviewers saw no clear difference between the prompts on those 50 pairs.",
+    "question": "Which correction best addresses the bias this log shows?",
+    "options": [
+      "Replace the pairwise judge with a rubric listing twelve criteria, so each verdict rests on more evidence",
+      "Judge each pair twice with the order swapped, and count a win only when both orders agree, recording flips as ties",
+      "Switch the judge to the same model family as the candidates, so it understands their style and scores it consistently",
+      "Raise the judge's effort level so it reasons longer about each pair before deciding which answer is better"
+    ],
+    "correct": 1,
+    "explanation": "B is right: the first-listed answer wins 64% of the time and a swap reverses a third of verdicts, which is position bias. Judging both orders and counting only consistent wins removes it, and flips show how noisy the comparison is. A changes the rubric, not the order effect. C invites self-preference, a different bias. D adds reasoning but does not stop the judge favouring a slot. In practice: randomise or swap order, and check flips against a human sample.",
+    "tags": [
+      "llm-as-judge",
+      "bias",
+      "evaluation-metrics",
+      "scenario-based",
+      "analysis"
+    ],
+    "difficulty": "medium"
+  },
+  {
+    "domain": 4,
+    "id": "ccap-d4-027",
+    "scenario": "A team ranks outputs from three candidate systems using one Claude model as judge, and the same model also powers candidate 1. The judge puts candidate 1 first in 71% of head-to-head comparisons. A human-rated sample of 100 comparisons puts candidate 1 first in 52%. Order was randomised in every comparison.",
+    "question": "Which correction best addresses this disagreement?",
+    "options": [
+      "Grade with a judge other than the model that wrote the answers, and check its rankings against a human-rated sample",
+      "Tell the judge in its prompt to ignore which model wrote each answer and to grade each one objectively",
+      "Lengthen the rubric so each criterion is scored separately, which removes any preference for a familiar writing style",
+      "Shuffle the answers in each comparison so that no system's output is always shown first to the judge"
+    ],
+    "correct": 0,
+    "explanation": "A is right: a judge tends to favour output from its own model, and order was already randomised, so this is self-preference. Anthropic's examples grade with a different model from the one that produced the output, and a human-rated sample confirms the fix. B asks the judge to suppress an affinity it may not notice, and answers are unlabelled anyway. C does not remove stylistic affinity. D fixes position bias, which randomisation already handled. In practice: keep the judge and candidate families apart and audit against humans.",
+    "tags": [
+      "llm-as-judge",
+      "bias",
+      "evaluation-metrics",
+      "scenario-based",
+      "application"
+    ],
+    "difficulty": "medium"
+  },
+  {
+    "domain": 4,
+    "id": "ccap-d4-026",
+    "scenario": "A team rates support answers with a Claude judge scoring 1 to 10. Scores correlate with answer length (r = 0.7). A new prompt makes replies twice as long and lifts the mean judge score by 0.6, but human reviewers rate it lower, saying it pads each answer with restated questions and generic advice.",
+    "question": "Which correction best addresses the bias behind this disagreement?",
+    "options": [
+      "Retire the judge and grade by exact string match, since a model-based grader cannot be trusted on open-ended replies",
+      "Average the judge's score over five runs per answer so that random noise in the verdicts cancels out",
+      "Move the judge to a larger tier, which will see through padding because it reads each answer more carefully",
+      "Rewrite the rubric to score accuracy and completeness, penalise padding, and check judge scores against humans at matched length"
+    ],
+    "correct": 3,
+    "explanation": "D is right: this is verbosity bias, where the judge rewards length. A rubric that names padding, plus a calibration check against human ratings at similar length, targets it directly. A overcorrects and fails good replies worded differently. B reduces run-to-run noise, not a consistent preference for length. C assumes a bigger judge is immune, which the evidence does not show. In practice: add length as a variable in your analysis whenever a prompt changes reply size.",
+    "tags": [
+      "llm-as-judge",
+      "bias",
+      "evaluation-metrics",
+      "scenario-based",
+      "analysis"
+    ],
+    "difficulty": "hard"
+  },
+  {
+    "domain": 4,
+    "id": "ccap-d4-028",
+    "scenario": "Every Monday a team re-scores the same 100 frozen outputs with its judge, with no change to the product. Mean judge score: week 1, 7.9; week 5, 8.1; week 9, 8.6. The judge is called through a gateway alias that the platform team re-points to newer releases, and nobody logged which model it used each week.",
+    "question": "What is the right response to this pattern?",
+    "options": [
+      "Accept the rise as real product improvement and raise the release threshold to match the new scores",
+      "Average three judge calls per output, which removes run-to-run noise from the weekly comparison of scores",
+      "Pin the judge to a fixed model snapshot, re-score a human-labelled anchor set each run, and re-baseline when the judge changes",
+      "Switch the judge to the candidate model itself, so that judge and system change together and stay aligned"
+    ],
+    "correct": 2,
+    "explanation": "C is right: identical outputs scored higher over time, so the judge moved. This is judge drift. Model IDs are fixed snapshots, so pinning one makes the judge stable, and a human-labelled anchor set shows when it shifts. A credits the product for a change it did not make. B reduces noise within a week, not a steady rise across weeks. D adds self-preference and ties the yardstick to the thing measured. In practice: log the judge ID with every score, and re-baseline on purpose when you change it.",
+    "tags": [
+      "llm-as-judge",
+      "bias",
+      "model-versioning",
+      "scenario-based",
+      "analysis"
+    ],
+    "difficulty": "hard"
+  },
+  {
+    "domain": 4,
+    "id": "ccap-d4-029",
+    "scenario": "A Claude judge marks answers as grounded (pass) or not (fail). The team reports '90% agreement with humans' from a random sample of 100 answers. Humans passed 95 and failed 5. The judge agreed on 89 of the 95 passes and on 1 of the 5 fails. The team wants to use the judge to block ungrounded answers before release.",
+    "question": "What is the best next step before trusting this judge for blocking?",
+    "options": [
+      "Raise the calibration sample from 100 to 1,000 random answers, which will show whether the 90% agreement figure holds",
+      "Report agreement separately for passes and fails on a calibration set that oversamples failures, since overall agreement hides missed failures",
+      "Switch the judge from pass or fail to a 1 to 10 score, because a finer scale separates good answers from bad ones",
+      "Accept 90% agreement as good enough, since it meets a usual bar for automated grading, and monitor it monthly"
+    ],
+    "correct": 1,
+    "explanation": "B is right: failures are rare, so overall agreement is dominated by passes. Here the judge caught only 1 of 5 ungrounded answers, which is the job it is meant to do. Measuring agreement on failures, with a set that oversamples them, exposes that. A draws more random answers, which would still be about 95% passes. C changes the scale, not the blind spot. D accepts a number that hides an 80% miss rate on failures. In practice: calibrate a judge on the class it must catch.",
+    "tags": [
+      "llm-as-judge",
+      "evaluation-metrics",
+      "golden-dataset",
+      "scenario-based",
+      "analysis"
+    ],
+    "difficulty": "hard"
+  },
+  {
+    "domain": 4,
+    "id": "ccap-d4-008",
+    "scenario": "A media company A/B tests a redesigned format for its article-summarisation assistant: the treatment group sees concise bulleted summaries instead of the champion's paragraph style. After 10 days, treatment engagement and satisfaction are noticeably higher, and the team plans to roll out to 100% of traffic. A colleague suggests waiting and re-checking at the 4-week mark.",
+    "question": "What is the strongest justification for the colleague's suggestion?",
+    "options": [
+      "Ten days of traffic is too little to reach statistical significance on a summarisation workload, so the result is unreliable",
+      "The treatment should be compared against a different champion baseline before any conclusion is drawn from the lift",
+      "Satisfaction scores are not a valid metric for an A/B test and should be replaced by a rule-based accuracy check",
+      "Early lifts can reflect novelty: users favour a format because it is new, and the gain may fade once it is familiar"
+    ],
+    "correct": 3,
+    "explanation": "D is right: a visibly different format invites a novelty bump that can regress once users habituate, so a longer window tests whether the gain lasts. A fails because significance depends on traffic and effect size, and nothing here says power is the problem. B fails because the champion and treatment split is already sound. C fails because satisfaction is a legitimate metric for a format change. In practice: after a strong early lift from a visible change, extend the window before committing.",
+    "tags": [
+      "ab-testing",
+      "iterative-improvement",
+      "scenario-based",
+      "application"
+    ],
+    "difficulty": "medium"
+  },
+  {
+    "domain": 4,
+    "id": "ccap-d4-030",
+    "scenario": "A team must decide between two prompts for a non-deterministic extraction task. It has only 150 labelled cases and budget for 600 model calls in total. Scores vary a little from run to run on the same case, and some cases are much harder than others.",
+    "question": "Which design gives the most interpretable comparison within this budget?",
+    "options": [
+      "Run both prompts on the same 150 cases, twice each, and analyse the paired per-case differences",
+      "Split the 150 cases in half, run prompt 1 on one half and prompt 2 on the other, four trials each",
+      "Run both prompts on a random 20 cases with 15 trials each, so each case's score is very stable",
+      "Run each prompt once on all 150 cases with order randomised, and compare the two means with a two-sample test"
+    ],
+    "correct": 0,
+    "explanation": "A is right: using the same cases for both prompts lets a paired analysis cancel case difficulty, and two trials per case average down run-to-run noise, using exactly 600 calls. B gives each prompt different cases, so hard cases can land unevenly and the comparison is noisier. C buys stable scores on only 20 cases, too few to represent the task. D leaves 300 calls unused and ignores the pairing. In practice: paired cases first, then spend spare budget on repeat trials.",
+    "tags": [
+      "experimental-design",
+      "ab-testing",
+      "evaluation-metrics",
+      "scenario-based",
+      "application"
+    ],
+    "difficulty": "medium"
+  },
+  {
+    "domain": 4,
+    "id": "ccap-d4-007",
+    "scenario": "A fintech team ships one release that rewrites the system prompt of its loan-eligibility assistant and upgrades the underlying model. Post-release accuracy on the eval suite rises 4 percentage points. The prompt engineer credits the rewrite and spends the next quarter iterating on prompt wording, but further A/B tests of prompt tweaks show no additional gains.",
+    "question": "What most likely explains why continued prompt iteration produced no further improvement?",
+    "options": [
+      "The bundled release hid the cause: the model upgrade may have driven the 4 points, so prompt edits never touched the lever",
+      "The eval sample was too small to detect further gains, so later prompt tweaks were each tested with too little power",
+      "Prompt rewrites show diminishing returns after the first attempt, so later wording changes add little to accuracy",
+      "The new model needs a different prompt structure, so every later tweak on the old structure was incompatible with it"
+    ],
+    "correct": 0,
+    "explanation": "A is right: with two changes in one release, the gain cannot be assigned to either. If the model upgrade drove it, further prompt work was pulling a lever that was never connected. B is about significance, not attribution. C is an unfalsifiable story that avoids questioning the original credit. D introduces an incompatibility the scenario never shows. In practice: ask whether the result would have appeared with only the other change, and re-test the changes separately if that was never run.",
+    "tags": [
+      "ab-testing",
+      "iterative-improvement",
+      "scenario-based",
+      "analysis"
+    ],
+    "difficulty": "hard"
+  },
+  {
+    "domain": 4,
+    "id": "ccap-d4-009",
+    "scenario": "A logistics company A/B tests a challenger routing model against its champion dispatch agent. The rollout logic sends every shipment request with fewer than three stops to the challenger, and every request with three or more stops (the harder, more error-prone cases) to the champion. After two weeks the challenger shows a far higher success rate, and the team recommends full rollout.",
+    "question": "What is the flaw in this A/B test's design?",
+    "options": [
+      "The test ran for two weeks, too short to reach statistical significance for a logistics workload with this many stops",
+      "Champion and challenger were scored on the same success-rate metric; each should have had a metric suited to its workload",
+      "Routing by stop count gave the challenger the easier requests, so the gap reflects task difficulty and not capability",
+      "Drivers favoured routes from the newer model, so novelty inflated the challenger's success rate during the test"
+    ],
+    "correct": 2,
+    "explanation": "C is right: when the routing rule sorts requests by difficulty, the comparison measures difficulty, not quality. The challenger only saw the easy end of the workload. A fails because a longer run of the same biased split would be equally biased. B fails because a shared metric is what makes a clean comparison. D invents a novelty effect the scenario never mentions. In practice: check the allocation logic first; a random, comparable split is a precondition for any A/B result.",
+    "tags": [
+      "ab-testing",
+      "iterative-improvement",
+      "model-routing",
+      "scenario-based",
+      "analysis"
+    ],
+    "difficulty": "hard"
+  },
+  {
+    "domain": 4,
+    "id": "ccap-d4-031",
+    "scenario": "A pilot re-ran the same unchanged prompt on 80 cases three times. Overall pass rate: 71%, 77% and 68%. The team now wants to know whether a revised prompt improves pass rate by 3 points, and must pick the design before spending any more budget.",
+    "question": "What design fits what the pilot shows?",
+    "options": [
+      "Run each configuration once on the 80 cases and ship whichever scores at least 3 points higher, matching the target effect",
+      "Release the revised prompt to production for a week and compare thumbs-up counts, which carry no run-to-run variance",
+      "Run several trials per case for both configurations, compare per-case averages as paired differences, and size the trials by power calculation",
+      "Have the judge score each answer 1 to 10 instead of pass or fail, which removes the run-to-run swing in pass rate"
+    ],
+    "correct": 2,
+    "explanation": "C is right: the unchanged prompt moved 9 points between runs, three times the effect to detect, so a single run cannot separate signal from noise. Several trials per case shrink that swing, pairing removes case difficulty, and a power calculation says how many trials and cases a 3-point effect needs. A would ship on noise. B has its own variance plus uncontrolled traffic. D changes the scale, not the variance. In practice: measure run-to-run variance first, then size the design to it.",
+    "tags": [
+      "experimental-design",
+      "ab-testing",
+      "evaluation-metrics",
+      "scenario-based",
+      "analysis"
+    ],
+    "difficulty": "hard"
+  },
+  {
+    "domain": 4,
+    "id": "ccap-d4-032",
+    "scenario": "A team compares two prompts on 400 questions. The questions were generated 20 per source document from 20 documents. Prompt B scores 2.5 points higher. The naive 95% confidence interval on the difference is plus or minus 1.8 points, so the team calls it significant. A reviewer points out that questions about the same document are not independent; Anthropic's statistical guidance notes clustered standard errors can exceed three times the naive ones.",
+    "question": "What is the right way to handle this comparison?",
+    "options": [
+      "Treat the 2.5-point gain as significant, since 400 cases is a large sample and the naive interval excludes zero",
+      "Run each question twice, which shrinks the interval by treating each rerun as an independent case",
+      "Keep one question per document so cases are independent, then report the gain from those 20 cases",
+      "Cluster the standard errors by source document; the interval will widen, so add documents rather than questions"
+    ],
+    "correct": 3,
+    "explanation": "D is right: questions from one document carry less information than the same number from different documents, so the naive interval is too narrow. Clustering on the unit of randomisation (the document) gives an honest interval, which at three times the naive width would be about plus or minus 5.4 and would include zero. More documents add real information. A trusts a narrow interval that ignores dependence. B repeats the same questions and does not fix clustering. C throws away most of the data and leaves 20 cases to work with. In practice: cluster on the unit you sampled.",
+    "tags": [
+      "experimental-design",
+      "evaluation-metrics",
+      "statistics",
+      "scenario-based",
+      "analysis"
+    ],
+    "difficulty": "hard"
+  },
+  {
+    "domain": 4,
+    "id": "ccap-d4-010",
+    "scenario": "An e-commerce product Q&A assistant, built on RAG over the product catalogue, has worked reliably for months. The day after a routine catalogue migration to a new backend, it starts confidently citing specifications (weight, dimensions, warranty terms) that do not match the current product pages. The team confirms the model version, system prompt and latency dashboards are all unchanged since before the migration.",
+    "question": "With the model, prompt and latency unchanged, what is the most likely first place to investigate?",
+    "options": [
+      "The model: confidently wrong specifications suggest hallucination, so move the assistant up a model tier and retest",
+      "The retrieval index: a catalogue migration can serve stale or mismatched chunks while model, prompt and latency stay the same",
+      "The system prompt: an ambiguous instruction from weeks ago may only now be surfacing against the new catalogue data format",
+      "The customers' phrasing: a shift in how shoppers ask about specifications may be confusing the assistant's intent classification"
+    ],
+    "correct": 1,
+    "explanation": "B is right: the one change that lines up with the onset is the migration, and it can break document IDs, chunk mappings or index freshness without touching anything else. The model may be faithful to stale context. A labels it hallucination without checking what was retrieved, and a bigger tier would not fix a bad index. C fails because the prompt is confirmed unchanged and prompts do not fail suddenly after an unrelated migration. D ignores the one time-correlated change. In practice: read the retrieval logs for affected queries before touching model or prompt.",
+    "tags": [
+      "diagnosis",
+      "retrieval-issue",
+      "hallucination",
+      "scenario-based",
+      "application"
+    ],
+    "difficulty": "medium"
+  },
+  {
+    "domain": 4,
+    "id": "ccap-d4-011",
+    "scenario": "A benefits-enrolment assistant is given the exact, correctly retrieved policy clause saying dental coverage has a 90-day waiting period for new hires. Its reply relays the 90-day period accurately but adds, 'and this waiting period is waived if you were previously covered under a spouse's plan.' That claim appears nowhere in the retrieved clause, the policy document or any other context given to the model.",
+    "question": "Given that the correct context was retrieved and present in the prompt, what is the most accurate diagnosis?",
+    "options": [
+      "Hallucination: the correct clause was relayed faithfully, but the waiver claim has no source in the provided context",
+      "Retrieval failure: the index did not surface the waiver clause alongside the waiting-period clause it did return to the model",
+      "Prompt failure: the system prompt did not tell the model to state only facts found in the provided context, so it elaborated",
+      "Model mismatch: explaining benefits clauses needs a larger tier than the one currently deployed for this assistant"
+    ],
+    "correct": 0,
+    "explanation": "A is right: once the trace shows the right context was present, the question is whether the model stayed faithful to it. A confident claim with no source in anything provided is fabrication. B fails because the scenario says the correct, complete clause was retrieved, and no waiver clause exists to find. C is tempting because a grounding instruction helps as a fix, but nothing shows ambiguous instructions; the fabrication itself is the confirmed fault. D has no evidence, as relaying a clause is not complex reasoning. In practice: fix it with grounding constraints and citations tying each claim to a source.",
+    "tags": [
+      "diagnosis",
+      "hallucination",
+      "scenario-based",
+      "application"
+    ],
+    "difficulty": "medium"
+  },
+  {
+    "domain": 4,
+    "id": "ccap-d4-013",
+    "scenario": "To cut costs, a manufacturer routes every request to its supply-chain planning agent through a small, fast model tier. Simple lookups ('current stock level of part 4471?') work perfectly. Multi-step optimisation requests ('given current stock, three suppliers with different lead times and a deadline in 11 days, which orders minimise cost?') consistently return confident answers that break the deadline or misapply supplier lead times.",
+    "question": "What is the most accurate diagnosis, and what is the correct fix?",
+    "options": [
+      "Hallucination on the hard requests; add an instruction to say 'I do not know' when unsure, so the model declines instead",
+      "Retrieval failure on supplier lead times; improve the chunking strategy so the lead-time data is indexed completely",
+      "Prompt failure: the optimisation instructions are ambiguous; add few-shot examples of correctly solved problems to the prompt",
+      "Model mismatch: multi-constraint planning exceeds the small tier that handles lookups well; route it to a stronger tier"
+    ],
+    "correct": 3,
+    "explanation": "D is right: the same system is reliable on simple tasks and fails as complexity rises, which is a capability gradient and points to a routing fix. A fails because the model is not missing a fact; it is mishandling a multi-variable problem. B fails because lookups work, so the data is present and indexed. C fails because examples help a model apply a pattern it can already execute, not grant reasoning capacity it lacks. In practice: keep the cheap tier for lookups and send multi-constraint requests to a stronger one.",
+    "tags": [
+      "diagnosis",
+      "model-mismatch",
+      "model-routing",
+      "scenario-based",
+      "application"
+    ],
+    "difficulty": "medium"
+  },
+  {
+    "domain": 4,
+    "id": "ccap-d7-007",
+    "scenario": "A production support engineer reports that a Claude-powered internal tool occasionally returns an incorrect answer, in a small fraction of requests and only in production. It cannot be reproduced locally. The architect is asked to help find the root cause.",
+    "question": "What is the most effective first step in diagnosing this kind of intermittent production issue?",
+    "options": [
+      "Switch to a different model straight away, since an intermittent wrong answer shows the current model is unreliable",
+      "Add more unit tests to the local suite, since a bug that cannot be reproduced locally needs wider local coverage",
+      "Pull the logged prompts, retrieved context and tool calls for failing requests and diff them against successful ones",
+      "Set an aggregate error-rate alert and wait for a trend to appear before looking at any single failing request"
+    ],
+    "correct": 2,
+    "explanation": "C is right: a failure that only appears in production usually means the input or context differs from what you see locally. Diffing what was sent on failing and succeeding requests finds the variable, such as a particular document or a malformed tool result. A treats a symptom as the cause, and the same edge case could break a different model. B cannot target a failure mode that is not yet understood. D delays the only evidence that names the cause. In practice: get the transcript of a specific failing request first.",
+    "tags": [
+      "debugging",
+      "observability",
+      "production-incident",
+      "scenario-based",
+      "application"
+    ],
+    "difficulty": "medium"
+  },
+  {
+    "domain": 4,
+    "id": "ccap-d4-014",
+    "scenario": "A customer-support agent sends its full system prompt (2,200 tokens of instructions and brand voice) and complete tool-definition schema (1,800 tokens across 14 tools) with every API call, identical each time. Monthly API costs rise steadily with request volume, and finance asks engineering to bring the cost curve down without degrading response quality.",
+    "question": "Which optimisation most directly addresses this cost driver?",
+    "options": [
+      "Prompt caching: the 4,000-token system prompt and tool schema repeat on every call, so caching that prefix cuts cost and delay",
+      "Model routing: send simple support requests to a smaller tier and keep the current model for complex cases, cutting per-call price",
+      "Batch processing: move support conversations to an asynchronous batch workflow to take advantage of lower batch pricing",
+      "Effort tuning: lower the effort level so each response generates fewer thinking tokens and the output bill falls"
+    ],
+    "correct": 0,
+    "explanation": "A is right: stable content repeated on every call is what caching is for. Cache reads are billed at a fraction of the base input price, so only the variable part of each request pays full rate, and quality is untouched. B addresses overpaying on easy tasks, not repeated prefix content. C would break a real-time support experience. D reduces output-side reasoning tokens, a different part of the bill. In practice: first ask whether the waste sits in the repeated prefix or the variable part.",
+    "tags": [
+      "token-optimization",
+      "prompt-caching",
+      "cost-optimization",
+      "scenario-based",
+      "comprehension"
+    ],
+    "difficulty": "easy"
+  },
+  {
+    "domain": 4,
+    "id": "ccap-d4-016",
+    "scenario": "A software company's code-review assistant handles quick style and lint checks (most of the traffic) and deep architectural review of complex pull requests (a small minority). Facing rising API costs, leadership switches all traffic to a smaller, cheaper model tier. Lint-check quality is unaffected, but architectural-review quality drops sharply and senior engineers stop trusting feedback on complex PRs.",
+    "question": "What optimisation would have cut cost without causing this accuracy regression?",
+    "options": [
+      "Batch processing: run every code-review request as an overnight batch job to get lower batch pricing on both request types",
+      "Model routing: keep the small tier for high-volume lint checks and send the few architectural reviews to the larger tier",
+      "Context trimming: cut the codebase context sent with each request, for both types, to lower token use across the board",
+      "Prompt caching: cache the system prompt and standards document, which restores the accuracy lost on architectural reviews"
+    ],
+    "correct": 1,
+    "explanation": "B is right: most traffic is simple and a minority is complex, which is the pattern routing is built for. The small tier keeps the savings on lint checks, and the larger tier protects architectural review. A moves the same underpowered model to overnight runs, with the same poor reviews. C does not address a capability gap and could make quality worse. D lowers cost but does not change the model's reasoning depth. In practice: a uniform downgrade is the wrong lever for a mixed workload; triage by complexity.",
+    "tags": [
+      "cost-optimization",
+      "model-routing",
+      "scenario-based",
+      "comprehension"
+    ],
+    "difficulty": "easy"
+  },
+  {
+    "domain": 4,
+    "id": "ccap-d4-015",
+    "scenario": "A document-analysis assistant writes thorough, multi-paragraph answers that take 8 to 10 seconds to complete. The backend measures total completion time as unchanged before and after a recent update, yet surveys show a sharp rise in complaints that the assistant is 'taking forever' and 'seems stuck' right after that update.",
+    "question": "With total completion time unchanged, what change most directly explains and could resolve the complaints?",
+    "options": [
+      "The update raised the effort level, so the model now spends longer reasoning before it starts writing visible output",
+      "The update added a retrieval step that searches irrelevant documents before the model begins generating its answer",
+      "The update moved the assistant to a smaller tier, which feels slower to users even when total completion time is the same",
+      "The update dropped response streaming, so users now see nothing until all 8 to 10 seconds of the reply have generated"
+    ],
+    "correct": 3,
+    "explanation": "D is right: streaming changes when the user starts seeing output, not the total time or cost. Flat completion time with rising 'stuck' complaints is the signature of lost streaming. A would lengthen total time, which is flat. B would add time or show up as wrong content, and neither fits. C fails because smaller tiers are usually faster, and any change would show in completion time. In practice: when actual latency is flat but perceived slowness rises, check whether the reply is still streamed.",
+    "tags": [
+      "latency",
+      "streaming",
+      "scenario-based",
+      "application"
+    ],
+    "difficulty": "medium"
+  },
+  {
+    "domain": 4,
+    "id": "ccap-d4-018",
+    "scenario": "A financial-services loan workflow uses a multi-agent pipeline: an intake agent extracts applicant data, a verification agent cross-checks it against credit-bureau data, and a decision agent produces the recommendation. The team's only performance metric is aggregate end-to-end latency per application, which has crept upward for weeks. Engineers optimised the decision agent's prompt with no measurable effect on the aggregate number.",
+    "question": "What most likely explains the lack of improvement, and what should the team do instead?",
+    "options": [
+      "Revert the decision-agent prompt change as counterproductive, since prompt edits rarely move latency in a multi-agent pipeline",
+      "Move all three agents to a smaller tier at once, since aggregate latency problems are solved by shrinking models across the pipeline",
+      "Add distributed tracing across the three agents to attribute the slowdown to one step, such as a bureau lookup, before optimising",
+      "Replace the latency metric with cost per application, since cost and latency are the same problem in a multi-agent flow"
+    ],
+    "correct": 2,
+    "explanation": "C is right: an aggregate number hides which step is slow. The team optimised a step without evidence it was the bottleneck, so nothing moved. Tracing gives a per-step breakdown, for example a slow bureau call in the verification agent. A has no evidence; a neutral change is the simpler reading. B risks accuracy on steps that were never the problem. D fails because cost and latency move independently. In practice: instrument first, then optimise the step the trace names.",
+    "tags": [
+      "monitoring",
+      "observability",
+      "latency",
+      "scenario-based",
+      "application"
+    ],
+    "difficulty": "medium"
+  },
+  {
+    "domain": 4,
+    "id": "ccap-d4-035",
+    "scenario": "After moving a summarisation service to a newer model, a 440-case eval suite falls from 94% to 89%, which is 22 extra failures. The team reads the failures: 15 are cases where the new model writes 'policy P-12' and the expected answer says 'Policy P-12', or orders bullet points differently, with the content correct. The other 7 contain wrong or missing facts.",
+    "question": "What is the best next step?",
+    "options": [
+      "Triage the 22 new failures: re-baseline graders where the new output is equally valid, and re-tune the prompt for the rest",
+      "Revert to the old model and raise a support case, since a five-point fall shows the new model is not ready",
+      "Loosen the pass threshold to 89% so the suite passes on the new model, and record that figure as the new floor",
+      "Regenerate the whole golden set from the new model's outputs, so the suite and the model agree from now on"
+    ],
+    "correct": 0,
+    "explanation": "A is right: 15 of the 22 failures are formatting differences the grader should not penalise, so the fix there is to update graders or expected values. The 7 real factual failures need a prompt re-tune and a retest. B reads grader brittleness as model failure, and a revert has a deadline cost. C moves the bar to fit the result and hides the 7 real failures. D makes the suite circular, testing the model against itself. In practice: re-baseline on purpose and record why.",
+    "tags": [
+      "model-migration",
+      "evaluation",
+      "golden-dataset",
+      "scenario-based",
+      "application"
+    ],
+    "difficulty": "medium"
+  },
+  {
+    "domain": 4,
+    "id": "ccap-d4-037",
+    "scenario": "A deprecation email for a model used by the company went to a former employee's mailbox. Retirement is in 30 days. The team's inventory lists the customer chatbot as the only user. The Console usage export, broken down by API key and model, shows two keys still calling the deprecated model: one is the chatbot, the other belongs to a quarterly reporting job last run 70 days ago.",
+    "question": "What is the right plan?",
+    "options": [
+      "Migrate only the chatbot, which handles most of the traffic, and let the quarterly job fail over to the replacement automatically",
+      "Use the usage export by key and model to list every caller, then test and migrate each one, including the quarterly job, before retirement",
+      "Rely on the retirement notice, re-sent to the new owner's address, to list the applications that still need to move",
+      "Keep both keys on the deprecated model until it returns an error, then migrate the quarterly job when it next runs"
+    ],
+    "correct": 1,
+    "explanation": "B is right: the usage export is the audit Anthropic describes. It shows the quarterly job the inventory missed, and each caller needs its own test before the date. A assumes automatic failover, which does not exist; requests to a retired model fail with a 404 not_found_error. C relies on an email that names the model, not your callers. D leaves the reporting job to break on its next quarterly run. In practice: treat the deprecations page and the usage export as a monitored input with an owner.",
+    "tags": [
+      "model-migration",
+      "lifecycle-management",
+      "monitoring",
+      "scenario-based",
+      "application"
+    ],
+    "difficulty": "medium"
+  },
+  {
+    "domain": 4,
+    "id": "ccap-d6-018",
+    "scenario": "Eighteen months after handoff, a claims-summary system still calls the same pinned Claude model snapshot. Anthropic has now deprecated that model and published a retirement date. The operations team owns the system and asks the original architect how the transition should be run.",
+    "question": "Which plan best fits the monitoring and iteration phases of the lifecycle?",
+    "options": [
+      "Switch the pinned ID to the newest model the week before retirement, since new Claude models behave the same as the old one",
+      "Run the eval suite on the recommended replacement, re-tune prompts and effort, and shift traffic in stages before retirement",
+      "Keep the pinned snapshot ID, since a snapshot ID keeps working after its deprecation date as long as the code is unchanged",
+      "Restart stakeholder discovery, treating the deprecation as a new project, before any work on the replacement begins"
+    ],
+    "correct": 1,
+    "explanation": "B is right: a deprecation is an iteration triggered by monitoring. It re-enters the lifecycle at design and validation, with a hard deadline. Anthropic advises testing with the replacement well before retirement; behaviour and effort calibration differ between generations, and a staged rollout limits the damage. A leaves no time to find differences, and some old request settings (manual thinking budgets, for example) are rejected on current models. C fails because retired models return a 404 not_found_error. D burns time when requirements have not changed. In practice: Anthropic gives at least 60 days' notice, and the Console usage export shows which keys still call the old model.",
+    "tags": [
+      "lifecycle-management",
+      "model-migration",
+      "evaluation",
+      "scenario-based",
+      "analysis"
+    ],
+    "difficulty": "hard"
+  },
+  {
+    "domain": 4,
+    "id": "ccap-d4-033",
+    "scenario": "Deprecations page: claude-opus-4-5-20251101 is deprecated (23 November 2026) with retirement on 22 January 2027 and recommended replacement claude-opus-5-6. Today is 2 January. The team's regression run on claude-opus-5-6, using the existing request and prompt unchanged, passes 412 of 450 cases (the current model passes 418). Of the 38 failures, 31 are HTTP 400 errors on the request itself, and 7 are wrong answers.",
+    "question": "What is the right response?",
+    "options": [
+      "Defer the move and stay on the current model, since the replacement fails six more cases than the current model on the regression run",
+      "Remove the request settings the new model rejects, adopt effort settings, re-run the evals to re-baseline, and stage traffic before 22 January",
+      "Pin the request to claude-opus-4-5-20251101 and plan the move after retirement, since a pinned snapshot keeps responding as it did",
+      "Switch to the replacement now and adopt 412 of 450 as the new baseline, since a drop of six cases is within run-to-run variance"
+    ],
+    "correct": 1,
+    "explanation": "B is right: 31 of the 38 failures are requests the new model rejects (for example manual thinking budgets or sampling settings), not quality. With those fixed, only 7 answers are wrong against 32 on the old model, so quality looks at least as good, but it must be confirmed by re-running evals. A reads request errors as regression. C fails because a retired model returns a 404, and 22 January is close. D baselines on a run where most failures are errors. In practice: split failures into errors and wrong answers before judging readiness.",
+    "tags": [
+      "model-migration",
+      "lifecycle-management",
+      "evaluation",
+      "scenario-based",
+      "analysis"
+    ],
+    "difficulty": "hard"
+  },
+  {
+    "domain": 4,
+    "id": "ccap-d4-034",
+    "scenario": "A claims-letter system runs on claude-sonnet-5-5, whose published retirement is not sooner than 28 September 2027. A regression run on claude-sonnet-5-6 shows overall quality up 2 points, but tone compliance on refund letters falls from 91% to 84% against a 90% requirement. Launch to a new region is in six weeks, with a code freeze in four.",
+    "question": "Which response best manages the drift within this timeline?",
+    "options": [
+      "Move to claude-sonnet-5-6 before launch and accept the 84% tone score, since overall quality rose two points in the regression run",
+      "Move to claude-sonnet-5-6 and lower the tone threshold to 84%, re-baselining the evals on the new model's behaviour",
+      "Migrate only the categories that improved to claude-sonnet-5-6 at launch, and re-baseline the evals on the mixed setup",
+      "Stay pinned on claude-sonnet-5-5 for launch, then re-tune prompts and re-baseline on claude-sonnet-5-6 well before the retirement floor"
+    ],
+    "correct": 3,
+    "explanation": "D is right: the current snapshot is fixed and has months left, so there is no deadline forcing a change in the launch window. The tone regression breaks a stated requirement, and a re-tune and re-baseline is better done without a code freeze looming. A ships a requirement breach. B moves the target to fit the result. C creates two baselines and a mixed setup during a launch. In practice: pin while it is safe, and migrate on a schedule you choose.",
+    "tags": [
+      "model-migration",
+      "lifecycle-management",
+      "evaluation",
+      "scenario-based",
+      "analysis"
+    ],
+    "difficulty": "hard"
+  },
+  {
+    "domain": 4,
+    "id": "ccap-d4-036",
+    "scenario": "Migration readiness table, with 75 days to retirement. Regression on the replacement after a prompt re-tune: accuracy up 1.5 points; p95 latency 3.1 s to 5.8 s; cost per ticket up 12%; cache hit rate down from 82% to 41%. The re-tuned system prompt now starts with a line that shows today's date, followed by the stable instructions and tool definitions.",
+    "question": "What should the team do before cutting over?",
+    "options": [
+      "Defer the migration until the retirement date is closer, since the latency and cost regressions make the replacement unready",
+      "Cut over now, since accuracy rose 1.5 points and the 75 days to retirement leave no time to investigate cost and latency",
+      "Move the date line after the stable prefix so it caches, re-measure cost, latency and hit rate, then cut over with time in hand",
+      "Switch the whole workload to a smaller tier to offset the cost rise, then re-run the accuracy evals after cutover"
+    ],
+    "correct": 2,
+    "explanation": "C is right: caching matches a prefix, and a date at the top changes every day, so the stable instructions and tools behind it stop hitting the cache. That explains the hit rate, cost and latency together, and the fix is cheap: put changing content after the stable prefix and breakpoint, then re-measure. A delays without a cause. B ships a 12% cost rise that is likely a layout bug. D changes the model and risks the quality floor after cutover, not before. In practice: read the cache hit rate before blaming the model.",
+    "tags": [
+      "model-migration",
+      "prompt-caching",
+      "cost-optimization",
+      "scenario-based",
+      "analysis"
+    ],
+    "difficulty": "hard"
   }
 ]

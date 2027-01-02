@@ -1,198 +1,401 @@
-# D2: Claude Models, Prompting & Context Engineering
+# D2: Claude Models, Prompting, and Context Engineering
 
-> **Exam weight**: 13% · **Questions**: ~20 of 139
+> **Exam weight**: 13% · **Questions**: 27 in the bank
 
 ## Overview
 
-This domain covers the decisions an architect makes *before* a single line of orchestration code is written: which model family fits the workload, how the system prompt and guardrails are structured, which prompting technique gets the model to reason correctly, and how the context window's finite token budget is spent and reused across a session. These are cost, latency, and reliability levers — get them wrong and the rest of the architecture (routing, tools, evaluation) inherits the problem.
+This domain covers the levers you set before any orchestration code runs: which model, which prompt, which technique, how much context and for how long. They trade cost against latency and quality, so you tune them together against evidence from your own evals. Get them wrong and every later layer inherits the bill and the inconsistency.
 
-> 💡 **Human Angle**: Prompting is not "asking nicely" — it's specification. A system prompt is closer to an API contract than a conversation opener: the more ambiguity you leave in it, the more the model has to guess, and guessing is where inconsistency lives.
+> 💡 **Human Angle**: A system prompt is closer to a contract than a greeting. The gaps you leave are the gaps the model fills by guessing.
 
-## Model Selection Trade-offs
+---
 
-### Key Concept
-
-**Model selection is a portfolio decision, not a search for the single smartest model.**
-
-Claude ships as a family of models along a capability–cost–latency spectrum, and each current model also has an **effort** setting that trades reasoning depth for speed and cost inside that one model. As of October 2026 the current lineup spans four tiers:
-
-- **Fable-class** (Claude Fable 5.1) — Anthropic's most capable model open to all customers, for demanding reasoning and long-horizon agentic work such as agent sessions that run for hours and multistep deep research. Slowest and most expensive tier; Anthropic suggests moving to it when evals on Opus at `xhigh` or `max` effort still fall short.
-- **Opus-class** (Claude Opus 5.5) — Anthropic's recommended starting point for most workloads, built for long-running agentic coding and complex enterprise work. Moderate latency.
-- **Sonnet-class** (Claude Sonnet 5.5) — the best combination of speed and intelligence, for everyday coding, agent, and enterprise workloads. Fast.
-- **Haiku-class** (Claude Haiku 5.5) — the lowest latency and price, for high-volume, latency-sensitive tasks such as classification, extraction, routing, and subagent work.
-
-All four have a 1M-token context window and use **adaptive thinking**: the model decides whether and how much to think, steered by the `effort` parameter (`low`, `medium`, `high`, `xhigh`, `max`). The older manual mode (`thinking.type: "enabled"` with `budget_tokens`) is rejected by Claude 4.7 and later models, and on Opus 5.5 thinking can't be switched off at all.
-
-A production architecture commonly mixes tiers and effort levels: Haiku at low effort for routing, a mid or top tier for the primary task, and the most capable tier for escalation paths or an orchestrator that delegates bulk work to cheaper workers. **Effort is often a better first lever than switching models** — tune it per call site against your evals before re-platforming a workload onto another tier.
-
-### In Practice
-
-**What breaks without this**: The single biggest line item in a Claude bill is often a classification step routed through Opus instead of Haiku — defaulting every call to the top-tier model inflates cost and latency without a proportional accuracy gain, and at millions of calls the 10x+ cost multiplier compounds fast. The opposite mistake is just as real: defaulting to the cheapest tier for ambiguous, high-stakes reasoning produces silently wrong answers that pass a smoke test but fail in production edge cases.
-
-**Decision trigger**: Ask three questions per call site: (1) Is the task narrow and well-specified, or open-ended and ambiguous? (2) What is the cost of a wrong answer here — retry-able, or does it reach a customer/compliance boundary? (3) Is this call on a latency-sensitive path (user-facing, synchronous) or a batch/async path? Narrow + cheap-to-retry + latency-sensitive → Haiku at low effort. Ambiguous + high-stakes + can tolerate seconds of latency → Opus, or Fable when evals at Opus's top effort levels still fall short. Everything in the broad middle → Sonnet or Opus at a moderate effort level, raised only where a specific reasoning chain is failing.
-
-**When you'd choose differently**: A single-tier architecture (all Sonnet, for example) is the right call for early-stage products where engineering time to build a tiered router costs more than the token savings would recoup, or where request volume is too low for the cost delta to matter. Don't build a three-tier routing layer to save a few dollars a day.
-
-### Exam Trap ⚠️
-
-<div class="note-trap">
-Common distractor: "always use the most capable model to maximize accuracy." The exam rewards trade-off reasoning — cost and latency are explicit architectural constraints, not afterthoughts. If a scenario mentions high request volume, tight latency SLAs, or per-request cost budgets, the correct answer routes simple work to a smaller model rather than defaulting everything to the largest one. Think of it like hiring: you don't put your most senior engineer on data entry just because they're capable of it.
-</div>
-
-## System Prompts, Templates & Guardrails
+## 2.1 Model Tier Selection
 
 ### Key Concept
 
-**Treat the system prompt as a strong preference, not a guarantee.**
+**Pick the cheapest tier that meets every binding constraint, and be able to say why each other tier fails.**
 
-The system prompt fixes role, scope, tone, constraints, and output format before any user input arrives — the architectural control surface for behavior, distinct from the turns that follow. A well-designed one is layered: role/persona, task scope, output format contract, and explicit guardrails (refusal conditions, escalation triggers, prohibited actions). Templating separates stable structure from variable payload, rendering a prompt from slots (tenant policy, tool availability, retrieved context) instead of hand-writing one per use case.
+The current tiers are Fable, Opus, Sonnet and Haiku. Each model ID is a fixed snapshot, so behaviour does not shift under you. Effort (2.6) changes reasoning depth inside one model, so tune it before you move tier.
 
-Guardrails operate at two levels: prompt-level (shapes what the model attempts) and system-level (validation or business logic outside the model that catches what the prompt didn't prevent). Critical constraints — PII handling, transaction limits, irreversible actions — belong in code-enforced guardrails, never prompt text alone. **A prompt-only guardrail is a suggestion the model can be talked out of** — the code-level check is what still holds when the suggestion fails.
+**Think of hiring**: you do not put your most senior engineer on data entry, and you do not give the hardest audit to a trainee.
 
-### In Practice
+### Real use
 
-**What breaks without this**: Later instructions get deprioritized or silently contradict earlier ones once a system prompt mixes persona, task instructions, and formatting rules in unstructured prose — format adherence (e.g., "always return valid JSON") gets inconsistent under load. Relying on the prompt alone as the only guardrail against a high-stakes action ("never approve a refund over $500") means one successful jailbreak or edge-case phrasing bypasses the only line of defense.
+A product engineer at a telecoms firm routes two million short support messages a day to Claude Haiku 5.5 for intent tags. Only rare escalations go to a stronger tier. The tagging bill stays small and replies stay fast.
 
-**Decision trigger**: Ask: "If this instruction is violated, what is the blast radius?" If the answer is reputational or low-stakes (wrong tone, minor format drift), a prompt-level guardrail is sufficient. If the answer touches money, data exposure, or irreversible external side effects, the constraint needs a code-level check (validation, allow-list, human approval step) in addition to the prompt instruction — the prompt reduces how often the check fires, the code guarantees it fires when needed.
+### How it works
 
-**When you'd choose differently**: For internal, low-stakes tooling (an engineer-facing summarization assistant, for example) a single well-scoped system prompt without a separate enforcement layer is proportionate — building a full guardrail pipeline for a tool with no external side effects is over-engineering.
+Default every call to the top tier and a classification step becomes your largest line item. Default to the cheapest and an ambiguous, high-stakes task fails quietly.
+
+| Tier | ID | Price per million tokens (in / out) | Latency | Use for |
+|---|---|---|---|---|
+| Fable 5.2 | `claude-fable-5-2` | $8 / $40 | Moderate | Hardest reasoning, long-horizon agents |
+| Opus 5.6 | `claude-opus-5-6` | $4 / $20 | Moderate | Long-running agentic and knowledge work |
+| Sonnet 5.6 | `claude-sonnet-5-6` | $2 / $10 | Fast | Speed with strong quality |
+| Haiku 5.5 | `claude-haiku-5-5` | from $0.10 / from $0.50 | Fastest | Classification, extraction, routing, subagents |
+
+All four have a 1M-token context window. Check data-retention rules before choosing Opus 5.6 or Fable 5.2 under zero data retention.
+
+Daily cost, 2,000,000 requests, 800 input and 50 output tokens each (1.6 billion in, 100 million out, thinking tokens extra):
+
+- Haiku 5.5: $160 + $50 = $210.
+- Sonnet 5.6: $3,200 + $1,000 = $4,200.
+- Opus 5.6: $6,400 + $2,000 = $8,400.
+
+### Choose when
+
+| Option | Choose it when | Trade-off |
+|---|---|---|
+| Haiku 5.5 | Narrow task, tight latency, high volume | Weaker on ambiguous reasoning; at low effort may skip checks in long prompts |
+| Sonnet 5.6 | Quality matters and latency is still tight | Middle price |
+| Opus 5.6 | Complex, long-running, accuracy over speed | Moderate latency, higher price |
+| Fable 5.2 | Evals at Opus `xhigh` or `max` still fall short | Highest price |
+
+### How to do it
+
+1. Write the binding constraints: latency target, cost per call, quality floor.
+2. Build a small eval from real inputs.
+3. Start with Haiku for simple work or Opus for hard work.
+4. Move one tier at a time, and tune effort before you switch.
 
 ### Exam Trap ⚠️
 
-<div class="note-trap">
-Common distractor: treating the system prompt as sufficient for safety-critical constraints. Exam scenarios that describe a regulated or financial workflow are testing whether you add a code-enforced guardrail *outside* the model call — not whether you write a more emphatic instruction inside it. A system prompt is a steering wheel, not a seatbelt.
-</div>
+<div class="note-trap">"Use the most capable model to be safe". A stated latency target or per-call budget makes that option fail, and the question wants you to say which constraint rules it out.</div>
 
-## Prompt Engineering Techniques (Zero-Shot, Few-Shot, Chain-of-Thought)
+### Go deeper
+
+- [Models overview](https://platform.claude.com/docs/en/models/overview)
+- [Choosing the right model](https://platform.claude.com/docs/en/about-claude/models/choosing-a-model)
+
+---
+
+## 2.2 System Prompt Diagnosis and Revision
 
 ### Key Concept
 
-**Match the technique to what the task is actually testing — format, reasoning, or neither.**
+**Poor output usually means the prompt left something unsaid: scope, format or what to do when unsure.**
 
-Three core techniques cover most production prompting decisions, and they are not mutually exclusive escalation tiers — they're tools matched to task shape:
+Diagnose the gap first. Then revise to close it with a reason attached, and leave room for variation that is legitimate. A prompt that forbids everything produces stiff, wrong answers in the cases you did not foresee.
 
-- **Zero-shot** — the model performs the task from instructions alone, no examples. Works well when the task is common, well-represented in training data, and the desired output format is simple or can be fully specified in words (e.g., "summarize in three bullet points").
-- **Few-shot** — the prompt includes 2-5+ input/output examples before the real task. This is the highest-leverage technique for *format precision and edge-case calibration* — when the desired output has a specific structure, tone, or handles ambiguous edge cases in a particular way, showing beats describing. Anthropic's guidance: make examples relevant and diverse (cover edge cases so Claude doesn't learn an unintended shared pattern), wrap them in `<example>` tags, and use 3–5 for best results. Few-shot examples consume context window and, if long, are strong candidates for prompt caching (see below).
-- **Chain-of-thought (CoT)** — the model is instructed to reason step by step before producing a final answer ("think through this before answering"), or, on current models, adaptive thinking is given more room by raising the effort level. This materially improves accuracy on multi-step reasoning, math, and tasks with several dependent sub-decisions, at the cost of additional output tokens and latency.
+**Think of a job brief**: "handle customers" gets ten different jobs done, and "never deviate, ever" gets none of the judgement you hired for.
 
-These compose: a production prompt commonly combines a small number of few-shot examples (to lock the output schema) with a chain-of-thought instruction (to get correct reasoning before that schema is populated). **The question is never "which technique is best"** — it's what the task is testing: format fidelity points to few-shot, reasoning correctness points to CoT, and a simple well-defined task needs neither.
+### Real use
 
-### In Practice
+A support lead at a bank sees replies that vary from one line to five paragraphs. She rewrites the prompt to name the audience, the length, the format and a hand-off rule. Reply length tightens and escalations go to the right queue.
 
-**What breaks without this**: Output drifts across runs when zero-shot is used for a task with a strict, non-obvious schema (a specific JSON shape with conditional fields) — the model has to infer structure it was never shown. The opposite mistake costs just as much: CoT on every call, including simple classification, adds tokens and latency for no accuracy benefit and can even hurt performance by encouraging over-thinking.
+### How it works
 
-**Decision trigger**: Ask: "Is the model getting the *content* right but the *format* wrong?" → add few-shot examples showing the exact target format. Ask: "Is the model jumping to a plausible-sounding wrong answer on a multi-step problem?" → add a chain-of-thought instruction or enable extended thinking. If neither symptom is present, zero-shot with a clear instruction is the cheaper, faster, equally accurate choice.
+An underspecified prompt gives inconsistent output that no amount of shouting fixes. Anthropic's guidance: be explicit, give the reason behind a rule, set a role, and use XML tags to separate instructions, context and input.
 
-**When you'd choose differently**: Skip CoT entirely for latency-critical, simple, high-volume classification (spam/not-spam on a support queue) even if it would nudge accuracy up marginally — the latency and token cost multiplied across volume outweighs the gain. Reach for CoT/extended thinking selectively, only on the calls that are actually hard.
+```text
+BEFORE  You are a helpful support bot. Answer questions. NEVER give advice. ALWAYS be short.
+DIAGNOSIS  No scope (what products?), no format, no rule for "unsure", and two absolutes
+           that clash with a customer asking how to reset a card.
+AFTER   <role>Support assistant for Altair retail banking customers.</role>
+        <scope>Card, account and app questions only. For lending or complaints, offer a
+        human hand-off.</scope>
+        <format>Two to four sentences, plain language, then one next step.</format>
+        <why>Customers read on phones; long answers get abandoned.</why>
+        <unsure>If the answer is not in the provided context, say so and hand off.</unsure>
+```
+
+- **Prompt is a strong preference, not a lock.** Anything with money, data exposure or irreversible action needs a code check too.
+- **Over-constraining** shows up as refusals of ordinary requests and robotic tone.
+
+### Choose when
+
+| Option | Choose it when | Trade-off |
+|---|---|---|
+| Add scope and format | Output varies in length, topic or shape | More text to maintain |
+| Add a reason to a rule | Model follows the letter but misses the point | Slightly longer prompt |
+| Add an examples block | Format is subtle (2.3) | Uses context on every call |
+| Code-level check | Violation has a high blast radius | Engineering work |
+
+### How to do it
+
+1. Collect five bad outputs and say what each prompt left open.
+2. Add the missing scope, format and unsure rule, each with a reason.
+3. Soften absolutes that hit legitimate cases.
+4. Re-run the same inputs and compare.
 
 ### Exam Trap ⚠️
 
-<div class="note-trap">
-Common distractor: framing chain-of-thought as strictly superior to zero-shot, so the "safe" exam answer always adds reasoning steps. The exam tests situational fit — a scenario describing a simple, high-volume, latency-sensitive classification task is testing whether you *avoid* unnecessary CoT overhead, not whether you apply it everywhere. Similarly, few-shot is the answer to format-consistency problems, not reasoning-accuracy problems — mixing these up is a classic distractor pairing.
-</div>
+<div class="note-trap">Fixing inconsistency with louder words (ALWAYS, NEVER, capitals). That adds rigidity and leaves the real gap, missing scope or format, exactly where it was.</div>
 
-## Context Window Optimization & Token Usage
+### Go deeper
+
+- [Prompting best practices](https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/claude-prompting-best-practices)
+
+---
+
+## 2.3 Prompting Technique Selection
 
 ### Key Concept
 
-**A bigger context window is a ceiling, not a target — unused capacity still costs and can dilute relevance.**
+**Match the technique to the failure you see, and pay for extra tokens only where they fix it.**
 
-The context window is a finite, shared budget across system prompt, conversation history, tool definitions, retrieved documents (RAG), few-shot examples, and the model's own output — every token spent in one category is unavailable to another, and quality degrades as the window fills (models attend less reliably to information buried in the middle of a very long context, sometimes called the "lost in the middle" effect). Claude models commonly support a 200K-token standard context window, with some Sonnet versions supporting up to 1M tokens via a beta context header for workloads that genuinely require it.
+Zero-shot means instructions only. Few-shot adds three to five varied examples, wrapped in `<example>` tags. Prompted reasoning asks Claude to work step by step in the text. Native thinking lets the model decide how much to think, steered by effort. Structured output forces a schema.
 
-Optimization techniques include summarizing or compacting older conversation turns instead of retaining full history, retrieving only relevant document chunks instead of stuffing entire corpora into context, pruning tool definitions to only what's needed for the current task, and placing important instructions near the start or end of the prompt (edges are attended to more reliably than the middle). **A wider highway doesn't fix a traffic jam caused by badly placed signs** — window size and context quality are separate problems, and upgrading capacity only solves one of them. Token usage is tracked via the `usage` object on every API response, the primary signal for cost and budget tracking in production.
+**Think of a toolbox**: you pick the spanner that fits the bolt you are looking at.
 
-![Context window budget split across system prompt, tools, few-shot examples, retrieved context, conversation history and reserved output; retrieve relevant chunks rather than the full corpus, and compact history when it grows too large](/content/skillup/ccap/images/ccap-d2-context-window-budget.svg)
+### Real use
 
-### In Practice
+A data engineer at a clinic sees a model getting meanings right but returning dates in three formats. She adds four examples and a schema, and the formats settle. She leaves thinking off that call because the task is simple.
 
-**What breaks without this**: The model contradicts itself or "forgets" constraints stated at session start once truncation silently drops early instructions — this is what happens when an agent appends full conversation history turn after turn with no summarization. Stuffing an entire knowledge base into context instead of retrieving relevant chunks costs far more per call and measurably reduces answer quality, diluting relevant facts among irrelevant ones.
+### How it works
 
-**Decision trigger**: Ask: "Does the model need this information for *this* turn, or is it historical context I'm carrying out of habit?" If a fact was relevant three turns ago but isn't load-bearing now, it's a summarization candidate. Ask: "Am I retrieving because the model needs it, or including it because it might be relevant?" — RAG retrieval should be a precision operation, not a hedge.
+Reasoning on every call adds tokens and latency to tasks that never needed it.
 
-**When you'd choose differently**: Context optimization is largely moot for short-lived, single-turn tasks (a one-shot extraction or classification call) — there's no history to compact and no benefit to engineering a retrieval pipeline for a prompt that's already small. Optimization effort should scale with session length and document volume, not be applied uniformly.
+| Observed failure | Technique | Why |
+|---|---|---|
+| Right content, wrong or drifting format | Few-shot or structured output | Showing beats describing |
+| Output must parse every time | Structured output | Schema enforced, no prefilled reply |
+| Plausible but wrong on multi-step problems | Native thinking, raise effort | Model spends tokens where needed |
+| Simple, common task done well | Zero-shot | Cheapest, nothing to fix |
+
+- On current models, manual `budget_tokens`, sampling settings, prefilled replies and forced `tool_choice` are rejected. Use effort, structured outputs and instructions instead.
+- Thinking tokens count toward `max_tokens`, so leave room.
+- Few-shot examples should be relevant and diverse, or Claude copies their accidental pattern.
+
+### Choose when
+
+| Option | Choose it when | Trade-off |
+|---|---|---|
+| Zero-shot | Task is common and format is easy to state | Format may drift |
+| Few-shot | Format or edge cases are subtle | Examples cost tokens every call (cache them, 2.5) |
+| Native thinking | Multi-step reasoning fails | More output tokens and latency |
+| Structured output | Downstream code parses the result | Schema maintenance |
+
+### How to do it
+
+1. Read 20 failures and name the pattern: format, reasoning or neither.
+2. Apply the matching technique to that call site only.
+3. Compare cost and quality on the same set.
 
 ### Exam Trap ⚠️
 
-<div class="note-trap">
-Common distractor: "a bigger context window solves context management" — the exam tests whether you recognize that window *size* and context *quality* are separate problems. A scenario describing degraded answer quality in a long-running agent session is testing summarization/compaction and retrieval precision, not "upgrade to the 1M-token window." Bigger doesn't mean effectively used — think of it as a bigger suitcase not the same thing as packing efficiently.
-</div>
+<div class="note-trap">Adding step-by-step reasoning to fix a format problem. Reasoning fixes wrong answers, examples and schemas fix wrong shapes, and the extra tokens are wasted on the wrong one.</div>
 
-## Prompt Reuse Strategies (Caching, Modular Prompts, Skills)
+### Go deeper
+
+- [Prompting best practices](https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/claude-prompting-best-practices)
+- [Structured outputs](https://platform.claude.com/docs/en/build-with-claude/structured-outputs)
+
+---
+
+## 2.4 Context Composition and Token Economics
 
 ### Key Concept
 
-**Structure prompts with static content first, variable content last — caching only pays off for the shared prefix.**
+**List what fills the context, price each part, and cut what the task does not need.**
 
-Three complementary mechanisms let architects avoid re-sending and re-processing the same content on every call:
+Tool definitions, system prompt, examples, retrieved text, history and tool results all share one window, and you pay for them on every call. The fastest saving is usually a stable block you resend and could cache.
 
-- **Prompt caching** — marking a stable prefix of the prompt (system prompt, tool definitions, few-shot examples, a large reference document) with a cache breakpoint so Claude reuses the already-processed representation on subsequent calls instead of reprocessing it from scratch. Cache reads are billed at a fraction of the base input price (10% by default, less on some current models) and return with materially lower latency; cache writes cost 1.25x base input for the default 5-minute TTL or 2x for the optional 1-hour TTL, and every cache hit refreshes the TTL at no extra cost. Prompts shorter than the model's minimum cacheable length (512 to 4,096 tokens depending on the model) are processed without caching and without an error. The architectural implication: anything that changes per-request (the actual user query) belongs after the cache breakpoint, not mixed into it.
-- **Modular prompts** — decomposing a prompt into reusable components (a persona block, a task-instruction block, a formatting-rules block, an examples block) assembled per use case rather than duplicating near-identical prompt text across many call sites. This is a maintainability and consistency strategy as much as a token strategy: a policy change updates one module instead of every prompt that used it.
-- **Skills** — packaged, reusable capability bundles (instructions, optionally scripts and reference resources) that Claude loads *progressively* — only a short name/description (about 100 tokens per skill) is in context by default, the `SKILL.md` body loads when a task triggers the skill, and bundled files load only when read (scripts run without their code entering context; only their output does). This keeps a large library of specialized capabilities available to an agent without permanently consuming context budget for capabilities that aren't relevant to the current task.
+**Think of a suitcase**: a bigger one does not pack itself, and you pay to carry everything in it.
 
-![Prompt caching sequence: a static prefix ends at a cache_control breakpoint; the first request misses and writes the cache, later requests with different user queries hit the cached prefix within the TTL](/content/skillup/ccap/images/ccap-d2-prompt-caching.svg)
+![Context window budget split across system prompt, tools, few-shot examples, retrieved context, conversation history and reserved output; retrieve relevant chunks rather than the whole corpus, and compact history when it grows.](/content/skillup/ccap/images/ccap-d2-context-window-budget.svg)
 
-### In Practice
+### Real use
 
-**What breaks without this**: Every request pays full input-token price to reprocess content that hasn't changed when a high-volume agent sends an identical, lengthy system prompt and tool block without caching — at scale this is a direct, avoidable cost multiplier that also adds latency the cache would have eliminated. Duplicating prompt text across a dozen use-case-specific prompts instead of modular components means a single guardrail update requires hunting down every copy, and some inevitably drift out of sync.
+A cost engineer at an insurer finds 30,000 of a 32,000-token request repeats on every call. She caches that block and moves the changing question after it. The bill falls by about 85% with identical answers.
 
-**Decision trigger**: Ask: "Is a meaningful chunk of this prompt identical across many calls (system prompt, tool schema, a reference document, few-shot set)?" → put it before a cache breakpoint, with variable content after it. Ask: "Am I about to copy-paste a prompt block into a new use case?" → extract it into a shared module instead. Ask: "Does this agent need a capability only occasionally, and would loading its full instructions permanently crowd the context window?" → package it as a Skill loaded on demand rather than inlining it into the base system prompt.
+### How it works
 
-**When you'd choose differently**: For low-volume or single-shot use cases (an internal script run a handful of times), the engineering overhead of setting up cache breakpoints or a modular prompt library exceeds the savings — plain, self-contained prompts are the right call until volume or reuse actually materializes.
+Resend a long stable prefix uncached and volume multiplies the waste. Quality also drops as context fills with material the task does not use.
+
+Example on Sonnet 5.6 ($2 per million input): 10,000 calls a day, 30,000 stable tokens plus 2,000 changing.
+
+- Uncached: 320M tokens × $2 = **$640**.
+- Cached reads: 300M × 0.05 × $2 = $30. Changing part: 20M × $2 = $40. Up to 288 five-minute writes, 8.64M × $2.50 = about $22. Total about **$92**.
+
+Read the `usage` fields: `cache_read_input_tokens`, `cache_creation_input_tokens` and `input_tokens`. `input_tokens` counts only what follows the last breakpoint, so the total is the three added together. Other cuts that keep what matters: retrieve chunks, not whole corpora (3.5); load tools on demand (3.7); clear stale tool results (2.6).
+
+### Choose when
+
+| Option | Choose it when | Trade-off |
+|---|---|---|
+| Cache the stable prefix | Same large block on many calls | Only helps if the prefix is byte-identical |
+| Retrieve chunks | Corpus is large, questions narrow | Retrieval can miss; measure it |
+| Trim or clear old results | Long sessions full of tool output | Cached prefix is rewritten when content is cleared |
+| Bigger window | A task truly needs more at once | Costs more, does not improve relevance |
+
+### How to do it
+
+1. Log the token count of each part of a typical request.
+2. Mark the parts identical across calls.
+3. Remove parts the task never uses.
+4. Re-run your eval to confirm quality held.
 
 ### Exam Trap ⚠️
 
-<div class="note-trap">
-Common distractor: assuming caching applies to the entire conversation indiscriminately, or that variable user input can be cached. Caching only benefits a stable, repeated prefix — a scenario where the "reusable" content is actually the fast-changing user query is testing whether you recognize caching doesn't apply there. Also watch for scenarios testing Skills vs. simply appending more instructions to the system prompt: the "load only when needed" progressive-disclosure property is the load-bearing distinction, not just "another way to store instructions."
-</div>
+<div class="note-trap">Reading `input_tokens` as the whole prompt size. With caching it is only the uncached tail, so a tiny number can hide a large cached prompt.</div>
 
-## Deep Dive: Making Model, Prompt & Context Decisions Click
+### Go deeper
+
+- [Prompt caching](https://platform.claude.com/docs/en/build-with-claude/prompt-caching)
+- [Pricing](https://platform.claude.com/docs/en/about-claude/pricing)
+
+---
+
+## 2.5 Cache Breakpoints and Reusable Packaging
+
+### Key Concept
+
+**Put stable content first and changing content last, and mark the end of the stable part.**
+
+Caching follows the order tools, system, messages. A cache entry is written only at a breakpoint, and it matches only if everything before it is identical. Skills package a repeated procedure so it loads on demand instead of sitting in every prompt.
+
+**Think of a printed form**: the boilerplate is pre-printed, and only the blanks change per customer.
+
+![Prompt caching sequence: a static prefix ends at a cache_control breakpoint, the first request writes the cache, and later requests with different user questions read the cached prefix within the time to live.](/content/skillup/ccap/images/ccap-d2-prompt-caching.svg)
+
+### Real use
+
+A developer at a legal-tech firm puts tool definitions, house rules and a 20-page template first, with one breakpoint after them. The contract text and question follow. Hit rates stay high all day.
+
+### How it works
+
+A timestamp near the top of a system prompt gives every request a new prefix, so you pay for a write each time and never get a read.
+
+- **Breakpoints:** up to 4. A write happens only at a marked block. Reads look back about 20 blocks for an earlier write, so a growing conversation needs another breakpoint closer in.
+- **Lifetime:** 5 minutes (write 1.25x) or 1 hour (write 2x). A read costs 0.1x base input, and 0.05x on Opus and Sonnet 5.5 and 5.6. Each hit refreshes the timer.
+- **Invalidation:** changing a tool definition invalidates tools, system and messages. Changing the system prompt invalidates it and the messages after.
+- **Minimum length:** 512 tokens on current models. A shorter prompt is processed uncached with no error, so check both cache fields for zero.
+- **Skills:** about 100 tokens of metadata always loaded, the body (under 5,000 tokens) when triggered, and bundled files only when read. Skills are not offered on Bedrock, Google-managed or Azure-hosted Foundry (1.6).
+
+```text
+tools[ ... ]                       <- stable
+system "house rules ..."           <- stable
+system "contract template ..."     <- stable   [cache_control: breakpoint]
+user   "Today is 14:02. Clause 7?" <- changes per call (timestamp after the breakpoint)
+```
+
+### Choose when
+
+| Option | Choose it when | Trade-off |
+|---|---|---|
+| 5-minute cache | Calls arrive within minutes of each other | Expires in quiet periods |
+| 1-hour cache | Gaps are longer, still repeated | 2x write; pays back after two reads |
+| Extra breakpoint | Conversation grows past 20 blocks | Uses one of 4 slots |
+| Skill | Procedure is rarely needed, or reused across agents | Not on every platform |
+
+### How to do it
+
+1. Order the prompt: tools, system, reference material, then the variable part.
+2. Remove anything that changes per call from the front.
+3. Put a breakpoint at the end of the stable part.
+4. Check `cache_read_input_tokens` on the second call.
+
+### Exam Trap ⚠️
+
+<div class="note-trap">Placing the current time or user name at the top of the system prompt. Every request then has a different prefix, so nothing is ever read from cache.</div>
+
+### Go deeper
+
+- [Prompt caching](https://platform.claude.com/docs/en/build-with-claude/prompt-caching)
+- [Agent Skills overview](https://platform.claude.com/docs/en/agents-and-tools/agent-skills/overview)
+
+---
+
+## 2.6 Reasoning Effort and Context Lifecycle
+
+### Key Concept
+
+**Set effort for the hardest step, then keep the context healthy with editing, memory or compaction.**
+
+Effort (`low`, `medium`, `high`, `xhigh`, `max`) steers adaptive thinking. It is a behavioural signal, not a token budget. Long sessions then need a plan for what to drop, what to save and what to summarise.
+
+**Think of a long journey**: you decide how hard to drive, then whether to throw out rubbish, write notes for tomorrow, or repack the bags.
+
+### Real use
+
+An engineer at a software house runs a three-hour migration agent. Effort is `xhigh` with a large `max_tokens`. Old tool output is cleared, and progress notes go to memory files so a restart resumes where it left off.
+
+### How it works
+
+Too low an effort makes an agent skip checks. Too high or no cleanup makes a long run slow, dear and worse as context fills.
+
+- **Defaults:** `medium` on Opus 5.6, Sonnet 5.6 and Haiku 5.5; `high` on Fable 5.2. Test levels on your own tasks. Try `high` and `xhigh` before `max`. At `xhigh` or `max`, set `max_tokens` high (start at 64,000) because thinking counts toward it.
+- **Context editing:** server-side, beta. `clear_tool_uses_20250919` drops old tool results, `clear_thinking_20251015` manages thinking blocks. Clearing invalidates cached prefixes, so clear enough to be worth it (`clear_at_least`).
+- **Memory tool:** client-side. Claude reads and writes files under `/memories` through your code, so notes survive across sessions. Your handler must reject paths outside `/memories`.
+- **Compaction:** the server replaces older turns with a summary, on demand or at a token threshold. Recent turns can stay word for word.
+
+```json
+{"betas": ["context-management-2025-06-27"],
+ "context_management": {"edits": [{"type": "clear_tool_uses_20250919"}]}}
+```
+
+### Choose when
+
+| Option | Choose it when | Trade-off |
+|---|---|---|
+| Context editing | Bulky tool results go stale | Lost detail; cache rewritten |
+| Memory tool | Facts must outlive the session or a restart | You build and secure the store |
+| Compaction | One long conversation must continue | Summary loses detail |
+| Higher effort | Hard reasoning steps fail | More tokens and latency |
+
+### How to do it
+
+1. Set effort per call site, starting from the model default.
+2. Measure where context grows: tool results, history or both.
+3. Clear stale results, save durable facts to memory, compact the rest.
+4. Re-run the long-session eval to confirm accuracy held.
+
+### Exam Trap ⚠️
+
+<div class="note-trap">Using compaction to keep facts across separate sessions. A summary lives inside one conversation, so durable facts belong in the memory tool.</div>
+
+### Go deeper
+
+- [Effort](https://platform.claude.com/docs/en/build-with-claude/effort)
+- [Context editing](https://platform.claude.com/docs/en/build-with-claude/context-editing)
+- [Compaction](https://platform.claude.com/docs/en/build-with-claude/compaction)
+- [Memory tool](https://platform.claude.com/docs/en/agents-and-tools/tool-use/memory-tool)
+
+---
+
+## Deep Dive: Making Models, Prompts and Context Click
 
 ### 1. The connective narrative
 
-These five concepts are really one decision: **how do you get the right behavior out of Claude at the lowest sustainable cost, reliably, at scale?** Model selection sets the ceiling on what's possible per call. The system prompt and guardrails set the floor on what's acceptable. Prompting technique (zero-shot/few-shot/CoT) is how you close the gap between "the model could theoretically do this" and "the model reliably does this, every time, in the format you need." Context management is the budget constraint all of the above operates within — every token spent on a bloated system prompt, an unpruned tool list, or unsummarized history is a token not available for the actual task, and past a point it actively degrades quality rather than just costing money. Prompt reuse (caching, modularity, Skills) is what makes all of this affordable and maintainable once you're not writing one prompt for one demo, but hundreds of call sites running millions of times a month.
+Every lesson here is a way of spending tokens well. The model tier sets the price and speed of each token. The prompt and technique decide whether the tokens are aimed at the right problem. Composition and caching decide how many you pay for, and effort decides how many the model spends thinking.
 
-The throughline is that none of these are independent settings — they trade against each other. Choosing Opus for a task that's really a classification problem wastes the "capability" lever. Writing an unstructured, monolithic system prompt makes the "guardrail" lever unreliable. Skipping few-shot examples on a format-sensitive task means the "technique" lever isn't doing its job, so the model's raw capability gets undermined by ambiguity you introduced. And ignoring caching on a high-volume, static-prefix workload means you're paying full price for a lever (prompt reuse) that costs nothing to pull. A mature architecture tunes all five together for a given workload, not one in isolation.
+Long runs add a time dimension. Context fills, so you clear what is stale, save what must last, and summarise what must continue. None of these settings stands alone. A cheaper tier may need more explicit prompts, and a cached prefix is only as good as its ordering.
+
+### 2. Worked scenario
+
+> **Scenario.** An insurer runs a policy-wording assistant: 10,000 calls a day, a 30,000-token policy pack, 2,000 tokens of question, answers checked by a claims lawyer. Complaints: replies vary in length, and the bill is too high.
+>
+> 1. **Prompt.** Length varies because no format is stated. Add scope, a two-to-four sentence format and an "unsure" rule, each with a reason. No technique change is needed, because content is right and only shape varies.
+> 2. **Economics.** The policy pack repeats on every call. Uncached on Sonnet 5.6: $640 a day. Cached with a breakpoint after the pack: about $92.
+> 3. **Ordering check.** The prompt began with "Today is ...". It moves after the breakpoint, or every call would write a new cache entry.
+> 4. **Tier and effort.** Haiku 5.5 fails the lawyer's sample on two wordings, so Sonnet 5.6 stays at `medium`. Outcome: same quality, about 86% cheaper, consistent length.
 
 ### 3. Memory aid
 
-**MTGCR** — the order to reason through this domain in:
-- **M**odel — pick the tier by task shape (narrow/cheap vs. ambiguous/high-stakes), not by "best available."
-- **T**echnique — zero-shot for simple/clear, few-shot for format precision, CoT for multi-step reasoning.
-- **G**uardrails — prompt-level shapes behavior, code-level enforces anything with real blast radius.
-- **C**ontext — budget every token category; bigger window ≠ better-used window.
-- **R**euse — cache the static prefix, modularize the shared blocks, package occasional capabilities as Skills.
-
-Read top to bottom: pick the model, shape the prompt technique, back critical rules with code, watch the token budget, then make it cheap to run at scale.
+Work down the request in cache order: **Tools, System, Messages**. Then ask four things of each block: is it **needed**, is it **stable**, is it **ordered** first, is it **cheap enough** at this tier and effort?
 
 ### 4. Exam strategy for this domain
 
-- **The trap pattern**: absolute-language answers ("always use the largest model," "chain-of-thought improves every task," "a bigger context window fixes context problems," "the system prompt is sufficient for safety-critical rules"). Domain 2 questions are almost always trade-off questions with a scenario constraint (volume, latency SLA, stakes, budget) that points to one option over another — read for that constraint before picking an answer.
-- **What the exam rewards**: matching technique to task shape (format problem → few-shot; reasoning problem → CoT; classification-at-volume → smaller model + zero-shot), and recognizing when a code-level guardrail is required versus when prompt-level instruction is proportionate.
-- **What it punishes**: "maximalist" answers that add more model capability, more context, or more instructions as a default response to every scenario, ignoring the stated cost/latency/scale constraint.
-- **The one sentence for 5 minutes before the exam**: match the model tier, prompting technique, and reuse strategy to the task's actual shape and stakes — bigger, more capable, and more instructed is not automatically better, it's automatically more expensive.
+- Distractors are absolute: always the biggest model, always step-by-step reasoning, always a louder prompt, always a bigger window.
+- Match the fix to the failure: format to examples or schema, reasoning to thinking, repeated tokens to caching, long sessions to editing, memory or compaction.
+- Do the arithmetic when the stem gives volumes. The cheapest option that meets every constraint wins.
+- Five minutes before: stable first, changing last, and name the constraint that rules out each wrong tier.
+
+---
 
 ## Cheat Sheet 📋
 
-| Concept | Key Rule |
-|---------|----------|
-| Model selection | Match tier to task: Haiku = narrow/high-volume/cheap, Sonnet = fast everyday workhorse, Opus = recommended start for complex agentic work, Fable = highest capability when Opus at top effort falls short |
-| Thinking & effort | Current models use adaptive thinking steered by `effort` (`low` → `max`); tune effort per call site before switching models. Manual `budget_tokens` is rejected on Claude 4.7+ |
-| System prompt structure | Layer role, scope, output format, and guardrails distinctly; don't blend into unstructured prose |
-| Guardrail placement | Prompt-level = shapes typical behavior; code-level = required for anything with real blast radius (money, PII, irreversible actions) |
-| Zero-shot | Use for simple, well-specified, common tasks — no examples needed |
-| Few-shot | Use to fix output *format* consistency and edge-case handling — show, don't just describe |
-| Chain-of-thought | Use to fix *reasoning* correctness on multi-step problems — not a blanket accuracy booster |
-| Context window | Finite shared budget across system prompt, tools, examples, RAG, history, output — bigger window ≠ automatically better answers |
-| Context optimization | Summarize/compact aging history; retrieve relevant chunks, not whole corpora; prune unused tool defs |
-| Prompt caching | Cache the static prefix (system prompt, tool defs, examples, reference docs); put variable content after the breakpoint; 5-minute default TTL (1-hour optional), reads ~10% of base input price, minimum cacheable length per model |
-| Modular prompts | Extract shared blocks (persona, format rules, guardrails) into reusable components to keep policy changes single-sourced |
-| Skills | Package occasional/specialized capabilities with progressive disclosure — full instructions load only when the task needs them, not permanently in context |
-
-## What to Remember
-
-- Model choice, prompting technique, guardrail placement, context budget, and reuse strategy are five levers on the *same* decision — tune them together against the task's actual shape, stakes, and volume, not in isolation.
-- The exam consistently rewards trade-off reasoning over maximalist answers: the "most capable/most context/most instruction" option is rarely correct when a scenario states a cost, latency, or scale constraint.
-- Safety-critical constraints need code-level enforcement outside the model call; the system prompt shapes behavior, it does not guarantee it.
-- Few-shot fixes format problems; chain-of-thought fixes reasoning problems — conflating the two is a recurring distractor pattern.
-- A larger context window raises the ceiling; it does not by itself improve answer quality — summarization, retrieval precision, and pruning are what keep a long-running session accurate.
-- Prompt caching only pays off on a genuinely static, repeated prefix — structure prompts static-content-first, variable-content-last to make caching effective.
+| Situation | What to do |
+|---|---|
+| High volume, narrow task, tight latency | Haiku 5.5, low or medium effort |
+| Long-running agentic work | Opus 5.6; Fable 5.2 only if Opus at `xhigh` or `max` falls short |
+| Output varies in length or shape | Add scope, format, reason and an unsure rule |
+| Right answers, wrong format | Few-shot or structured output |
+| Wrong answers on multi-step problems | Native thinking, raise effort |
+| Large stable prefix, many calls | Cache it, timestamp and user data after the breakpoint |
+| Read cost on Opus and Sonnet 5.5 and 5.6 | 0.05x base input |
+| Stale tool results fill the window | Context editing |
+| Facts must survive a new session | Memory tool |
+| One conversation outgrows the window | Compaction |

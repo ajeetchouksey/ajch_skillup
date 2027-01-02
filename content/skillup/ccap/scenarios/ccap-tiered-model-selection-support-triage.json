@@ -6,7 +6,16 @@
   "examId": "ccap",
   "difficulty": "medium",
   "estimatedMinutes": 12,
-  "domains": [2],
+  "domains": [
+    2,
+    5
+  ],
+  "taskIds": [
+    "2.1",
+    "2.3",
+    "2.5",
+    "5.1"
+  ],
   "scenario": {
     "background": "A support-ticket triage system processes 50,000 tickets per day. Each ticket needs: (1) classification into one of 12 categories, (2) for tickets classified as \"billing dispute,\" a structured JSON summary against a specific schema pulled from a 40-page billing-policy reference document, and (3) escalation to a human for anything touching an account closure or a refund over $1,000.",
     "characters": [
@@ -27,49 +36,49 @@
       "id": "ccap-scenario-008-q1",
       "stem": "Which model-tiering strategy correctly matches Tomas's cost concern to the actual shape of the workload?",
       "options": [
-        "Use the most capable model tier for all 50,000 tickets/day to guarantee consistent quality",
-        "Use a fast, cheap model tier for the narrow, high-volume classification step (1), and route only the subset classified as billing disputes to a stronger model tier for the policy-nuanced structured summary (step 2)",
-        "Use the cheapest model tier for every step, including billing-dispute summaries, since cost is the primary concern",
-        "Alternate randomly between tiers across all three steps to average out cost and quality"
+        "Send the classification to a fast, cheap tier, and route only billing disputes to a stronger tier for the policy summary",
+        "Run all three steps on the most capable tier, because an error in any step could reach a customer and cost more than the tokens",
+        "Run every step on the cheapest tier, and add a retry on the billing summary whenever its JSON fails to validate",
+        "Use the stronger tier for classification, since it decides routing, and the cheap tier for the summary, which only follows a schema"
       ],
-      "correct": 1,
-      "explanation": "B is correct because classification is narrow, high-volume, and low-stakes-per-error, which is exactly where a cheap, fast tier optimizes cost without hurting outcomes, while the billing-dispute summary genuinely needs stronger reasoning to apply policy nuance correctly — tiered routing sends only that smaller subset to the stronger tier. A wastes budget on the 88% of tickets that don't need deep reasoning. C risks getting the policy-nuanced summary wrong, which is the step where an error is most costly. D applies no reasoning about which step needs which capability at all."
+      "correct": 0,
+      "explanation": "A is correct: classification is narrow, high-volume and cheap to get slightly wrong, while the policy summary needs stronger reasoning and applies to a small share of tickets. B pays top price on most tickets for no gain. C retries can fix the format but not a wrong policy reading. D inverts the two needs. In practice, match each step's tier to its difficulty and its cost of error."
     },
     {
       "id": "ccap-scenario-008-q2",
       "stem": "Which prompting-technique choice best fits step 2 (structured JSON summary against a specific schema, pulled from a 40-page policy document)?",
       "options": [
-        "Zero-shot with just a description of the desired schema, since the model can infer standard JSON structure",
-        "Few-shot examples (2-3 sample tickets with correct structured JSON output) combined with a light chain-of-thought instruction to first identify the relevant policy clause, then populate the summary",
-        "Chain-of-thought alone, with no examples, since reasoning step-by-step is sufficient for any structured-output task",
-        "Increase sampling temperature to generate more varied possible summaries and pick the best one"
+        "Zero-shot, with the schema described in the prompt, since the model can infer a standard JSON structure from a description",
+        "Chain-of-thought instructions alone, asking the model to reason step by step through the policy clauses before it writes any JSON",
+        "Two or three worked ticket-to-JSON examples, plus a light instruction to name the relevant policy clause before the summary",
+        "A high temperature across several samples, then choose the best summary, so that the schema is met by at least one sample"
       ],
-      "correct": 1,
-      "explanation": "B is correct because a specific, non-obvious schema needs few-shot examples to lock the exact structure, and getting the *policy application* wrong is worse than getting the format wrong — the light CoT instruction (identify the clause first) targets that specific risk. A fails because a zero-shot description alone won't reliably reproduce an exact, non-standard schema. C fails because reasoning without examples doesn't teach the model the exact JSON shape it needs to reproduce. D fails because raising temperature increases output variability, which works against reliably reproducing a fixed schema (and Claude 4.7 and later models accept only the default sampling values, so the lever is not available on current models anyway)."
+      "correct": 2,
+      "explanation": "C is correct: examples fix an exact, non-obvious schema, and naming the clause first targets the costlier error of misapplying policy. A rarely reproduces a custom schema reliably. B teaches the reasoning but not the output shape. D fails because current models reject sampling settings such as temperature, and variety works against a fixed schema anyway. In practice, use examples for format and a short reasoning step for judgement."
     },
     {
       "id": "ccap-scenario-008-q3",
       "stem": "The 40-page billing-policy document and the few-shot examples are identical on every step-2 call, while only the individual ticket text varies. What context/caching strategy best fits this pattern?",
       "options": [
-        "Place the policy document and few-shot examples before a cache breakpoint, with the varying ticket text placed after it, so the stable prefix is cached and only the per-call ticket text is processed fresh",
-        "Skip caching entirely, since the policy document changes too rarely to matter",
-        "Cache the ticket text instead, since that's the part sent most frequently",
-        "Regenerate the policy document summary fresh on every call to keep it maximally accurate"
+        "Cache the ticket text, since it is the part that arrives on every call and so is the most frequently sent content",
+        "No caching, since the policy document changes too rarely for a cache to matter and the savings would be small",
+        "Regenerate a summary of the policy document on each call, so that the prompt stays short and the content stays accurate",
+        "Put the policy document and examples first with a cache breakpoint after them, and the varying ticket text after the breakpoint"
       ],
-      "correct": 0,
-      "explanation": "A is correct because prompt caching benefits an identical, reused prefix — placing the stable policy document and examples first (and unchanged) before the varying ticket text means the large, repeated portion is served from cache at a fraction of the cost on every call after the first, cutting both cost and latency. B forfeits real, ongoing savings on a stable, frequently-reused prefix. C is backwards — the ticket text is exactly the part that's *not* reused across calls, so caching it provides no benefit. D adds no value since the document doesn't need to be regenerated, only reused."
+      "correct": 3,
+      "explanation": "D is correct: the cache matches a prefix, in the order tools, system, then messages, so the identical material goes first and the ticket after the breakpoint. Reads cost a fraction of normal input, and at this volume the prefix stays warm. A caches the part that never repeats. B forgoes the saving. C adds a call and risks drift. In practice, order content from most stable to least."
     },
     {
       "id": "ccap-scenario-008-q4",
       "stem": "How should the $1,000/account-closure escalation rule be enforced to satisfy Aisha's requirement that it never depend on the model following a prompt correctly?",
       "options": [
-        "State the rule clearly in the system prompt (\"never process refunds over $1,000 without escalation\") and trust the model to comply",
-        "Have the structured JSON output from step 2 include an amount field, and enforce a deterministic, code-level check outside the model that routes anything over $1,000 or flagged as account-closure to a human queue regardless of what the model's prose suggests",
-        "Ask the model to double-check its own output for compliance with the escalation rule before finalizing",
-        "Rely on the human queue reviewing every single ticket regardless of amount, making the automated classification irrelevant"
+        "State the rule in the system prompt and add a second model call that checks each output against it before the output is returned",
+        "Put the rule in the system prompt as a hard requirement, and re-test it after every prompt change with a fixed set of cases",
+        "Add an amount field to the JSON, and route anything over $1,000 or tagged account closure to a human queue in code",
+        "Send every ticket to the human queue for review, so that the classification never decides whether a case is escalated"
       ],
-      "correct": 1,
-      "explanation": "B is correct because a hard compliance rule needs a deterministic, code-level gate outside the model's judgment — the prompt-level instruction can reduce how often the model even suggests auto-processing such a case, but only a structural check guarantees it never happens silently, which is exactly what Aisha requires. A is a soft control that can be missed or degraded by later prompt changes, which is the failure mode Aisha is trying to prevent. C still relies on the model's own judgment, which is the same weakness as A. D defeats the purpose of the whole triage system by routing everything to humans regardless of risk."
+      "correct": 2,
+      "explanation": "C is correct: a check in code runs every time and does not depend on what the model decides. A adds a second judgement with the same weakness. B is testing, which is useful but still not enforcement. D removes the point of triage. In practice, put limits that must hold into deterministic code and keep the prompt for guidance."
     }
   ],
   "keyLearnings": [

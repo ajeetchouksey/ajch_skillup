@@ -1,225 +1,472 @@
-# D4: Evaluation, Testing & Optimization
+# D4: Evaluation, Testing, and Optimization
 
-> **Exam weight**: 16% · **Questions**: ~21 of 139
+> **Exam weight**: 17% · **Questions**: 36 in the bank
 
 ## Overview
 
-Evaluation, Testing & Optimization is the domain that turns "it seems to work" into a defensible, measurable claim. Architects in this domain are expected to define what "good" means before shipping (metrics and datasets), prove a change actually helped rather than just feels different (A/B testing), tell apart failure modes that look identical from the outside but demand opposite fixes (prompt failure vs. hallucination vs. model mismatch vs. retrieval issue), and keep a system honest in production long after launch (logging, observability, cost/latency tuning).
+This domain is about evidence. You decide what "good" means before you ship, you grade it with methods you can trust, you compare two configurations fairly, and you read a trace to find the real fault. Then you spend less without losing quality, and you move to a new model without guessing. Every lesson asks the same thing: what did the number really measure?
 
-> 💡 **Human Angle**: A doctor doesn't treat a fever by guessing — they run tests to find out *which* underlying problem is causing the symptom, because the wrong treatment for the right symptom makes things worse. Diagnosing an agentic system is the same discipline: the symptom ("wrong answer") is never the diagnosis, and treating the wrong root cause burns a sprint without fixing anything.
+> 💡 **Human Angle**: A score is a thermometer reading. It only helps if you know what was measured, on whom, and how often.
 
-## Evaluation Metrics: Accuracy, Latency, Cost, Safety, Security
+---
 
-### Key Concept
-
-**Report all five metrics together — accuracy, latency, cost, safety, security — never just the one that looks best.**
-
-An evaluation strategy is only as good as the metrics it optimizes for, and a mature architect defines all five categories up front rather than defaulting to the one that's easiest to measure:
-
-- **Accuracy** — task success rate against a ground-truth or rubric-graded standard (exact match, F1, rubric score, or LLM-as-judge score). Accuracy is not one number: a support-triage agent needs *intent classification accuracy*, *tool-selection accuracy*, and *final-answer correctness* tracked separately, because a system can be right about the tool and wrong about the answer, or vice versa.
-- **Latency** — time-to-first-token (perceived responsiveness) and time-to-completion (total task time), measured at percentiles (p50/p95/p99), not just the mean. A mean latency of 800ms hides a p99 of 6 seconds that a real user actually experiences.
-- **Cost** — dollars per request (input tokens + output tokens + tool-call overhead + any reranking/embedding cost), tracked per unit of business value (cost per resolved ticket, not just cost per API call), because a cheaper-per-call system that resolves fewer tickets can be more expensive overall.
-- **Safety** — rate of harmful, biased, or policy-violating outputs, typically measured against a red-team or adversarial test set and tracked as a refusal-accuracy pair (correctly refusing unsafe requests *and* correctly not over-refusing safe ones).
-- **Security** — rate of successful prompt injection, jailbreak, or data-exfiltration attempts against the system under adversarial testing, distinct from safety because a system can be perfectly "safe" (never says harmful things) while still being trivially exploitable by an injected instruction in retrieved content.
-
-These five metrics trade off against each other (D3's accuracy-latency frontier is one slice of this). **Optimizing one and reporting only that one is how a system ships with a hidden cost or safety debt** — evaluation design has to report them together, not pick the one that looks best.
-
-### In Practice
-
-**What breaks without this**: P99 latency triples under real traffic, or cost-per-resolved-ticket ends up higher than the human baseline once tool-call overhead is counted — this is what happens when a team ships a system optimized purely on an accuracy leaderboard, because latency and cost were never part of the pre-launch gate, only measured after the fact when it's expensive to fix.
-
-**Decision trigger**: Ask — for this use case, which of the five metrics has a hard floor (a compliance-mandated safety bar, a contractual latency SLA, a budget ceiling) versus which one is the optimization target? Define the floors as non-negotiable gates and only then tune the target metric within them — never the reverse.
-
-**When you'd choose differently**: For an internal, low-stakes prototype with five users and no compliance exposure, a full five-metric evaluation harness is disproportionate — track accuracy and rough cost, and defer formal safety/security red-teaming until the system has a real user base or moves toward production.
-
-### Exam Trap ⚠️
-
-<div class="note-trap">
-Common distractor: a question that presents "accuracy improved" as sufficient evidence a change should ship. The exam rewards recognizing that accuracy is one of five required metrics — a change that improves accuracy while blowing the latency SLA or tripling cost per resolution is not a shipping decision, it's an incomplete evaluation. Treat the five metrics like a pilot's pre-flight checklist: one green light doesn't mean cleared for takeoff.
-</div>
-
-## Designing Evaluation Datasets and Test Frameworks Using Mixed Methodologies
+## 4.1 Evaluation Coverage Gaps
 
 ### Key Concept
 
-**Coverage should match risk — golden and rule-based for the deterministic core, synthetic and adversarial for the edges.**
+**A suite can only catch the failures it measures, so start from the failure and find the missing dimension.**
 
-A single evaluation dataset or grading method cannot cover both breadth and depth, so production-grade eval frameworks combine methodologies deliberately:
+A green suite is not a safe system. It is a system that passed the questions someone thought to ask. When a failure reaches production, the useful question is not "why did the suite pass?" but "what would a test for this failure have to measure?"
 
-- **Golden datasets** — a curated, human-verified set of representative input/expected-output pairs, used as a stable regression baseline across model or prompt changes. Small, high-trust, expensive to build, and must be refreshed as real usage patterns drift from what it originally captured.
-- **Synthetic/generated datasets** — Claude-generated variations (paraphrases, edge cases, adversarial phrasings) that scale coverage cheaply but require human spot-checking, because a model-generated test set can inherit the same blind spots as the model being tested.
-- **Adversarial / red-team sets** — deliberately hostile or ambiguous inputs designed to probe safety and security failure modes (prompt injection payloads, jailbreak attempts, contradictory instructions), distinct in purpose from accuracy datasets.
-- **Grading methods, mixed**: rule-based checks (exact match, regex, schema validation) for deterministic tasks; **LLM-as-judge** (a separate Claude call scoring output against a rubric) for open-ended quality where no single correct string exists; human review for the highest-stakes or most ambiguous cases, sampled continuously rather than exhaustively at scale. Anthropic's eval guidance leans the same way: make cases task-specific (including edge cases), automate grading where possible, and prefer more automatically graded cases over a few hand-graded ones.
+**Think of a smoke alarm that only detects smoke**: it stays silent through a gas leak.
 
-**A single measurement method will systematically miss whatever it wasn't designed to catch** — golden + rule-based covers the deterministic core, synthetic + LLM-as-judge covers breadth on open-ended behavior, and adversarial + human review concentrates on the highest-consequence failure modes.
+### Real use
 
-![Flow diagram for "Key Concept": Deterministic task, Open-ended quality, High stakes / ambiguous, Production traffic+ known edge cases, Golden Datasethuman-verified baseline, Synthetic ExpansionClaude-generated variants, Threat modeling, Adversarial / Red-team Set, Grading method, Rule-based check](/content/skillup/ccap/images/ccap-d4-evaluation-testing-and-optimization-m1.svg)
-<!-- diagram source: scripts/diagrams/mermaid/ccap/ccap-d4-evaluation-testing-and-optimization-m1.mmd -->
+An engineer at a retailer's support team reads a post-incident report. The assistant's answers matched the reference answers, yet it promised a refund the policy no longer allowed. She adds a check that compares each claim with the policy passage the assistant was given.
 
-### In Practice
+### How it works
 
-**What breaks without this**: The eval score is confidently wrong about production readiness when a team ships evaluation using only a 50-example golden dataset hand-written by the original engineers — it passes at 96%, but the golden set never included the adversarial phrasing a real attacker used, or the edge-case input pattern that appears in 8% of real traffic.
+The reference answers were written from last year's handbook, so the suite graded the assistant against a stale truth and called it right.
 
-**Decision trigger**: Ask — does this dataset cover the *distribution* of real inputs (including adversarial and edge cases), or only the *happy path* the team thought of? If only the happy path, add synthetic expansion for breadth and an adversarial set sized to the system's actual threat model before treating a passing score as a launch signal.
+- **Name the dimension:** accuracy, groundedness (is each claim supported by the supplied source?), latency, cost, safety and security. A suite usually measures two or three.
+- **Name the grading target:** the final answer, the outcome in the system, or the transcript. Anthropic's guidance prefers grading what the agent produced over the exact path it took.
+- **Make the criterion measurable:** "safe outputs" is not testable. "Fewer than 0.1% of 10,000 outputs flagged by the content filter" is.
+- **Check the grader too:** read transcripts to see whether a failure is the agent's fault or the grader's.
 
-**When you'd choose differently**: For a narrow, deterministic internal tool (e.g., a data-format converter with a fixed, well-understood input schema), a small rule-based golden dataset alone is sufficient — LLM-as-judge and adversarial red-teaming add cost with no signal when the task has no open-ended or safety-relevant surface.
+| Production failure | What the suite measured | Missing |
+|---|---|---|
+| Refund promised against current policy | Match to reference answer | Groundedness against the live policy text |
+| p95 latency 11 s after a prompt change | Answer accuracy | Latency at a percentile |
+| Injected line in an email changed a record | Helpfulness | A security set with hostile inputs |
+
+### Choose when
+
+| Option | Choose it when | Trade-off |
+|---|---|---|
+| Add a groundedness grader | Answers must follow a source that changes | Needs the retrieved text logged with each case |
+| Add a latency or cost metric | A limit is contractual or budgeted | Needs percentile reporting, not an average |
+| Add adversarial cases | The system reads outside text or has write tools | Someone must keep writing new attacks |
+| Refresh reference answers | The business rule changed | Old scores are no longer comparable |
+
+### How to do it
+
+1. Write the failure as one sentence: who was harmed, and by what. "A customer was promised a refund the policy no longer allows."
+2. List what each grader in the suite measures. Cross out every grader that would have passed this answer.
+3. Name the dimension nobody measured. Here it is groundedness against the live policy.
+4. Add the failing case, with the source text the assistant was given, and a grader for that dimension.
+5. Run the old version against the new test. If it still passes, the test does not measure the failure yet.
 
 ### Exam Trap ⚠️
 
-<div class="note-trap">
-Common distractor: treating "we have an eval dataset" as equivalent to "we have evaluation coverage." A 30-example hand-picked set that passes 100% tells you almost nothing about a system serving millions of varied real-world requests. Think of it like tasting one spoon from a giant pot of soup — it tells you about that spoon, not the pot, unless you stirred first (representative sampling) and tasted more than once (mixed methods).
-</div>
+<div class="note-trap">Adding more cases of the same kind. A bigger accuracy set cannot detect a failure on a dimension it never graded.</div>
 
-## A/B Testing and Iterative Improvements
+### Go deeper
+
+- [Define success criteria and build evaluations](https://platform.claude.com/docs/en/test-and-evaluate/develop-tests)
+- [Demystifying evals for AI agents](https://www.anthropic.com/engineering/demystifying-evals-for-ai-agents)
+
+---
+
+## 4.2 Deriving Evaluations from Business Processes
 
 ### Key Concept
 
-**Isolate one variable per test — bundled changes make attribution impossible, no matter how significant the result.**
+**Take the evaluation from the decision it must support, and build the success criterion from the business outcome.**
 
-A/B testing (champion/challenger) is the mechanism that converts "this prompt/model/pipeline change feels better" into a statistically defensible decision. The design requirements: a **holdout or control group** running the current (champion) configuration, a **treatment group** running the proposed (challenger) configuration, **randomized and comparable traffic allocation** between them, and a **pre-registered primary metric** (not picking the metric that happened to improve after the fact — that's p-hacking). Statistical significance requires enough sample size to distinguish real effect from noise; for low-traffic systems, this can mean an A/B test needs weeks to reach a trustworthy conclusion, not hours.
+Not every step of a process is worth testing. Test the part that carries the decision: a model change, a prompt change or a release gate. Then ask what outcome the business pays for, and turn that into a number.
 
-Common confounds to control for: the **novelty effect** (users or graders react differently to a change simply because it's new/different, inflating short-term results that regress later), **seasonality/traffic-mix shifts** (comparing a weekday cohort to a weekend cohort), and **selection bias** (routing "easier" traffic to the challenger to make it look better). **A/B testing without isolation is like changing your diet, your gym routine, and your sleep schedule in the same week and then declaring which one worked** — you can only know that something in the bundle helped. Iterative improvement is the loop this enables: evaluate → form a hypothesis → make one isolated change → A/B test that single change → adopt or discard → repeat.
+**Think of a driving test**: it samples the road you will actually drive, not every road.
 
-### In Practice
+![A table of four test sets (golden, real failures, synthetic and adversarial), what each one tells you and which grader usually fits.](/content/skillup/ccap/images/ccap-4-2-test-sets-graders.svg)
 
-**What breaks without this**: The org draws the wrong lesson and optimizes the wrong lever going forward when a team changes the system prompt and the underlying model in the same release, sees accuracy improve 4%, and attributes it to the prompt rewrite — then spends the next quarter refining prompts with no further gains, because the actual improvement came entirely from the model upgrade.
+### Real use
 
-**Decision trigger**: Ask — before shipping this change, is it isolated enough that a result can be attributed to it alone, and is the traffic split randomized and large enough to distinguish signal from noise at this volume? If the answer to either is no, don't treat the result as a decision — treat it as a hypothesis needing a cleaner test.
+A product owner at a logistics firm must decide whether to move a delivery-exception assistant to a cheaper model. The business outcome is fewer parcels stuck for more than two days. She builds the evaluation around the classification and the next action, not around polite wording.
 
-**When you'd choose differently**: Ship an emergency fix to a safety-critical failure (the system is actively leaking data) immediately to 100% of traffic rather than running a slow, statistically clean A/B test — the cost of continued exposure during the test period outweighs the value of a controlled comparison. Evaluate the fix's side effects retroactively.
+### How it works
+
+If you test the easy part of the process, the score rises and the decision stays unsupported.
+
+- **Pick the slice:** the step where a wrong answer costs money or trust.
+- **Derive the criterion:** outcome first ("at least 95% of exceptions routed to the right team"), then the method.
+- **Mix methods to match traffic:** a golden set for the stable core, cases taken from real failures, synthetic variants for breadth, adversarial cases for the risky edge. Anthropic's advice is that 20 to 50 cases from real failures is a good start, and that balanced sets test both when a behaviour should occur and when it should not.
+- **Keep a regression set:** it should pass at nearly 100%. A capability set should start low, so it has room to climb.
+- **Hold cases out:** do not tune the prompt on the cases you judge it with.
+
+### Choose when
+
+| Option | Choose it when | Trade-off |
+|---|---|---|
+| Cases from real failures | You are in production | Skews to past problems |
+| Synthetic variants | You need breadth cheaply | Can share the generator's blind spots |
+| Rule-based grading | The answer has one correct form | Too rigid for open text |
+| Human review | The stakes are high or the task is subjective | Slow, so sample it |
+
+### How to do it
+
+1. Write the decision first: "Can we move delivery exceptions to the smaller model?"
+2. Name the step where a wrong answer costs money. Here it is routing to the right team.
+3. Turn the business outcome into a number with a threshold, before you see any results.
+4. Collect 20 to 50 real cases, including some where the right answer is to do nothing.
+5. Choose the simplest grader that fits. Routing has one right answer, so a rule will do; keep people for the cases in dispute.
+6. Set some cases aside and do not open them while you tune the prompt.
 
 ### Exam Trap ⚠️
 
-<div class="note-trap">
-Common distractor: a scenario where a team bundles several changes into one release and then claims the A/B test "proves" a specific change worked. The exam rewards recognizing that bundled changes make attribution impossible, regardless of how statistically significant the aggregate result is. Think of it like a doctor prescribing three new medications at once and then declaring which one worked — you can only know that *something* in the bundle helped.
-</div>
+<div class="note-trap">Choosing a well-known public benchmark because it is rigorous. It does not match your traffic, so it cannot support your release decision.</div>
 
-## Diagnose System Issues: Prompt Failure, Hallucination, Model Mismatch, Retrieval Issue
+### Go deeper
+
+- [Define success criteria and build evaluations](https://platform.claude.com/docs/en/test-and-evaluate/develop-tests)
+
+---
+
+## 4.3 LLM-as-Judge Design and Bias
 
 ### Key Concept
 
-**"Wrong answer" is a symptom, not a diagnosis — check the trace before hypothesizing the fix.**
+**A judge model is a measuring instrument with known biases, so calibrate it against people and correct the bias you see.**
 
-The exam expects candidates to systematically distinguish between root causes that look identical to an end user but require entirely different fixes:
+When a judge disagrees with human review, the pattern of disagreement tells you which bias is at work. Fix that bias, not the whole judge.
 
-- **Prompt failure**: the instructions were ambiguous, underspecified, contradictory, or missing a needed constraint — the model did what it was plausibly told to do, just not what was intended. Fix: clarify or restructure the prompt (explicit constraints, examples, structured output format).
-- **Hallucination**: the model generated a confident, fluent, but factually ungrounded claim — a fabricated citation, a nonexistent API parameter, a wrong number stated with full confidence. Fix: grounding (RAG with citation requirements), explicit "say you don't know" instructions, and output verification steps. Lowering temperature is not a lever on current models: Claude 4.7 and later accept only the default sampling values.
-- **Model mismatch**: the task's complexity exceeds what the selected model tier can reliably handle (e.g., multi-step quantitative reasoning routed to a fast/small model chosen for cost), or conversely the task is over-served by a large model that adds latency/cost with no accuracy benefit. Fix: route to a different model tier — this is a routing/architecture fix, not a prompt fix.
-- **Retrieval issue** (RAG-backed systems, cross-linking D3): the model reasoned correctly over the context it was given, but the context itself was wrong, incomplete, or stale — a chunking, indexing, or retrieval-ranking failure upstream of generation. Fix: inspect retrieval logs directly; if the wrong or no chunks were retrieved, the fix is in the retrieval pipeline, not the prompt or the model.
+**Think of a referee who favours the home side**: you do not replace the game, you fix where the referee stands.
 
-The diagnostic discipline is to inspect the trace in strict order — what context was actually retrieved, what instructions were actually sent, and what the model actually said — because the same visible symptom (a wrong fact in the final answer) has four different upstream traces depending on the real cause.
+### Real use
 
-![Flow diagram for "Key Concept": No / missing / stale context, Yes, correct context waspresent, Yes, fabricated beyond givencontext, No, it used the contextfaithfully, Yes, No, instructions were clear, Yes, task exceeds modelcapability, No, Wrong or unexpectedoutput, Was the correct groundingcontext retrieved andpresent in the prompt?](/content/skillup/ccap/images/ccap-d4-evaluation-testing-and-optimization-m2.svg)
-<!-- diagram source: scripts/diagrams/mermaid/ccap/ccap-d4-evaluation-testing-and-optimization-m2.mmd -->
+A quality lead at a legal-services firm sees the judge prefer whichever summary is listed first. She runs every pair in both orders and only counts a win when the two runs agree.
 
-### In Practice
+### How it works
 
-**What breaks without this**: The fix was never in the model layer, so no model-layer change could have worked — a team sees a RAG-backed legal assistant cite an incorrect clause, immediately concludes "the model is hallucinating," and spends weeks on prompt tweaks and a model upgrade with no improvement, because the actual cause was a chunking failure that split the clause from its governing definition (a retrieval issue, per D3).
+A judge left uncalibrated quietly rewards the wrong thing, and the team optimises towards it.
 
-**Decision trigger**: Ask, in strict order, before proposing any fix: (1) What context was actually retrieved and sent to the model — was the right information present? (2) Given that context, did the model's answer stay faithful to it? (3) Were the instructions unambiguous? (4) Is this task within the selected model's reliable capability range? Skipping straight to "let's try a different model" or "let's rewrite the prompt" without checking retrieval first is the single most common wasted diagnostic cycle.
+- **Position bias:** the judge favours an answer because of where it sits. Swap the order and keep only verdicts that survive the swap.
+- **Verbosity bias:** longer answers score higher regardless of quality. Score against a rubric that rewards correctness, and compare answers of similar length or penalise padding.
+- **Self-preference:** a judge favours text written by its own model. Use a different model to judge, or check the scores against a human-labelled set.
+- **Judge drift:** scores move over time. The model ID is a fixed snapshot, so the usual causes are an edited judge prompt, a changed rubric or a swapped judge model. Re-run a fixed anchor set after every change.
+- **General hygiene:** Anthropic's guidance is to calibrate judges with human experts, let the judge answer "Unknown", and grade each rubric dimension with its own judge.
 
-**When you'd choose differently**: For a non-RAG, single-turn task with no external context (e.g., "summarize this pasted text"), skip the retrieval-check step entirely — there is no retrieval layer to inspect, so the diagnostic tree starts directly at the hallucination/prompt-clarity check.
+```text
+pair 17  order A,B -> A     order B,A -> B    => inconsistent, discard
+pair 18  order A,B -> A     order B,A -> A    => consistent, A wins
+```
+
+### Choose when
+
+| Option | Choose it when | Trade-off |
+|---|---|---|
+| Swap and require agreement | Pairwise comparison shows order effects | Doubles judge calls |
+| Length-aware rubric | Scores climb with word count | Rubric needs care and review |
+| Different judge model | The judge grades its own family | May be less skilled |
+| Anchor set of human labels | Scores shift with no product change | Labels must be kept current |
+
+### How to do it
+
+1. Have two people grade the same 50 to 100 answers, and settle their differences. This is your reference set.
+2. Run the judge on that set. Report how often it passes the answers people passed, and how often it fails the ones they failed. One overall percentage hides a judge that passes everything.
+3. Run each pair in both orders and count the reversals.
+4. Compare scores with answer length, then with which model wrote the answer.
+5. Fix the one bias you found, and repeat step 2.
+6. Re-run the same set after any change to the judge prompt, rubric or model.
 
 ### Exam Trap ⚠️
 
-<div class="note-trap">
-Common distractor: labeling any wrong-fact output as "hallucination" by default, including cases where the real cause was a missing or wrong retrieved chunk (a retrieval issue) or an ambiguous instruction (a prompt failure). The exam tests whether you check the trace before naming the cause. Think of "hallucination" like diagnosing every headache as a migraine — sometimes it's dehydration (missing context) or eye strain (bad instructions), and treating the wrong cause doesn't help.
-</div>
+<div class="note-trap">Replacing the judge with a larger model to fix a bias. A bigger judge can still favour the first answer or the longer one, so diagnose the bias first.</div>
 
-## Optimize Token Usage, Latency, and Cost-Performance Trade-offs
+### Go deeper
+
+- [Demystifying evals for AI agents](https://www.anthropic.com/engineering/demystifying-evals-for-ai-agents)
+
+---
+
+## 4.4 Experimental Design for Configuration Comparison
 
 ### Key Concept
 
-**Match the optimization lever to where the token/cost waste actually is — not to whichever lever is easiest to reach for.**
+**Compare two configurations on the same cases, several trials each, and look at the paired difference.**
 
-Optimization in production is a set of independent techniques, each addressing a different part of the cost/latency curve:
+A single run of each configuration mixes two kinds of noise: which cases you happened to pick, and how the model happened to answer that day. Good design separates them.
 
-- **Prompt caching** — caching stable prefix content (system prompts, tool definitions, retrieved reference documents that don't change per-request) cuts both cost and latency on repeated calls sharing that prefix, because cached input tokens are billed and processed at a fraction of the cost of fresh tokens.
-- **Context trimming / compression** — removing stale conversation turns, summarizing long histories, or dropping unused tool definitions from the active context reduces token count directly; this is the token-usage side of the capability-bloat and progressive-discovery principles from D3.
-- **Model routing** — sending simple/high-volume requests to a smaller, faster, cheaper model tier and reserving the largest model for genuinely complex reasoning steps, rather than routing all traffic through one model uniformly. This requires a triage step (often a cheap classifier or a small model itself) to route correctly.
-- **Batch processing** — for non-real-time workloads, batching requests trades latency for substantial cost reduction, since the Message Batches API is priced at 50% of standard synchronous calls.
-- **Streaming** — doesn't reduce total tokens or cost, but improves *perceived* latency by returning tokens as they're generated instead of waiting for the full completion — the correct fix when the metric that matters is time-to-first-token, not total completion time.
-- **Effort tuning** — raising the `effort` level lets adaptive thinking spend more reasoning tokens, which improves accuracy on hard problems but adds real cost and latency; set it per task from an effort sweep on your evals, not maxed by default (echoes D3's accuracy-latency frontier). Changing top-level effort between requests also invalidates the prompt cache, so hold it steady within a cached conversation.
+**Think of a taste test**: same plates, same tasters, several tastings, then compare plate by plate.
 
-### In Practice
+### Real use
 
-**What breaks without this**: "Just downgrade the model" was the wrong lever for a cost problem caused mostly by uncached repeated prefix tokens — a team notices rising API costs and responds by switching every request to a smaller model uniformly, causing accuracy to drop on the subset of genuinely complex requests that needed the larger model. The actual fix (route only simple requests to the smaller model; cache the repeated system prompt and tool schema) would have cut cost without an accuracy hit.
+A data scientist at an insurer wants to know if a reworded prompt beats the current one. She runs both on the same 60 cases, five trials each, and compares results case by case.
 
-**Decision trigger**: Ask, before optimizing: is the pain latency (users waiting) or cost (spend per request), and is the token waste in the *repeated, stable* part of the prompt or the *variable* part? Repeated stable content → prompt caching. Variable bloat (unused tools, stale history) → context trimming. Uniform overpay on simple tasks → model routing. Perceived-but-not-actual latency → streaming, not a smaller model.
+### How it works
 
-**When you'd choose differently**: For a low-volume, high-stakes workflow (e.g., a handful of complex financial analyses per day), optimizing for cost via model routing or aggressive caching is not worth the engineering effort or the accuracy risk — at that volume, cost is negligible and accuracy is what matters; leave the largest reliable model in place uniformly.
+Without this, a 5-point gain on one run gets shipped, and it vanishes the following week.
+
+- **Same cases for both:** the shared list lets you compare differences case by case, which removes variation in case difficulty. Anthropic's statistics paper shows this tightens the error bar because models tend to get the same questions right and wrong.
+- **Several trials per case:** average a case's trials before you compare. This shrinks run-to-run variance.
+- **More cases versus more trials:** if most cases pass every time or fail every time, extra trials add little, so add cases. If many cases flip between runs, add trials. This follows from the variance split in the paper.
+- **Report the uncertainty:** an error bar on the difference, and a power check on how large a gap your sample could ever detect.
+- **Consistency needs its own metric:** with a 75% per-trial pass rate, passing 3 of 3 happens about 42% of the time (0.75³). Use pass^k when users expect it to work every time, pass@k when one success is enough.
+
+```text
+60 cases, prompt A 72%, prompt B 77%  (one trial each)
+B wins 9 cases, A wins 6, 45 tie      difference 3 cases = 5 points
+standard error of the difference ~ 6.4 points  ->  not separable from noise
+```
+
+### Choose when
+
+| Option | Choose it when | Trade-off |
+|---|---|---|
+| More trials per case | Cases flip between runs | Costs calls, no new coverage |
+| More cases | Results are stable per case | Labelling effort |
+| pass^k | A user needs it to work every time | Falls fast as k grows |
+| Stop and keep current | The gap sits inside the error bar | You forgo a possible gain |
+
+### How to do it
+
+1. Write down the smallest gain worth shipping, for example 5 points.
+2. Run both configurations on the same cases. Change one thing only.
+3. Give each case several trials, and average them per case.
+4. Subtract case by case, then work out the average difference and its standard error.
+5. Ship if the difference is clearly larger than the error, roughly twice its size. Otherwise add cases or keep the current version.
 
 ### Exam Trap ⚠️
 
-<div class="note-trap">
-Common distractor: presenting "switch to a cheaper model" as the universal answer to a cost question, when the scenario's actual waste is in an uncached repeated system prompt or an unnecessarily bloated tool list. The exam rewards diagnosing *where* the token/cost waste actually is before picking a lever. Think of it like cutting your grocery bill by buying cheaper food across the board instead of noticing you're throwing out a third of it uneaten — the leak matters more than the price per item.
-</div>
+<div class="note-trap">Declaring a winner from a 5-point gap on one run each. With 60 cases the error bar is wider than the gap.</div>
 
-## Monitor System Performance Using Logging and Observability Tools
+### Go deeper
+
+- [A statistical approach to model evals](https://www.anthropic.com/engineering/statistical-approach-to-model-evals)
+- [Demystifying evals for AI agents](https://www.anthropic.com/engineering/demystifying-evals-for-ai-agents)
+
+---
+
+## 4.5 Root-Cause Isolation from Logs and Traces
 
 ### Key Concept
 
-**Continuous observability is what makes "good" an ongoing claim instead of a one-time snapshot.**
+**Read the trace from the inputs forward, and name the first place the answer went wrong.**
 
-Production monitoring closes the loop this whole domain builds toward: pre-launch evaluation tells you a system was good *at launch*, on the test set you built; continuous observability tells you whether it's still good *now*, on the traffic it's actually receiving. The required layers: **structured, per-request logging** (inputs, retrieved context, tool calls and their arguments/results, final output, token counts, latency, cost); **distributed tracing** across multi-step or multi-agent flows so a single slow or failed step is attributable, not buried in an aggregate number; **quality sampling in production** (LLM-as-judge or rule-based grading run continuously on a sampled percentage of live traffic); and **alerting on aggregate drift metrics** (rising tool-error rate, falling retrieval hit rate, rising escalation rate, rising p99 latency, rising cost-per-resolution) rather than waiting for individual complaints.
+A wrong answer is a symptom. The trace shows what was retrieved, what was sent, what the model did and what each tool returned. The first wrong step is the cause, and the fix belongs there.
 
-Production logs and sampled quality scores are the raw material for the *next* hypothesis in the improvement loop — a rising escalation rate on a specific intent category is what tells you where to point the next evaluation dataset and the next A/B test. **A one-time eval score is a photograph of a system that keeps moving** — without continuous sampling, nobody's watching the movie after the photo was taken.
+**Think of a plumber tracing a damp patch**: the stain is on the ceiling, the leak is in the pipe upstairs.
 
-### In Practice
+![A decision chain that asks whether the needed text was in the context, whether tools returned the right values, whether the answer stayed within the text and whether the instructions were clear, naming the fault at each no.](/content/skillup/ccap/images/ccap-4-5-root-cause.svg)
 
-**What breaks without this**: No metric surfaced it, because the only accuracy number anyone ever measured was the one-time pre-launch score, not a continuously sampled production one — a team ships a system that passed pre-launch evaluation at 94% accuracy, then never instruments production sampling; six weeks later, an upstream data source changes format, retrieval quality silently degrades, and accuracy in production has drifted to 78%.
+### Real use
 
-**Decision trigger**: Ask — if quality degraded gradually in production starting today, what signal would surface it, and within what timeframe? If the honest answer is "a customer complaint, eventually," the system needs continuous sampled grading and drift alerting, not just a pre-launch eval report treated as permanently valid.
+An engineer at a software vendor is told the help assistant quotes a wrong plan limit. She opens the trace, sees the retrieval step returned last year's pricing page, and fixes the index rather than the prompt.
 
-**When you'd choose differently**: For a short-lived, one-off batch job (e.g., a single one-time data migration task run once and decommissioned), full continuous production observability infrastructure is disproportionate — a thorough pre-run evaluation and a post-run spot-check are sufficient since there is no ongoing traffic to drift.
+### How it works
+
+Guessing "the model hallucinated" sends a team to rewrite prompts for a problem that sits in search.
+
+- **Retrieval failure:** the right text was never in the context. Fix chunking, ranking or freshness.
+- **Hallucination:** the right text was there and the answer went beyond it. Require quotes or citations, allow "I don't know", and verify claims.
+- **Prompt failure:** the instructions were ambiguous or clashed. Rewrite them.
+- **Tool or subagent error:** a tool returned an error or a wrong value and the agent carried on. Fix the tool, its error message or the handling.
+- **Model mismatch:** the context and instructions were fine but the task is beyond the tier. Change the tier or effort.
+
+```text
+step 1 search_docs("enterprise seat limit")  -> 3 chunks, top hit pricing-2025.md
+step 2 model answer: "Enterprise allows 50 seats"   (pricing-2026.md says 250)
+step 3 cited chunk: pricing-2025.md
+=> retrieval failure: stale source ranked first; the model was faithful to it
+```
+
+### Choose when
+
+| Option | Choose it when | Trade-off |
+|---|---|---|
+| Fix the index or ranking | The needed text was absent or stale | Re-index takes time |
+| Add citation and "I don't know" rules | Answer went beyond good context | Can raise refusals |
+| Rewrite the prompt | Instructions were vague or clashed | Risk of over-constraining |
+| Change tier or effort | The task is beyond the model | Higher cost and latency |
+
+### How to do it
+
+Ask these in order, and stop at the first "no".
+
+1. Was the text needed for a right answer in the context? No: retrieval failure.
+2. Did every tool return a correct value, and were errors handled? No: tool or subagent error.
+3. Does the answer stay within that text? No: hallucination.
+4. Would a new colleague read the instructions only one way? No: prompt failure.
+5. Does a stronger tier, or more effort, get the same input right? Yes: model mismatch.
+
+Then replay the trace with only that fault fixed. If the answer comes right, you have the cause.
 
 ### Exam Trap ⚠️
 
-<div class="note-trap">
-Common distractor: treating a passing pre-launch evaluation score as a permanent guarantee of production quality. The exam rewards recognizing that evaluation is a point-in-time measurement and production behavior can drift as data, usage patterns, or upstream systems change — monitoring is what makes quality an ongoing claim instead of a one-time snapshot. A pre-launch eval is a photograph; production is the movie.
-</div>
+<div class="note-trap">Calling every wrong fact a hallucination. If the trace shows the model repeated a stale chunk faithfully, the fault is retrieval.</div>
 
-## Deep Dive: Making Evaluation, Testing & Optimization Click
+### Go deeper
+
+- [Reduce hallucinations](https://platform.claude.com/docs/en/test-and-evaluate/strengthen-guardrails/reduce-hallucinations)
+- [Demystifying evals for AI agents](https://www.anthropic.com/engineering/demystifying-evals-for-ai-agents)
+
+---
+
+## 4.6 Cost and Latency Optimization
+
+### Key Concept
+
+**Find where the tokens and seconds go in the telemetry, then change that part and nothing else.**
+
+Spend is usually concentrated: a big prefix repeated on every call, a model too large for easy requests, or work that did not need to be live. Optimising the wrong part costs quality and saves nothing.
+
+**Think of a leaking tap versus a dripping one**: fix the one that fills the bucket.
+
+### Real use
+
+A platform engineer at a telecom firm sees a support bot billed for 620 million input tokens a day. She finds the same 12,000-token policy prefix sent on every call and puts a cache breakpoint after it.
+
+### How it works
+
+Downgrading the model is the reflex, and it cuts quality on hard cases while the repeated prefix keeps costing the same.
+
+- **Read the usage fields:** `cache_read_input_tokens`, `cache_creation_input_tokens` and `input_tokens` add up to the total input. `input_tokens` counts only what follows the last breakpoint.
+- **Caching:** a read costs a fraction of base input (0.05x on Opus and Sonnet 5.5 and 5.6, 0.1x on other models); a 5-minute write costs 1.25x.
+- **Batch:** the Message Batches API gives a 50% discount for work that can wait.
+- **Model tier and effort:** route easy requests to a smaller tier, and set effort from a sweep on your evaluations. Changing effort between calls can break a cache.
+- **Streaming:** it does not cut tokens, but first words arrive sooner.
+
+```text
+50,000 calls/day, 12,000 cached prefix + 400 new tokens, Sonnet 5.6, warm cache
+uncached:  50,000 x 12,400                    = 620M token-units
+cached:    50,000 x (12,000 x 0.05 + 400)     =  50M
+           + ~288 writes x 12,000 x 1.25      =   4.3M   -> about 54M (roughly 11x less)
+telemetry of a broken cache: read 0, creation 12,000 on every call (a timestamp sits in the prefix)
+```
+
+### Choose when
+
+| Option | Choose it when | Trade-off |
+|---|---|---|
+| Cache the stable prefix | The same prefix repeats within minutes | Any change in the prefix misses |
+| Batch | Nobody waits for the result | Not real time |
+| Smaller tier for easy cases | Most traffic is simple | Needs a reliable router |
+| Lower effort | An effort sweep shows no quality loss | May hurt hard cases |
+
+### How to do it
+
+1. Group a week of usage by feature, and split the tokens into cached reads, cache writes, fresh input and output.
+2. Take the largest block. Ask whether it repeats, whether anyone is waiting for it, and whether it needs this model.
+3. Repeats: cache it. Nobody waits: batch it. Easy work: try a smaller tier or lower effort.
+4. Change one thing, then run the evaluation set again next to the cost figure.
+5. Keep the change only if quality holds. Then take the next largest block.
+
+### Exam Trap ⚠️
+
+<div class="note-trap">Choosing streaming to cut cost. It improves perceived speed only; the tokens billed are the same.</div>
+
+### Go deeper
+
+- [Prompt caching](https://platform.claude.com/docs/en/build-with-claude/prompt-caching)
+- [Pricing](https://platform.claude.com/docs/en/about-claude/pricing)
+- [Batch processing](https://platform.claude.com/docs/en/build-with-claude/batch-processing)
+
+---
+
+## 4.7 Model Version Migration
+
+### Key Concept
+
+**Migrate on a schedule you set, with your own regression results, before the retirement date sets it for you.**
+
+Each model ID is a fixed snapshot, so behaviour changes only when you change the ID. That gives you time, but not unlimited time. A deprecated model still works. A retired one fails.
+
+**Think of moving house before the lease ends**: you choose the weekend, not the landlord.
+
+### Real use
+
+An engineering manager at a billing company gets a deprecation notice. She runs her regression set on the replacement, finds one format regression, and plans the move for the week her team has capacity.
+
+### How it works
+
+Without a plan, retirement day arrives and requests fail with a 404 `not_found_error`.
+
+- **Read the timeline:** Anthropic gives at least 60 days' notice for publicly released models. Bedrock and the Google-managed service set their own retirement schedules, so check the dates for your platform.
+- **Separate drift from hard failures:** behaviour differences need evaluation. Settings that current models reject (manual thinking budgets, sampling settings, prefilled replies, forced `tool_choice`) fail at once, so fix the code.
+- **Pick the response that fits the evidence:**
+  - **Pin:** stay on the current ID while it is still active and you need time.
+  - **Re-tune prompts:** the regressions trace to wording the new model reads differently.
+  - **Re-baseline evaluations:** the cases encode the old model's phrasing, not the business rule.
+  - **Defer:** the date is far off and the gain is small.
+
+```text
+Decision record
+Model X retires in 75 days. Candidate Y, 120-case regression set:
+  task accuracy 91% -> 92%      format compliance 98% -> 89% (prefill no longer accepted)
+  p95 latency 3.1 s -> 2.4 s    cost per 1,000 calls -6%
+Decision: re-tune (replace prefill with a structured-output schema), re-run, ship by day 45.
+Residual risk: 20 production-only edge cases not in the set. Mitigation: 10% canary.
+```
+
+### Choose when
+
+| Option | Choose it when | Trade-off |
+|---|---|---|
+| Pin | The model is active and you are not ready | A dated deadline still comes |
+| Re-tune prompts | Regressions trace to instructions or format | Prompt work and a re-test |
+| Re-baseline evals | Expected outputs encode old style, not the rule | Old and new scores are not comparable |
+| Defer | Retirement is distant and gains are small | Risk grows as the date nears |
+
+### How to do it
+
+1. Look up the retirement date for your model on your platform, and count back from it.
+2. Search the code for settings the new model rejects, and fix those first.
+3. Run the regression set on both models with the same cases.
+4. Sort every regression: a rejected setting, a wording the new model reads differently, or a test that only encoded the old style.
+5. Choose pin, re-tune, re-baseline or defer, and write down the evidence, the date and the risk that remains.
+6. Send a small share of traffic to the new model before the rest.
+
+### Exam Trap ⚠️
+
+<div class="note-trap">Treating "pin to the current version" as a permanent answer. A pin stops drift but not retirement, so it buys time only.</div>
+
+### Go deeper
+
+- [Model deprecations](https://platform.claude.com/docs/en/about-claude/model-deprecations)
+- [Model IDs and versions](https://platform.claude.com/docs/en/about-claude/models/model-ids-and-versions)
+
+---
+
+## Deep Dive: Making Evaluation, Testing, and Optimization Click
 
 ### 1. The connective narrative
 
-Every concept in this domain sits on one timeline: **before launch, you define what "good" means and prove a system meets it (metrics, datasets, mixed grading); at launch, you prove a specific change actually helped, not just felt different (A/B testing); when something goes wrong, you find the real upstream cause instead of the visible symptom (diagnosis); and after launch, forever, you keep measuring whether "good" is still true (monitoring) and keep tuning the cost/latency levers that let "good" stay affordable and fast (optimization)**. These are not five unrelated topics — they are one continuous loop, and the exam's questions in this domain are almost always testing whether the candidate can place a scenario correctly on that loop.
+This domain is one loop around a single idea: a number is only as good as what it measured. Lesson 4.1 asks what the suite left out. Lesson 4.2 asks whether you are testing the right slice of the business. Lesson 4.3 asks whether the grader itself can be trusted.
 
-The reason mixed methodology matters (golden + synthetic + adversarial, rule-based + LLM-as-judge + human) is the same reason diagnosis requires checking the trace in order (retrieval → faithfulness → prompt clarity → model capability): a single measurement method or a single hypothesis about a failure cause will systematically miss whatever it wasn't designed to catch. A golden dataset alone misses distributional edge cases the same way jumping straight to "the model is hallucinating" misses a retrieval failure. The discipline in both cases is the same: broaden your evidence before you commit to a conclusion.
+Lesson 4.4 turns a score into a comparison, and it shows that one run is a guess. Lesson 4.5 is the same discipline applied to a failure: name the first wrong step. Lessons 4.6 and 4.7 spend what you have learned, on cost and on a model move, without losing the quality floor you set earlier.
 
-Optimization and monitoring are the domain's feedback mechanism. A/B testing proves *this specific change* helped; monitoring proves the system *is still* good after many changes accumulate over months; optimization is what keeps "good" within a budget the business can actually sustain. None of the five metric categories (accuracy, latency, cost, safety, security) can be improved in isolation without checking what it costs the other four — which is why the domain insists on measuring all five together rather than optimizing one and hoping the others hold.
+### 2. Worked scenario
+
+> **Scenario.** A lender's assistant summarises loan documents for underwriters. The team wants to move to a cheaper tier and use a reworded prompt.
+>
+> 1. **Decision and criterion.** The decision is a release gate. The outcome is summaries underwriters accept without rework, so the bar is 90% accepted, grounded in the document, p95 under 4 seconds.
+> 2. **Judge check.** The judge scored the new prompt 8 points higher, but its summaries were 40% longer. Swapping pair order changed 22% of verdicts. They fixed the rubric to reward correctness, then re-ran against 50 human-labelled summaries.
+> 3. **Comparison.** On 80 cases, five trials each, cheaper tier plus new prompt showed +2 points with a paired standard error of 2.5. Not separable. Separately, the prompt alone showed +4 with error 1.8, and the tier alone showed -3.
+> 4. **Trace.** The tier lost points on documents over 60 pages, where retrieval returned the wrong appendix, so it was a retrieval fault that the smaller model exposed.
+> 5. **Decision.** Ship the new prompt on the current tier. Fix retrieval, then re-test the cheaper tier.
 
 ### 3. Memory aid
 
-**DIAGNOSE** the failure before you fix it:
-- **D**ata (retrieval) first — was the right context even present?
-- **I**nstruction clarity next — was the prompt ambiguous or underspecified?
-- **A**ccuracy of grounding — did the model stay faithful to the context it had?
-- **G**auge model capability — does this task exceed the selected model tier?
-- **N**ever change more than one variable before testing — isolate for attribution
-- **O**bserve continuously — a pre-launch score is a snapshot, not a guarantee
-- **S**ample and grade in production — LLM-as-judge / rule checks on live traffic
-- **E**valuate all five metrics together — accuracy, latency, cost, safety, security, never just one
+Six questions before you trust a number: **Decision** (what does it support?), **Gap** (which dimension is missing?), **Referee** (who checks the judge?), **Trials** (how many runs?), **Trace** (where did it first go wrong?), **Price and pin** (what does it cost, which model ID?).
 
 ### 4. Exam strategy for this domain
 
-- The exam's signature move in this domain is presenting a wrong-output scenario and offering a tempting "hallucination" or "bad prompt" answer choice when the actual described cause (check the scenario for retrieval/context details) is a retrieval or model-mismatch issue. Always mentally run the diagnostic order — retrieval, faithfulness, instructions, model capability — before selecting an answer.
-- Expect at least one A/B testing question testing whether bundled changes were isolated correctly, and at least one metrics question testing whether all five categories (not just accuracy) were considered before a "ship it" decision.
-- The exam rewards continuous, sampled production monitoring over one-time pre-launch validation — watch for answer choices that treat a passing eval report as sufficient proof of ongoing quality.
-- The one sentence to remember five minutes before the exam: *a symptom is not a diagnosis — check the trace, isolate the variable, and measure all five metrics together, both before launch and continuously after it.*
+- Wrong options add volume: more cases, a bigger judge, a cheaper model, a longer prompt. Right options change what is measured or where the fault is fixed.
+- The exam rewards a named bias with a matching correction, and a named fault with a fix at that stage.
+- Watch for one-run comparisons and for pins offered as permanent.
+- Five minutes before: find the first wrong step, and check what the number really measured.
+
+---
 
 ## Cheat Sheet 📋
 
-| Concept | Key Rule |
-|---------|----------|
-| Five evaluation metrics | Accuracy, latency (p50/p95/p99), cost (per unit of value), safety, security — define and gate on all five together, never optimize one in isolation |
-| Mixed-methodology datasets | Golden (regression baseline) + synthetic (breadth) + adversarial (safety/security) datasets, graded by rule-based + LLM-as-judge + sampled human review, matched to task risk |
-| A/B testing | Randomized control/treatment split, pre-registered primary metric, one isolated variable per test, sample size adequate for the traffic volume; watch for novelty effect and selection bias |
-| Diagnosis order | Check retrieval context first, then model faithfulness to that context, then prompt clarity, then model-tier capability — in that order, before proposing a fix |
-| Prompt failure vs. hallucination vs. model mismatch vs. retrieval issue | Prompt failure = ambiguous instructions; hallucination = model contradicts/exceeds given context; model mismatch = task exceeds/underuses selected model tier; retrieval issue = wrong/stale/missing context upstream of generation |
-| Token/latency/cost optimization | Prompt caching for repeated stable content; context trimming for bloat; model routing or lower effort for uniform overpay; batching (50% off) for non-real-time cost; streaming for perceived (not actual) latency |
-| Production monitoring | Structured per-request logs, distributed tracing across multi-step flows, continuous sampled quality grading, alerting on drift (error rate, retrieval hit rate, escalation rate, p99 latency) — a pre-launch score is a snapshot, not a guarantee |
-
-## What to Remember
-
-This domain is a diagnostic and measurement discipline, not a tooling checklist. Every scenario reduces to the same two questions: *how do you know this system is actually good* (metrics defined across accuracy/latency/cost/safety/security, tested with mixed-methodology datasets, proven via clean A/B tests) and *when it isn't, how do you find out why* (trace-first diagnosis that distinguishes retrieval, faithfulness, prompt, and model-capability failures before proposing a fix). Optimization and monitoring are what keep both answers true over time instead of just at launch. When an exam question offers a plausible-sounding root cause or a passing pre-launch score as sufficient evidence, check for the detail that points to a different upstream cause or a missing continuous-monitoring signal — that check is the skill this domain is built to test.
+| Situation | What to do |
+|---|---|
+| Failure in production, suite was green | Find the missing dimension or grading target |
+| Need an evaluation for a release decision | Derive the criterion from the business outcome, mix methods |
+| Judge prefers first or longer answers | Swap order and require agreement; reward correctness, not length |
+| Judge favours its own model's text | Use another judge model; check against human labels |
+| Two prompts differ by a few points | Same cases, several trials, paired difference, error bar |
+| Wrong answer with a trace to read | Retrieval, then faithfulness, then instructions, then tool, then tier |
+| Bill is high, prefix repeats | Cache breakpoint after the stable prefix; check read and creation tokens |
+| Work can wait | Batch at 50% off |
+| Deprecation notice arrives | Run regression set; pin, re-tune, re-baseline or defer by evidence |
