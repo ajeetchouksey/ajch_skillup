@@ -45,7 +45,7 @@
       "id": "ai901-scenario-002-q2",
       "stem": "Maya asks how to stop the agent from inventing product ratings like the prototype did. Which instruction design is most effective?",
       "options": [
-        "Answer only from the retrieved manual content, cite the manual, and say you don't know when it isn't covered",
+        "Answer only from the manuals, cite them, and say when something isn't covered",
         "Tell the agent it is a world-class outdoor-gear expert with 20 years of experience",
         "Add 'always be accurate' to the instructions and raise the temperature for richer answers",
         "Remove the instructions so the model uses its full general knowledge"
@@ -70,7 +70,7 @@
       "stem": "Sam's website code uses AIProjectClient with DefaultAzureCredential and get_openai_client(). Which approach calls the published agent and keeps follow-up questions in context?",
       "options": [
         "Create a thread, add a message, and start a run with the agent's assistant ID",
-        "Create a conversation, then call responses.create with an agent reference and the conversation ID",
+        "Create a conversation, then call responses.create with its ID and an agent reference",
         "Call responses.create with model='support-chat' and resend the manuals in every request",
         "Call images.generate with the agent name and the customer's question"
       ],
