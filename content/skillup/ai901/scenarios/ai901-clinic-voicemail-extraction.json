@@ -34,7 +34,7 @@
       "stem": "Tom proposes using speech to text and storing the raw transcript of each voicemail for staff to read. Dr. Nair wants caller name, callback number and requested appointment type as separate values. Which approach meets her requirement?",
       "options": [
         "Speech to text only, because a transcript already contains all the information",
-        "A Content Understanding audio analyzer with a field schema for name, number and appointment type",
+        "A Content Understanding audio analyzer with a schema for the three fields",
         "Text to speech, so staff can listen to a clearer version of each voicemail",
         "Speech translation into English, so all voicemails are in one language"
       ],
@@ -45,9 +45,9 @@
       "id": "ai901-scenario-001-q2",
       "stem": "Tom defines the analyzer fields CallerName, CallbackNumber and AppointmentType with the method 'extract', and creating the analyzer fails. What should he change?",
       "options": [
-        "Change the field type of CallbackNumber from string to integer",
+        "Change the field type of CallbackNumber from a string to an integer",
         "Convert each voicemail into a PDF document before analysis",
-        "Use 'generate' for the name and number and 'classify' for the appointment type",
+        "Use 'generate' for name and number, and 'classify' for the type",
         "Base the analyzer on prebuilt-invoice, which supports extract"
       ],
       "correct": 2,
@@ -58,9 +58,9 @@
       "stem": "Lena reminds the team that patient data must be processed only within the EU. Content Understanding uses the project's own model deployments. Which deployment type should the team use for those models?",
       "options": [
         "Global Standard, because it is Microsoft's recommended default",
-        "Developer, because it is the cheapest way to run a small app",
+        "Developer, because it is the cheapest way to run a small clinic's app",
         "Global Batch, because voicemails are processed overnight",
-        "Data Zone Standard in the EU data zone"
+        "Data Zone Standard, because it keeps processing in the EU data zone"
       ],
       "correct": 3,
       "explanation": "D is correct: Data Zone deployments process data only within the chosen zone, such as the EU, and Data Zone Standard bills per token. A is wrong because Global Standard can process requests in any Azure region worldwide, which breaks the EU-only requirement. B is wrong because Developer deployments are only for evaluating fine-tuned models, have no SLA and give no data-residency guarantee. C is wrong because Global Batch processes data globally, and its 24-hour target is too slow for urgent callbacks."
@@ -69,7 +69,7 @@
       "id": "ai901-scenario-001-q4",
       "stem": "Tom's REST client posts each voicemail to the analyzer and receives HTTP 202 Accepted with no fields. He plans to retry the POST until fields appear. What should the client do instead?",
       "options": [
-        "Poll the URL in the Operation-Location header until the status is Succeeded",
+        "Poll the URL in the Operation-Location header until it shows Succeeded",
         "Retry the POST with a higher temperature setting",
         "Switch to the prebuilt-read analyzer, which responds synchronously",
         "Send the audio as an input_audio part to the analyzer endpoint"
@@ -82,7 +82,7 @@
       "stem": "Dr. Nair insists that no wrong callback number reaches the scheduling system, and Lena wants personal details protected. Which design best addresses both concerns?",
       "options": [
         "Set the completion model's temperature to 0 so every field is always correct",
-        "Enable field confidence, send low-confidence fields to reception for review, and restrict and redact stored patient data",
+        "Review low-confidence fields at reception, and restrict and redact stored patient data",
         "Add a notice to the clinic website that voicemails are processed by AI, and skip review",
         "Store every recording permanently so any mistake can be investigated later"
       ],
