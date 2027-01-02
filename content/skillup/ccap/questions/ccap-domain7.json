@@ -1,210 +1,178 @@
 [
   {
     "domain": 7,
-    "id": "ccap-d7-001",
-    "scenario": "A 40-engineer platform team adopts Claude Code across every service repository. Some engineers have started committing their own personal instructions (preferred commit message style, personal shortcuts) directly into each repo's CLAUDE.md, causing merge conflicts and inconsistent team-wide conventions.",
-    "question": "What is the best way to structure CLAUDE.md configuration so that team-wide conventions stay consistent while still letting each engineer keep personal preferences?",
+    "id": "ccap-d7-004",
+    "scenario": "Every time the platform team ships a release, engineers manually type the same five-step Claude Code prompt sequence: run the changelog generator, check for breaking API changes, update the version file, run the full test suite, and draft release notes. Different engineers phrase the steps slightly differently, and some occasionally skip the breaking-changes check.",
+    "question": "What is the most effective way to make this workflow consistent and low-effort for every engineer?",
     "options": [
-      "Delete CLAUDE.md entirely and rely on each engineer's memory of team conventions to avoid conflicts",
-      "Keep a single project-level CLAUDE.md checked into the repo for team-wide conventions, and have engineers add personal preferences to a gitignored CLAUDE.local.md (or user-level ~/.claude/CLAUDE.md) that layers on top",
-      "Have every engineer maintain a private fork of CLAUDE.md and merge manually before each release",
-      "Move all conventions into Slack messages so they're discoverable without touching version control"
+      "Put the five steps in the onboarding document and ask engineers to follow them in order at each release",
+      "Have the most senior engineer run every release, so the same person performs the steps in the same way each time",
+      "Let each engineer paste the steps into chat in their own words, since Claude reads different phrasings the same way",
+      "Package the five steps as a project skill in .claude/skills/release/SKILL.md, checked into the repo, and run it with /release"
+    ],
+    "correct": 3,
+    "explanation": "D is correct. A multi-step workflow repeated identically across a team belongs in a version-controlled skill. The order and completeness of the steps come from the definition, not from whether someone remembered the breaking-changes check that day. (Custom slash commands have merged into skills; an older .claude/commands/release.md file still creates /release.)\n\nA fails because a document that tooling does not enforce relies on memory, the failure already seen. B fails because it makes one person a bottleneck without making the process repeatable. C fails because free-text phrasing is the source of the inconsistency, and there is no guarantee every variant is read completely.\n\nIn practice: for a workflow with side effects such as a release, set disable-model-invocation: true in the skill's frontmatter so it stays human-triggered.",
+    "tags": [
+      "slash-commands",
+      "developer-workflow",
+      "automation",
+      "scenario-based",
+      "comprehension"
+    ],
+    "difficulty": "easy"
+  },
+  {
+    "domain": 7,
+    "id": "ccap-d7-012",
+    "scenario": "A team's shared .mcp.json pins an internal-docs MCP server to a specific version. A platform engineer wants to upgrade that server to a new version that changes several tool schemas, and plans to roll it out to all 40 engineers by merging the version bump directly to the shared, checked-in config.",
+    "question": "What is the biggest operational risk in merging the version bump for everyone at once, and what should the platform engineer do instead?",
+    "options": [
+      "Little risk, because MCP clients negotiate tool schema versions, so existing prompts keep working until each engineer reloads the server",
+      "A schema change can break prompts, subagents and skills for all 40 engineers at once, so pilot the new version with a small group first",
+      "Have each engineer pin the old version in their own user-scope config, so the merge only affects those who choose to opt in",
+      "Merge it and revert if anyone reports a problem, since a revert is quick and restores everyone's setup to the old version"
     ],
     "correct": 1,
-    "explanation": "**The principle**: Claude Code's memory hierarchy is designed so instructions can be scoped by audience — project-level files are for shared team conventions that belong in version control, while user-level or gitignored local files are for individual preferences that shouldn't create merge noise for everyone else.\n\n**Why B is correct**: Putting team-wide conventions in the committed CLAUDE.md gives every engineer and every Claude Code session in that repo the same baseline instructions, while a gitignored local override or user-level file lets an individual layer personal preferences (commit message style, shortcuts) on top without touching the shared file — eliminating the conflicts.\n\n**Why the distractors fail**:\n- A: Deleting CLAUDE.md throws away the primary mechanism for giving Claude consistent, codified context, forcing conventions to rely on tribal memory — the opposite of what team enablement requires.\n- C: Private forks that get manually merged reintroduce the exact merge-conflict problem this pattern is designed to solve, and adds manual reconciliation overhead on top.\n- D: Slack messages aren't loaded into Claude's context automatically, so instructions living there don't influence Claude Code's behavior at all — this defeats the purpose of a machine-readable convention file.\n\n**In practice**: Architects standardizing tooling across a team split \"what's shared\" from \"what's personal\" the same way linters split repo-wide config from personal IDE settings — that separation is what keeps a shared file from becoming a conflict magnet.",
-    "tags": ["CLAUDE-md", "team-configuration", "settings-hierarchy", "scenario-based", "application"],
+    "explanation": "B is correct. A change to shared, checked-in configuration reaches everyone when it merges. A tool schema change can break anything built against the old schema (prompts, subagents, skills), so the breakage lands on 40 people at once. The fix is the usual production rollout: a pilot or canary group first, then merge once it is confirmed safe.\n\nA fails because no schema-version negotiation protects existing callers; clients use whatever schema the server exposes. C fails because the risky change still ships to everyone by default, and safety depends on 40 local overrides that fragment the team's setup. D fails because a revert limits damage only after it has happened: broken sessions, lost work and an unknown time to notice.\n\nIn practice: stage changes to shared configuration the way you stage code.",
+    "tags": [
+      "MCP-config",
+      "rollout-strategy",
+      "operational-enablement",
+      "scenario-based",
+      "analysis"
+    ],
+    "difficulty": "easy"
+  },
+  {
+    "domain": 7,
+    "id": "ccap-d7-003",
+    "scenario": "A backend team's 12 engineers share one monorepo and all need the same internal Jira and internal-docs MCP servers in Claude Code, so Claude can look up tickets and API references. Today each engineer adds the two servers to their own personal configuration, and new hires often forget one or mistype a connection string.",
+    "question": "What is the best way to remove this setup friction and inconsistency for the whole team?",
+    "options": [
+      "Write a wiki page with the exact commands for adding each server, and ask new hires to follow it during their onboarding week",
+      "Have each engineer add the servers to their own user-scope configuration from a shared snippet posted in the team channel",
+      "Commit a project-scoped .mcp.json at the repo root defining the two servers, so cloning the repo gives everyone the same setup",
+      "Ask one senior engineer to configure the servers and export their local configuration file for others to copy into place"
+    ],
+    "correct": 2,
+    "explanation": "C is correct. Configuration every teammate needs belongs in version control beside the code. A project-scoped .mcp.json travels with the clone, so new hires get the same connections with no manual setup or mistyped strings. Claude Code asks each person to approve project servers the first time.\n\nA fails because a wiki describes the setup without enforcing it, and depends on each new hire executing it correctly. B fails because a snippet is still manual, and each user-scope copy can drift. D fails because copying one person's local file is a workaround that does not scale or stay current.\n\nIn practice: ask 'does every engineer need this' to decide where configuration lives: project scope for what the team shares, user scope for what is personal.",
+    "tags": [
+      "MCP-config",
+      "team-configuration",
+      "onboarding",
+      "scenario-based",
+      "application"
+    ],
+    "difficulty": "medium"
+  },
+  {
+    "domain": 7,
+    "id": "ccap-d7-015",
+    "scenario": "A team has proven a workflow in Claude Code: a release skill, a security-scan hook that runs after every edit, a test-writing subagent and a Jira MCP configuration. The organisation wants it used by 300 engineers. The security hook must stay on everywhere, and the skills and subagent are optional for each team. The plugin layout is below.\n\nrelease-kit/\n  skills/release/SKILL.md\n  agents/test-writer.md\n  hooks/security-scan\n  .mcp.json",
+    "question": "Which distribution approach keeps the workflow safe when it runs unattended?",
+    "options": [
+      "Publish one plugin from an internal marketplace and require it via managed settings, keeping the hook and deny rules central and skills team-chosen",
+      "Publish the plugin to a public marketplace and ask each team to install it, with the README explaining that the security hook must stay enabled",
+      "Commit the plugin's files into each repository's .claude directory, so that every team holds its own copy and can adapt the hook to local needs",
+      "Enable the plugin in each repository's .claude/settings.json, and let teams switch off any component that slows their work or clashes with local tools"
+    ],
+    "correct": 0,
+    "explanation": "A is correct. A plugin packages skills, subagents, hooks and MCP servers as one installable unit, and an administrator can require it through enabledPlugins in managed settings. Controls that must not vary (the hook, deny rules) stay central, and teams keep choice over what is optional.\n\nB fails because a README does not enforce anything, and a public marketplace puts the distribution outside your control. C fails because copies drift and each team can edit out the hook. D fails because project settings are enabled per repository and teammates install them on their own machines; a team can disable a component, so the control is not guaranteed.\n\nIn practice: list each control and decide whether it is enforced centrally or left to teams. A control that only works if people keep it on is not a control.",
+    "tags": [
+      "plugins",
+      "enterprise-managed-policy",
+      "team-configuration",
+      "scenario-based",
+      "analysis"
+    ],
     "difficulty": "medium"
   },
   {
     "domain": 7,
     "id": "ccap-d7-002",
-    "scenario": "A financial services platform team gives every engineer local Claude Code access. The architect wants to guarantee that no engineer's session can accidentally run destructive commands (e.g., rm -rf, force-pushing to main, dropping database tables) even if the engineer approves it in the moment — while still letting engineers run routine, low-risk commands like tests and linting without manual approval each time.",
-    "question": "What is the correct way to enforce this at the team/organization level rather than relying on individual engineer discipline?",
+    "scenario": "A financial services platform team gives every engineer local Claude Code access. The architect wants to guarantee that no session can run destructive commands (rm -rf, force-pushing to main, dropping database tables) even if the engineer approves them in the moment, while routine low-risk commands such as tests and linting run without an approval each time.",
+    "question": "What is the correct way to enforce this at the organisation level, rather than relying on individual discipline?",
     "options": [
-      "Ask each engineer to manually confirm every tool call, including safe read-only ones, so nothing runs unattended",
-      "Rely on individual engineers configuring their own personal settings.json permissions, since they know their own workflow best",
-      "Deploy managed settings (managed-settings.json, MDM, or server-managed) with deny rules engineers can't override for destructive commands, plus allow rules for safe ones",
-      "Grant Claude Code full bypass-permissions mode for all engineers to maximize speed, and rely on code review to catch any destructive actions after the fact"
+      "Set every tool to ask mode in each engineer's settings.json, so every tool call, including reads, needs a manual confirmation",
+      "Publish a recommended settings.json with deny rules for destructive commands, and ask each engineer to copy it into their user settings",
+      "Deploy managed settings with deny rules for destructive commands that engineers cannot override, and allow rules for tests and linting",
+      "Start sessions in bypassPermissions mode for speed, and rely on pull request review to catch destructive changes after they run"
     ],
     "correct": 2,
-    "explanation": "**The principle**: Enforceable safety guardrails must live at a layer the individual user cannot override — permission settings that can be turned off by whoever they're supposed to constrain aren't guardrails, they're suggestions. Deny rules in an enterprise-managed policy sit above user and project settings precisely so a destructive action stays blocked even if a local config tries to allow it.\n\n**Why C is correct**: Managed settings that explicitly denies destructive patterns (rm -rf, force-push to protected branches, DROP TABLE) while allow-listing safe routine commands (tests, linters) gives blanket protection against catastrophic mistakes without adding review friction to safe, everyday actions — and because it's managed centrally, no individual engineer's local settings can quietly reopen the destructive paths.\n\n**Why the distractors fail**:\n- A: Forcing manual confirmation on every tool call, including safe reads, creates approval fatigue — fatigued engineers start reflexively approving everything, defeating the safety goal it's trying to achieve.\n- B: Leaving destructive-command protection to each engineer's personal settings means the org's actual protection level is only as strong as its least careful engineer; one misconfigured local settings.json reopens exactly the risk this is meant to close.\n- D: Bypass-permissions mode removes the human-in-the-loop check at the point of action, and catching destructive actions in code review after they've already executed is too late — a dropped table or force-pushed branch isn't undone by a subsequent PR comment.\n\n**In practice**: Security-conscious teams design their permission model the same way they design IAM policies — deny rules for catastrophic actions live in a layer users can't touch, while everyday low-risk actions stay frictionless, because a guardrail engineers can disable under time pressure will eventually get disabled under time pressure.",
-    "tags": ["settings-json", "permissions", "enterprise-managed-policy", "scenario-based", "analysis"],
+    "explanation": "C is correct. A guardrail must sit at a layer the constrained user cannot change. Managed settings (a managed-settings.json file, MDM or server-managed settings) outrank user and project settings, and nothing in a user's own files overrides a managed key. Rules are checked deny first, then ask, then allow, so the destructive patterns stay blocked while tests and linting run freely.\n\nA fails because confirming every call, reads included, causes approval fatigue until people approve reflexively. B fails because a copied file is only as strong as the least careful engineer, and one edit reopens the risk. D fails because bypassPermissions removes the prompt, so protection then rests on deny rules alone; without centrally managed ones, a dropped table or forced push is discovered in review after it has happened.\n\nIn practice: design the permission model like an IAM policy. You can also block bypassPermissions itself with permissions.disableBypassPermissionsMode in managed settings.",
+    "tags": [
+      "settings-json",
+      "permissions",
+      "enterprise-managed-policy",
+      "scenario-based",
+      "analysis"
+    ],
     "difficulty": "hard"
   },
   {
     "domain": 7,
-    "id": "ccap-d7-003",
-    "scenario": "A backend team's 12 engineers all work in the same monorepo and need Claude Code to have access to the same internal Jira and internal-docs MCP servers so Claude can look up ticket details and API references while coding. Currently, every engineer manually adds these two MCP servers to their own personal Claude Code configuration, and new hires often forget one server or misconfigure a connection string.",
-    "question": "What is the best way to eliminate this setup friction and inconsistency for the whole team?",
+    "id": "ccap-d7-001",
+    "scenario": "A 40-engineer platform team adopts Claude Code across every service repository. Some engineers have started committing their own personal instructions (commit message style, personal shortcuts) into each repo's CLAUDE.md, causing merge conflicts and inconsistent team-wide conventions.",
+    "question": "What is the best way to structure CLAUDE.md configuration so team conventions stay consistent while each engineer keeps personal preferences?",
     "options": [
-      "Define the shared MCP servers in a .mcp.json file checked into the repository root, so every engineer who clones the repo automatically gets the same MCP configuration",
-      "Write a wiki page with the exact commands to add each MCP server, and require every new hire to read it during onboarding",
-      "Have one senior engineer configure the MCP servers on their own machine and share their laptop when others need MCP access",
-      "Ask engineers to re-enter the MCP server details from memory each time they start a new Claude Code session"
+      "Remove CLAUDE.md from the repositories and record team conventions in a shared document that engineers read before they start",
+      "Keep one committed CLAUDE.md for team conventions, and put personal preferences in a gitignored CLAUDE.local.md",
+      "Let each engineer keep a private fork of CLAUDE.md with personal preferences, and merge the forks into the main file each release",
+      "Keep conventions in a pinned channel message, and ask engineers to paste the current version into each new Claude Code session"
     ],
-    "correct": 0,
-    "explanation": "**The principle**: Configuration that needs to be identical across every team member belongs in version control next to the code it supports, not in an individual's local environment or in documentation someone has to remember to follow — checked-in config is enforced by the act of cloning the repo, while documented instructions are only as reliable as everyone's compliance with them.\n\n**Why A is correct**: A project-scoped .mcp.json committed to the repo means MCP server configuration travels with the codebase itself — every engineer, including new hires, gets the exact same Jira and internal-docs connections the moment they clone the repo, with zero manual setup and zero risk of a mistyped connection string.\n\n**Why the distractors fail**:\n- B: A wiki page describes the correct setup but doesn't enforce it — it depends on every new hire reading it carefully and executing it correctly, which is exactly the kind of manual, error-prone step already causing the current inconsistency.\n- C: Sharing a single laptop's configuration doesn't scale past one person at a time and isn't really \"team configuration\" at all — it's a workaround, not a fix for the underlying setup problem.\n- D: Re-entering server details from memory in every session is the most error-prone and highest-friction option of all, guaranteeing exactly the kind of drift and mistakes the team is trying to eliminate.\n\n**In practice**: Architects treat \"does every engineer need this\" as the deciding question for where configuration lives — project-scoped, version-controlled config for anything the whole team shares, user-scoped config for anything that's genuinely personal.",
-    "tags": ["MCP-config", "team-configuration", "onboarding", "scenario-based", "application"],
+    "correct": 1,
+    "explanation": "B is correct. Instructions are scoped by audience. The committed project file gives every session the same baseline, and a gitignored CLAUDE.local.md or a user-level file layers personal preferences on top without touching the shared file, so the conflicts stop.\n\nA fails because it discards the main mechanism for giving Claude consistent context, and conventions return to tribal memory. C fails because forks bring back the merge conflicts, plus manual reconciliation. D fails because pasting is manual and error-prone, and instructions kept in chat are not loaded automatically.\n\nIn practice: split what is shared from what is personal, as a linter splits repo config from personal IDE settings.",
+    "tags": [
+      "CLAUDE-md",
+      "team-configuration",
+      "settings-hierarchy",
+      "scenario-based",
+      "application"
+    ],
     "difficulty": "medium"
-  },
-  {
-    "domain": 7,
-    "id": "ccap-d7-004",
-    "scenario": "Every time the platform team ships a release, engineers manually type the same five-step Claude Code prompt sequence: run the changelog generator, check for breaking API changes, update the version file, run the full test suite, and draft release notes. Different engineers phrase the steps slightly differently, and some occasionally skip the breaking-changes check.",
-    "question": "What is the most effective way to make this workflow consistent and low-effort for every engineer?",
-    "options": [
-      "Post the five-step sequence in the team's onboarding doc and trust engineers to follow it from memory each release",
-      "Ask the most senior engineer to run every release personally so the steps stay consistent",
-      "Have engineers paste the five steps into the chat as free text every time, since Claude will interpret slightly different phrasing the same way",
-      "Package the five steps as a project skill checked into the repo (.claude/skills/release/SKILL.md), so any engineer runs the same ordered sequence with /release"
-    ],
-    "correct": 3,
-    "explanation": "**The principle**: Any multi-step workflow that's repeated identically across a team is a candidate for codification into a reusable, version-controlled command rather than something re-typed from memory each time — codifying it removes both the inconsistency of manual phrasing and the risk of skipped steps.\n\n**Why D is correct**: A project skill stored in the repo (custom slash commands have been merged into skills, and an older .claude/commands/release.md file still creates /release) turns a five-step, easy-to-get-wrong sequence into a single, consistent invocation any engineer can run — the ordering and completeness of the steps are guaranteed by the command definition itself, not by whether the person running it happened to remember the breaking-changes check that day.\n\n**Why the distractors fail**:\n- A: Documentation that isn't enforced by tooling still relies on individual memory — the exact failure mode already observed (engineers skipping the breaking-changes step) is what happens when a process lives only in a doc.\n- B: Routing every release through one senior engineer doesn't fix the underlying inconsistency, it just makes that person a bottleneck and a single point of failure for a process that should be repeatable by anyone on the team.\n- C: Free-text phrasing is inherently variable — different engineers describing \"the same\" five steps slightly differently is exactly the inconsistency causing skipped steps today, and there's no guarantee Claude interprets every variant identically or completely.\n\n**In practice**: Whenever an architect notices the same multi-step prompt sequence being retyped by multiple engineers, that's the signal to package it as a skill; for a workflow with side effects like a release, setting disable-model-invocation: true in its frontmatter keeps it human-triggered rather than something Claude starts on its own — the payoff scales with how often the sequence repeats and how costly a skipped step is.",
-    "tags": ["slash-commands", "developer-workflow", "automation", "scenario-based", "comprehension"],
-    "difficulty": "easy"
-  },
-  {
-    "domain": 7,
-    "id": "ccap-d7-005",
-    "scenario": "An architect wants Claude Code to automatically review every pull request in CI: read the diff, flag potential bugs and security issues, and post a comment, with no human present to approve each tool call. The pipeline runs on ephemeral, sandboxed CI runners with no access to production credentials and no ability to push to protected branches.",
-    "question": "What is the correct way to configure Claude Code for this CI use case?",
-    "options": [
-      "Run Claude Code in headless/non-interactive mode with a scoped, sandbox-appropriate permission configuration (e.g., read-only tools plus posting a comment) so it can complete the review without an interactive approval prompt blocking the pipeline",
-      "Run Claude Code in its normal interactive mode and have a human on-call approve tool calls remotely whenever CI triggers a run",
-      "Run Claude Code with full bypass-permissions mode so every tool call executes unattended, since the runner is ephemeral and disposable anyway",
-      "Skip Claude Code in CI entirely and only run it locally, since automated non-interactive execution isn't a supported pattern"
-    ],
-    "correct": 0,
-    "explanation": "**The principle**: Unattended automation requires two things at once — a non-interactive execution mode so the pipeline doesn't stall waiting on a human, and a permission scope tight enough that \"unattended\" doesn't also mean \"unconstrained.\" Headless mode without a matching narrow permission set just relocates the risk of an interactive session into an environment where nobody is watching.\n\n**Why A is correct**: Headless/non-interactive mode lets Claude Code run to completion inside a CI step without blocking on an approval prompt, and pairing it with a scoped permission set — read the diff, post a comment, nothing else — means the ephemeral sandbox constrains what could go wrong even without a human in the loop, matching a use case where the blast radius is already limited by the runner's own lack of production access.\n\n**Why the distractors fail**:\n- B: A human approving tool calls remotely defeats the purpose of CI automation — the whole point is a review that runs on every PR without requiring a person to be available and responsive each time, reintroducing the exact bottleneck automation was meant to remove.\n- C: Bypass-permissions mode is unnecessary and reckless here — the sandbox limits some risk, but it doesn't eliminate the risk of Claude taking actions outside the intended review scope (e.g., modifying files or running arbitrary commands) when no permission boundary is defined at all.\n- D: Non-interactive execution is a supported and common pattern for CI integration; avoiding CI entirely means giving up the automated, every-PR coverage this use case needs, for no real safety benefit over a properly scoped headless configuration.\n\n**In practice**: The question a senior architect asks before wiring any agent into CI isn't \"can it run unattended\" but \"what's the narrowest permission set that still lets it do its job\" — headless mode handles the \"unattended\" part, scoped permissions handle the \"safely\" part, and both are needed together.",
-    "tags": ["headless-mode", "CI-CD", "permissions", "scenario-based", "analysis"],
-    "difficulty": "hard"
   },
   {
     "domain": 7,
     "id": "ccap-d7-006",
-    "scenario": "A team's main Claude Code session handles feature implementation, but engineers have noticed that when they also ask the same session to write a large batch of unit tests, the main conversation's context fills up with test boilerplate and the session starts losing track of the original implementation discussion.",
-    "question": "What is the most effective way to keep the main development session focused while still getting the tests written?",
+    "scenario": "A team's main Claude Code session handles feature implementation, but when engineers also ask the same session to write a large batch of unit tests, the conversation fills with test boilerplate and the session starts losing track of the original implementation discussion.",
+    "question": "What is the most effective way to keep the main session focused while still getting the tests written?",
     "options": [
-      "Delegate the test-writing work to a dedicated subagent, so the test-generation context and output stay isolated from the main session's context window",
-      "Ask the engineer to manually copy-paste the implementation code into a brand-new chat window each time tests are needed",
-      "Increase the model's context window setting so the main session can hold both the implementation discussion and the test boilerplate without losing track of either",
-      "Stop writing tests with Claude Code altogether and write them by hand instead"
+      "Delegate test writing to a dedicated subagent, so that the boilerplate stays in its own context and only the result returns",
+      "Copy the implementation into a new chat window for each test batch, and paste the results back into the main session",
+      "Raise the context window setting for the main session so that it can hold both the design discussion and the test output",
+      "Ask engineers to write the tests by hand, and keep Claude Code for the implementation work in the main session"
     ],
     "correct": 0,
-    "explanation": "**The principle**: When a sub-task produces a lot of output that isn't needed for the ongoing main conversation, delegating it to a subagent with its own isolated context is what keeps the primary session's context budget available for what it actually needs to track — this is a context-management pattern, not just a convenience.\n\n**Why A is correct**: A dedicated subagent runs the test-generation work in its own context, returning just the result (the tests, and maybe a summary) to the main session instead of every intermediate step and line of boilerplate — the main session's context stays focused on the implementation discussion it was already having.\n\n**Why the distractors fail**:\n- B: Manually copy-pasting code into a new chat window is a crude, error-prone manual workaround for the same underlying idea (isolate the test-writing context) — it loses the main session's implementation context entirely and puts the burden of re-establishing it on the engineer every time.\n- C: \"Context window\" isn't a setting an architect tunes up on demand — the model has a fixed context limit, and even if it were adjustable, cramming unrelated boilerplate into the same context doesn't fix the underlying attention/tracking problem this scenario describes.\n- D: Abandoning AI-assisted test generation throws away real productivity gains to solve a context-management problem that has a much more targeted fix (subagent delegation) — it's overcorrecting.\n\n**In practice**: Architects look for sub-tasks that produce a lot of output but don't need to stay in the main conversation's memory — test generation, large-scale search, and bulk file analysis are classic candidates for subagent delegation to protect the primary session's context.",
-    "tags": ["subagents", "context-window", "delegation", "scenario-based", "application"],
-    "difficulty": "medium"
-  },
-  {
-    "domain": 7,
-    "id": "ccap-d7-007",
-    "scenario": "A production support engineer reports that a Claude-powered internal tool occasionally returns an incorrect answer, but only for a small fraction of requests and only in production — it cannot be reproduced locally. The architect is asked to help diagnose the root cause.",
-    "question": "What is the most effective first step in diagnosing this kind of intermittent production issue?",
-    "options": [
-      "Assume the model itself is unreliable and switch to a different model without further investigation",
-      "Pull the full transcript/session logs (prompts, tool calls, and context actually sent) for the specific failing requests, and compare them against transcripts from successful requests to find what's different",
-      "Add more unit tests to the local test suite, since a bug that can't be reproduced locally is best caught by more local test coverage",
-      "Ask the end users to stop reporting the issue until it happens more frequently, since a small failure rate isn't worth investigating yet"
+    "explanation": "A is correct. A subagent runs in its own context and returns only its result, so the main session's budget stays for the implementation discussion. This is context management, not convenience.\n\nB fails because it is a manual version of the same idea, and it loses the main session's context each time. C fails because the context window is a property of the model, not a setting to tune up, and more unrelated text in the same context does not fix the tracking problem. D fails because it gives up useful automation to solve a problem with a targeted fix.\n\nIn practice: look for sub-tasks with bulky output that the main thread does not need to remember (test generation, wide searches, bulk file analysis) and delegate them.",
+    "tags": [
+      "subagents",
+      "context-window",
+      "delegation",
+      "scenario-based",
+      "application"
     ],
-    "correct": 1,
-    "explanation": "**The principle**: An intermittent, production-only failure that can't be reproduced locally is almost always a signal that the actual input or context differs between the failing and succeeding cases in some way the architect hasn't seen yet — the fastest path to root cause is comparing what was actually sent to the model on failure versus success, not guessing at causes from outside the system.\n\n**Why B is correct**: Pulling the real transcripts for failing requests — the exact prompt, retrieved context, and tool call sequence that were sent — and diffing them against successful ones surfaces the actual variable that differs (a particular retrieved document, an edge-case input format, a tool that returned unexpected data). That's the concrete evidence needed to form and test a real hypothesis, rather than a guess.\n\n**Why the distractors fail**:\n- A: Swapping models without evidence treats a symptom as if it were definitely the cause — if the real issue is a specific edge case in retrieved context or a malformed tool result, a different model would very plausibly fail the same way, and the actual bug goes unfixed.\n- C: Local test coverage only helps once the failure mode is understood well enough to write a test that reproduces it — writing more tests blind, before the actual difference between failing and succeeding requests is known, is unlikely to hit the specific case that's actually failing in production.\n- D: Dismissing a low-frequency production issue as not worth investigating ignores that a small failure rate on a high-volume system can still represent a meaningful number of affected users, and the underlying cause could scale up under different conditions.\n\n**In practice**: The operational debugging instinct for \"works locally, fails intermittently in production\" is always the same first move — get the actual transcript of what happened on a specific failing request, because guessing at causes without that evidence wastes time chasing hypotheses the data could have ruled out immediately.",
-    "tags": ["debugging", "observability", "production-incident", "scenario-based", "application"],
     "difficulty": "medium"
-  },
-  {
-    "domain": 7,
-    "id": "ccap-d7-008",
-    "scenario": "A multi-agent Claude Code pipeline in production occasionally produces a final output that's clearly wrong, but the pipeline currently only logs the final result — none of the intermediate subagent outputs, tool calls, or handoffs between agents are recorded. When a bad output is reported, the operations team has no way to tell which stage of the pipeline introduced the error.",
-    "question": "What operational change should the architect prioritize to make future incidents like this diagnosable?",
-    "options": [
-      "Add a single additional log line that records whether the final output \"looked reasonable\" according to Claude's own self-assessment",
-      "Increase the frequency of manual spot-checks on final outputs, since more human review will catch bad outputs faster than better logging would",
-      "Restart the pipeline's process periodically, since many intermittent issues are resolved by a fresh process state",
-      "Add structured, per-stage logging (or tracing) that captures each subagent's inputs, outputs, and tool calls with a correlation ID tying them to the originating request, so a bad final result can be traced back to the stage that introduced it"
-    ],
-    "correct": 3,
-    "explanation": "**The principle**: In a multi-stage agent pipeline, observability has to exist at the granularity of the failure you'll eventually need to diagnose — logging only the final output collapses every intermediate decision into a black box, so when something goes wrong there's no way to localize which stage caused it without first fixing the logging.\n\n**Why D is correct**: Per-stage structured logging with a correlation ID lets the operations team reconstruct exactly what each subagent received and produced for a specific request, and diff that against expectations stage by stage. This converts \"the final answer was wrong somewhere in this pipeline\" into \"stage 3's tool call returned stale data, which stage 4 then summarized incorrectly\" — the level of detail actually needed to fix the root cause rather than the symptom.\n\n**Why the distractors fail**:\n- A: A self-assessment log line asks the model to judge its own output's plausibility, which doesn't provide the intermediate evidence needed to localize which pipeline stage is responsible — and a model that got the answer wrong is not a reliable judge of whether its own answer looks wrong.\n- B: More manual spot-checks might catch more bad outputs, but catching that an output is bad isn't the same problem as diagnosing why the pipeline produced it — without per-stage visibility, each newly caught bad output is exactly as undiagnosable as the one already reported.\n- C: Periodic restarts might mask a transient issue but do nothing to explain or fix a pipeline producing wrong outputs due to a logic or data problem in one of its stages, and they do nothing to help diagnose the incident already reported.\n\n**In practice**: The operational maturity question an architect should ask before a multi-agent pipeline ships to production is \"if this produces a wrong answer next week, can we tell which stage caused it?\" If the answer is no, per-stage tracing is prerequisite infrastructure, not an optional enhancement.",
-    "tags": ["observability", "tracing", "multi-agent", "debugging", "scenario-based", "analysis"],
-    "difficulty": "hard"
   },
   {
     "domain": 7,
     "id": "ccap-d7-009",
-    "scenario": "A platform team wants every Claude Code session in its monorepo to automatically run the project's linter and auto-formatter on any file Claude edits, without relying on Claude choosing to run them or an engineer remembering to run them after the fact.",
+    "scenario": "A platform team wants every Claude Code session in its monorepo to run the project's linter and auto-formatter on any file Claude edits, without relying on Claude choosing to run them or an engineer remembering to run them afterwards.",
     "question": "What is the correct mechanism for enforcing this automatically, and why?",
     "options": [
-      "Add a strongly worded instruction to CLAUDE.md telling Claude to always run the linter and formatter after editing a file",
-      "Configure a PostToolUse hook that runs the linter and formatter automatically after any file-edit tool call completes, so formatting happens deterministically regardless of what Claude decides to do next",
-      "Ask engineers to manually run the linter and formatter themselves after reviewing Claude's changes, since automation risks formatting files Claude didn't intend to change",
-      "Increase the model's temperature so it more reliably remembers to run the linter on its own"
+      "Add a firm instruction to CLAUDE.md telling Claude to run the linter and formatter after every file it edits",
+      "Ask engineers to run the linter and formatter themselves when they review Claude's changes, before each commit",
+      "Define a skill that runs the linter and formatter, and let Claude invoke it when it judges that a file it edited is finished",
+      "Configure a PostToolUse hook on file edits that runs the linter and formatter, whatever Claude decides"
     ],
-    "correct": 1,
-    "explanation": "**The principle**: anything that MUST happen every time belongs in a hook (code that runs deterministically on a defined event), not in a prompt instruction the model might or might not follow that turn \u2014 CLAUDE.md instructions are read as guidance, not enforced as code.\n\n**Why B is correct**: a PostToolUse hook fires automatically whenever a file-edit tool call completes, running the linter/formatter every single time regardless of what Claude does next in its own reasoning \u2014 turning a \"should happen\" hope into a \"does happen\" guarantee.\n\n**Why the distractors fail**:\n- A: a CLAUDE.md instruction is a strong suggestion, not an enforcement mechanism; a distracted or compacted context can cause Claude to skip it on any given turn.\n- C: reintroduces the exact manual-step-that-gets-forgotten problem the team is trying to eliminate, and adds review overhead the automation was meant to remove.\n- D: temperature affects sampling randomness in generated text, not whether a deterministic post-edit action executes \u2014 this doesn't address the actual mechanism needed at all. On Claude 4.7 and later models the API accepts only the default sampling values, and API version 2026-10-21 removes temperature entirely, so it is not an available lever on current models anyway.\n\n**In practice**: the same \"ensure vs. encourage\" distinction that governs safety-critical guardrails applies to routine developer-productivity automation \u2014 if formatting must happen every time, wire it as a hook, not a prompt.",
-    "tags": ["hooks", "developer-workflow", "automation", "scenario-based", "application"],
-    "difficulty": "medium"
-  },
-  {
-    "domain": 7,
-    "id": "ccap-d7-010",
-    "scenario": "A 60-engineer organization rolls out Claude Code broadly. Two months in, finance asks the platform team how much is being spent on Claude Code usage per engineering team per month, and nobody can answer \u2014 there's no visibility into per-team or per-project token spend.",
-    "question": "What should the platform team put in place to answer this kind of question going forward?",
-    "options": [
-      "Usage tracking and cost dashboards that attribute token spend to team or project (e.g., via API key/workspace tagging), so spend can be reported and reviewed on an ongoing basis",
-      "Ask each engineer to self-report their estimated usage at the end of each month",
-      "Set a single hard token cap for the entire organization and stop all Claude Code access once it's reached",
-      "Wait until the next invoice arrives and divide the total evenly across all teams regardless of actual usage"
+    "correct": 3,
+    "explanation": "D is correct. Anything that must happen every time belongs in a hook, which is code that runs on a defined event. A PostToolUse hook fires when an edit completes, turning 'should happen' into 'does happen'.\n\nA fails because CLAUDE.md is context, read as guidance, and a long or compacted session can drop it on any turn. B fails because it reintroduces the forgotten manual step and adds review overhead. C fails because a skill Claude invokes when it judges is still the model's decision, so it can be skipped.\n\nIn practice: the ensure-versus-encourage test decides it. If formatting must always run, wire a hook, not a prompt.",
+    "tags": [
+      "hooks",
+      "developer-workflow",
+      "automation",
+      "scenario-based",
+      "application"
     ],
-    "correct": 0,
-    "explanation": "**The principle**: \"how much are we spending, broken down by team\" is a reporting requirement that only a real usage-tracking and attribution mechanism can answer \u2014 no amount of process discipline after the fact fixes a missing telemetry layer, the same way an accuracy report needs paired before/after logs (a recurring theme across this exam).\n\n**Why A is correct**: tagging usage by team/project/workspace and rolling it into a dashboard is what actually produces the specific, ongoing, per-team breakdown finance is asking for \u2014 and it scales to answering the question again next month without more manual effort.\n\n**Why the distractors fail**:\n- B: self-reported estimates are unreliable and don't scale, and busy engineers will forget or approximate badly.\n- C: a single org-wide hard cap answers \"are we over budget\" at best, not \"which team is spending what\" \u2014 and risks cutting off a legitimate high-value team's access along with everyone else's.\n- D: an even split actively misattributes cost away from actual high-usage teams and onto low-usage ones, producing a number that's actively wrong rather than merely imprecise.\n\n**In practice**: operational enablement at scale means instrumenting cost the same way you'd instrument any other production system \u2014 attribution and dashboards, not after-the-fact guesswork.",
-    "tags": ["cost-monitoring", "operational-enablement", "observability", "scenario-based", "comprehension"],
-    "difficulty": "easy"
-  },
-  {
-    "domain": 7,
-    "id": "ccap-d7-011",
-    "scenario": "Six months after rolling out Claude Code, an engineering VP asks for evidence that the rollout actually improved developer productivity. The platform team's dashboard currently shows \"total Claude Code sessions started per week,\" which has been steadily climbing, and the team wants to present this as proof of success.",
-    "question": "What is the strongest critique of using \"total sessions started per week\" as the evidence for a productivity claim, and what should the team measure instead?",
-    "options": [
-      "Sessions-started is a usage/adoption metric, not a productivity metric \u2014 it can climb even if engineers are spending more time correcting bad output or re-prompting after failures; the team should instead track outcome-oriented signals (e.g., cycle time on PRs assisted by Claude Code, defect rates, or engineer-reported time saved on specific task types) alongside usage",
-      "The metric is fine as-is; more sessions started always means more value delivered, so no further measurement is needed",
-      "The team should switch to counting total lines of code generated per week instead, since that more directly reflects developer output",
-      "The team should stop measuring anything at all, since developer productivity can never be quantified"
-    ],
-    "correct": 0,
-    "explanation": "**The principle**: a rising usage metric is evidence of adoption, not evidence of the business outcome (productivity) leadership actually asked about \u2014 the same 'what number is leadership actually being measured on' discipline that applies to solution design applies to measuring the solution's own impact after the fact.\n\n**Why A is correct**: it correctly separates adoption (sessions started) from outcome (did work actually get faster or better), and proposes outcome-oriented signals \u2014 cycle time, defect rate, task-specific time-saved \u2014 that can actually support or refute a productivity claim, including the uncomfortable possibility that rising usage is partly rework.\n\n**Why the distractors fail**:\n- B: treats a usage metric as automatically equivalent to a value metric, the exact conflation the VP's question is probing \u2014 more sessions could just as easily mean more struggling.\n- C: lines-of-code is a notoriously gameable proxy that rewards verbosity over quality, and doesn't answer whether the code shipped faster, correctly, or with fewer defects.\n- D: overcorrects into nihilism; productivity impact is measurable via proxies like cycle time and defect rate, even if it's harder to measure than raw usage counts.\n\n**In practice**: whenever a rollout's own success dashboard only shows a usage metric, the right follow-up question is 'what would it look like if usage went up but nothing actually got better' \u2014 if that scenario is possible, the dashboard is missing an outcome metric.",
-    "tags": ["productivity-metrics", "operational-enablement", "evaluation-metrics", "scenario-based", "evaluation"],
-    "difficulty": "hard"
-  },
-  {
-    "domain": 7,
-    "id": "ccap-d7-012",
-    "scenario": "A team's shared .mcp.json pins an internal-docs MCP server to a specific version. A platform engineer wants to upgrade that server to a new version that changes several tool schemas, and is planning to roll the new version out to all 40 engineers by merging the version bump directly to the shared, checked-in config.",
-    "question": "What is the biggest operational risk in rolling this out by directly merging the version bump for all engineers at once, and what should the platform engineer do instead?",
-    "options": [
-      "Little risk: MCP clients negotiate tool schema versions, so existing prompts keep working until each engineer chooses to reload the server",
-      "A schema change can break prompts, subagents and skills for all 40 engineers at once; pilot the new version with a small group before merging the shared bump",
-      "Ask each engineer to pin the old version in their own user-scope config, so the shared merge only affects the engineers who choose to opt in",
-      "Merge it and revert the commit if anyone reports a problem; a revert is instant, so staging the rollout adds no real safety over this approach"
-    ],
-    "correct": 1,
-    "explanation": "B is correct: a change to shared, checked-in configuration reaches everyone the moment it merges. A tool schema change can break anything built against the old schema (prompts, subagents, skills), so merging straight to the shared .mcp.json hands that breakage to all 40 engineers at once. The standard mitigation is the same as any production rollout: validate with a pilot or canary group, then merge once it's confirmed safe.\n\nA is wrong because there is no schema-version negotiation that protects existing callers. The scenario says the tool schemas change, and clients use whatever schema the server exposes once the new version runs.\n\nC is wrong because it inverts the rollout: the risky change still ships to everyone by default, and safety depends on 40 people each adding a local override, which also fragments the team's configuration.\n\nD is wrong because a revert only limits damage after it has already happened to everyone. Broken sessions, lost work and an unknown time to notice all occur first; staging catches the break while it affects only a few people.",
-    "tags": ["MCP-config", "rollout-strategy", "operational-enablement", "scenario-based", "analysis"],
-    "difficulty": "easy"
-  },
-  {
-    "domain": 7,
-    "id": "ccap-d7-013",
-    "scenario": "A CI job runs claude -p on each pull request to post a summary. A contributor's pull request adds a hook to .claude/settings.json and a new server to .mcp.json, and the next CI run executes that hook on the runner, even though nobody ever approved the folder.",
-    "question": "Which change most directly stops repository-supplied hooks and MCP servers from running in this job?",
-    "options": [
-      "Add a line to CLAUDE.md forbidding the hook, since Claude Code reads CLAUDE.md before it decides which hooks to run",
-      "Run the job with --bare, and pass the settings and MCP servers the job actually needs explicitly with --settings and --mcp-config",
-      "Rely on the workspace trust dialog, which blocks project hooks until a person approves the folder on the CI runner",
-      "Switch the run to --output-format json, which executes the session in a sandbox that ignores project configuration files"
-    ],
-    "correct": 1,
-    "explanation": "**The principle**: Automated runs should load only the configuration the pipeline chose, not whatever the repository under test happens to contain.\n\n**Why B is correct**: Without --bare, a claude -p session runs the hooks in a project's .claude/settings.json and connects the servers in its .mcp.json, even in a folder that was never trusted, because -p shows no trust dialog. --bare skips auto-discovery of hooks, skills, plugins, MCP servers, auto memory, and CLAUDE.md, and Anthropic recommends it for scripted and SDK calls. The job then passes exactly what it needs through flags.\n\n**Why the distractors fail**:\n- A: CLAUDE.md is loaded as context, not enforced configuration; it cannot stop a hook, which runs outside the model's decisions.\n- C: The trust dialog is part of interactive sessions; a -p run shows none, which is exactly why the hook ran.\n- D: --output-format only changes the shape of the response (text, json, or stream-json); it does not sandbox the session or skip project configuration.\n\n**In practice**: Treat a pull request's .claude/ and .mcp.json files as untrusted input in CI, the same way you would treat a changed build script, and keep the job's permissions narrow with --allowedTools.",
-    "tags": ["CI-CD", "headless-mode", "best-practice", "scenario-based", "application"],
     "difficulty": "medium"
   },
   {
@@ -213,14 +181,195 @@
     "scenario": "An engineer sets \"model\": \"claude-opus-5-5\" in ~/.claude/settings.json, but in one repository Claude Code keeps starting on a different model. /status lists User settings and Shared project settings as loaded and shows no managed source.",
     "question": "What is the most likely cause, and the right fix for this engineer alone?",
     "options": [
-      "The repository's .claude/settings.json sets model and outranks user settings; put the override in that project's .claude/settings.local.json",
-      "User settings outrank project settings, so the user file must contain invalid JSON; delete ~/.claude/settings.json and recreate it",
+      "The shared .claude/settings.json sets model and outranks user settings; override it in .claude/settings.local.json",
+      "User settings outrank project settings, so the user file must hold invalid JSON; delete ~/.claude/settings.json and recreate it",
       "The repository's CLAUDE.md names a model, and CLAUDE.md instructions override settings files; delete that line from CLAUDE.md",
-      "The model key can only be set in managed settings, so ask the administrator to change the organization's default model"
+      "The model key can only be set in managed settings, so ask the administrator to change the organisation's default model"
     ],
     "correct": 0,
-    "explanation": "**The principle**: Claude Code settings follow a fixed precedence, highest first: managed settings, command-line --settings, project local (.claude/settings.local.json), shared project (.claude/settings.json), then user (~/.claude/settings.json).\n\n**Why A is correct**: A shared project file that sets model wins over the user file, so the repository's value applies in that project only. Project local sits above shared project, so putting the engineer's preference in .claude/settings.local.json changes their sessions without touching the team's committed file.\n\n**Why the distractors fail**:\n- B: User settings are the lowest level, not the highest. And a broken user file would be reported as a settings error, not silently overridden by the project.\n- C: CLAUDE.md is read as instructions in context; it doesn't set configuration keys such as the model.\n- D: model can be set at user, project, and local level; a managed value would be listed under setting sources, and /status shows none.\n\n**In practice**: When a setting seems ignored, run /status to see which sources loaded, then walk the precedence stack from the top. Most surprises are a higher layer setting the same key.",
-    "tags": ["settings-hierarchy", "troubleshooting", "scenario-based", "application"],
+    "explanation": "A is correct. Settings follow a fixed precedence, highest first: managed, command-line --settings, project local (.claude/settings.local.json), shared project (.claude/settings.json), then user (~/.claude/settings.json). The shared project value beats the user file, and project local beats shared project, so the engineer's preference goes in the local file and changes only their sessions.\n\nB fails because user settings are the lowest level, and a broken user file would be reported as an error, not silently outranked. C fails because CLAUDE.md is read as instructions in context and does not set configuration keys. D fails because model can be set at user, project and local level, and /status shows no managed source.\n\nIn practice: when a setting seems ignored, run /status to see which sources loaded, then walk the precedence from the top.",
+    "tags": [
+      "settings-hierarchy",
+      "troubleshooting",
+      "scenario-based",
+      "application"
+    ],
     "difficulty": "medium"
+  },
+  {
+    "domain": 7,
+    "id": "ccap-d7-016",
+    "scenario": "A nightly job fixes lint errors with Claude Code. The step and its log are below. The job must finish without anyone present, and must not be able to run other commands.\n\nclaude -p \"fix lint errors in src/\" --permission-mode acceptEdits\n\n[log] Edit src/app.ts ... ok\n[log] Bash(npm run lint --fix) ... denied: needs approval\n[log] job finished, 0 of 14 files fixed",
+    "question": "Which change lets the job complete its work unattended within those limits?",
+    "options": [
+      "Switch to bypassPermissions so that the lint command runs, and rely on the ephemeral runner to contain any other action it takes",
+      "Switch to plan mode so that Claude can propose the lint fixes, and let the job apply the plan after it finishes",
+      "Use dontAsk mode with --allowedTools for Edit and Bash(npm run lint *), so anything else is denied",
+      "Keep acceptEdits and add a line to CLAUDE.md saying that the lint command is approved, so Claude Code stops asking about it"
+    ],
+    "correct": 2,
+    "explanation": "C is correct. dontAsk is the mode for locked-down CI: anything that would prompt is denied, and --allowedTools pre-approves exactly the edit tool and the lint command. The job completes, and everything else is refused.\n\nA fails because it removes the limits the job was meant to keep. B fails because plan mode proposes and does not apply changes, so no file is fixed. D fails because CLAUDE.md is context, not a permission rule, so the command still needs approval.\n\nIn practice: in CI, choose the mode that denies by default and name the few tools you allow.",
+    "tags": [
+      "permissions",
+      "headless-mode",
+      "CI-CD",
+      "scenario-based",
+      "application"
+    ],
+    "difficulty": "medium"
+  },
+  {
+    "domain": 7,
+    "id": "ccap-d7-005",
+    "scenario": "An architect wants Claude Code to review every pull request in CI automatically: read the diff, flag likely bugs and security issues, and post a comment, with no human present to approve tool calls. The pipeline runs on ephemeral, sandboxed runners with no production credentials and no ability to push to protected branches.",
+    "question": "What is the correct way to configure Claude Code for this CI use case?",
+    "options": [
+      "Run Claude Code interactively and have an on-call engineer approve each tool call remotely whenever a pull request triggers a run",
+      "Run headless with -p, dontAsk mode and an allowedTools list limited to reading the diff and posting a comment",
+      "Run with bypassPermissions so every call executes unattended, since the runner is ephemeral and holds no production credentials",
+      "Run headless with -p and no allowed-tools list, letting Claude request any tool and the runner's sandbox decide what succeeds"
+    ],
+    "correct": 1,
+    "explanation": "B is correct. Unattended runs need a non-interactive mode so the pipeline does not stall, and a permission scope that is narrow. dontAsk denies anything that would prompt, and allowedTools pre-approves only what the review needs. The runner's limits then back that up.\n\nA fails because a human approving remotely brings back the bottleneck automation removes. C fails because the sandbox limits some risk but nothing defines what Claude may do inside the review, so it could edit files or run arbitrary commands. D fails because it relies on the runner alone to set scope instead of defining it.\n\nIn practice: ask for the narrowest permission set that still does the job. Headless mode handles 'unattended'; scoped permissions handle 'safely'. Add --bare so the repository under test cannot bring its own hooks.",
+    "tags": [
+      "headless-mode",
+      "CI-CD",
+      "permissions",
+      "scenario-based",
+      "analysis"
+    ],
+    "difficulty": "hard"
+  },
+  {
+    "domain": 7,
+    "id": "ccap-d7-017",
+    "scenario": "A team builds an agent with the Claude Agent SDK. They expect a callback to ask a person before any file is deleted, but the logs show deletions running with no question. Their configuration is below.\n\noptions = {\n  permissionMode: \"bypassPermissions\",\n  canUseTool: askHumanForDeletes\n}\n\n[log] Bash(rm -rf build/) approved\n[log] canUseTool not called",
+    "question": "Which change actually stops the delete calls from running unchecked?",
+    "options": [
+      "Keep bypassPermissions and make the canUseTool callback stricter, so that it returns deny for any Bash command containing rm or find -delete",
+      "Switch to acceptEdits, which sends file deletions and other shell commands to the canUseTool callback for a decision before they run",
+      "Add Bash to allowedTools as a bare tool name, so that Claude Code routes each Bash call to the callback for review before it runs",
+      "Deny the delete commands in a PreToolUse hook or a deny rule, since bypassPermissions approves calls before the callback is consulted"
+    ],
+    "correct": 3,
+    "explanation": "D is correct. In bypassPermissions, Claude Code approves calls before canUseTool is consulted, so the callback runs for only a few calls. Hooks run earlier in the evaluation and can deny a call, and deny rules block in every mode, including bypassPermissions.\n\nA fails because a stricter callback that never runs cannot help. B fails because acceptEdits approves common filesystem commands, including rm inside the working directory, without asking. C fails because a bare tool name in allowedTools approves those calls before the callback, which is the opposite of review.\n\nIn practice: if a check must always run, put it in a hook or deny rule, and treat the callback as the place for calls nothing else has decided.",
+    "tags": [
+      "agent-sdk",
+      "permissions",
+      "hooks",
+      "scenario-based",
+      "analysis"
+    ],
+    "difficulty": "hard"
+  },
+  {
+    "domain": 7,
+    "id": "ccap-d7-018",
+    "scenario": "A team now produces most of its code with Claude Code. Engineers have started approving pull requests once Claude's automated review shows no findings. Last month a change merged that nobody on the team could explain, and it caused an incident.",
+    "question": "Which control best preserves human ownership of AI-generated code?",
+    "options": [
+      "Keep branch protection requiring a named human approver for each pull request, with Claude's review as input, not a substitute",
+      "Let a clean Claude review count as the required approval when it reports no findings, and sample a tenth of those merges each month",
+      "Require a second Claude review by a different model tier on every pull request, and merge automatically when both reviews are clean",
+      "Assign accountability for AI-written changes to the tool's administrator, who owns the Claude setup and signs off the configuration yearly"
+    ],
+    "correct": 0,
+    "explanation": "A is correct. A named human approver means someone who understands the change has taken responsibility for it. Claude's review adds checking, but Code Review by itself does not approve or block a pull request, and a review with no findings does not mean the code is error-free or secure.\n\nB fails because it makes the tool's silence the approval; sampling finds problems after merge. C fails because two clean reviews are still automated, and models can share blind spots. D fails because an administrator who owns the configuration cannot own the meaning of each change.\n\nIn practice: the author who merges a change owns it, whoever or whatever wrote it.",
+    "tags": [
+      "accountability",
+      "code-review",
+      "human-in-the-loop",
+      "scenario-based",
+      "application"
+    ],
+    "difficulty": "medium"
+  },
+  {
+    "domain": 7,
+    "id": "ccap-d7-019",
+    "scenario": "After an incident, a team checks the history of a service and finds the commit metadata below. Nobody can say who owned the follow-up work.\n\nauthor: claude-bot <bot@corp.example>\ncommitter: ci-runner\nmessage: refactor retry logic\n(no pull request author, no reviewer named)",
+    "question": "Which practice best keeps accountability with a person when AI helps write a change?",
+    "options": [
+      "Commit AI-generated changes under a shared service account so that they are easy to filter, and assign incidents to the platform team",
+      "Tag AI-generated changes with a label and exempt them from the on-call ownership rotation until they have run in production for a month",
+      "Have Claude write a summary of its own changes in each pull request description, and treat that summary as the record of authorship",
+      "Commit under a named human author who opens the pull request and owns follow-up, and note AI assistance in a trailer"
+    ],
+    "correct": 3,
+    "explanation": "D is correct. Accountability needs a name. A human author who opens the pull request owns the review and the follow-up, and a trailer or note records that AI assisted, which keeps the history honest and auditable.\n\nA fails because a shared account hides who decided to ship the change, and it moves the question to a team. B fails because it leaves new AI-written code without an owner at the time it is most likely to fail. C fails because a description written by the tool is a claim, not authorship or review.\n\nIn practice: record both facts: who is responsible, and that AI assisted.",
+    "tags": [
+      "accountability",
+      "code-review",
+      "audit-trail",
+      "scenario-based",
+      "application"
+    ],
+    "difficulty": "medium"
+  },
+  {
+    "domain": 7,
+    "id": "ccap-d7-020",
+    "scenario": "Since adopting Claude Code, a team's pull requests have tripled in number. The review dashboard shows the result.\n\nmedian diff size: 540 lines\nmedian time to approve: 3 minutes\nchanges requested: 2% of reviews\n\nThe lead worries that reviewers are approving code they do not understand.",
+    "question": "Which change best preserves genuine human review of AI-generated changes?",
+    "options": [
+      "Add a required checkbox to the pull request template saying that the author has reviewed the AI output, and leave diff size and reviewer time unchanged",
+      "Hire a dedicated team of reviewers to approve AI-assisted pull requests, measured on the number of pull requests cleared per day",
+      "Set a diff-size limit for AI-assisted pull requests and have authors split larger ones, so reviewers can genuinely understand each change they approve",
+      "Ask Claude to summarise each large diff in ten bullet points, and let reviewers approve from the summary when it matches the description"
+    ],
+    "correct": 2,
+    "explanation": "C is correct. The numbers show volume outrunning understanding: 540 lines in 3 minutes cannot be read. Limiting diff size makes each change reviewable, so an approval means the reviewer understood it.\n\nA fails because a checkbox records a claim and changes nothing about how much each reviewer must read. B fails because measuring reviewers on throughput rewards fast approval, the behaviour you are trying to stop. D fails because a summary from the same tool can omit what matters, and it substitutes for reading the change.\n\nIn practice: watch approval time against diff size. A review process that nobody has time to do has become a formality.",
+    "tags": [
+      "accountability",
+      "code-review",
+      "best-practice",
+      "scenario-based",
+      "analysis"
+    ],
+    "difficulty": "medium"
+  },
+  {
+    "domain": 7,
+    "id": "ccap-d7-021",
+    "scenario": "A team lets an agent in CI push changes to branches. Changes to the auth/ and payments/ directories must always be reviewed by the teams that own them. A proposal is on the table, and the agent's token currently has permission to push and merge on any branch.",
+    "question": "Which control most reliably keeps owner review in place for those directories?",
+    "options": [
+      "Tell the agent in CLAUDE.md to avoid the auth and payments directories, and ask it to flag any change it makes there in its summary",
+      "Require owner review for auth and payments through CODEOWNERS and branch protection, and give the agent a token that cannot bypass either",
+      "Let the agent push to a feature branch, run the security test suite itself and merge when the suite passes",
+      "Rely on Claude Code Review to flag changes in those directories, and let maintainers merge once its check run passes"
+    ],
+    "correct": 1,
+    "explanation": "B is correct. Ownership review must be enforced where merges happen, by the platform, with credentials the agent cannot use to get round it. CODEOWNERS plus branch protection does that for every author, human or agent.\n\nA fails because CLAUDE.md is context, not enforcement, and a flag in a summary comes after the change is written. C fails because the agent then approves its own work; passing tests are not owner review. D fails because Code Review by itself does not approve or block a pull request, and a run with no findings does not mean the code is safe.\n\nIn practice: give agents the least credential that does the job, and enforce review rules in the repository, not in a prompt.",
+    "tags": [
+      "accountability",
+      "least-privilege",
+      "code-review",
+      "scenario-based",
+      "application"
+    ],
+    "difficulty": "hard"
+  },
+  {
+    "domain": 7,
+    "id": "ccap-d7-022",
+    "scenario": "Claude Code wrote both a billing feature and its tests in one session, and all tests pass. The reviewer notices what the tests assert.\n\ntest_discount: assert discount(100, tier='gold') == 85   # value copied from the function's own output\nspec ticket: gold customers get 15% off orders over 200\n\nThe reviewer asks how the team can keep human ownership of correctness.",
+    "question": "Which practice best preserves human ownership of correctness here?",
+    "options": [
+      "Have the owner write acceptance criteria before generation and review the tests against them, so tests check intent",
+      "Count a green test run as evidence of correctness, since the same model wrote the code and the tests and they agree with each other",
+      "Raise the coverage threshold to 90 percent for AI-assisted changes, and accept the tests Claude writes to reach it",
+      "Ask Claude to explain in the pull request why its tests are sufficient, and let the reviewer approve if the explanation is persuasive"
+    ],
+    "correct": 0,
+    "explanation": "A is correct. The test above copies the function's output and ignores the spec (15% off orders over 200, so 100 should get no discount). Tests written from the code prove only that the code does what it does. Human-owned acceptance criteria, defined before generation, tie the tests to intent, and the reviewer checks the tests against them.\n\nB fails because agreement between code and tests from one source is not independent evidence. C fails because coverage measures which lines run, not whether the results are right. D fails because a persuasive explanation from the tool is not verification.\n\nIn practice: the human owns the definition of correct. Write it first, and check that the tests encode it.",
+    "tags": [
+      "accountability",
+      "testing",
+      "code-review",
+      "scenario-based",
+      "evaluation"
+    ],
+    "difficulty": "hard"
   }
 ]

@@ -6,7 +6,16 @@
   "examId": "ccap",
   "difficulty": "hard",
   "estimatedMinutes": 13,
-  "domains": [4],
+  "domains": [
+    3,
+    4
+  ],
+  "taskIds": [
+    "3.4",
+    "4.1",
+    "4.4",
+    "4.5"
+  ],
   "scenario": {
     "background": "A mid-sized insurer's claims-triage agent has been in production for four months. Adjusters are increasingly reporting that the agent recommends the wrong coverage tier on some claims. The team's pre-launch evaluation showed 93% accuracy against a 200-example golden dataset. Latency and cost dashboards show nothing unusual.",
     "characters": [
@@ -27,49 +36,49 @@
       "id": "ccap-scenario-010-q1",
       "stem": "What should Farah's team do first, before forming any hypothesis about the cause?",
       "options": [
-        "Pull the actual traces for several recently misclassified claims and inspect, in order, what context was retrieved, what the system prompt instructed, and what the model output",
-        "Immediately retrain or upgrade the model, since a rising error rate usually means the model needs to be more capable",
-        "Lower the pass-rate threshold on the golden dataset to reflect the new, lower real-world accuracy",
-        "Assume it's a temporary blip and wait another month to see if it resolves on its own"
+        "Upgrade to the next model tier and re-run the golden dataset, since a rising error rate suggests the model lacks capability",
+        "Pull traces for misclassified claims and inspect the retrieved context, the system prompt and the output in order",
+        "Wait a month and compare error rates, since a short rise in errors after four months in production may be a blip",
+        "Lower the pass threshold on the golden set to reflect real-world accuracy, and track the new figure weekly for any further changes"
       ],
-      "correct": 0,
-      "explanation": "A is correct because diagnosing a production regression starts with the actual evidence — the retrieved context, the instructions, and the output — rather than guessing at a cause; this is the same discipline that separates a real diagnosis from an assumption. A jumps to a fix before any evidence has been gathered. C hides the regression instead of investigating it. D risks letting a real, ongoing error pattern continue to affect real coverage decisions."
+      "correct": 1,
+      "explanation": "B is correct: a diagnosis starts from evidence, and the trace shows what the model was given, told and produced. A fixes a cause nobody has found. D hides the regression. C lets wrong coverage decisions continue. In practice, read the traces before choosing a fix."
     },
     {
       "id": "ccap-scenario-010-q2",
       "stem": "All five traces show the retrieved policy documents are for the previous year's coverage tiers, following an unannounced source-system migration three weeks earlier that changed document IDs. What is the correct diagnosis?",
       "options": [
-        "Hallucination — the model is fabricating coverage-tier details not present in its context",
-        "A prompt failure — the system prompt's instructions are ambiguous about which policy year to apply",
-        "A retrieval issue — the model reasoned faithfully over stale, wrong context because the RAG index was never re-ingested after the migration",
-        "A model mismatch — the task now exceeds the model's reasoning capability"
+        "Retrieval: the model reasoned faithfully over stale context, because the index was never re-ingested after the migration",
+        "Hallucination: the model is inventing coverage-tier details that appear nowhere in the documents it was given, and needs grounding checks",
+        "Prompt failure: the system prompt does not say which policy year applies, so the model picks the wrong year when documents conflict",
+        "Model mismatch: the classification is now beyond what this tier can reason about reliably, so a stronger tier is needed"
       ],
-      "correct": 2,
-      "explanation": "C is correct because the model faithfully reasoned over the context it was given — the context itself was wrong, due to an index that was never re-ingested after the document-ID migration. This is the signature of a retrieval issue, not a generation-side failure. A is wrong because the model didn't fabricate anything beyond its (bad) context — it was faithful to stale input. B is wrong because nothing indicates the instructions themselves are ambiguous; the retrieved documents were simply the wrong ones. D is wrong because the coverage-tier classification task itself hasn't changed in difficulty — the input data changed underneath it."
+      "correct": 0,
+      "explanation": "A is correct: the answers follow from the documents supplied, and those documents were wrong. B would show claims unsupported by the context, and these are supported. C points to ambiguity, but the documents were the wrong ones. D ignores that the task did not change, only its input. In practice, check whether the answer matches the context before blaming the model."
     },
     {
       "id": "ccap-scenario-010-q3",
       "stem": "Why didn't the pre-launch evaluation (93% accuracy, 200-example golden dataset) catch this failure?",
       "options": [
-        "The golden dataset was too small to reach statistical significance",
-        "The grading method used rule-based exact match instead of LLM-as-judge",
-        "The golden dataset is a snapshot measured against the world as it existed four months ago, against document IDs that were correct *then* — nothing has been continuously sampling live retrieval-hit-rate or citation-grounding in production to catch drift when the source system changed",
-        "The eval should have been re-run against the same 200 examples right before launch"
+        "The golden set of 200 examples was too small to be statistically significant, so a larger set would have shown the weakness before launch",
+        "A golden set is a launch snapshot, and nothing sampled live retrieval or grounding to catch drift after the migration",
+        "The golden set used exact-match grading, and an LLM judge would have caught the wrong policy year in the output",
+        "The suite should have been re-run on the same 200 examples immediately before launch, which would have exposed the weakness"
       ],
-      "correct": 2,
-      "explanation": "C is correct because a pre-launch score is inherently a point-in-time measurement — it says nothing about whether the system is still correct after an upstream data change months later, and only continuous production monitoring (sampling live retrieval quality, tracking drift) closes that specific gap. A doesn't address the actual timeline of the failure — a bigger one-time set still wouldn't catch a change that happened months after it was built. B is a grading-method concern, unrelated to the missing continuous-monitoring layer. D re-running against the same fixed examples still wouldn't detect a change in the *live* document index, since the golden set's own reference documents are static."
+      "correct": 1,
+      "explanation": "B is correct: a launch score says nothing about a change made months later, and only monitoring of live retrieval and grounding shows drift. A is about size, but the failure came after the set was built. C is about grading method, not missing monitoring. D re-runs the same static set, which cannot see a later index change. In practice, add production sampling to every launch gate."
     },
     {
       "id": "ccap-scenario-010-q4",
       "stem": "Before rolling the reindexed retrieval pipeline out to 100% of traffic, what should Leo insist on, and why?",
       "options": [
-        "Skip testing and roll out immediately, since re-ingesting the corrected documents is obviously correct",
-        "A controlled A/B test — a defined percentage of traffic on the reindexed pipeline (challenger) versus the rest on the stale index (champion, kept temporarily for a clean comparison and fast rollback), with a pre-registered primary metric and enough traffic/time to reach adequate sample size",
-        "A single manual spot-check of one claim to confirm the fix works",
-        "Immediately deprecate the champion pipeline entirely so there's no confusion about which one is live"
+        "Roll out to all traffic at once, because re-ingesting the corrected documents is clearly right and a test would only delay the fix for adjusters",
+        "A manual spot-check of one or two claims in staging, then a full rollout, retiring the stale index the same day",
+        "An A/B test: a share of traffic on the reindexed pipeline, the rest on the old one, with a pre-registered metric and enough sample",
+        "Switch all traffic to the reindexed pipeline and delete the stale index at once, so that adjusters see a single consistent system"
       ],
-      "correct": 1,
-      "explanation": "B is correct because a controlled A/B test with a pre-registered primary metric (coverage-tier accuracy) and a real sample size validates the fix against live traffic before it fully replaces the champion, while keeping the champion available preserves a fast rollback path if something else is wrong. A skips validation on a change affecting real coverage decisions. C is not enough evidence to certify a fix at scale. D removes the rollback option before the fix has been validated, which is the opposite of what a controlled rollout is for."
+      "correct": 2,
+      "explanation": "C is correct: a split with a fixed metric validates the fix on live traffic, and the old pipeline stays available for a fast rollback. A skips validation on real coverage decisions. B is too little evidence to certify a fix. D removes the rollback path before the fix is proven. In practice, keep the previous version until the new one has earned the traffic."
     }
   ],
   "keyLearnings": [

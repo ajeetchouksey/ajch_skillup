@@ -1,218 +1,397 @@
-# D1: Solution Design & Architecture
+# D1: Solution Design and Architecture
 
-> **Exam weight**: 17% · **Questions**: ~22 of 139
+> **Exam weight**: 18% · **Questions**: 35 in the bank
 
 ## Overview
 
-This domain tests whether you can turn an ambiguous business problem into a defensible Claude-based system architecture — and defend the trade-offs you made. It spans the full arc: framing the problem correctly, choosing between workflow/agentic/augmented-LLM patterns, designing input-to-feedback pipelines, decomposing complexity, and orchestrating multiple agents when a single LLM call can't carry the load. At the professional tier, the exam is less interested in "what is an agent" and much more interested in "why did you choose an orchestrator-worker topology instead of a simple prompt chain, and what does that cost you in latency and token spend."
+This domain is about deciding what to build, and what to leave out. You split work between Claude and people, check a design for the part that breaks first, pick the simplest pattern that fits, and split work across agents only when it pays. Then you count the cost and choose where the system runs. Every lesson asks for a judgement you can defend to a budget holder.
 
-> 💡 **Human Angle**: A good solution architect is like a structural engineer, not a decorator — the question isn't "can this look impressive," it's "will this still be standing, on budget, under load, a year from now." The most elegant multi-agent swarm is the wrong answer if a two-step prompt chain solves the same business problem for a tenth of the cost.
+> 💡 **Human Angle**: A structural engineer is judged by the building that is still standing in a year, not by how clever the drawing looked.
 
-## Translating Business Problems into Claude-Based AI Solutions
+---
 
-### Key Concept
-
-**Translate the business outcome into a problem shape before reaching for an architecture.**
-
-Business stakeholders describe outcomes — "reduce support ticket backlog," "speed up contract review" — not architectures. The architect's first job is translating that outcome into a *problem shape*: classification, extraction, generation, multi-step reasoning, or open-ended research. That shape determines whether Claude is even the right tool, and if so, which pattern applies.
-
-A disciplined translation asks four questions in order: how variable is the input, can "correct output" be evaluated programmatically, does the task need external state or tools mid-reasoning, and what's the acceptable latency and error-cost budget. **Skipping straight to "let's build an agent" is like prescribing surgery before taking a patient history** — the professional-tier trap is reaching for the most capable-sounding tool before confirming a simpler one wouldn't outperform it on cost and reliability.
-
-### In Practice
-
-**What breaks without this**: Every extra agentic hop is one more place for the model to wander off-task. Teams that jump straight to "build an agent" for a stable, well-defined transformation (e.g., extracting five fields from an invoice) end up with a system that's slower, pricier, and *less* reliable than a single structured-output prompt.
-
-**Decision trigger**: Ask "if I wrote this as a flowchart today, would a human follow the same fixed sequence of steps every time, or would the sequence itself depend on what they discover along the way?" Fixed sequence → workflow. Discovery-dependent sequence → agentic.
-
-**When you'd choose differently**: Forcing genuine open-ended investigation into a rigid workflow under-delivers — a task like "find out why this account is at risk of churn," with no predefined data sources, has a problem shape that demands agentic flexibility even though it costs more per run.
-
-### Exam Trap ⚠️
-
-<div class="note-trap">
-The exam will describe a task that *sounds* complex ("multi-department approval routing") but is actually deterministic and rule-based. The distractor answer is the most sophisticated-sounding architecture (multi-agent orchestration). The correct answer is usually the simplest pattern that satisfies the requirements — think of over-architecting as bringing a crane to hang a picture frame: impressive, but it doesn't fit through the door and costs ten times more.
-</div>
-
-## Designing End-to-End Architectures (Input → Processing → Output → Feedback Loops)
+## 1.1 Task Delegation Between Claude and Humans
 
 ### Key Concept
 
-**A feedback loop is what separates a demo from a production system.**
+**Give Claude the steps you can undo and check; keep people on the steps you cannot.**
 
-Every production Claude system decomposes into four stages: **Input** (ingestion, normalization, context assembly), **Processing** (the model call, including any tool-use loop or delegation), **Output** (parsing, validation, guardrail checks), and **Feedback loops** (logging, review, corrections flowing back into prompts or retrieval indexes). Architects who design only the happy-path processing stage and treat feedback as an afterthought build systems that degrade silently, because nothing is watching for drift or recurring failure modes.
+Three tests decide each step: can a mistake be reversed cheaply, how high are the stakes, and who answers if it goes wrong. Claude can draft, extract and classify at scale. It cannot be held accountable, so a named person must own any step with money, safety or legal weight.
 
-The loop closes the gap between "the model got it right in testing" and "we know when it's wrong in production, and can fix it" — whether that's a human review queue, an automated eval harness re-scoring live traffic, or a corrected retrieval index. **A system with no feedback loop is a car with no rearview mirror**: it drives fine on a straight road, with no way to know something's wrong until after it's already crashed.
+**Think of a pilot and autopilot**: the autopilot flies the long stretch, the pilot owns take-off, landing and the call to divert.
 
+### Real use
 
-![Production architecture: Input, Processing, Output and Delivery in sequence, with Output feeding a feedback loop that sends corrections back to Input and retraining or prompt updates back to Processing](/content/skillup/ccap/images/ccap-d1-feedback-loop.svg)
+A finance lead at Harbourline Insurance lets Claude read incoming supplier invoices and propose a coding. A clerk approves anything that changes a supplier's bank details or releases a payment. Clerks stop typing and start checking, and no payment leaves without a named approver.
 
-### In Practice
+### How it works
 
-**What breaks without this**: A system can pass every pre-launch eval and still fail in production within weeks — real-world input drifts (new document formats, new phrasing) with nobody watching, so the team finds out via a customer complaint, not a dashboard.
+Delegate the whole process to Claude, and one forged "new bank details" email becomes a paid fraud, because nobody was positioned to say no.
 
-**Decision trigger**: Ask "when this system is wrong, how would we know — and how would that knowledge get back into the system?" If the honest answer is "someone would eventually notice and file a ticket," the feedback loop is missing, not just informal.
+- **Reversible and checkable:** Claude alone, with sampling and monitoring.
+- **Irreversible or high stakes:** a person decides. Claude may prepare the evidence.
+- **Shared:** Claude proposes, a person approves. The approval only counts if the reviewer sees the evidence and has time to use it.
+- **Accuracy is not the test.** A 99% accurate step that pays out money still needs an owner.
 
-**When you'd choose differently**: A full feedback/eval loop is over-engineering for low-stakes, low-volume internal tools — a one-off migration script reformatting 200 files just needs a manual spot-check, proportionate to the actual risk.
+| Step | Owner | Reason |
+|---|---|---|
+| Read invoice, extract fields | Claude | Reversible, checked against the purchase order |
+| Suggest account code | Claude, spot-checked | Wrong code is fixed at month end |
+| Change supplier bank details | Human | Irreversible once paid, fraud target |
+| Release payment over the limit | Shared | Claude assembles evidence, clerk approves |
+
+### Choose when
+
+| Option | Choose it when | Trade-off |
+|---|---|---|
+| Claude alone | Step is reversible, low stakes, cheap to sample | Errors surface late unless you monitor |
+| Shared | Claude's output is a proposal someone can check quickly | Reviewer fatigue turns approval into a rubber stamp |
+| Human only | Irreversible, regulated, or a person must be accountable | Slowest and dearest |
+
+### How to do it
+
+1. List every step of the process as it runs today.
+2. Mark each for reversibility, stakes and who is accountable.
+3. Assign Claude, shared or human, and write the reason beside it.
+4. For shared steps, say what evidence the reviewer sees.
 
 ### Exam Trap ⚠️
 
-<div class="note-trap">
-Scenario questions often present an architecture diagram missing the feedback loop and ask "is this architecture complete?" Students focused on whether the model call is correct miss that the diagram has no return path. Treat the feedback loop like a smoke detector: irrelevant on a good day, the only thing that matters on a bad one — and exam scenarios are testing whether you installed it before the fire, not after.
-</div>
+<div class="note-trap">Assigning a step to Claude because its measured accuracy is high. Accuracy does not make an irreversible step safe, and it does not name who is accountable.</div>
 
-## Selecting Architectural Patterns (Workflow, Agentic, Augmented LLM)
+### Go deeper
+
+- [Building effective agents](https://www.anthropic.com/engineering/building-effective-agents)
+
+---
+
+## 1.2 End-to-End Architecture Evaluation
 
 ### Key Concept
 
-**Match the pattern to how much control a task needs, not to how advanced the pattern sounds.**
+**Walk the design from input to feedback and find the component that fails first.**
 
-Anthropic's own guidance (*Building Effective Agents*) draws a clear line between three tiers of system:
+Every production design has four parts: input (intake, clean-up, context assembly), processing (the Claude call and any tools), output (parse, validate, deliver) and feedback (logs, review, corrections that flow back). Judge each against load, change and who may see what.
 
-- **Augmented LLM**: a single Claude call enhanced with retrieval, tools, and memory — no autonomous multi-step control flow. This is the baseline building block for everything else.
-- **Workflows**: predefined code paths that orchestrate LLM calls in a fixed structure — prompt chaining, routing, parallelization, orchestrator-workers, evaluator-optimizer. The *sequence of steps is fixed by the developer*, even though the content of each step is generated by the model.
-- **Agentic systems**: Claude dynamically directs its own process and tool use, maintaining control over how it accomplishes a task. The *sequence itself* is decided by the model at runtime, typically in a loop of plan → act → observe → repeat until a stopping condition is met.
+**Think of a chain**: the strength that matters is the weakest link under the load you expect.
 
-Workflows are predictable, auditable, and cheaper because you can reason about exactly what will execute; agentic systems trade that predictability for handling tasks whose steps can't be fully specified in advance. **Anthropic's own guidance is blunt**: find the simplest solution possible, and add complexity only when it demonstrably improves outcomes — agentic complexity is a cost to justify, not a default.
+![Production architecture: input, processing, output and delivery in sequence, with output feeding a feedback loop that sends corrections back to input and prompt updates back to processing.](/content/skillup/ccap/images/ccap-d1-feedback-loop.svg)
 
-![Decision on whether the steps can be fully specified in advance: a single step leads to an Augmented LLM, a fixed multi-step sequence to a Workflow, and discovery-dependent steps to an Agentic System](/content/skillup/ccap/images/ccap-d1-architecture-patterns.svg)
-### In Practice
+### Real use
 
-**What breaks without this**: Deploying an agentic loop for a task that fits a workflow means every run has non-deterministic step count and cost — production runbooks can't set reliable SLAs, and debugging a failure means reconstructing an arbitrary trajectory instead of checking a known sequence of five steps.
+An architect at a logistics firm reviews a proposed customs-document pipeline before launch. She finds one shared index holding every client's files, and a missing return path. Both are fixed on paper, and neither needs a rewrite.
 
-**Decision trigger**: Ask "can I write down, today, the exact sequence of LLM calls this task requires, regardless of the input?" Yes → workflow (pick the sub-pattern: chaining for sequential dependent steps, routing for input-type branching, parallelization for independent sub-tasks, orchestrator-workers for dynamic task breakdown with a fixed control layer, evaluator-optimizer for iterative refinement against a quality bar). No → agentic.
+### How it works
 
-**When you'd choose differently**: Agentic control is justified exactly when the number and order of steps can't be pre-scripted — a coding agent that reads a codebase, decides what to change, runs tests, and reacts to failures can't be forced into a fixed workflow, despite the higher variance and cost that comes with it.
+Without a feedback path the system drifts silently, and the team learns of it from a customer.
+
+- **Scalability:** compare load with limits. Example: 3,000 documents an hour at 6,000 input tokens each is 300,000 tokens a minute. If the account's limit is 200,000 a minute, the Claude call fails first, retries pile up and the queue grows.
+- **Maintainability:** prompts and schemas are versioned, and one change does not need five edits.
+- **Access control:** enforce it in retrieval and tools using the caller's identity. A prompt line saying "only show this client's files" is not control.
+- **Output:** validate before delivery. Feedback: log inputs, outputs and corrections, and re-score live samples.
+
+### Choose when
+
+| Option | Choose it when | Trade-off |
+|---|---|---|
+| Queue plus workers | Load is bursty, latency can stretch | More moving parts, needs idempotency (3.8) |
+| Synchronous call | User waits, volume is low | Limits hit the user directly |
+| Per-tenant index or filter | Tenants must never see each other's data | Cost and operations grow with tenants |
+| Sampled human review | Stakes are moderate, volume is high | Needs a reviewer budget |
+
+### How to do it
+
+1. Draw the four stages and every data store.
+2. Put a number on load at each stage and compare it with its limit.
+3. For each store, ask whose identity the read uses.
+4. Name the feedback path, or add one.
 
 ### Exam Trap ⚠️
 
-<div class="note-trap">
-The exam frequently uses "agentic" and "agent" loosely in a scenario stem, then asks you to pick the correct pattern from an answer set that includes both "orchestrator-workers workflow" and "multi-agent system." These look similar but differ in *who controls the sequence*: in an orchestrator-workers workflow, a central LLM call (not autonomous looping) breaks work into subtasks and dispatches them — it's still a fixed workflow shape. A true multi-agent system has each agent making its own autonomous control-flow decisions. Confusing "multiple LLM calls" with "multiple agents" is the single most common distractor in this domain.
-</div>
+<div class="note-trap">Judging only the model call. A diagram can have a perfect prompt and still fail first at a shared rate limit, a tenant-blind index or a missing return path.</div>
 
-## Designing Multi-Agent Systems and Orchestration Strategies
+### Go deeper
+
+- [Rate limits](https://platform.claude.com/docs/en/api/rate-limits)
+
+---
+
+## 1.3 Architectural Pattern Selection
 
 ### Key Concept
 
-**Multi-agent systems earn their cost only when breadth exceeds what one context window can hold coherently.**
+**Choose the least autonomous pattern that still does the job.**
 
-Multi-agent systems become the right answer when a task's breadth exceeds what a single context window or a single agent's tool set can handle — parallel research over independent sub-questions, or systems needing different tool permissions per agent for security isolation. Anthropic's published multi-agent research system uses an **orchestrator (lead agent) + subagents** topology: the lead agent decomposes the query into parallelizable sub-tasks, spins up subagents with narrow objectives and their own context windows, and synthesizes the results — this works because subagents reason with clean, focused context instead of one agent's context filling up with every intermediate step.
+An augmented LLM is one call with retrieval, tools or memory. A workflow is code that fixes the order of calls: chaining, routing, parallelisation, orchestrator-workers or evaluator-optimizer. An agent lets the model choose the next step. A Skills-based design packages a reviewed procedure that many agents load on demand.
 
-Three orchestration topologies recur in practice:
+**Think of a railway, a taxi and a rule book**: a workflow runs on rails, an agent drives where it judges, and a Skill is the rule book both consult.
 
-- **Pipeline (sequential handoff)**: Agent A's output becomes Agent B's input, in a fixed order — good for staged transformations (draft → critique → revise) where each stage genuinely depends on the last.
-- **Supervisor/orchestrator-worker**: a lead agent dynamically assigns and collects work from subagents it spins up, in parallel or sequence, and owns the synthesis step. Good for breadth-first tasks (research, multi-source data gathering) where subtasks are independent enough to parallelize.
-- **Swarm/peer-to-peer**: agents communicate with each other directly with no single controller — rare in production because it's the hardest to debug, audit, and bound; usually a workflow or supervisor pattern achieves the same outcome with far less operational risk.
+![Decision on whether the steps can be fully specified in advance: a single step leads to an augmented LLM, a fixed multi-step sequence to a workflow, and discovery-dependent steps to an agentic system.](/content/skillup/ccap/images/ccap-d1-architecture-patterns.svg)
 
-The orchestration choice has a direct cost: Anthropic's own data shows multi-agent architectures can consume roughly 15x the tokens of a single-agent chat interaction. **Think of it like hiring a project team instead of one generalist** — you get parallelism and specialization, but you're paying for coordination overhead on every task, whether or not that task actually needed it.
+### Real use
 
-![Orchestrator and subagents: a lead agent receives the user query, dispatches three subagents with their own context and scoped tools, their results feed synthesis, and the lead agent delivers the final output](/content/skillup/ccap/images/ccap-d1-orchestrator-subagents.svg)
+A platform team at a retailer runs returns triage as a routing workflow: one call classifies the request, then fixed code runs the matching handler. Cost per return is predictable, and support leads can read the whole flow on one page.
 
-### In Practice
+### How it works
 
-**What breaks without this**: Giving every subagent the full tool set "for flexibility" collapses both the security and cost benefits of decomposition — a compromised or misfiring subagent now has blast radius equal to the whole system, and you've paid the 15x multi-agent token tax without the isolation it was supposed to buy.
+An agent for a task whose steps you can list gives you variable cost and a trajectory to reconstruct every time it misbehaves.
 
-**Decision trigger**: Ask "do these subtasks have independent, non-overlapping objectives that don't need to see each other's intermediate reasoning?" If yes, parallel subagents under an orchestrator are worth the token cost. If subtasks are tightly sequential and each needs the full context of the last, a pipeline (or a single agent with a longer context) is cheaper and easier to debug than fanning out.
+- **The delegation boundary is who picks the next step.** Workflow: your code. Agent: the model. Skill: a human-written procedure the model chooses to load.
+- **Agents add cost and compounding error,** so Anthropic advises the simplest solution that works and extensive sandbox testing.
+- **Governance:** a reviewed Skill gives one approved procedure many users, but it must be reviewed like code (5.2). Skills are not offered on every platform (1.6).
 
-**When you'd choose differently**: Multi-agent orchestration is a throughput/quality optimization, not a latency one — a task with a hard, tight SLA (a customer-facing chat response needing sub-2-second turnaround) can't absorb the coordination latency of spinning up an orchestrator and multiple subagents; a single augmented LLM call wins there.
+| Use case | Steps fixed? | Reuse | Risk | Pattern |
+|---|---|---|---|---|
+| Classify and extract a form | Yes | Low | Low | Augmented LLM |
+| Returns triage, five handlers | Yes | Medium | Medium | Routing workflow |
+| Investigate a billing dispute | No | Low | High | Agent with gates |
+| House style for 30 teams' reports | Yes | High | Low | Skill |
+
+### Choose when
+
+| Option | Choose it when | Trade-off |
+|---|---|---|
+| Augmented LLM | One step, maybe with retrieval | No multi-step control |
+| Workflow | You can write the sequence down today | Rigid when input surprises you |
+| Agent | The path depends on what is found | Variable cost, harder audit |
+| Skill | A procedure is reused across agents or teams | Needs review, not available everywhere |
+
+### How to do it
+
+1. Try to write the call sequence as a flowchart.
+2. If you can, pick the workflow sub-pattern that fits.
+3. If you cannot, use an agent and add tool limits and gates.
+4. Package anything reused across teams as a Skill.
 
 ### Exam Trap ⚠️
 
-<div class="note-trap">
-Distractor answers love to conflate "using multiple tools" with "multi-agent system." A single agent calling three different tools in sequence within one control loop is still a single-agent (possibly agentic-workflow) system — there is one locus of reasoning and control. Multi-agent requires multiple independent loci of reasoning, each with its own context and decision-making, coordinated by an orchestration layer. Think of it as one chef using three knives versus three chefs in a kitchen — tool count and agent count are not the same axis.
-</div>
+<div class="note-trap">Calling a design "agentic" because it has several calls. If your code fixes the order, it is a workflow, and it is the better choice whenever you can write the order down.</div>
 
-## Apply Decomposition Techniques for Complex Problem Solving
+### Go deeper
+
+- [Building effective agents](https://www.anthropic.com/engineering/building-effective-agents)
+- [Agent Skills overview](https://platform.claude.com/docs/en/agents-and-tools/agent-skills/overview)
+
+---
+
+## 1.4 Orchestrator and Subagent Decomposition
 
 ### Key Concept
 
-**Good decomposition produces sub-tasks that are each independently verifiable — not just smaller.**
+**A split earns its cost only if each subagent gets a clear brief and the lead can trust what comes back.**
 
-Decomposition breaks a problem too large or ambiguous for one prompt/agent into smaller units that are independently solvable, verifiable, and ideally parallelizable. Three strategies map onto the workflow patterns above: **sequential** (each step depends on the last — prompt chaining), **parallel** (independent subtasks running concurrently — parallelization or orchestrator-workers), and **hierarchical** (a top-level goal splits into sub-goals that split further — nested orchestrator layers or a planning agent).
+An orchestrator breaks a job into parts, subagents work in their own context windows, and the lead combines results. It helps with breadth: many independent directions, or more material than one context holds. It hurts with tightly coupled work.
 
-The quality bar is that each resulting sub-unit has a clear, independently verifiable success criterion. **A decomposition nobody can grade in isolation hasn't actually decomposed anything** — it's just relabeled complexity, still one tangled problem underneath.
+**Think of a newsroom editor**: vague assignments produce three reporters writing the same story.
 
-### In Practice
+![An orchestrator receives a query, dispatches three subagents with their own context and scoped tools, receives their results, synthesises them and returns the final output.](/content/skillup/ccap/images/ccap-d1-orchestrator-subagents.svg)
 
-**What breaks without this**: Accuracy on each sub-task drops when a model juggles multiple different "good answer" criteria in one pass — a single sprawling prompt asking Claude to analyze a 200-page contract, flag risks, summarize obligations, and draft a response produces inconsistent quality across all four, compared to four focused calls.
+### Real use
 
-**Decision trigger**: Ask "can I write a single, unambiguous grading rubric for what a good response to this whole prompt looks like?" If the rubric has to say "and also" more than once, decompose along those "and also" boundaries.
+An analyst team at an investment firm asks a lead agent to compare 12 suppliers. The lead gives each subagent one supplier, a fixed output format and named sources. Subagents write findings to a shared store and return references, so the lead never retypes them.
 
-**When you'd choose differently**: Decomposition should track genuine independent sub-problems, not get applied reflexively — splitting "translate this paragraph" into "identify tone" + "translate" + "verify tone preserved" as three separate calls just adds latency and cost to a task that was simple and tightly coupled to begin with.
+### How it works
+
+Anthropic's research system reports that short briefs like "research the chip shortage" sent subagents to repeat each other's searches. It also reports agents using about 4 times the tokens of chat and multi-agent systems about 15 times.
+
+- **Task boundaries:** each brief carries an objective, an output format, tools and sources, and what is out of scope.
+- **Control flow:** add scaling rules (one agent for a simple fact, more only for broad questions) or a lead may spawn dozens. Waiting synchronously blocks everything behind the slowest subagent.
+- **Synthesis:** passing everything through the lead loses detail. Have subagents store outputs and return references.
+- **Observability and recovery:** trace decisions, not only errors. Resume from a checkpoint, and tell the agent when a tool fails so it can adapt.
+
+```text
+lead -> sub-1 "Supplier A: price, lead time, ISO 27001; table; sources: tender file only"
+lead -> sub-2 "research suppliers"            <- too vague: duplicates sub-1
+trace: sub-2 ran the same 4 searches as sub-1; lead merged both; A appears twice
+```
+
+### Choose when
+
+| Option | Choose it when | Trade-off |
+|---|---|---|
+| Single agent | Steps depend closely on each other | Context fills on large jobs |
+| Parallel subagents | Independent parts, high task value | About 15 times chat tokens |
+| Fixed pipeline | Stages are known and sequential | No parallel speed-up |
+
+### How to do it
+
+1. Draw the dependency graph between parts.
+2. Fan out only the parts with no edges between them.
+3. Write each brief with objective, format, sources and limits.
+4. Add tracing, a checkpoint and a cap on subagent count.
 
 ### Exam Trap ⚠️
 
-<div class="note-trap">
-The exam sometimes presents a decomposition that looks reasonable but creates sub-tasks with circular or overlapping dependencies (e.g., Task B needs Task C's output, and Task C needs Task A which needs Task B). The correct answer identifies that the "decomposition" isn't actually decomposed — it's a single tightly coupled task wearing a workflow diagram as a costume. Always trace the dependency graph before accepting a proposed decomposition as valid.
-</div>
+<div class="note-trap">Adding subagents to speed up a chain where step B needs step A's output. The steps still run in order, and you pay coordination cost for nothing.</div>
 
-## Align Solutions to Business Value Pillars
+### Go deeper
+
+- [How we built our multi-agent research system](https://www.anthropic.com/engineering/multi-agent-research-system)
+
+---
+
+## 1.5 Value-Based Architectural Decisions
 
 ### Key Concept
 
-**Name which business value pillar a design serves — and which one it knowingly sacrifices.**
+**Choose the option that delivers the most measurable value inside the cost or SLA ceiling.**
 
-Every architectural decision in this domain should be traceable to one or more of five business value pillars, because a professional architect is accountable for value delivered, not elegance achieved:
+Name the pillar each option serves: efficiency, transformation, productivity, solution cost or performance SLA. Then put a number on it and test it against the ceiling. An option that breaks the ceiling is out, however capable.
 
-- **Efficiency** — doing the same work with fewer resources (time, headcount, steps).
-- **Transformation** — enabling work that was previously impossible or impractical (not just faster, but *new* capability).
-- **Productivity** — increasing the output or throughput of existing human workers (augmentation, not replacement, framing).
-- **Cost** — direct reduction in operating expense, including model spend, infra, and human review overhead.
-- **Performance SLAs** — meeting explicit, contracted thresholds for latency, accuracy, or availability that the business has committed to (internally or to customers).
+**Think of a budget holiday**: the best hotel is the best one you can actually pay for.
 
-These pillars often trade off against each other, and the architecture is the mechanism that encodes which trade-off the business actually wants. An agentic multi-agent research system might score high on transformation and productivity but poorly on cost and latency SLA; a narrow single-prompt classifier might score high on cost and SLA but deliver no transformation. **Naming the pillar is what separates a professional justification from a tech-stack preference** — an architect accountable for value delivered always has an answer to "which pillar, and what did we give up."
+### Real use
 
-### In Practice
+A product manager at a SaaS company must pick between an agent that resolves tickets end to end and a three-step workflow. She prices both per ticket, sees that only the workflow fits the ceiling, and ships it with a human queue for the hard tickets.
 
-**What breaks without this**: Technical excellence without a named business pillar is invisible to the people who fund the next phase — teams that build the "best" architecture on merit alone frequently get their project cancelled at the business review, not because the system doesn't work, but because nobody can answer what it actually saved or unlocked.
+### How it works
 
-**Decision trigger**: Before finalizing an architecture, ask "if I had to put one number in front of a VP, which pillar would it be, and does my design choice actually move that number?" If the answer is vague ("it'll be smarter"), the design isn't yet aligned to a pillar.
+Without a number, the loudest proposal wins and the project is cancelled at the first cost review.
 
-**When you'd choose differently**: Early-stage exploratory pilots intentionally deprioritize cost and SLA alignment in favor of proving transformation is even possible — it's appropriate to build an expensive, slow proof-of-concept multi-agent system purely to validate that a new capability exists, before any cost-optimization pass.
+Assumed workload: 3 calls per ticket, 4,000 input and 500 output tokens each, on Claude Sonnet 5.6 ($2 per million input, $10 per million output).
+
+- Workflow: 12,000 input tokens = $0.024; 1,500 output tokens = $0.015; total about $0.039 per ticket.
+- Agent: Anthropic reports agents use about 4 times the tokens of chat, so about $0.16 per ticket.
+- Ceiling $0.10 per ticket: the agent fails it, the workflow passes with room for caching.
+
+| Proposal | Pillar | Measure | Fits ceiling? |
+|---|---|---|---|
+| Three-step workflow | Solution cost, efficiency | $0.039 per ticket | Yes |
+| Agent resolves end to end | Productivity | About $0.16 per ticket | No |
+| Proactive outage alerts | Transformation | New capability, no baseline | Pilot only |
+
+### Choose when
+
+| Option | Choose it when | Trade-off |
+|---|---|---|
+| Cheaper tier or workflow | A cost or latency ceiling binds | May cap quality, so test it |
+| More capable option | Quality gain is worth more than its cost | Spend rises with volume |
+| Pilot for transformation | The capability is new and unproven | No payback figure yet |
+
+### How to do it
+
+1. Write the ceiling: cost per task, or latency target.
+2. Price each option with real token counts.
+3. Name the pillar and the metric it moves.
+4. Drop options that break the ceiling, then compare the rest.
 
 ### Exam Trap ⚠️
 
-<div class="note-trap">
-Scenario questions will describe a technically sound architecture and ask "what is the primary business justification" with five answer choices that each name a different pillar. The trap is picking the pillar that sounds most impressive (transformation) when the scenario's actual numbers (e.g., "reduces manual review time from 4 hours to 20 minutes") point to efficiency or productivity. Read the scenario for the *metric actually mentioned*, not the *vibe* of the technology described.
-</div>
+<div class="note-trap">Picking the most impressive option because the scenario praises it. Read the stated number: if the ceiling is $0.10 and the option costs $0.16, it is out.</div>
+
+### Go deeper
+
+- [Pricing](https://platform.claude.com/docs/en/about-claude/pricing)
+
+---
+
+## 1.6 Deployment Surface and Agent Runtime Selection
+
+### Key Concept
+
+**Pick the surface for who operates it and where data sits; pick the runtime for who runs the loop.**
+
+Two choices are easy to mix up. The surface is where Claude is served: the Anthropic API, Amazon Bedrock, Google Cloud (the guide says Google Vertex AI; the docs now call it Claude Models on Google Cloud) or Microsoft Foundry. The runtime is what runs the agent loop: your own Messages API loop, the Agent SDK or headless Claude Code on your machines, or Claude Managed Agents.
+
+**Think of renting a kitchen versus hiring a caterer**: the surface is the building, the runtime is who cooks.
+
+![A decision chain for the agent runtime: a Messages API loop for control of every step, the Agent SDK or headless Claude Code on your own machines, a self-hosted sandbox when only the tools must stay inside, and otherwise Managed Agents with a cloud sandbox.](/content/skillup/ccap/images/ccap-1-6-agent-runtime.svg)
+
+### Real use
+
+A platform lead at a German lender needs inference kept in the EU, an audit trail inside AWS, and an agent that works in a repository for hours. She picks Bedrock, runs Managed Agents in a listed EU region, and puts the tools on her own workers.
+
+### How it works
+
+Choose a surface for its name alone and you can find Skills, the Files API or Managed Agents missing on launch day.
+
+| Surface | Who operates | Missing or different |
+|---|---|---|
+| Anthropic API | Anthropic | Full features. `inference_geo` is `global` or `us` (1.1x price). |
+| Bedrock (`bedrock-mantle`) | AWS; Anthropic staff have no access to inference | No Agent Skills, MCP connector, programmatic tool calling, code execution, web search, Files API or Batches. Managed Agents has its own endpoint there, in beta, without web search or web fetch. Regional endpoints cost 10% more. |
+| Claude Platform on AWS | Anthropic, billed via AWS Marketplace | Features near same-day; no OAuth or fast mode. Choose Bedrock if AWS must be sole processor. |
+| Google Cloud, Google managed | Google | No Skills, MCP connector, Files API, Batches or Managed Agents. Regional endpoints serve Sonnet 4.6 and earlier only. |
+| Google Cloud, Anthropic managed | Anthropic | Managed Agents in beta. Workspace geo fixed to `us`. |
+| Foundry, hosted on Azure | Anthropic service on Azure | No code execution, Skills, programmatic tool calling or Files API (400 error). |
+| Foundry, hosted on Anthropic | Anthropic | All Foundry models, Global Standard only. |
+
+Managed Agents is in beta and is not offered on Foundry or Google-managed. Cloud environments run tools in Anthropic's sandbox. With a self-hosted sandbox, tools run on your machines, but Anthropic still runs the service, so conversation history and tool results reach it, and that form is not eligible for zero data retention. On Bedrock, AWS runs the service instead. By arrangement with Anthropic you can also host the whole service, storage included, and choose the model provider.
+
+### Choose when
+
+| Option | Choose it when | Trade-off |
+|---|---|---|
+| Messages API loop | You need fine control of every step | You build state, retries and sandboxing |
+| Agent SDK or headless Claude Code | You want Claude Code's tools in a process you run | You host, secure and scale it |
+| Managed Agents, cloud sandbox | Long, asynchronous tasks, nothing to host | Beta, data in Anthropic's sandbox |
+| Managed Agents, self-hosted sandbox | Tools must run inside your network | You harden hosts; history still reaches the service operator |
+| Managed Agents, fully self-hosted | You must store sessions and history yourself | You run the server and database; access is by request, and some features are missing |
+
+### How to do it
+
+1. List constraints: residency, who may process data, retention, needed features.
+2. Remove surfaces that lack a needed feature or model.
+3. Check regions and endpoint type against the residency rule.
+4. Pick the runtime, then check the surface offers it in that region.
+5. Write the trade-off down in the decision record.
+
+### Exam Trap ⚠️
+
+<div class="note-trap">Assuming a self-hosted sandbox keeps all data on your side. Tool execution is local, but the conversation and every tool result still reach whoever runs the service: Anthropic, or AWS on Bedrock.</div>
+
+### Go deeper
+
+- [Claude in Amazon Bedrock](https://platform.claude.com/docs/en/build-with-claude/claude-in-amazon-bedrock)
+- [Claude Platform on AWS](https://platform.claude.com/docs/en/build-with-claude/claude-platform-on-aws)
+- [Claude in Microsoft Foundry](https://platform.claude.com/docs/en/build-with-claude/claude-in-microsoft-foundry)
+- [Claude Models on Google Cloud](https://platform.claude.com/docs/en/build-with-claude/claude-models-on-google-cloud/overview)
+- [Self-hosted Managed Agents](https://platform.claude.com/docs/en/managed-agents/self-hosted)
+- [Choosing an agent environment](https://platform.claude.com/docs/en/managed-agents/choosing-an-environment)
+- [Data residency](https://platform.claude.com/docs/en/manage-claude/data-residency)
+
+---
 
 ## Deep Dive: Making Solution Design Click
 
 ### 1. The connective narrative
 
-All six concepts in this domain are really one decision process viewed from different angles. It starts with translation: turning a vague business ask into a concrete problem shape. That shape determines the architectural pattern — augmented LLM for single-step tasks, workflow for fixed multi-step sequences, agentic for genuinely open-ended ones. Whichever pattern you pick, it has to be built out as a full input→processing→output→feedback pipeline, because a pattern without a feedback loop is a demo, not a system. When a single agent's context or tool scope can't carry the whole task, you reach for multi-agent orchestration — but that's a cost you pay for parallelism and isolation, not a default upgrade. Underneath both workflow design and multi-agent design sits decomposition: the discipline of breaking work into independently verifiable units, which is what makes a workflow's fixed steps or an orchestrator's subagent tasks actually gradable. And running through every one of those decisions is the business value pillar test — every added layer of complexity (an extra agent, an extra orchestration hop, an extra decomposition step) has to earn its cost against efficiency, transformation, productivity, cost, or SLA, because complexity that doesn't map to a pillar is just risk with no offsetting return.
+The six lessons are one conversation with a sceptical budget holder. First, what may Claude do alone? That sets the human gates. Second, does the whole design hold under load and trust limits? Third, what is the simplest pattern that fits the work? Fourth, if you split it across agents, are the briefs and the hand-backs sound? Fifth, does the cost fit the ceiling? Sixth, can you run it where the rules say you must?
 
-The unifying principle Anthropic states directly in its own agent-building guidance is to favor the simplest architecture that satisfies the requirement, and add complexity only when it demonstrably improves outcomes. Every concept in this domain is a tool for either measuring "does this satisfy the requirement" (translation, pillars) or for adding calibrated complexity when needed (workflow patterns, multi-agent orchestration, decomposition) — never complexity for its own sake.
+Each answer narrows the next. A step that needs a person rules out a fully autonomous pattern. A pattern that needs Skills or Managed Agents rules out some surfaces. Complexity always costs something: every extra agent, hop or platform feature must pay for itself in a number.
+
+### 2. Worked scenario
+
+> **Scenario.** Harbourline Insurance wants Claude to handle motor claims. Constraints: EU-only inference, under $0.10 per claim, fraud checks by a person.
+>
+> 1. **Delegation.** Extracting claim details is reversible and sampled: Claude. Approving a payout above 1,000 euros is irreversible and regulated: a handler, with Claude assembling the evidence.
+> 2. **Pattern.** The steps are known (extract, check policy, draft decision), so a three-call workflow. Cost on Sonnet 5.6 at 4,000 input and 500 output tokens per call is about $0.039, inside the ceiling. An agent at about 4 times the tokens would be about $0.16 and fails it.
+> 3. **Failure point.** Load is 1,200 claims an hour at 12,000 input tokens each, which is 240,000 input tokens a minute. Against an assumed limit of 200,000, the queue needs a limit increase or a slower release before launch.
+> 4. **Surface.** EU residency and AWS audit point to Bedrock with an EU inference profile. That rules out Skills, so the shared house style lives in the prompt. Outcome: a defensible decision record, with the limit and the missing Skills listed as residual risks.
 
 ### 3. Memory aid
 
-**TAPED** — the five-step check before committing to an architecture:
-- **T**ranslate the business ask into a problem shape first.
-- **A**sk whether steps are fully specifiable in advance (Augmented LLM / Workflow) or genuinely discovery-dependent (Agentic).
-- **P**arallelize or decompose only where sub-tasks are independently verifiable.
-- **E**ngineer the feedback loop — no architecture is complete without a return path.
-- **D**efend the design against a named business value pillar, not vibes.
+Ask six questions in order: **Who** decides (1.1)? What fails **first** (1.2)? Is it the **simplest** pattern (1.3)? Does the **split** hold (1.4)? Does the **sum** fit the ceiling (1.5)? Can it run **there** (1.6)?
 
 ### 4. Exam strategy for this domain
 
-- The dominant trap category is **complexity inflation**: scenario stems describe a task that sounds sophisticated, and the wrong-but-tempting answer is the most advanced-sounding pattern (multi-agent, autonomous agentic loop) rather than the simplest pattern that satisfies the stated requirement. Default to the simplest pattern unless the scenario explicitly contains discovery-dependent branching or a stated need for tool/context isolation.
-- A second trap category is **terminology look-alikes**: "workflow" vs. "agentic," "orchestrator-workers workflow" vs. "multi-agent system," "multiple tools" vs. "multiple agents." These hinge on one axis — who controls the sequence of steps, fixed-by-developer or decided-at-runtime-by-the-model — so anchor every classification question to that axis.
-- The domain rewards reading scenarios for concrete numbers (time saved, cost delta, SLA figures) and punishes answers chosen for technical impressiveness alone. If a scenario states a metric, the correct business-pillar answer almost always maps directly to it.
-- The one sentence to remember five minutes before the exam: **pick the simplest architecture that satisfies the requirement, and be ready to name the exact business pillar and feedback mechanism that justify every added layer of complexity.**
+- Distractors are the impressive option: an agent, a swarm, the most capable model. The right answer is usually the simplest design that meets every stated constraint.
+- Read every number in the stem. Cost, limits and regions are the deciding evidence.
+- Eliminate options that lack a needed platform feature before comparing the rest.
+- Five minutes before: name the owner, the first failure, the simplest pattern and the sum.
+
+---
 
 ## Cheat Sheet 📋
 
-| Concept | Key Rule |
-|---------|----------|
-| Problem translation | Determine input variability, output evaluability, need for mid-task tool/state, and latency budget *before* picking a pattern |
-| Augmented LLM | Single call + retrieval/tools/memory, no autonomous control flow — the default building block |
-| Workflow | Developer-fixed sequence of LLM calls (chaining, routing, parallelization, orchestrator-workers, evaluator-optimizer) — predictable, auditable, cheaper |
-| Agentic system | Model decides its own step sequence at runtime in a plan→act→observe loop — flexible, but variable cost/latency, harder to audit |
-| Input→processing→output→feedback | All four stages required; feedback loop is what prevents silent production drift |
-| Multi-agent orchestration | Justified when subtasks are independent, parallelizable, and/or need tool-scope isolation — costs ~15x tokens of single-agent chat |
-| Pipeline vs supervisor vs swarm | Pipeline = fixed sequential handoff; supervisor = orchestrator dispatches/synthesizes parallel subagents; swarm = peer-to-peer, rare, hard to audit |
-| Decomposition | Valid only if each sub-task has an independent, verifiable success criterion; check for circular dependencies |
-| Business value pillars | Efficiency, Transformation, Productivity, Cost, Performance SLAs — every design choice should map to a named pillar and its explicit trade-off |
-| Complexity default | Anthropic's own guidance: start simple, add complexity only when it demonstrably improves outcomes |
-
-## What to Remember
-
-Solution design in this domain is a chain of justified decisions, not a showcase of capability. Translate the business problem honestly before reaching for a pattern. Choose augmented LLM, workflow, or agentic based on whether the step sequence can be fixed in advance — not on how advanced each option sounds. Build the full input→processing→output→feedback loop every time, because the feedback loop is what makes a system observable and correctable in production. Reserve multi-agent orchestration for genuine independence or isolation needs, knowing it costs roughly an order of magnitude more in tokens than a single-agent call. Decompose only along real, independently verifiable sub-problem boundaries. And close every architectural decision by naming which business value pillar it serves and what it costs elsewhere — an architecture without a named pillar is a hobby project, not a professional deliverable.
+| Situation | What to do |
+|---|---|
+| Step is irreversible or regulated | Human decides, Claude prepares evidence |
+| Shared step | Reviewer must see the evidence |
+| Reviewing an architecture | Check load against limits, identity in retrieval, feedback path |
+| Steps can be written down | Workflow, not agent |
+| Task depends on discoveries | Agent with tool limits and gates |
+| Reused procedure across teams | Skill, after review |
+| Subagent brief | Objective, format, sources, scope limits |
+| Option breaks cost ceiling | Drop it, whatever its capability |
+| Skills, Files API, MCP connector needed | Not on Bedrock or Google-managed; check each surface |
+| Tools must run in your network | Self-hosted sandbox, but history still reaches Anthropic |
