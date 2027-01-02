@@ -1,0 +1,547 @@
+[
+  {
+    "domain": 5,
+    "id": "ai103-d5-001",
+    "scenario": "A garden centre chain sells plants across 40 branches. Stock levels change in its till system every few seconds, and the shop assistant's search index must show each change almost at once.",
+    "question": "How should the developer keep the index up to date?",
+    "options": [
+      "Schedule an indexer over the till database to run once every minute",
+      "Push changed records from the application using the mergeOrUpload action",
+      "Push the changed stock field from the application with the upload action",
+      "Reset the indexer before each scheduled run so that every record is read again"
+    ],
+    "correct": 1,
+    "explanation": "B is correct: pushing is the route for very low latency, and mergeOrUpload updates a document that exists or creates it if it does not. A is wrong because the shortest indexer schedule is five minutes, so this cannot be set and would still lag behind the tills. C is wrong because upload replaces the whole document, so the fields left out of the request become null. D is wrong because a reset forces a full reindex, which does more work on each run and does not make the runs any more frequent. In practice, choose push when freshness matters more than the convenience of a crawler.",
+    "tags": [
+      "configuration",
+      "scenario-based",
+      "indexing"
+    ],
+    "difficulty": "easy"
+  },
+  {
+    "domain": 5,
+    "id": "ai103-d5-002",
+    "scenario": "A letting agency keeps tenancy PDFs and recorded repair calls (.wav) in one blob container. A blob indexer with default settings stops with an unsupported content type error at the first recording. Staff must be able to search both.",
+    "question": "What should the developer do?",
+    "options": [
+      "Set failOnUnsupportedContentType to false, so the indexer cracks the recordings and indexes the words spoken in them",
+      "Add an OCR skill and set imageAction, so that the indexer reads the recordings in the same way as scanned pages",
+      "Set dataToExtract to allMetadata, so that each recording's transcript arrives as one of its metadata fields",
+      "Exclude .wav from the indexer, analyse the recordings with a Content Understanding audio analyzer and push the results"
+    ],
+    "correct": 3,
+    "explanation": "D is correct: the blob indexer does not turn speech into text. Excluding the recordings lets the PDFs index, and the analyzer produces transcripts and summaries that code can push into the index. A is wrong because the setting lets the indexer carry on past the files. It does not add the ability to transcribe them. B is wrong because OCR reads text in images, and an audio file holds no images to read. C is wrong because metadata describes the file, such as its name, size and type. A recording does not carry a transcript of itself. In practice, give audio its own analysis step and let both routes feed the same index.",
+    "tags": [
+      "troubleshooting",
+      "scenario-based",
+      "multimodal",
+      "indexing"
+    ],
+    "difficulty": "medium"
+  },
+  {
+    "domain": 5,
+    "id": "ai103-d5-003",
+    "scenario": "A sailing school has 300 tuition videos. Trainees want to search for what the instructor said and for what was being shown at that point.",
+    "question": "Which ingestion approach fits?",
+    "options": [
+      "Analyse each video with a Content Understanding video analyzer, then index the transcript and segment descriptions",
+      "Point a blob indexer at the videos, set imageAction to generate normalised images and run OCR on the frames",
+      "Index each video's storage metadata with a blob indexer and let the semantic ranker search inside the footage",
+      "Add a vector field and a text vectorizer to the index, so that the videos are embedded when a query arrives"
+    ],
+    "correct": 0,
+    "explanation": "A is correct: search ingestion does not understand video natively. The video analyzer returns a transcript, key frames and segment descriptions as text that can be indexed. B is wrong because the indexer does not split video into frames. imageAction applies to images and to pictures inside documents. C is wrong because the semantic ranker re-orders text results from the index. It cannot open a video file. D is wrong because a vectorizer embeds the query at search time. The content has to be processed and loaded before then. In practice, turn media into text first, then treat it like any other grounding content.",
+    "tags": [
+      "application",
+      "scenario-based",
+      "multimodal",
+      "indexing"
+    ],
+    "difficulty": "medium"
+  },
+  {
+    "domain": 5,
+    "id": "ai103-d5-004",
+    "scenario": "A lift maintenance firm indexes service manuals full of wiring diagrams. Engineers ask how parts in a diagram connect, and each answer must cite a readable passage that explains the diagram.",
+    "question": "How should the images be handled during indexing?",
+    "options": [
+      "Embed each diagram directly with a multimodal embedding model and store the vector without any text",
+      "Save the diagrams to a knowledge store and let the semantic ranker interpret them at query time",
+      "Have a GenAI Prompt skill describe each diagram, then embed and store that description as text",
+      "Run the OCR skill alone, since the labels printed on a diagram already state how its parts connect"
+    ],
+    "correct": 2,
+    "explanation": "C is correct: image verbalisation turns each diagram into a written description that can be searched, passed to the model and cited. A is wrong because direct embeddings suit visual similarity searches, but they give no explanation that an answer can quote. B is wrong because a knowledge store holds the extracted images, and the semantic ranker works on text, so nothing would describe them. D is wrong because OCR returns the labels but not the lines and arrows that show what is joined to what. In practice, verbalise when users need explanations, and embed images directly when they search by resemblance.",
+    "tags": [
+      "analysis",
+      "scenario-based",
+      "multimodal",
+      "rag"
+    ],
+    "difficulty": "hard"
+  },
+  {
+    "domain": 5,
+    "id": "ai103-d5-005",
+    "scenario": "A bicycle parts shop's assistant gets queries such as 'BB30' and 'clicking noise when I pedal uphill'. The index has both text fields and vector fields.",
+    "question": "Which query approach handles both kinds of question best?",
+    "options": [
+      "A vector query alone, because embeddings match part codes as exactly as words",
+      "A keyword query with semantic ranking, which finds faults worded differently",
+      "A hybrid query that sends the search text and its vector in one request",
+      "Two separate queries, with the BM25 and similarity scores added in your code"
+    ],
+    "correct": 2,
+    "explanation": "C is correct: keyword matching finds the exact part code, vector matching finds the symptom described in other words, and Reciprocal Rank Fusion merges the two lists. A is wrong because embeddings capture meaning and are weak on rare exact strings such as part codes. B is wrong because the ranker only re-orders what the keyword query already found, so a passage with no matching terms stays missing. D is wrong because the two scores are on different scales, and the service already merges ranked lists properly in a hybrid query. In practice, start general grounding with hybrid and measure before dropping either half.",
+    "tags": [
+      "application",
+      "scenario-based",
+      "hybrid-search",
+      "retrieval"
+    ],
+    "difficulty": "easy"
+  },
+  {
+    "domain": 5,
+    "id": "ai103-d5-006",
+    "scenario": "A county library has a loaded index of 200,000 help articles. It now wants results re-ordered by meaning, with captions quoted from the articles. Reloading the documents would take days.",
+    "question": "What should the developer do?",
+    "options": [
+      "Add a semantic configuration to the existing index, then query with queryType semantic and captions",
+      "Create a second index that has a semantic configuration and reload every article, as it cannot be added later",
+      "Add a vectorizer to the existing index, which switches on captions for both keyword and vector queries",
+      "Set queryType to semantic without a configuration and let the ranker work out which field is the title"
+    ],
+    "correct": 0,
+    "explanation": "A is correct: a semantic configuration can be added without rebuilding the index, and semantic queries can then return extractive captions. B is wrong because changing the semantic configuration does not require a rebuild, so the reload is wasted work. C is wrong because a vectorizer converts query text into a vector. Captions come from the semantic ranker. D is wrong because classic semantic queries need a configuration, named in the request or set as the index default. In practice, name the title, content and keyword fields in priority order, using searchable and retrievable strings.",
+    "tags": [
+      "configuration",
+      "scenario-based",
+      "semantic-search",
+      "indexing"
+    ],
+    "difficulty": "medium"
+  },
+  {
+    "domain": 5,
+    "id": "ai103-d5-007",
+    "scenario": "An insurer's chunks were embedded with text-embedding-3-small at 1,536 dimensions. A new query service uses text-embedding-ada-002, also 1,536 dimensions. Queries run without errors, but the results are close to random.",
+    "question": "What is the fix?",
+    "options": [
+      "Raise efSearch on the HNSW algorithm so that each query visits more of the graph",
+      "Set exhaustive to true so that each query is compared exactly with every stored vector",
+      "Increase k from 10 to 50 so that the relevant chunks have more room to appear in results",
+      "Embed queries with the model used for the documents, for example through a vectorizer on the index"
+    ],
+    "correct": 3,
+    "explanation": "D is correct: vectors from different models do not share a space, even when their lengths match. A vectorizer configured with the indexing model keeps the two sides aligned. A is wrong because a wider search improves how well the nearest neighbours are found, but here nearness itself is meaningless. B is wrong because exact comparison of vectors from unrelated spaces still ranks them close to at random. C is wrong because more neighbours adds more arbitrary matches and does not repair the comparison. In practice, record the embedding model beside the index and change both sides together.",
+    "tags": [
+      "troubleshooting",
+      "scenario-based",
+      "retrieval",
+      "vector-search"
+    ],
+    "difficulty": "hard"
+  },
+  {
+    "domain": 5,
+    "id": "ai103-d5-008",
+    "scenario": "A museum's assistant runs semantic hybrid queries with k_nearest_neighbors=5 and top=5. The best passage is often missing from the five results, although it ranks about 20th on vector similarity.",
+    "question": "Which change should the developer make?",
+    "options": [
+      "Raise top to 50 and leave k_nearest_neighbors at 5",
+      "Raise k_nearest_neighbors to 50 and keep top at 5",
+      "Remove search_text so that vector matches skip fusion",
+      "Set vectorFilterMode to postFilter to widen the pool"
+    ],
+    "correct": 1,
+    "explanation": "B is correct: the semantic ranker can take up to 50 inputs. A larger k lets more vector matches reach fusion and re-ranking, while top still returns five. A is wrong because top sets how many results come back. The vector query would still contribute only five neighbours. C is wrong because semantic ranking depends on a text query, and dropping it also loses keyword matching. D is wrong because the mode decides when a filter is applied, and post-filtering can only shrink what k returned. In practice, set k for the ranker and top for the caller.",
+    "tags": [
+      "troubleshooting",
+      "scenario-based",
+      "hybrid-search",
+      "semantic-search"
+    ],
+    "difficulty": "medium"
+  },
+  {
+    "domain": 5,
+    "id": "ai103-d5-009",
+    "scenario": "A franchise index holds documents for 90 regions. A vector query with k=50, a filter for one small region and vectorFilterMode set to postFilter often returns two or three results, although the region has hundreds of matching documents.",
+    "question": "What should the developer change?",
+    "options": [
+      "Keep postFilter and raise top to 200, so that more results survive the filter",
+      "Keep postFilter and add semantic ranking, which refills the removed places",
+      "Use preFilter, so the region filter applies before the neighbours are chosen",
+      "Drop the filter and add the region name to the text that gets embedded"
+    ],
+    "correct": 2,
+    "explanation": "C is correct: with post-filtering the 50 neighbours are picked from all regions and most are then discarded. Pre-filtering searches within the region. A is wrong because top cannot add neighbours that the vector query did not select with k. B is wrong because the ranker re-orders the results it is given and does not fetch replacements. D is wrong because similarity does not enforce a boundary, so documents from other regions would be returned. In practice, leave the default preFilter in place when a filter is highly selective.",
+    "tags": [
+      "troubleshooting",
+      "scenario-based",
+      "retrieval",
+      "vector-search"
+    ],
+    "difficulty": "hard"
+  },
+  {
+    "domain": 5,
+    "id": "ai103-d5-010",
+    "scenario": "A seed merchant's custom Web API skill receives {\"values\":[{\"recordId\":\"0\",\"data\":{\"text\":\"...\"}}]} and replies with {\"stockCodes\":[\"SW-14\"]}. The indexer reports that the skill's response is invalid.",
+    "question": "What should the endpoint return?",
+    "options": [
+      "A plain JSON array of results in the same order as the records it received",
+      "A values array that repeats each recordId with its data, errors and warnings",
+      "The current body, with an output field mapping added for the stockCodes property",
+      "The current body as text/plain, so that the indexer parses it as a single enrichment"
+    ],
+    "correct": 1,
+    "explanation": "B is correct: the custom skill contract matches replies to requests by recordId, inside a values array, and each record carries data, errors and warnings. A is wrong because the indexer matches on recordId, not on position, and expects the values wrapper. C is wrong because a mapping moves enriched values into the index, but an invalid response never reaches the enriched tree. D is wrong because the response must be application/json and follow the values contract. In practice, test the endpoint with a multi-record request before attaching it to the skillset.",
+    "tags": [
+      "troubleshooting",
+      "scenario-based",
+      "indexing",
+      "custom-skill"
+    ],
+    "difficulty": "medium"
+  },
+  {
+    "domain": 5,
+    "id": "ai103-d5-011",
+    "scenario": "A custom Web API skill scores contract risk with a model. Each batch takes about 90 seconds, and the indexer reports timeouts. The skill definition sets no timeout.",
+    "question": "Which change fixes the timeouts?",
+    "options": [
+      "Raise degreeOfParallelism from 5 to 10",
+      "Set the skill's timeout property to \"PT600S\"",
+      "Run the indexer on a five minute schedule",
+      "Set the skill's timeout property to \"PT150S\""
+    ],
+    "correct": 3,
+    "explanation": "D is correct: the default timeout is 30 seconds, and it can be raised to a maximum of 230 seconds, so 150 seconds covers the 90 second batches. A is wrong because more parallel calls do not give any single call longer to finish. B is wrong because 600 seconds is above the 230 second maximum for this skill. C is wrong because a schedule decides when runs start, while the limit applies to each call to the endpoint. In practice, also consider a smaller batchSize so that each call does less work.",
+    "tags": [
+      "configuration",
+      "troubleshooting",
+      "indexing",
+      "custom-skill"
+    ],
+    "difficulty": "medium"
+  },
+  {
+    "domain": 5,
+    "id": "ai103-d5-012",
+    "scenario": "A travel firm adds the Language Detection skill to a skillset. The indexer runs without errors or warnings, but the language field in the index is empty for every document. The indexer definition has no mappings.",
+    "question": "What is missing?",
+    "options": [
+      "An output field mapping from the skill's language code in the enriched document to the language field",
+      "A field mapping from languageCode to language, which the indexer applies after the skillset has run",
+      "An imageAction setting, which makes the indexer write the enriched document tree into the index",
+      "A reset of the indexer, so that the enrichments are written into matching field names on the next run"
+    ],
+    "correct": 0,
+    "explanation": "A is correct: enriched values live in the enriched document tree and reach the index only through output field mappings or index projections. B is wrong because fieldMappings connect source fields to index fields and are applied before the skillset, not to its outputs. C is wrong because imageAction controls image extraction and has no part in writing skill outputs to fields. D is wrong because a reset reprocesses documents, but nothing would still point the enriched value at the field. In practice, when a field is empty and the skill succeeded, check the mapping first.",
+    "tags": [
+      "troubleshooting",
+      "scenario-based",
+      "indexing",
+      "enrichment"
+    ],
+    "difficulty": "medium"
+  },
+  {
+    "domain": 5,
+    "id": "ai103-d5-013",
+    "scenario": "A quantity surveyor is building a new skillset for tender PDFs. Answers depend on cost tables keeping their rows and columns, and on chunks that are ready to embed.",
+    "question": "Which approach should the developer take?",
+    "options": [
+      "Use the Document Extraction skill, which returns each table as markdown chunks",
+      "Use the OCR skill with Text Merge, which rebuilds each table's rows and columns",
+      "Use the Content Understanding skill and set allowSkillsetToReadFileData to true",
+      "Use the Text Split skill, which detects table edges and keeps every table whole"
+    ],
+    "correct": 2,
+    "explanation": "C is correct: this skill extracts layout and chunks in one step, returning markdown sections that keep table structure. It reads file_data, which the indexer setting makes available. A is wrong because that skill gives no table structure and has no built-in chunking. B is wrong because OCR and merging return text in place, not a structured table. D is wrong because Text Split divides text that has already been extracted and does not analyse layout. In practice, pick the Content Understanding skill for new layout-aware skillsets.",
+    "tags": [
+      "comparison",
+      "scenario-based",
+      "chunking",
+      "enrichment"
+    ],
+    "difficulty": "hard"
+  },
+  {
+    "domain": 5,
+    "id": "ai103-d5-014",
+    "scenario": "A parish archive indexes scanned minutes. The skillset has an OCR skill reading /document/normalized_images/*, and the indexer configuration is {\"dataToExtract\": \"contentAndMetadata\"}. The OCR output is empty.",
+    "question": "What should be added or changed?",
+    "options": [
+      "Change the OCR skill's image input to read from /document/content",
+      "Add \"imageAction\": \"generateNormalizedImages\" to the configuration",
+      "Set the OCR skill's defaultLanguageCode property to \"unk\"",
+      "Change dataToExtract in the configuration to \"allMetadata\""
+    ],
+    "correct": 1,
+    "explanation": "B is correct: image extraction is off by default, so no normalized_images are created for the OCR skill to read until imageAction is set. A is wrong because that path holds extracted text, and the OCR skill takes its input from the normalised images. C is wrong because language detection matters once there are images to read, and here there are none. D is wrong because this asks for metadata rather than content, so images would still not be produced. In practice, turn on image extraction in the indexer whenever a skill needs pictures.",
+    "tags": [
+      "configuration",
+      "troubleshooting",
+      "ocr",
+      "rag-pipeline"
+    ],
+    "difficulty": "medium"
+  },
+  {
+    "domain": 5,
+    "id": "ai103-d5-015",
+    "scenario": "A boiler maker's manuals mix typed text with photographed warning labels. The OCR skill returns the label text, but chunks split from /document/content never include it.",
+    "question": "How should the skillset be changed?",
+    "options": [
+      "Add a Text Merge skill that inserts the OCR text, then split its mergedText output",
+      "Map the OCR output to the content index field, so that the chunks pick the label text up",
+      "Set imageAction to none, so that label text is read as page text during document cracking",
+      "Increase the Text Split page length, so that each chunk is long enough to take in the images"
+    ],
+    "correct": 0,
+    "explanation": "A is correct: OCR output is held against each image. Text Merge puts it back into the page text at the image's offset, so chunking sees both. B is wrong because an output field mapping writes to the index after enrichment and does not change what Text Split reads. C is wrong because this turns image extraction off, which leaves the OCR skill with no input at all. D is wrong because chunk length changes how text is cut, not which text is there to cut. In practice, merge first, then split and embed.",
+    "tags": [
+      "troubleshooting",
+      "scenario-based",
+      "ocr",
+      "rag-pipeline"
+    ],
+    "difficulty": "medium"
+  },
+  {
+    "domain": 5,
+    "id": "ai103-d5-016",
+    "scenario": "A charity uses index projections to write chunks into one index. Alongside the chunks, each source file also appears as a document whose chunk and vector fields are null. Only chunks should be searchable.",
+    "question": "What should the developer change?",
+    "options": [
+      "Add a field mapping from the file path to parent_id",
+      "Make parent_id the key field of the chunk index",
+      "Set the indexer's parsingMode property to text",
+      "Set projectionMode to skipIndexingParentDocuments"
+    ],
+    "correct": 3,
+    "explanation": "D is correct: the default mode also indexes parent documents, which have no chunk values. This mode writes the child documents alone. A is wrong because mapping the parent key is something to avoid, and it does not stop parent documents being written. B is wrong because the parent ID must be a separate filterable field, because many chunks share one parent. C is wrong because parsing mode affects how source files are read, not whether parents are written to the index. In practice, repeat useful parent fields such as the title on every chunk instead of keeping parent rows.",
+    "tags": [
+      "configuration",
+      "troubleshooting",
+      "chunking",
+      "rag-pipeline"
+    ],
+    "difficulty": "medium"
+  },
+  {
+    "domain": 5,
+    "id": "ai103-d5-017",
+    "scenario": "A theatre runs a nightly job that fetches tomorrow's rota notes with the same query and filter each time, then asks a model to summarise them.",
+    "question": "How should the job retrieve the notes?",
+    "options": [
+      "Create an agent with the AI Search tool and let it decide how to search for the notes",
+      "Create a knowledge base at medium effort so that a model plans the queries each night",
+      "Query the index with SearchClient in the job, then pass the results to the model",
+      "Connect an agent to a knowledge base over MCP and require a tool call on every run"
+    ],
+    "correct": 2,
+    "explanation": "C is correct: the steps and the query are fixed, so calling search from code is predictable and involves no model decision about whether or how to search. A is wrong because this hands a fixed step to a model, which adds variation and cost without a benefit. B is wrong because query planning helps with complex questions, and this query never changes. D is wrong because forcing the tool call still leaves the model writing the query through extra moving parts. In practice, call search directly for fixed pipelines and give it to an agent when the model should decide.",
+    "tags": [
+      "application",
+      "scenario-based",
+      "retrieval",
+      "workflow-vs-agent"
+    ],
+    "difficulty": "easy"
+  },
+  {
+    "domain": 5,
+    "id": "ai103-d5-018",
+    "scenario": "A care provider's staff agent must answer multi-part questions that draw on policies in Blob Storage and rotas guidance in SharePoint. Other agents will need the same sources later.",
+    "question": "What should the developer build?",
+    "options": [
+      "An AI Search tool on the agent, with both indexes listed in its tool resource",
+      "A knowledge base with both knowledge sources, connected to the agent over MCP",
+      "An AI Search tool on the policy index, with top_k raised to reach SharePoint",
+      "Agent instructions that name both sources and tell the model to plan subqueries"
+    ],
+    "correct": 1,
+    "explanation": "B is correct: a knowledge base holds several sources, plans parallel subqueries, reranks and returns references, and other agents can reuse it. A is wrong because the AI Search tool targets one index, so it cannot cover two. C is wrong because top_k changes how many results come from that index. It does not add a source. D is wrong because instructions give the agent no way to read either source. In practice, move from the single-index tool to a knowledge base when questions span sources.",
+    "tags": [
+      "application",
+      "scenario-based",
+      "retrieval",
+      "agent-service"
+    ],
+    "difficulty": "medium"
+  },
+  {
+    "domain": 5,
+    "id": "ai103-d5-019",
+    "scenario": "A Foundry agent connects to a knowledge base over MCP using a project managed identity connection (preview). The knowledge base runs at minimal effort with no model. Tool calls are refused, and the identity holds Search Index Data Reader scoped to that knowledge base.",
+    "question": "Which role assignment fixes this?",
+    "options": [
+      "Search Index Data Contributor for the project identity on the knowledge base",
+      "Cognitive Services User for the search service identity on the Foundry resource",
+      "Search Index Data Reader for the developer's account on the search service",
+      "Search Index Data Reader for the project identity on the search service"
+    ],
+    "correct": 3,
+    "explanation": "D is correct: MCP access is authorised at the search service, so a role scoped to a single knowledge base is not enough. A is wrong because the scope is still one knowledge base, and write access to data is not what the call lacks. B is wrong because that is needed when the knowledge base calls a model, which this one does not. C is wrong because the connection signs in as the project's managed identity, not as the developer. In practice, check both the principal and the scope of an assignment before adding stronger roles.",
+    "tags": [
+      "troubleshooting",
+      "managed-identity",
+      "least-privilege",
+      "agent-service"
+    ],
+    "difficulty": "hard"
+  },
+  {
+    "domain": 5,
+    "id": "ai103-d5-020",
+    "scenario": "A marina scans inspection sheets that contain tables and tick boxes. A later step gives each whole sheet to a model, so it needs the text with tables and tick states kept. No named fields are required.",
+    "question": "Which Document Intelligence call fits?",
+    "options": [
+      "Analyse with prebuilt-layout and request markdown output",
+      "Analyse with prebuilt-read and join the returned lines",
+      "Analyse with prebuilt-invoice and keep the fields it finds",
+      "Train a custom model on labelled sheets, then analyse"
+    ],
+    "correct": 0,
+    "explanation": "A is correct: the layout model returns text, tables and selection marks, and markdown output keeps that structure in a form a model reads well. B is wrong because the read model returns text without table structure or selection marks. C is wrong because that model looks for invoice values, and these are inspection sheets. D is wrong because labelling is for pulling out named fields, which this task does not need. In practice, use the lightest model that preserves what the next step needs.",
+    "tags": [
+      "application",
+      "scenario-based",
+      "ocr",
+      "document-intelligence"
+    ],
+    "difficulty": "easy"
+  },
+  {
+    "domain": 5,
+    "id": "ai103-d5-021",
+    "scenario": "A vet practice receives referral letters in many layouts, some typed and some scanned. It needs species, a short history and an urgency rating inferred from the wording. It has no labelled samples.",
+    "question": "Which approach fits?",
+    "options": [
+      "A Document Intelligence custom model, which learns free-text letters without labels",
+      "The Document Intelligence layout model, taking urgency from section heading roles",
+      "A Content Understanding custom analyzer that describes each field in plain language",
+      "A Document Intelligence invoice model, with its output fields renamed to suit"
+    ],
+    "correct": 2,
+    "explanation": "C is correct: the analyzer reads the content and uses a generative model to fill described fields, including inferred ones, with no labels to start. A is wrong because custom models are trained on labelled samples, which the practice does not have. B is wrong because layout describes structure and does not infer what the wording means. D is wrong because the prebuilt model looks for invoice data, and renaming outputs does not change what it finds. In practice, choose generative extraction for varied documents and inferred values.",
+    "tags": [
+      "comparison",
+      "scenario-based",
+      "extraction",
+      "multimodal"
+    ],
+    "difficulty": "medium"
+  },
+  {
+    "domain": 5,
+    "id": "ai103-d5-022",
+    "scenario": "A wholesaler posts totals extracted from supplier statements straight into its ledger. A few wrong amounts have got through from faint scans. Finance wants doubtful values caught without checking every page.",
+    "question": "What should the developer add?",
+    "options": [
+      "A generate method on the total field, so that the model reasons out and checks each amount",
+      "Source and confidence estimates, with low-confidence or ungrounded values sent to a person",
+      "A second pass through the semantic ranker, accepting totals whose score is two or higher",
+      "A field description telling the model to return amounts when it is certain of them"
+    ],
+    "correct": 1,
+    "explanation": "B is correct: confidence scores and grounding show which values are uncertain or cannot be traced to the page, so people review only those. A is wrong because generate lets the model infer a value, which is riskier for a figure that is printed on the page. C is wrong because the reranker score measures how relevant a search result is, not whether a value was read correctly. D is wrong because an instruction in a description gives no measurable signal on which to route or audit a value. In practice, set the threshold from checked samples and tune it as error data builds up.",
+    "tags": [
+      "analysis",
+      "scenario-based",
+      "extraction",
+      "human-in-the-loop"
+    ],
+    "difficulty": "hard"
+  },
+  {
+    "domain": 5,
+    "id": "ai103-d5-023",
+    "scenario": "A housing team's analyzer has this field: \"urgency\": {\"type\": \"string\", \"method\": \"extract\", \"description\": \"low, normal or high\"}. Most letters never use those words, and the values are missing or unreliable.",
+    "question": "How should the field be changed?",
+    "options": [
+      "Keep extract and turn on source and confidence estimates",
+      "Keep extract and change the field type from string to boolean",
+      "Keep extract and set enableOcr to true in the analyzer config",
+      "Use the classify method with an enum of low, normal and high"
+    ],
+    "correct": 3,
+    "explanation": "D is correct: classify chooses from a fixed list based on the content, while extract returns text that is literally on the page. A is wrong because estimates report how sure the model is about literal text. They do not create a judgement. B is wrong because a different type still asks for a value written in the letter, and cannot hold three levels. C is wrong because OCR helps to read scanned words, but the words for urgency are not there to read. In practice, extract what is written, classify into known labels and generate free text.",
+    "tags": [
+      "troubleshooting",
+      "structured-output",
+      "extraction",
+      "content-understanding"
+    ],
+    "difficulty": "medium"
+  },
+  {
+    "domain": 5,
+    "id": "ai103-d5-024",
+    "scenario": "An ecology consultancy wants to index survey reports full of charts. The index needs markdown that includes descriptions of the figures and a short summary of each report. No custom fields are needed.",
+    "question": "Which Content Understanding prebuilt analyzer should it use?",
+    "options": [
+      "prebuilt-read",
+      "prebuilt-documentSearch",
+      "prebuilt-layout",
+      "prebuilt-documentFieldSchema"
+    ],
+    "correct": 1,
+    "explanation": "B is correct: this RAG analyzer returns markdown with tables, descriptions of figures and charts, and a one-paragraph summary. A is wrong because it extracts text without layout, figure descriptions or a summary. C is wrong because it extracts structure without a language model, so it does not give the figure descriptions and summary required. D is wrong because it suggests a field schema for a document and is not meant to produce content for an index. In practice, start RAG ingestion from a search analyzer and customise when you need your own fields.",
+    "tags": [
+      "application",
+      "rag",
+      "extraction",
+      "content-understanding"
+    ],
+    "difficulty": "easy"
+  },
+  {
+    "domain": 5,
+    "id": "ai103-d5-025",
+    "scenario": "A mortgage broker's upload box receives payslips, bank statements and the occasional unrelated letter. Each known type needs its own fields, and unrelated files must not be forced into either type.",
+    "question": "How should the analyzer be designed?",
+    "options": [
+      "Define contentCategories with an analyzerId for each known type, plus an 'other' category",
+      "Define one field schema that holds every payslip and statement field, and ignore the empty ones",
+      "Define contentCategories for payslips and statements, so that other files match neither",
+      "Choose the analyzer in code from the file extension, and reject anything that is not a PDF"
+    ],
+    "correct": 0,
+    "explanation": "A is correct: categories classify the content and route each type to its own analyzer, and the 'other' category gives unrelated files somewhere to go. B is wrong because a single schema invites the model to fill fields from the wrong kind of document. C is wrong because without a catch-all category, an unrelated letter is likely to be forced into one of the two. D is wrong because the extension does not tell a payslip from a statement or from a letter. In practice, write a clear description for every category, including the catch-all.",
+    "tags": [
+      "configuration",
+      "scenario-based",
+      "extraction",
+      "content-understanding"
+    ],
+    "difficulty": "hard"
+  },
+  {
+    "domain": 5,
+    "id": "ai103-d5-026",
+    "scenario": "A developer creates a new Foundry resource and deploys a completion model and an embedding model under the team's own deployment names. A first call to prebuilt-documentSearch fails because no model deployment can be resolved.",
+    "question": "What should the developer do?",
+    "options": [
+      "Add an Azure OpenAI vectorizer to the search index, so that the analyzer can share its model",
+      "Set enableLayout to false on the request, so that the analyzer runs without generative models",
+      "Set the resource defaults with PATCH /contentunderstanding/defaults to map models to deployments",
+      "Switch to the latest preview API version, which picks up any deployment on the resource by itself"
+    ],
+    "correct": 2,
+    "explanation": "C is correct: analyzers that need generative work use your deployments, and the defaults tell the service which deployment serves each model. A request can also pass modelDeployments. A is wrong because a vectorizer serves search queries and has no effect on how Content Understanding finds models. B is wrong because layout extraction is not what needs the models, and this analyzer still has to write descriptions and a summary. D is wrong because changing API version does not replace the mapping from model to deployment. In practice, set the defaults once per resource as part of provisioning.",
+    "tags": [
+      "troubleshooting",
+      "configuration",
+      "extraction",
+      "content-understanding"
+    ],
+    "difficulty": "hard"
+  }
+]

@@ -1,0 +1,104 @@
+{
+  "schemaVersion": "2.0",
+  "id": "ai103-scenario-001",
+  "title": "Ferry Safety Assistant Gives Stale Answers",
+  "description": "A ferry operator's staff assistant quotes superseded safety procedures. The team has to find where the old text comes from, get urgent notices in quickly, fix retrieval of procedure codes and stop the fault returning.",
+  "examId": "ai103",
+  "difficulty": "medium",
+  "estimatedMinutes": 15,
+  "domains": [
+    1,
+    2,
+    5
+  ],
+  "taskIds": [
+    "1.10",
+    "1.3",
+    "5.1",
+    "2.3",
+    "2.5"
+  ],
+  "scenario": {
+    "background": "A deckhand at Skerry Sound Ferries followed a mooring procedure that had been withdrawn nine days earlier, and the staff assistant was where he found it. The assistant answers from 2,600 pages of safety manuals held as PDF and Word files in Azure Blob Storage, which a blob indexer loads into a search index once a night. Crews also need urgent notices, such as a defective ramp at one pier, and the duty office issues these several times a week as short messages from its own system. The crew app sends a vector-only query with k set to 5 and passes the results to a chat model.",
+    "characters": [
+      {
+        "name": "Moira Tait",
+        "role": "Duty Safety Manager",
+        "concern": "Crews must never act on a withdrawn procedure, and an urgent notice has to reach them within a minute."
+      },
+      {
+        "name": "Arjun Bhatt",
+        "role": "IT Lead",
+        "concern": "He wants the smallest change that works, and no rebuild of a system that has run quietly for a year."
+      }
+    ]
+  },
+  "questions": [
+    {
+      "id": "ai103-scenario-001-q1",
+      "stem": "Arjun says ingestion is fine because last night's run shows green. The run history reads: status \"success\", itemsProcessed 212, itemsFailed 1, one entry under errors and three under warnings. A revised mooring procedure was uploaded yesterday. What should the team do first?",
+      "options": [
+        "Accept the green status and change the semantic configuration to favour newer text",
+        "Open the run's errors and warnings and identify which documents they refer to",
+        "Check the index storage size, and treat any growth as proof the new file arrived",
+        "Run the Retrieval evaluator on yesterday's questions and compare the mean scores"
+      ],
+      "correct": 1,
+      "explanation": "B is correct: a run can report success while documents have failed, as long as the failures stay within maxFailedItems, so the entries say which files did not arrive complete. A is wrong because success is not proof of a complete index, and a semantic configuration names fields for reranking rather than preferring newer documents. C is wrong because storage can grow because of any other file, and the figures lag, so it says nothing about this procedure. D is wrong because a model-judged retrieval score rates the context returned and does not tell you which file failed to load. In practice, read the run details before tuning anything downstream."
+    },
+    {
+      "id": "ai103-scenario-001-q2",
+      "stem": "Moira's rule is that an urgent notice must be searchable within a minute of being issued. The duty system can call a web service when a notice is saved. Which change meets the rule?",
+      "options": [
+        "Shorten the indexer schedule to one minute so that new blobs are picked up quickly",
+        "Add each notice to the assistant's instructions until the next nightly indexer run",
+        "Keep the notices in agent memory, so that every crew member is given them when asking",
+        "Have the duty system push each notice into the index with a mergeOrUpload action"
+      ],
+      "correct": 3,
+      "explanation": "D is correct: pushing writes the document as soon as the notice is saved, and mergeOrUpload handles both a new notice and a correction to one. A is wrong because an indexer can run no more often than every five minutes. B is wrong because instructions are not a searchable, citable store, and editing them for every notice is slow and error-prone. C is wrong because memory holds learned facts about users and is not a way to publish organisation documents. In practice, pull can carry the large, slow-changing library while push carries the urgent items."
+    },
+    {
+      "id": "ai103-scenario-001-q3",
+      "stem": "The assistant still quotes a manual that was deleted from Blob Storage two weeks ago. The indexer has run every night since, without errors. What should the team configure so that withdrawn manuals leave the index from now on?",
+      "options": [
+        "Deletion detection on the data source, using blob soft delete or a metadata marker",
+        "A nightly indexer reset before each run, so that every remaining blob is read again",
+        "A scoring instruction telling the model to prefer whichever passage has the later date",
+        "A smaller top value on each query, so that older manuals drop out of the results"
+      ],
+      "correct": 0,
+      "explanation": "A is correct: an indexer removes documents only when a deletion detection policy tells it they were deleted; a blob that simply disappears leaves its entries behind. B is wrong because a reset re-reads the blobs that still exist and does nothing about entries for files that are gone. C is wrong because the withdrawn text would still be retrieved, and the model may not see a reliable date. D is wrong because a withdrawn manual can rank first, so returning fewer results does not remove it. In practice, set this up before files are deleted, and remove entries already orphaned with an explicit delete."
+    },
+    {
+      "id": "ai103-scenario-001-q4",
+      "stem": "Crews often type a procedure code such as \"SOP-MR-114\" and get passages from other procedures. The query uses a vector search on contentVector with k = 5 and no search text. What is the best change?",
+      "options": [
+        "Keep the vector query and raise the temperature of the chat model a little",
+        "Embed queries with a larger model while keeping the stored document vectors",
+        "Send the question as search text too, set k to 50 and add semantic ranking",
+        "Replace vector search with an orderby on the last modified date of each file"
+      ],
+      "correct": 2,
+      "explanation": "C is correct: hybrid search lets keyword matching find the exact code while vectors still handle natural wording, and k of 50 gives the semantic ranker enough candidates. A is wrong because temperature changes wording and does nothing about which passages are retrieved. B is wrong because query and document vectors must come from the same embedding model. D is wrong because orderby overrides relevance, so crews would get the newest files whether or not they match. In practice, use hybrid search wherever users mix codes and plain questions."
+    },
+    {
+      "id": "ai103-scenario-001-q5",
+      "stem": "After the fix, Moira asks for a check that would catch a stale answer again. Arjun notes that an answer quoting an old manual is still supported by the retrieved text. Which check fits?",
+      "options": [
+        "Continuous groundedness evaluation on a sample of live answers from crew members",
+        "A scheduled evaluation of fixed questions, scored against current correct answers",
+        "An alert that fires when the run success rate of the assistant drops below 95%",
+        "A relevance evaluator on live answers, with the pass threshold raised from 3 to 4"
+      ],
+      "correct": 1,
+      "explanation": "B is correct: comparing answers with an up-to-date ground truth, for example with Response Completeness (preview), shows when the assistant no longer says what the current procedure says. A is wrong because groundedness asks whether the answer is supported by the retrieved context, so faithfully quoting a withdrawn manual can pass. C is wrong because a stale answer is a successful run. D is wrong because relevance compares the answer with the question, and an outdated answer can be entirely on topic. In practice, update the expected answers as part of publishing each revised procedure."
+    }
+  ],
+  "keyLearnings": [
+    "A successful indexer run can still hide failed documents, so read its errors and warnings.",
+    "Pull suits a large library on a schedule; push suits notices that must be searchable at once.",
+    "Deleted source files stay in the index unless deletion detection is configured.",
+    "Groundedness cannot tell that a source is out of date; only a comparison with current truth can."
+  ]
+}
