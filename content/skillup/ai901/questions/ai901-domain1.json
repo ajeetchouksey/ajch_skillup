@@ -5,10 +5,10 @@
     "scenario": "A bank's loan-approval model approves applicants from one postal-code area at a much lower rate than equally qualified applicants who live elsewhere.",
     "question": "Which responsible AI principle is most directly at risk?",
     "options": [
-      "Fairness",
-      "Transparency",
-      "Inclusiveness",
-      "Reliability and safety"
+      "The fairness principle",
+      "The transparency principle",
+      "The inclusiveness principle",
+      "The reliability and safety principle"
     ],
     "correct": 0,
     "explanation": "A is correct: fairness means an AI system should treat people equally, and a model that gives equally qualified people different outcomes because of where they live is showing bias, often learned from historical data. B is wrong because transparency is about telling users how the system works and what its limits are; disclosing the model would not remove the unequal outcomes. C is wrong because inclusiveness is about making sure nobody is excluded from using the solution (for example through accessibility), not about unequal decisions for people who do use it. D is wrong because reliability and safety concern consistent, safe behaviour under expected and unexpected conditions; the model here behaves consistently, it is just consistently biased.",
@@ -25,7 +25,7 @@
     "question": "Which action most directly addresses the fairness principle before the model is used?",
     "options": [
       "Publish a notice on the application portal that an AI model helps with shortlisting",
-      "Add captions and screen-reader support to the online application form",
+      "Add captions and screen-reader support to the online application form for applicants",
       "Check the training data for historical bias and test outcomes across applicant groups",
       "Encrypt the applicant dataset at rest and restrict who can read it"
     ],
@@ -44,7 +44,7 @@
     "question": "What is the main flaw in this reasoning?",
     "options": [
       "Fairness only applies to generative AI models, so a screening classifier needs no fairness review",
-      "Other features, such as career gaps or certain clubs, can act as proxies, so outcomes must still be tested across groups",
+      "Other features, such as career gaps, can act as proxies, so test outcomes across groups",
       "Removing columns is a privacy violation, because the deleted data can no longer be audited later",
       "A fair model must give every candidate the same score, so the model should ignore all personal data"
     ],
@@ -63,13 +63,13 @@
     "scenario": "An autonomous warehouse robot only moves a pallet when its model's confidence that the path is clear is above a set threshold; otherwise it stops and waits for an operator.",
     "question": "Which responsible AI principle does this design mainly support?",
     "options": [
-      "Transparency",
-      "Accountability",
-      "Fairness",
-      "Reliability and safety"
+      "The transparency principle",
+      "The accountability principle",
+      "The privacy and security principle",
+      "The reliability and safety principle"
     ],
     "correct": 3,
-    "explanation": "D is correct: AI models are probabilistic and not infallible, so reliable and safe systems act only when confidence is high enough and fall back to a safe state otherwise. Microsoft's own example of this principle is a confidence threshold before a machine acts. A is wrong because transparency is about explaining to people how the system works; the threshold controls behaviour rather than explaining it. B is wrong because accountability is about people owning the system through governance; the operator fallback helps, but the threshold itself is a safety control. C is wrong because fairness is about equal treatment of people, which is not what a path-clearance threshold decides.",
+    "explanation": "D is correct: AI models are probabilistic and not infallible, so reliable and safe systems act only when confidence is high enough and fall back to a safe state otherwise. Microsoft's own example of this principle is a confidence threshold before a machine acts. A is wrong because transparency is about explaining to people how the system works; the threshold controls behaviour rather than explaining it. B is wrong because accountability is about people owning the system through governance; the operator fallback helps, but the threshold itself is a safety control. C is wrong because privacy and security is about protecting personal data, and the path check uses none.",
     "tags": [
       "concept",
       "recall"
@@ -82,7 +82,7 @@
     "scenario": "A pharmacy is building a chat assistant that answers questions about over-the-counter medicines.",
     "question": "Which measure most directly supports the reliability and safety principle?",
     "options": [
-      "Test the assistant on expected and unusual questions, and route low-confidence or risky questions to a pharmacist",
+      "Test it on unusual questions and send risky ones to a pharmacist",
       "Display a banner telling customers that answers are generated by an AI model",
       "Offer the assistant in several languages so more customers can use it",
       "Create a review board that signs off on each new version of the assistant"
@@ -102,7 +102,7 @@
     "options": [
       "Set the temperature to 0, which guarantees factually correct output, so testing can be skipped",
       "Choose the largest model in the catalog, because larger models cannot produce harmful output",
-      "Test with expected and edge-case inputs, apply content guardrails, and keep monitoring in production",
+      "Test with edge-case inputs, apply content guardrails, and keep monitoring in production",
       "Evaluate once before release; a deployed model's outputs do not change, so monitoring is optional"
     ],
     "correct": 2,
@@ -120,13 +120,13 @@
     "scenario": "An airport uses facial recognition at boarding gates and deletes each traveller's face image as soon as identity has been verified.",
     "question": "Which responsible AI principle does deleting the images support?",
     "options": [
-      "Inclusiveness",
-      "Privacy and security",
-      "Transparency",
-      "Fairness"
+      "The inclusiveness principle",
+      "The privacy and security principle",
+      "The transparency principle",
+      "The reliability and safety principle"
     ],
     "correct": 1,
-    "explanation": "B is correct: privacy and security means personal data used by an AI system is protected and kept no longer than needed. Deleting face images after verification is Microsoft's own example of this principle. A is wrong because inclusiveness is about not excluding users, for example travellers who cannot use the camera. C is wrong because transparency would be telling travellers how the system works, not deleting their data. D is wrong because fairness concerns whether the system works equally well for different groups, which deletion does not change.",
+    "explanation": "B is correct: privacy and security means personal data used by an AI system is protected and kept no longer than needed. Deleting face images after verification is Microsoft's own example of this principle. A is wrong because inclusiveness is about not excluding users, for example travellers who cannot use the camera. C is wrong because transparency would be telling travellers how the system works, not deleting their data. D is wrong because reliability and safety is about consistent, safe behaviour, which deletion does not change.",
     "tags": [
       "concept",
       "recall"
@@ -140,7 +140,7 @@
     "question": "Which step most directly addresses the privacy and security principle?",
     "options": [
       "Ask a second model to check each assistant answer for factual errors",
-      "Translate the transcripts into every language the assistant will support",
+      "Translate the transcripts into every language that the assistant will support",
       "Add a disclaimer that the assistant's answers are AI-generated",
       "Detect and redact personal data in the transcripts and restrict who can access them"
     ],
@@ -158,9 +158,9 @@
     "scenario": "After a model is customised with internal HR records, a tester finds that a cleverly worded prompt makes it reveal a named employee's salary.",
     "question": "Which principle is violated, and which response best fits it?",
     "options": [
-      "Transparency; publish documentation explaining that the model was trained on HR data",
+      "Transparency; publish documentation explaining that the model was trained on internal HR data",
       "Fairness; rebalance the training data so every department is equally represented",
-      "Privacy and security; remove or anonymise the sensitive records and add output filtering for personal data",
+      "Privacy and security; remove the sensitive records and filter personal data from output",
       "Accountability; name an owner for the model so complaints have somewhere to go"
     ],
     "correct": 2,
@@ -177,10 +177,10 @@
     "scenario": "A voice-based assistant also shows live text captions of everything it says.",
     "question": "Which responsible AI principle do the captions mainly support?",
     "options": [
-      "Accountability",
-      "Reliability and safety",
-      "Privacy and security",
-      "Inclusiveness"
+      "The accountability principle",
+      "The reliability and safety principle",
+      "The privacy and security principle",
+      "The inclusiveness principle"
     ],
     "correct": 3,
     "explanation": "D is correct: inclusiveness means an AI solution should not exclude anyone, and captions let people who are deaf or hard of hearing use a voice assistant. This is Microsoft's own example of the principle. A is wrong because accountability is about people and organisations owning the AI system through governance. B is wrong because captions do not change whether the assistant behaves safely or consistently. C is wrong because captions do not protect any personal data.",
@@ -198,7 +198,7 @@
     "options": [
       "Log every conversation so the transport authority can audit answers later",
       "Show the model's confidence score next to each spoken answer",
-      "Add touch and text input with on-screen answers alongside the voice interface",
+      "Add touch and text input, with on-screen answers alongside the voice interface",
       "Require travellers to sign in before they can ask a question"
     ],
     "correct": 2,
@@ -216,7 +216,7 @@
     "question": "Which statement best describes the issue?",
     "options": [
       "It is only a transparency problem; users should be told the app was tested in an office",
-      "It is an inclusiveness problem: the test group left people out, so testing should cover diverse speakers and settings",
+      "It is an inclusiveness problem: testing should cover diverse speakers and settings",
       "It is a privacy problem: recording accented speakers needs separate consent, so they were rightly excluded",
       "It is not a responsible AI issue; accuracy differences are only a model-quality bug"
     ],
@@ -253,9 +253,9 @@
     "scenario": "A retailer is launching a generative AI chat assistant on its website.",
     "question": "Which set of measures best supports transparency?",
     "options": [
-      "Apply content filters to block hateful or violent responses",
+      "Apply content filters that block hateful or violent questions and answers",
       "Store chat logs in an encrypted, access-controlled database",
-      "Tell users they are chatting with AI, state its limitations, and show sources for answers",
+      "Say it is AI, state its limitations, and show sources for its answers",
       "Set up a governance board that reviews incidents every month"
     ],
     "correct": 2,
@@ -310,7 +310,7 @@
     "scenario": "After a customer-service bot gives a customer harmful advice, the product team responds that 'the model generated it, so it isn't our decision'.",
     "question": "Which principle does this response ignore, and what does that principle require?",
     "options": [
-      "Accountability; the organisation remains responsible and needs owners, oversight and an escalation process",
+      "Accountability; the organisation stays responsible and needs named owners",
       "Transparency; the team must publish the model's training data in full",
       "Fairness; the team must retrain the model on a demographically balanced dataset",
       "Inclusiveness; the bot must be made available in more languages"
@@ -348,7 +348,7 @@
     "question": "In a generative AI language model, what is a token?",
     "options": [
       "An API key used to authenticate calls to the model endpoint",
-      "A small unit of text, such as a word, part of a word or punctuation",
+      "A small unit of text, such as a word or part of a longer word",
       "A complete sentence stored as a single vector",
       "A saved conversation that the model can reload later"
     ],
@@ -368,7 +368,7 @@
       "It looks up the closest stored answer in a database of past responses",
       "It fills in a fixed response template chosen by keyword matching",
       "It predicts the next most likely token, adds it, and repeats until it predicts the end",
-      "It converts the prompt into a database query and returns the query results"
+      "It converts the prompt into a database query and then returns the query results"
     ],
     "correct": 2,
     "explanation": "C is correct: an LLM is trained to generate completions. At each step it predicts the most probable next token given everything so far, appends it, and repeats until it predicts that the sequence has ended. A is wrong because the model generates new text rather than retrieving stored answers; that is why it can be fluent yet wrong. B is wrong because template-and-keyword matching describes older rule-based bots, not generative models. D is wrong because a language model does not query a database unless an application or tool does that for it.",
@@ -404,7 +404,7 @@
     "question": "Which part of the transformer architecture makes this possible?",
     "options": [
       "Positional encoding, which records where each token appears in the sequence",
-      "Attention, which weighs how strongly each token relates to the other tokens in its context",
+      "Attention, which weighs how strongly each token relates to the others",
       "Tokenization, which assigns 'bank' a different ID in each sentence",
       "Masked attention, which hides the word 'bank' from the model during prediction"
     ],
@@ -444,7 +444,7 @@
     "options": [
       "A chat model such as gpt-4.1-mini",
       "A text-to-speech model",
-      "An embeddings model such as text-embedding-3-small",
+      "A text embeddings model",
       "An image-generation model"
     ],
     "correct": 2,
@@ -461,10 +461,10 @@
     "scenario": "An insurer wants an assistant that can take a photo of vehicle damage together with a typed question, and reply in text.",
     "question": "Which model capability is required?",
     "options": [
-      "A multimodal model that accepts image and text input",
+      "A multimodal model for images and text",
       "A text-only small language model",
-      "An embeddings model",
-      "A speech-to-text model"
+      "An embeddings model for semantic search",
+      "A speech-to-text model for calls"
     ],
     "correct": 0,
     "explanation": "A is correct: a multimodal model can work with more than one type of data, here an image and text in the same prompt. Examples in the Foundry catalog include vision-enabled GPT models and Phi-4-multimodal-instruct. B is wrong because a text-only model cannot see the photo. C is wrong because an embeddings model produces vectors, not answers. D is wrong because speech-to-text converts audio to text and does not interpret images.",
@@ -503,7 +503,7 @@
       "Pick the model with the most parameters, because it will always perform best",
       "Pick the cheapest model per token, because price is the only real difference",
       "Deploy every candidate to production and see which one customers complain about least",
-      "Compare models on the leaderboards, then try the shortlist with the app's own prompts"
+      "Compare the leaderboards, then try a shortlist with the app's own prompts"
     ],
     "correct": 3,
     "explanation": "D is correct: Foundry model leaderboards compare models on quality, safety and throughput, and you can then test the shortlist with your own data, because benchmark scores do not always match a specific use case. A is wrong because size does not guarantee the best fit, and larger models usually cost more and respond more slowly. B is wrong because the cheapest model can cost more overall if its answers are poor. C is wrong because experimenting on real customers exposes them to poor answers; evaluation should happen before release.",
@@ -520,7 +520,7 @@
     "question": "How should the temperature parameter be changed?",
     "options": [
       "Raise it, which makes output more random",
-      "Lower it, which makes output more focused and deterministic",
+      "Lower it, which makes output more focused",
       "Set it to the model's context length",
       "Leave it unchanged and raise max tokens instead"
     ],
@@ -557,10 +557,10 @@
     "scenario": "A European company requires that its prompts and responses are processed only within the EU. It wants pay-per-token billing.",
     "question": "Which deployment type meets the requirement?",
     "options": [
-      "Global Standard",
-      "Global Batch",
-      "Data Zone Standard",
-      "Developer"
+      "A Global Standard deployment",
+      "A Global Batch deployment",
+      "A Data Zone Standard deployment",
+      "A Developer deployment"
     ],
     "correct": 2,
     "explanation": "C is correct: Data Zone deployments process data only within a defined zone (such as the EU or US), and Data Zone Standard bills per token. A is wrong because Global Standard may process data in any Azure region worldwide. B is wrong because Global Batch also processes data globally and is meant for asynchronous jobs. D is wrong because the Developer type is for evaluating fine-tuned models and gives no data-residency guarantee.",
@@ -614,9 +614,9 @@
     "scenario": "A summarisation app often returns summaries that stop mid-sentence. The API response shows a finish reason of 'length'.",
     "question": "Which change is most likely to fix this?",
     "options": [
-      "Increase the maximum output tokens for the request",
-      "Increase the temperature",
-      "Lower top_p to 0.1",
+      "Increase the maximum output tokens",
+      "Increase the temperature setting",
+      "Lower top_p to 0.1 for the request",
       "Add a stop sequence at the end of the prompt"
     ],
     "correct": 0,
@@ -654,9 +654,9 @@
     "question": "Which parameter is designed to reduce this?",
     "options": [
       "presence_penalty",
-      "stop",
+      "stop (stop sequences)",
       "frequency_penalty",
-      "top_p"
+      "top_p sampling"
     ],
     "correct": 2,
     "explanation": "C is correct: frequency_penalty penalises tokens in proportion to how often they have already appeared, which lowers the chance of the model repeating the same line verbatim. A is wrong because presence_penalty penalises any token that has appeared at all, to push the model towards new topics; it is close, but it targets topic variety rather than repeated wording. B is wrong because stop sequences only end generation when a given string appears. D is wrong because top_p limits the candidate tokens by probability mass and does not track repetition.",
@@ -691,10 +691,10 @@
     "scenario": "A retailer wants an AI solution that reads a customer's request, looks up the order in the order system, decides whether a return is allowed and, if so, starts the return.",
     "question": "Which AI workload best describes this solution?",
     "options": [
-      "Agentic AI",
-      "Text analysis",
-      "Computer vision",
-      "Speech synthesis"
+      "An agentic AI workload",
+      "A text analysis workload",
+      "A computer vision workload",
+      "A speech synthesis workload"
     ],
     "correct": 0,
     "explanation": "A is correct: an agent combines a model, instructions and tools so it can reason about a request and take actions, here looking up an order and starting a return. That is agentic AI. B is wrong because text analysis returns insights such as sentiment or entities; it does not take actions in other systems. C is wrong because there is no image or video input. D is wrong because speech synthesis converts text to audio.",
@@ -712,7 +712,7 @@
     "options": [
       "Text analysis",
       "Computer vision",
-      "Information extraction from documents",
+      "Information extraction",
       "Speech recognition"
     ],
     "correct": 1,
@@ -751,11 +751,11 @@
     "options": [
       "Key phrase extraction",
       "Sentiment analysis",
-      "Named entity recognition",
-      "Summarization"
+      "Summarization of the text",
+      "Named entity recognition"
     ],
-    "correct": 2,
-    "explanation": "C is correct: named entity recognition (NER) finds entities in text and assigns each one a category such as person, location, organisation or date and time. A is wrong because key phrase extraction returns the main concepts without assigning types. B is wrong because sentiment analysis scores how positive or negative text is. D is wrong because summarization shortens text.",
+    "correct": 3,
+    "explanation": "D is correct: named entity recognition (NER) finds entities in text and assigns each one a category such as person, location, organisation or date and time. A is wrong because key phrase extraction returns the main concepts without assigning types. B is wrong because sentiment analysis scores how positive or negative text is. C is wrong because summarization shortens text.",
     "tags": [
       "concept",
       "recall"
@@ -788,10 +788,10 @@
     "scenario": "A review says: 'Breakfast was excellent, but parking was a nightmare.' The hotel wants to know which specific aspects guests liked and disliked.",
     "question": "Which capability gives this result?",
     "options": [
-      "Document-level sentiment analysis",
-      "Key phrase extraction",
-      "Language detection",
-      "Opinion mining (aspect-based sentiment analysis)"
+      "Document-level sentiment analysis of reviews",
+      "Key phrase extraction from reviews",
+      "Language detection for each review",
+      "Opinion mining (aspect-based sentiment)"
     ],
     "correct": 3,
     "explanation": "D is correct: opinion mining links sentiment to specific aspects of the text, so it can report positive sentiment for 'breakfast' and negative sentiment for 'parking' in the same sentence. A is wrong because document-level sentiment would give one overall label, likely 'mixed', and lose which aspect was which. B is wrong because key phrase extraction lists 'breakfast' and 'parking' but gives no sentiment. C is wrong because language detection only identifies the language.",
@@ -827,12 +827,12 @@
     "question": "Which speech capability does it need?",
     "options": [
       "Speech synthesis (text to speech)",
-      "Speech recognition (speech to text)",
-      "Custom voice",
-      "Pronunciation assessment"
+      "Pronunciation assessment of speakers",
+      "Custom voice (a branded voice)",
+      "Speech recognition (speech to text)"
     ],
-    "correct": 1,
-    "explanation": "B is correct: speech recognition converts spoken audio into text. A is wrong because speech synthesis does the reverse, turning text into spoken audio. C is wrong because custom voice creates a branded synthetic voice for speech output. D is wrong because pronunciation assessment scores how well someone speaks, for example in language learning.",
+    "correct": 3,
+    "explanation": "D is correct: speech recognition converts spoken audio into text. A is wrong because speech synthesis does the reverse, turning text into spoken audio. C is wrong because custom voice creates a branded synthetic voice for speech output. B is wrong because pronunciation assessment scores how well someone speaks, for example in language learning.",
     "tags": [
       "concept",
       "recall"
@@ -846,9 +846,9 @@
     "question": "What should it use to control these details?",
     "options": [
       "A higher temperature on the speech model",
-      "Speech translation",
+      "Speech translation into other languages",
       "Speech Synthesis Markup Language (SSML)",
-      "Speaker diarization"
+      "Speaker diarization of the narration"
     ],
     "correct": 2,
     "explanation": "C is correct: SSML is an XML-based markup that controls how text is spoken, including pauses, speaking rate, pitch, volume and pronunciation. A is wrong because temperature is a parameter for generative language models, not for text-to-speech prosody. B is wrong because speech translation converts speech from one language to another. D is wrong because diarization identifies who is speaking in recorded audio.",
@@ -864,13 +864,13 @@
     "scenario": "A team needs a transcript of a recorded meeting that labels which parts were said by which person, for example Guest-1 and Guest-2.",
     "question": "Which capability does this require?",
     "options": [
-      "Speech translation",
       "Speaker diarization",
+      "Speech translation",
       "Custom voice",
       "Text to speech with neural voices"
     ],
-    "correct": 1,
-    "explanation": "B is correct: diarization distinguishes and separates different speakers in audio, so the transcript can label each segment with a speaker. A is wrong because speech translation changes the language; it does not separate speakers. C is wrong because custom voice is for generating speech in a particular voice. D is wrong because text to speech produces audio, not transcripts.",
+    "correct": 0,
+    "explanation": "A is correct: diarization distinguishes and separates different speakers in audio, so the transcript can label each segment with a speaker. B is wrong because speech translation changes the language; it does not separate speakers. C is wrong because custom voice is for generating speech in a particular voice. D is wrong because text to speech produces audio, not transcripts.",
     "tags": [
       "comparison",
       "analysis"
@@ -886,7 +886,7 @@
       "Image classification",
       "Image captioning",
       "Object detection",
-      "Optical character recognition (OCR)"
+      "Optical character recognition"
     ],
     "correct": 2,
     "explanation": "C is correct: object detection identifies objects in an image and returns the coordinates (a bounding box) of each one. A is wrong because image classification applies labels to the whole image without saying where the object is. B is wrong because captioning describes the image in a sentence. D is wrong because OCR reads text in images.",
@@ -902,9 +902,9 @@
     "scenario": "A furniture retailer wants to create new lifestyle images of a sofa in different room styles from text descriptions, without a photo shoot.",
     "question": "Which type of model is needed?",
     "options": [
-      "An image-generation model, such as a GPT-image model",
-      "An image-analysis model that returns tags and captions",
-      "An OCR model that reads text in images",
+      "An image-generation model",
+      "An image-analysis model",
+      "An OCR model that reads text",
       "An object-detection model"
     ],
     "correct": 0,
@@ -921,10 +921,10 @@
     "scenario": "For each catalog photo, a retailer wants (1) a one-sentence description of the scene and (2) the exact text printed on the product label.",
     "question": "Which pair of vision capabilities matches these two needs?",
     "options": [
-      "(1) object detection and (2) image classification",
+      "(1) detection and (2) classification",
       "(1) image generation and (2) captioning",
       "(1) OCR and (2) captioning",
-      "(1) captioning and (2) optical character recognition (OCR)"
+      "(1) captioning and (2) OCR"
     ],
     "correct": 3,
     "explanation": "D is correct: captioning produces a human-readable sentence describing the image, and OCR reads printed or handwritten text in the image. A is wrong because object detection gives boxes and labels rather than a sentence, and classification gives labels rather than the label text. B is wrong because image generation creates new images; it does not describe existing ones. C is wrong because it reverses the two tasks.",
@@ -940,13 +940,13 @@
     "scenario": "Supplier invoices label the same value differently: 'Invoice No.', 'Invoice #', or a number with no label at all.",
     "question": "What lets a schema-based extraction service, such as Azure Content Understanding, return all of these as a single InvoiceNumber field?",
     "options": [
-      "It runs basic OCR and copies the text that follows the word 'Invoice'",
       "It applies the schema by meaning, so differently labelled values map to the same field",
+      "It runs basic OCR and copies the text that follows the word 'Invoice'",
       "It requires every supplier to switch to one invoice template first",
-      "It converts each invoice into an image and classifies the whole image"
+      "It converts each invoice into an image and then classifies the whole image"
     ],
-    "correct": 1,
-    "explanation": "B is correct: Content Understanding applies a field schema semantically, using AI to understand the content, so differently labelled or unlabelled values can map to the same field. That is what sets it apart from basic OCR. A is wrong because basic OCR reads text but does not understand meaning or context, so it fails on unlabelled or differently labelled values. C is wrong because schema-based extraction is designed to handle varied layouts without a fixed template. D is wrong because whole-image classification gives a label for the document, not field values.",
+    "correct": 0,
+    "explanation": "A is correct: Content Understanding applies a field schema semantically, using AI to understand the content, so differently labelled or unlabelled values can map to the same field. That is what sets it apart from basic OCR. B is wrong because basic OCR reads text but does not understand meaning or context, so it fails on unlabelled or differently labelled values. C is wrong because schema-based extraction is designed to handle varied layouts without a fixed template. D is wrong because whole-image classification gives a label for the document, not field values.",
     "tags": [
       "comparison",
       "comprehension"
@@ -959,10 +959,10 @@
     "scenario": "A training department wants to make its recorded training videos searchable and wants structured information from each one.",
     "question": "Which output can Azure Content Understanding produce from video?",
     "options": [
-      "Only the background music and sound effects, as labelled events",
-      "A rewritten version of the video with new scenes",
-      "A transcript of spoken words, key frames, and descriptions or fields for each segment",
-      "Only the file name, duration and frame rate"
+      "Only the background music and sound effects, returned as labelled events",
+      "A rewritten version of the video with new scenes and narration",
+      "A transcript, key frames, and descriptions or fields for each segment",
+      "Only the file name, duration, frame rate and resolution"
     ],
     "correct": 2,
     "explanation": "C is correct: for video, Content Understanding produces a transcript of the spoken words, key frames, and segment-level descriptions or custom fields defined in the analyzer. A is wrong because only spoken words are transcribed; music and sound effects are ignored. B is wrong because Content Understanding extracts information; creating new video is a generation task. D is wrong because it goes well beyond file metadata and analyses the content itself.",
@@ -980,8 +980,8 @@
     "options": [
       "Use speech to text only and store the raw transcript",
       "Use text to speech to read each voicemail back to staff",
-      "Use speech translation to convert each voicemail into English",
-      "Use a Content Understanding audio analyzer with fields for name, number and action"
+      "Use speech translation to convert each voicemail into written English",
+      "Use a Content Understanding audio analyzer with those three fields"
     ],
     "correct": 3,
     "explanation": "D is correct: Content Understanding can analyse audio and return both a transcript and schema fields, so the clinic gets named values it can load directly. Microsoft's own example is extracting caller, callback number and requested actions from a voicemail. A is wrong because a raw transcript is unstructured; someone would still have to find the name and number in it. B is wrong because text to speech produces audio, which is the reverse of what is needed. C is wrong because translation changes the language but still produces unstructured text.",
@@ -999,9 +999,9 @@
     "question": "Which approach fits best?",
     "options": [
       "An image-generation model prompted with the photo",
-      "A Content Understanding image analyzer with a schema for those fields",
+      "A Content Understanding image analyzer with those fields",
       "Language detection on the photo's file name",
-      "Text to speech, so the description can be read aloud"
+      "Text to speech, so that the description can be read aloud"
     ],
     "correct": 1,
     "explanation": "B is correct: Content Understanding can apply a field schema to images and return structured JSON, for example counts of in-person and remote attendees and a description. Microsoft's training uses this very example. A is wrong because image generation creates new images; it does not return structured data about an existing photo. C is wrong because language detection works on text and the file name holds none of this information. D is wrong because text to speech only voices text that already exists.",
@@ -1036,10 +1036,10 @@
     "scenario": "A council uses AI to prioritise housing-repair requests. A review board approves every change and a named owner answers complaints. Residents still don't know AI is involved or what it can't assess.",
     "question": "What should the council add?",
     "options": [
-      "A second review board to approve changes to the AI system",
-      "An appeals process run by the system owner",
-      "A notice that AI prioritises requests, with its limitations and how to reach a person",
-      "Removal of age and nationality from the data the model uses"
+      "A second review board that approves each change to the AI system",
+      "An appeals process that is run by the system owner",
+      "A notice that AI is used, what it can't assess and how to reach a person",
+      "Removal of age, gender and nationality from all the data that the model uses"
     ],
     "correct": 2,
     "explanation": "C is correct: the gap is transparency. Telling people up front that AI is involved, publishing what it can get wrong and how to reach a human is exactly what transparency asks for. A is wrong because a review board is accountability, which the council already has. B is wrong because an appeals process is also accountability: people answering for decisions, not telling residents how the system works. D is wrong because removing sensitive attributes is a fairness measure; residents would still not know AI is involved.",
@@ -1074,10 +1074,10 @@
     "scenario": "A team pastes an entire 200-page product manual into every chat prompt, even for one-line questions. The monthly bill for the model has risen sharply.",
     "question": "What should the team change?",
     "options": [
-      "Use a new API key, because each key has a fixed token budget",
+      "Use a new API key, because each key comes with its own fixed token budget",
       "Ask the model to reply in whole words instead of tokens",
       "Lower the temperature so the model uses fewer tokens",
-      "Send only the relevant sections of the manual, because usage and cost are counted in tokens"
+      "Send only the relevant sections, because cost is counted in tokens"
     ],
     "correct": 3,
     "explanation": "D is correct: a token is a small unit of text, and usage and cost are counted in tokens, so sending 200 pages with every question pays for those tokens every time. Including only the relevant passages cuts cost and keeps the model focused. A is wrong because a token is not an API key; changing keys doesn't change how much text is processed. B is wrong because the model always processes text as tokens; the reply format doesn't change that. C is wrong because temperature changes how varied the output is, not how many prompt tokens are sent.",
