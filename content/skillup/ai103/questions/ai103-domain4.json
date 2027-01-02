@@ -1,0 +1,502 @@
+[
+  {
+    "domain": 4,
+    "id": "ai103-d4-001",
+    "scenario": "A port agency wants to pull berth codes, cargo lot numbers and charter clause references from shipping emails. It has several hundred emails that staff can label, and downstream rules need a confidence score for each item found.",
+    "question": "Which approach fits best?",
+    "options": [
+      "Use prebuilt named entity recognition and filter its results by confidence score",
+      "Label the emails, then train and deploy a custom named entity recognition model",
+      "Ask a language model for a JSON object that includes its own confidence in each item",
+      "Run PII detection and set piiCategories to list the three shipping item types"
+    ],
+    "correct": 1,
+    "explanation": "B is correct: these are the agency's own entity types, it has data to label, and a trained entity model returns a confidence score with each entity. A is wrong because prebuilt recognition has fixed categories. Filtering by score cannot make it find a berth code as a type of its own. C is wrong because a schema can shape the fields, but a number the model writes about itself is generated text, not a measured score from an extraction model. D is wrong because PII detection looks for personal data in its supported types. The setting limits those types and does not create new ones. In practice, label precisely and consistently, check performance, then deploy.",
+    "tags": [
+      "scenario-based",
+      "foundry-tools",
+      "entity-extraction"
+    ],
+    "difficulty": "medium"
+  },
+  {
+    "domain": 4,
+    "id": "ai103-d4-002",
+    "scenario": "An estate agency sends viewing notes to a model with response_format={\"type\": \"json_object\"}. Every reply parses as JSON, but some use \"price\" where the code expects \"asking_price\", and others leave the field out.",
+    "question": "What should the developer change?",
+    "options": [
+      "Keep JSON mode and lower the temperature so that field names stay the same",
+      "Keep JSON mode and parse each reply inside a retry loop until it loads",
+      "Use structured outputs, with a json_schema that names and requires each field",
+      "Raise the maximum output tokens so that every field has room to appear"
+    ],
+    "correct": 2,
+    "explanation": "C is correct: structured outputs make the reply follow the declared field names, while JSON mode promises no more than valid JSON. A is wrong because a lower temperature reduces variation but does not bind the model to any schema. B is wrong because the replies already load. The problem is which fields they contain, which a parse check does not see. D is wrong because a reply cut off by the token limit would fail to parse, and these replies parse. In practice, define the shape in a schema and still check the values in code.",
+    "tags": [
+      "troubleshooting",
+      "structured-output",
+      "json-schema"
+    ],
+    "difficulty": "easy"
+  },
+  {
+    "domain": 4,
+    "id": "ai103-d4-003",
+    "scenario": "A wholesaler's strict schema for invoices is rejected. It is: {\"type\":\"object\", \"properties\":{\"supplier\":{\"type\":\"string\"}, \"due_date\":{\"type\":\"string\",\"format\":\"date\"}, \"po_number\":{\"type\":\"string\"}}, \"required\":[\"supplier\",\"due_date\"]}. Some invoices have no purchase order number.",
+    "question": "Which change makes the schema acceptable and keeps the optional value?",
+    "options": [
+      "Drop format, require all three, allow null for po_number and set additionalProperties to false",
+      "Keep format, add po_number to required and set additionalProperties to true on the root object",
+      "Drop format and offer two versions of the object under a root anyOf, one without po_number",
+      "Drop format, leave po_number out of required and set parallel_tool_calls to false in the request"
+    ],
+    "correct": 0,
+    "explanation": "A is correct: strict schemas do not support format, need every property listed as required and need additionalProperties set to false. An optional value is expressed as a type of string or null. B is wrong because format is an unsupported keyword, and additionalProperties has to be false, not true. C is wrong because the root of a structured output schema cannot be anyOf. D is wrong because every field has to be required. The parallel_tool_calls setting belongs to strict function calling and does not relax that rule. In practice, put date and range checks in your own code after parsing.",
+    "tags": [
+      "troubleshooting",
+      "structured-output",
+      "json-schema"
+    ],
+    "difficulty": "hard"
+  },
+  {
+    "domain": 4,
+    "id": "ai103-d4-004",
+    "scenario": "A charity is designing a new service that tags each supporter letter with its main topics and writes a three-line summary. The service is expected to run well beyond 2029.",
+    "question": "Which design should the team choose?",
+    "options": [
+      "Use Azure Language key phrase extraction and summarisation",
+      "Train a custom NER model to label topics and write summaries",
+      "Use Azure Language entity linking and join the linked names",
+      "Prompt a Foundry model with a schema for topics and summary"
+    ],
+    "correct": 3,
+    "explanation": "D is correct: one model call can produce both in the charity's own shape, and this is the direction Microsoft points to for the legacy Language features. A is wrong because both are legacy capabilities that retire on 31 March 2029, so a new service should not depend on them. B is wrong because custom NER marks entities inside the text. It does not write a summary. C is wrong because entity linking ties names to known entries and writes no summary. It is also a legacy capability. In practice, check the retirement status of a feature before you design around it.",
+    "tags": [
+      "scenario-based",
+      "model-selection",
+      "summarization"
+    ],
+    "difficulty": "medium"
+  },
+  {
+    "domain": 4,
+    "id": "ai103-d4-005",
+    "scenario": "A broadband provider is building a new triage tool. Each chat message must be labelled frustrated, worried, confused or calm, so that it reaches the right team.",
+    "question": "Which approach meets the requirement?",
+    "options": [
+      "Call Azure Language sentiment analysis and read the document label",
+      "Call Content Safety and map each severity level to one of the moods",
+      "Ask a language model for a label from an enum in a JSON schema",
+      "Turn on opinion mining and use each assessment as the mood label"
+    ],
+    "correct": 2,
+    "explanation": "C is correct: the labels are the provider's own, and a schema with an enum restricts the model's answer to exactly those values. A is wrong because sentiment returns positive, neutral or negative, so it cannot tell worried from frustrated. B is wrong because severity measures how harmful content is, such as violence or hate. A worried customer is not harmful content. D is wrong because opinion mining links opinions to targets in the text. It does not sort messages into a chosen set of moods. In practice, test tone labels against messages that people have already classified.",
+    "tags": [
+      "scenario-based",
+      "model-selection",
+      "sentiment-analysis"
+    ],
+    "difficulty": "easy"
+  },
+  {
+    "domain": 4,
+    "id": "ai103-d4-006",
+    "scenario": "A clinic redacts messages with PII detection before saving them, and names were being masked. A developer then set \"piiCategories\" to a list holding one extra type that the clinic also wanted masked. The extra type is now masked, but names are saved in clear text.",
+    "question": "What is the fix?",
+    "options": [
+      "Keep the extra type and add \"default\" to the same piiCategories list",
+      "Lower confidenceScoreThreshold so that weaker name matches are redacted",
+      "Change the redaction policy from CharacterMask to EntityMask for the request",
+      "Send the messages asynchronously so that the default types run as a second pass"
+    ],
+    "correct": 0,
+    "explanation": "A is correct: piiCategories limits which types are returned, and including \"default\" keeps the default types alongside the added one. B is wrong because names are not weak matches here. The category list has left them out, whatever their score. C is wrong because the policy decides how a detected item is masked, not which types are detected. D is wrong because calling style does not change which categories the request asks for. In practice, after any change to a redaction setting, rerun a set of messages with known personal data.",
+    "tags": [
+      "troubleshooting",
+      "privacy",
+      "pii-redaction"
+    ],
+    "difficulty": "medium"
+  },
+  {
+    "domain": 4,
+    "id": "ai103-d4-007",
+    "scenario": "A lettings firm's model deployment has a guardrail that blocks document attacks. A developer then gave a prompt agent on that deployment its own guardrail (agent guardrails are in preview) with controls for violence and hate. A tenant's uploaded letter now gets hidden instructions through to the agent.",
+    "question": "What should the developer do?",
+    "options": [
+      "Raise the model guardrail's blocking level so that it adds to the agent's",
+      "Add a document attack control to the guardrail assigned to the agent itself",
+      "Add a spotlighting control to the agent to mark uploads as untrusted",
+      "Add a groundedness control to the agent to reject unsupported actions"
+    ],
+    "correct": 1,
+    "explanation": "B is correct: a prompt agent's own guardrail fully overrides the model deployment's guardrail, so the document attack control no longer applies until the agent's guardrail includes it. A is wrong because the two are not combined. While the agent has its own guardrail, the model's guardrail is overridden. C is wrong because spotlighting is not available for agents. D is wrong because groundedness is not available for agents, and it is not a defence against injected instructions. In practice, when you give an agent its own guardrail, copy across every control you still need.",
+    "tags": [
+      "analysis",
+      "guardrails",
+      "agent-safety"
+    ],
+    "difficulty": "hard"
+  },
+  {
+    "domain": 4,
+    "id": "ai103-d4-008",
+    "scenario": "A tour company sends a 20,000 character brochure in one Translator text request with three target languages. The request is rejected, although shorter brochures with the same targets work.",
+    "question": "What is the fix?",
+    "options": [
+      "Send textType as html so that the markup does not count towards the limit",
+      "Split the brochure into more than one array element within the same request",
+      "Move from the F0 tier to S1 so that one request can carry three targets",
+      "Split the work so that characters times targets stays within 50,000"
+    ],
+    "correct": 3,
+    "explanation": "D is correct: the request limit counts characters across all targets, so this request counts as 60,000. A is wrong because textType tells the service how to treat the input. It does not lift the request limit. B is wrong because the limit applies to the whole request, so more elements carry the same total. C is wrong because paid tiers raise the hourly allowance. Three targets are allowed, but the per-request character limit still applies. In practice, multiply length by the number of targets before you send.",
+    "tags": [
+      "troubleshooting",
+      "translation",
+      "service-limits"
+    ],
+    "difficulty": "medium"
+  },
+  {
+    "domain": 4,
+    "id": "ai103-d4-009",
+    "scenario": "A law firm's client letters come back from the Translator 2026-06-06 API in an informal register. The target is {\"language\": \"de\"}. The firm already has a model deployment on its Foundry resource.",
+    "question": "How should the request change?",
+    "options": [
+      "Add deploymentName for the model and set tone to formal in the target",
+      "Add tone set to formal and keep the default general deployment",
+      "Add profanityAction set to Marked so that casual wording is flagged for review",
+      "Add textType set to html and wrap each letter in formal markup"
+    ],
+    "correct": 0,
+    "explanation": "A is correct: naming a model deployment switches the request to LLM translation, which accepts a tone option. B is wrong because general is neural machine translation, which gives no tone control. C is wrong because profanity handling deals with offensive words, not with register. D is wrong because textType describes plain or HTML input. Markup does not set the register of a translation. In practice, keep neural translation for high-volume text and use a deployment where tone matters.",
+    "tags": [
+      "configuration",
+      "translation",
+      "llm-translation"
+    ],
+    "difficulty": "easy"
+  },
+  {
+    "domain": 4,
+    "id": "ai103-d4-010",
+    "scenario": "A manufacturer holds 600 Word manuals in Blob Storage. Each must be translated into four languages with headings, tables and page layout kept.",
+    "question": "Which approach should the team use?",
+    "options": [
+      "Synchronous document translation, sending each manual with four targets",
+      "Text translation of the extracted paragraphs with four targets each",
+      "Asynchronous batch document translation between blob containers",
+      "LLM translation through the text API with each manual pasted as input"
+    ],
+    "correct": 2,
+    "explanation": "C is correct: batch document translation reads many files from storage, writes translated copies to several target languages and keeps their layout. A is wrong because the synchronous form takes one file and one target language per request. B is wrong because sending extracted text loses the tables and page layout that must be kept. D is wrong because the text API translates strings, not Word files, so the layout would still have to be rebuilt. In practice, check the file size and file count limits before you submit a batch.",
+    "tags": [
+      "scenario-based",
+      "translation",
+      "document-translation"
+    ],
+    "difficulty": "medium"
+  },
+  {
+    "domain": 4,
+    "id": "ai103-d4-011",
+    "scenario": "A credit union summarises complaint files with a language model. Auditors require that every line of a summary can be traced to wording in the file.",
+    "question": "Which design meets the requirement?",
+    "options": [
+      "Ask for an abstractive summary and set the temperature to zero",
+      "Ask for source sentences verbatim and check each one in code",
+      "Return the summary in a strict schema with a field for each line",
+      "Fine-tune a model on summaries that auditors approved in the past"
+    ],
+    "correct": 1,
+    "explanation": "B is correct: an extractive summary keeps the original sentences, and a code check confirms that each line really appears in the file. A is wrong because abstractive summaries use new wording, so lines would not match the file, however steady the output. C is wrong because a schema controls the shape of the reply, not whether its wording came from the file. D is wrong because training can steer style but gives no trace from a new line back to its source. In practice, choose extractive output where evidence matters more than smooth prose.",
+    "tags": [
+      "scenario-based",
+      "compliance",
+      "summarization"
+    ],
+    "difficulty": "medium"
+  },
+  {
+    "domain": 4,
+    "id": "ai103-d4-012",
+    "scenario": "A payroll bureau's assistant quotes last year's tax thresholds. The thresholds are published in documents that change several times a year, and a manager proposes fine-tuning the model on them.",
+    "question": "What should the team do instead?",
+    "options": [
+      "Fine-tune with supervised examples built from the new thresholds",
+      "Add a system instruction telling the model to use current figures",
+      "Distil the assistant into a smaller model trained on recent answers",
+      "Retrieve the current threshold documents and ground each answer in them"
+    ],
+    "correct": 3,
+    "explanation": "D is correct: retrieval supplies current facts at run time, and updating the index is enough when a document changes. A is wrong because training does not supply current facts reliably, and it would need repeating after every change. B is wrong because an instruction cannot give the model figures that it does not have. C is wrong because distillation aims at a cheaper, smaller model and does not keep its facts up to date. In practice, use training for behaviour and retrieval for facts.",
+    "tags": [
+      "scenario-based",
+      "rag",
+      "fine-tuning"
+    ],
+    "difficulty": "easy"
+  },
+  {
+    "domain": 4,
+    "id": "ai103-d4-013",
+    "scenario": "A fine-tuned model that extracts fields from laboratory reports scored 96% on a test set sampled from the training examples. In production, reviewers reject many of its results. The team must decide whether training helped at all.",
+    "question": "What should the team do next?",
+    "options": [
+      "Compare it with the base model on labelled reports kept out of training",
+      "Train for more epochs until the score on the same test set nears 100%",
+      "Switch the training type to Global and repeat the same test",
+      "Move the model to a Developer deployment and watch it for a week"
+    ],
+    "correct": 0,
+    "explanation": "A is correct: test data taken from the training set leaks the answers, so a fair comparison needs held-out reports run through both models. B is wrong because a higher score on leaked data points towards overfitting and says nothing about new reports. C is wrong because the training type affects cost and where data is processed, not whether the test is fair. D is wrong because a Developer deployment lasts 24 hours and is meant for evaluation, and watching it does not give a controlled comparison. In practice, set the evaluation set aside before you build the training data.",
+    "tags": [
+      "analysis",
+      "evaluation",
+      "fine-tuning"
+    ],
+    "difficulty": "hard"
+  },
+  {
+    "domain": 4,
+    "id": "ai103-d4-014",
+    "scenario": "A podcast editor uploads a finished 40 minute interview (an MP3 of 60 MB) and waits on screen for a transcript that shows who said what.",
+    "question": "Which option should the app use?",
+    "options": [
+      "Batch transcription of the file from a storage container",
+      "Real-time recognition with recognize_once on the file",
+      "Fast transcription with diarisation enabled",
+      "The short audio REST API with the whole MP3 in one call"
+    ],
+    "correct": 2,
+    "explanation": "C is correct: it transcribes a stored file synchronously, well within its length and size limits, and diarisation labels the speakers. A is wrong because batch is asynchronous and built for large sets of files, which suits neither one file nor a waiting user. B is wrong because single-shot recognition returns one utterance and stops, so most of the interview would be missing. D is wrong because that API is for short clips, not for a 40 minute recording. In practice, pick the transcription mode by how the audio arrives and how soon the text is needed.",
+    "tags": [
+      "scenario-based",
+      "speech-to-text",
+      "model-selection"
+    ],
+    "difficulty": "medium"
+  },
+  {
+    "domain": 4,
+    "id": "ai103-d4-015",
+    "scenario": "A surveyor's app dictates site notes with speechsdk.SpeechRecognizer and calls recognize_once_async().get(). Notes of several minutes are cut off after the first sentence or so.",
+    "question": "What is the fix?",
+    "options": [
+      "Call speak_text_async after each result to keep the session open",
+      "Set an endpoint_id so that a custom model handles longer audio",
+      "Convert the microphone audio to FLAC before calling recognize_once",
+      "Use continuous recognition and collect each recognised result"
+    ],
+    "correct": 3,
+    "explanation": "D is correct: single-shot recognition ends at a silence or after at most 15 seconds, while continuous recognition keeps going until you stop it. A is wrong because that method synthesises speech and has no effect on how long the recogniser listens. B is wrong because an endpoint ID selects a custom model. The single-shot call still ends after one utterance. C is wrong because the audio format is not what ends the call. A pause or the time limit does. In practice, match the recognition call to the length of speech you expect.",
+    "tags": [
+      "troubleshooting",
+      "speech-to-text",
+      "speech-sdk"
+    ],
+    "difficulty": "easy"
+  },
+  {
+    "domain": 4,
+    "id": "ai103-d4-016",
+    "scenario": "A courier's call line fails to synthesise this SSML: <speak version=\"1.0\" xmlns=\"http://www.w3.org/2001/10/synthesis\" xml:lang=\"en-GB\">Your parcel from Hart & Sons is due today.<break time=\"500ms\"/></speak>",
+    "question": "Which change fixes the markup?",
+    "options": [
+      "Set speech_synthesis_voice_name in the code, and write & as &amp; in the text",
+      "Wrap the content in a voice element with a name, and write & as &amp;",
+      "Wrap the content in a voice element with a name, and remove the break element",
+      "Pass the same string to speak_text_async so that the tags are processed"
+    ],
+    "correct": 1,
+    "explanation": "B is correct: SSML must contain a voice element that names the voice, and the ampersand has to be escaped for the XML to be valid. A is wrong because escaping is right, but the SSML document still needs its own voice element. C is wrong because the break element is valid, and the bare ampersand would still make the XML invalid. D is wrong because that method takes plain text, so it would not treat the markup as SSML. In practice, escape any customer data before you insert it into SSML.",
+    "tags": [
+      "troubleshooting",
+      "text-to-speech",
+      "ssml"
+    ],
+    "difficulty": "hard"
+  },
+  {
+    "domain": 4,
+    "id": "ai103-d4-017",
+    "scenario": "A housing charity has a text agent in Foundry. It wants a phone version in which the model itself hears callers, so that distress in their voice can shape the reply.",
+    "question": "What should the team build?",
+    "options": [
+      "A new voice agent that uses a speech to speech realtime model",
+      "A new version of the text agent with its kind changed to voice",
+      "A Voice Live connection placed in front of the existing text agent",
+      "A new voice agent with a cascaded pipeline around a text model"
+    ],
+    "correct": 0,
+    "explanation": "A is correct: a realtime model takes in the audio itself, and a voice agent has to be created as a new agent because a text agent cannot be converted. B is wrong because an existing text agent cannot be turned into a voice agent. C is wrong because in that pattern the text agent receives text and never hears the audio. D is wrong because a cascaded pipeline turns speech into text before the model sees it, so the sound of the voice is lost. In practice, decide first whether the model needs the sound or just the words.",
+    "tags": [
+      "architecture",
+      "voice-agent",
+      "speech-to-speech"
+    ],
+    "difficulty": "hard"
+  },
+  {
+    "domain": 4,
+    "id": "ai103-d4-018",
+    "scenario": "A garage's voice agent has a function tool that checks the diary. The client receives response.function_call_arguments.done and runs the function, but the caller then hears nothing.",
+    "question": "What is the client missing?",
+    "options": [
+      "Send response.cancel, then resend the caller's last audio",
+      "Wait for the service to run the function and speak the result",
+      "Send a function_call_output item, then send response.create",
+      "Send the result as new input audio so the model can hear it"
+    ],
+    "correct": 2,
+    "explanation": "C is correct: the client runs the function, so it must add the result to the conversation and then ask for a response that uses it. A is wrong because cancelling stops a response and does not deliver the function result to the model. B is wrong because function tools are run by your client, so the service has no result until you return one. D is wrong because the result belongs in a function_call_output item linked to the call, not in the caller's audio. In practice, treat every function call as run, return, then request the reply.",
+    "tags": [
+      "troubleshooting",
+      "voice-agent",
+      "function-calling"
+    ],
+    "difficulty": "medium"
+  },
+  {
+    "domain": 4,
+    "id": "ai103-d4-019",
+    "scenario": "Callers to a gym's voice agent complain that it talks on when they interrupt it. The client plays response.output_audio.delta chunks from a local buffer.",
+    "question": "What should the client do when input_audio_buffer.speech_started arrives?",
+    "options": [
+      "Stop sending microphone audio until the current response has finished",
+      "Clear the local playback buffer and cancel the response in progress",
+      "Send response.create so that a new reply replaces the old one",
+      "Turn on the store setting so the service trims the audio"
+    ],
+    "correct": 1,
+    "explanation": "B is correct: audio already buffered would keep playing and the response would keep generating, so the client has to stop both, and can then truncate the item to what was heard. A is wrong because that hides the interruption from the service and the agent still talks over the caller. C is wrong because asking for another response does not empty the buffered audio or cancel the reply in progress. D is wrong because store keeps transcripts and audio. It has no part in stopping playback. In practice, test interruption with real callers, not just with a quiet headset.",
+    "tags": [
+      "troubleshooting",
+      "voice-agent",
+      "barge-in"
+    ],
+    "difficulty": "medium"
+  },
+  {
+    "domain": 4,
+    "id": "ai103-d4-020",
+    "scenario": "A food distributor's voice picking system misreads orders spoken over freezer fans in strong regional accents. A phrase list of product names has been added, yet the word error rate is still too high.",
+    "question": "What should the team do next?",
+    "options": [
+      "Train custom speech on a plain text file of product names",
+      "Add the product names and a noise warning to the agent instructions",
+      "Fine-tune the agent's text model on corrected order transcripts",
+      "Train custom speech on warehouse audio with human transcripts"
+    ],
+    "correct": 3,
+    "explanation": "D is correct: the gap is now acoustic (noise and accents), which calls for recorded audio with accurate transcripts. The team then measures word error rate and deploys an endpoint. A is wrong because plain text helps with vocabulary. It carries no sound, so the model learns nothing about the fans or the accents. B is wrong because instructions reach the reasoning model after recognition has already gone wrong. C is wrong because tuning the text model does not change how the speech is recognised. In practice, compare word error rate on the same test recordings before and after.",
+    "tags": [
+      "analysis",
+      "custom-speech",
+      "speech-to-text"
+    ],
+    "difficulty": "hard"
+  },
+  {
+    "domain": 4,
+    "id": "ai103-d4-021",
+    "scenario": "A language school records learners' two minute answers and wants written feedback on where each learner sounded hesitant or unsure.",
+    "question": "How should the app get this feedback?",
+    "options": [
+      "Send the recording as an input_audio part to an audio-capable chat model",
+      "Transcribe the recording and send the transcript to a text model for review",
+      "Run sentiment analysis with opinion mining on the transcript",
+      "Open a Realtime API session and stream the saved file through it"
+    ],
+    "correct": 0,
+    "explanation": "A is correct: the model receives the sound itself, so it can reason about hesitation and delivery as well as the words. B is wrong because a transcript drops tone and most signs of how something was said. C is wrong because sentiment reads the words for positive or negative opinion and cannot hear a hesitant voice. D is wrong because the Realtime API is meant for live, low-delay conversation. A saved clip needing a considered answer fits a chat request. In practice, keep the audio whenever the manner of speaking is part of the question.",
+    "tags": [
+      "scenario-based",
+      "multimodal",
+      "audio-input"
+    ],
+    "difficulty": "medium"
+  },
+  {
+    "domain": 4,
+    "id": "ai103-d4-022",
+    "scenario": "An insurer sends claim calls to gpt-audio-mini with an input_audio part and a json_schema response_format, asking for fields including how distressed the caller sounds. The request is rejected.",
+    "question": "Which change keeps the requirement and returns schema-valid JSON?",
+    "options": [
+      "Move to gpt-audio and send the same schema and audio in one request",
+      "Get a text answer from the audio model, then structure it with another model",
+      "Transcribe the call first, then send the transcript with the schema",
+      "Mark every schema field as required and set additionalProperties to false"
+    ],
+    "correct": 1,
+    "explanation": "B is correct: gpt-audio-mini does not support structured outputs, so the audio model judges the sound and a model that supports schemas shapes the result. A is wrong because gpt-audio does not support structured outputs either. C is wrong because the JSON would be valid, but the transcript cannot show how distressed the caller sounded. D is wrong because those rules matter on models that support structured outputs. A valid schema does not add the feature to this one. In practice, check model support for a feature before you combine it with audio.",
+    "tags": [
+      "troubleshooting",
+      "structured-output",
+      "audio-input"
+    ],
+    "difficulty": "hard"
+  },
+  {
+    "domain": 4,
+    "id": "ai103-d4-023",
+    "scenario": "A museum's caption app sets speech_recognition_language = \"en\" and calls add_target_language(\"fr-FR\") on a SpeechTranslationConfig. French captions do not appear as expected.",
+    "question": "How should the two values be written?",
+    "options": [
+      "Source \"en\" as a language code and target \"fr\" as a language code",
+      "Source \"en-US\" as a full locale and target \"fr-FR\" as a full locale",
+      "Source \"en-US\" as a full locale and target \"fr\" as a language code",
+      "Source \"en\" as a language code and target \"fr-FR\" as a full locale"
+    ],
+    "correct": 2,
+    "explanation": "C is correct: the Speech SDK expects the source as a locale and each target as a language code, which is also the key used in result.translations. A is wrong because the source needs a full locale, so \"en\" is still wrong. B is wrong because the source is now right, but targets are given as language codes. D is wrong because this is the current setting, with the two forms the wrong way round. In practice, remember the pattern: locale in, language code out.",
+    "tags": [
+      "troubleshooting",
+      "speech-translation",
+      "speech-sdk"
+    ],
+    "difficulty": "medium"
+  },
+  {
+    "domain": 4,
+    "id": "ai103-d4-024",
+    "scenario": "An airport help desk must translate visitors' speech into English aloud. Staff do not know each visitor's language in advance, and some switch language part way through.",
+    "question": "Which option fits?",
+    "options": [
+      "Use standard speech translation with the source set to en-US",
+      "Use batch transcription and translate the text afterwards",
+      "Train a custom speech model on recordings of past visitors",
+      "Use Live Interpreter, which detects and follows the spoken language"
+    ],
+    "correct": 3,
+    "explanation": "D is correct: it needs no input language and handles switching during the conversation, returning translated speech. A is wrong because that tells the recogniser to expect English, so other languages would be transcribed badly. B is wrong because batch is asynchronous processing of stored files, which cannot serve a conversation at a desk. C is wrong because custom speech improves recognition in a domain and does not translate or choose the language. In practice, check language coverage, and note that personal voice needs approved access.",
+    "tags": [
+      "scenario-based",
+      "speech-translation",
+      "live-interpreter"
+    ],
+    "difficulty": "medium"
+  },
+  {
+    "domain": 4,
+    "id": "ai103-d4-025",
+    "scenario": "A conference app streams a speaker to gpt-realtime-translate. To save bandwidth it stops sending audio during pauses and closes the socket as soon as the talk ends. Translations stall at pauses and the last sentence is often lost.",
+    "question": "Which change should the developer make?",
+    "options": [
+      "Stream continuously, silence included, and wait for session.closed",
+      "Send response.create after each pause to force out the translation",
+      "Change audio.output.language to the source language during pauses",
+      "Send each sentence as a separate clip to gpt-audio in a chat call"
+    ],
+    "correct": 0,
+    "explanation": "A is correct: the model expects a continuous stream even in silence, and waiting for session.closed lets the remaining translated output arrive before the connection ends. B is wrong because this model translates a continuous stream. Forcing replies does not make up for missing audio or an early close. C is wrong because that setting chooses the language of the translation and has nothing to do with gaps in the input. D is wrong because that gives up live streaming translation and adds a delay for every sentence. In practice, treat silence as part of the signal and close the session cleanly.",
+    "tags": [
+      "troubleshooting",
+      "speech-translation",
+      "realtime-api"
+    ],
+    "difficulty": "hard"
+  }
+]

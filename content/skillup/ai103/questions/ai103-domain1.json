@@ -1,0 +1,1045 @@
+[
+  {
+    "domain": 1,
+    "id": "ai103-d1-001",
+    "scenario": "Rowanfield Lifts gives its engineers rugged tablets. In lift shafts there is no network, and each short fault note must be sorted into one of six categories on the tablet itself.",
+    "question": "Which choice fits this job best?",
+    "options": [
+      "A large language model on a Global Standard deployment",
+      "A small language model that runs locally on each tablet",
+      "A model router deployment set to the cost routing mode",
+      "A multimodal model deployed in a Data Zone for the region"
+    ],
+    "correct": 1,
+    "explanation": "B is correct: the task is narrow and small language models can run on the device, so sorting works with no network. A is wrong because a cloud deployment cannot be reached from the shaft, and open reasoning is more than six-way sorting needs. C is wrong because the router is a cloud deployment, so a cheaper routing mode still needs a connection. D is wrong because the input is short text, and a data zone rule says where cloud processing happens, not how to work offline. In practice, check where the model must run before you compare quality scores.",
+    "tags": [
+      "model-selection",
+      "scenario-based",
+      "small-language-model"
+    ],
+    "difficulty": "easy"
+  },
+  {
+    "domain": 1,
+    "id": "ai103-d1-002",
+    "scenario": "Thistle Mutual sends all chat prompts to one model router deployment. Its risk team has approved three specific models. The developers want to keep per-prompt routing and have a fallback if one model is unavailable.",
+    "question": "What should you configure?",
+    "options": [
+      "The cost routing mode, which narrows the pool of candidates",
+      "The approved model's name in the model field of each request",
+      "The quality routing mode, which favours well-vetted models",
+      "A model subset on the router that lists the approved models"
+    ],
+    "correct": 3,
+    "explanation": "D is correct: the subset is the control over which models the router may use, and with at least two models in it there is still failover. Models released later are not added on their own. A is wrong because a routing mode changes how quality is weighed against price; it is not a list of permitted models. B is wrong because naming another model bypasses the router, so per-prompt routing and its fallback are lost. C is wrong because quality mode picks the highest quality answer for a prompt and knows nothing about your approvals. In practice, remember that the smallest context window in the subset becomes the router's effective limit.",
+    "tags": [
+      "model-selection",
+      "compliance",
+      "model-router"
+    ],
+    "difficulty": "hard"
+  },
+  {
+    "domain": 1,
+    "id": "ai103-d1-003",
+    "scenario": "Wren Travel records customer calls and wants each one summarised. A prototype sends the audio straight to its model router deployment, and the requests fail. The team wants to keep the router for the summaries.",
+    "question": "What should you change?",
+    "options": [
+      "Transcribe the calls with Speech, then send the text to the router",
+      "Switch the router to quality mode so audio-capable models are chosen",
+      "Add an audio-capable model to the router's model subset setting",
+      "Replace the router with a small language model for the audio"
+    ],
+    "correct": 0,
+    "explanation": "A is correct: model router does not accept audio input, so a Foundry Tool turns speech into text first and the router still chooses a model for each summary. B is wrong because routing mode does not change which input types the router accepts. C is wrong because the limit is on what the router itself takes as input, so changing its candidates does not help. D is wrong because a small language model is chosen for narrow text work and is not a transcription service. In practice, use a ready-made tool for the well-defined step and a model for the open one.",
+    "tags": [
+      "model-selection",
+      "foundry-tools",
+      "troubleshooting",
+      "speech"
+    ],
+    "difficulty": "medium"
+  },
+  {
+    "domain": 1,
+    "id": "ai103-d1-004",
+    "scenario": "Fernlea Foods has already written an agent with LangGraph, including its own branching and retry logic. They want Foundry to run it with a managed endpoint and autoscaling, keeping that code.",
+    "question": "Which option should you choose?",
+    "options": [
+      "A prompt agent configured with the same tools",
+      "A voice-based prompt agent built on Voice Live",
+      "A hosted agent that runs the team's own code",
+      "A knowledge base in Foundry IQ for the agent"
+    ],
+    "correct": 2,
+    "explanation": "C is correct: hosted agents take your framework code in a container or zip and give it a managed endpoint, autoscaling and an identity. A is wrong because a prompt agent is configuration only, so the LangGraph branching and retries would be lost. B is wrong because it suits spoken conversations and is still a configured agent, not a home for custom code. D is wrong because a knowledge base supplies grounding and does not execute agent logic. In practice, start with a prompt agent and move to hosted when you need your own orchestration.",
+    "tags": [
+      "agents",
+      "solution-design",
+      "hosted-agent"
+    ],
+    "difficulty": "easy"
+  },
+  {
+    "domain": 1,
+    "id": "ai103-d1-005",
+    "scenario": "Bramble Insurance receives claim packs: letters in many layouts, photos of damage and recorded voice notes. Each claim needs structured fields, including a 'likely cause' that is not written anywhere and must be inferred.",
+    "question": "Which service should process the packs?",
+    "options": [
+      "Azure Document Intelligence with a custom template for each claim field",
+      "Azure Content Understanding with a schema that includes inferred fields",
+      "The file search tool with every claim pack uploaded to a vector store",
+      "The web search tool combined with a prompt that lists the fields"
+    ],
+    "correct": 1,
+    "explanation": "B is correct: it handles documents, images and audio, copes with varying layouts and can generate inferred fields. A is wrong because it is strongest on structured, common templates, and these packs vary and include audio and inferred values. C is wrong because file search retrieves passages for an agent; it does not produce a fixed set of fields per claim. D is wrong because web search grounds on public information and does not process the claim files. In practice, validate generated fields before they drive a payment.",
+    "tags": [
+      "foundry-tools",
+      "solution-design",
+      "content-understanding"
+    ],
+    "difficulty": "medium"
+  },
+  {
+    "domain": 1,
+    "id": "ai103-d1-006",
+    "scenario": "Saltmarsh Housing is building three agents for staff. All three must answer from the same policies in SharePoint and Blob storage, and each person must see only what their own permissions allow.",
+    "question": "Which grounding service fits best?",
+    "options": [
+      "A separate file search vector store for each agent",
+      "The web search tool restricted by agent instructions",
+      "A memory store that the three agents read from",
+      "A shared Foundry IQ knowledge base over both sources"
+    ],
+    "correct": 3,
+    "explanation": "D is correct: several agents can share one knowledge base, and it supports permission-aware retrieval under the caller's identity. A is wrong because it means three copies to keep current, and uploaded files do not carry each person's source permissions. B is wrong because it searches public information, and instructions are not an access control. C is wrong because memory holds learned facts about users, not the organisation's policy library. In practice, Foundry IQ is the current name you will see for Azure AI Search in agent documentation.",
+    "tags": [
+      "rag",
+      "solution-design",
+      "grounding",
+      "foundry-iq"
+    ],
+    "difficulty": "medium"
+  },
+  {
+    "domain": 1,
+    "id": "ai103-d1-007",
+    "scenario": "Harbourside Auctions changes lot prices from its own bidding service, which is not an indexer data source. A changed price must be searchable within seconds.",
+    "question": "How should the data reach the search index?",
+    "options": [
+      "Push each change from the bidding service through the indexing API",
+      "Schedule an indexer to run every five minutes against the bidding service",
+      "Upload a fresh price file to a file search vector store after each change",
+      "Attach a skillset to an indexer so that changes are enriched as they arrive"
+    ],
+    "correct": 0,
+    "explanation": "A is correct: the push model accepts data from any source at any frequency and is the choice for low-latency updates. B is wrong because indexers read supported sources only, and five minutes is the shortest schedule, far from seconds. C is wrong because re-uploading files for parsing and embedding is not a way to keep individual records current. D is wrong because skillsets enrich what an indexer pulls; they do not make the indexer event-driven or add a source. In practice, send changes with mergeOrUpload and remember that merging replaces collection fields.",
+    "tags": [
+      "rag",
+      "data-architecture",
+      "indexing"
+    ],
+    "difficulty": "medium"
+  },
+  {
+    "domain": 1,
+    "id": "ai103-d1-008",
+    "scenario": "Quarry Tools has an index with a text field and a vector field. The current request body is {\"vectorQueries\":[{\"kind\":\"vector\",\"vector\":[...],\"k\":50,\"fields\":\"contentVector\"}]}. Descriptive questions work well, but exact part codes such as QT-4471-B are often missed.",
+    "question": "Which change is most appropriate?",
+    "options": [
+      "Raise k to 500 so that more vector neighbours are considered",
+      "Add an orderby on the last updated date to the same request",
+      "Add the text as a search parameter and enable semantic ranking",
+      "Replace the vector query with a keyword query on the text field"
+    ],
+    "correct": 2,
+    "explanation": "C is correct: hybrid search runs keyword and vector queries together, so exact codes match by text while meaning still matches by vector, and the semantic ranker reorders the merged results. A is wrong because more neighbours are still chosen by similarity, which is weak on exact identifiers. B is wrong because orderby overrides relevance order and does nothing to match a part code. D is wrong because codes would match, but the descriptive questions that work now would suffer. In practice, set k to 50 when you add the semantic ranker.",
+    "tags": [
+      "rag",
+      "configuration",
+      "hybrid-search"
+    ],
+    "difficulty": "medium"
+  },
+  {
+    "domain": 1,
+    "id": "ai103-d1-009",
+    "scenario": "Ashgrove Legal's assistant gets questions such as 'Compare notice periods in our 2024 and 2026 supplier terms and say which clients are affected'. The answer spans several sources, and one hybrid query per question misses parts of it.",
+    "question": "Which retrieval approach should you adopt?",
+    "options": [
+      "Classic RAG with a much larger top value on one query",
+      "Agentic retrieval over a knowledge base with those sources",
+      "An indexer on a five-minute schedule for every source",
+      "Pure vector search with smaller chunks across sources"
+    ],
+    "correct": 1,
+    "explanation": "B is correct: a model plans subqueries, runs them in parallel across the knowledge sources and returns citations, which suits multi-part questions. A is wrong because it returns more of the same single query's matches and does not break the question into its parts. C is wrong because fresher content does not change how a multi-part question is searched. D is wrong because smaller chunks change what each hit contains, but there is still one query for several needs. In practice, keep classic RAG for simple lookups where speed and predictability matter more.",
+    "tags": [
+      "rag",
+      "architecture",
+      "agentic-retrieval"
+    ],
+    "difficulty": "medium"
+  },
+  {
+    "domain": 1,
+    "id": "ai103-d1-010",
+    "scenario": "Kestrel Tutoring wants its agent to recall, in next week's session, that a learner prefers worked examples and struggles with fractions. The team is willing to use a preview feature.",
+    "question": "What should they add?",
+    "options": [
+      "A Foundry IQ knowledge base of teaching guides",
+      "File search over the course workbooks they upload",
+      "A longer system prompt listing common difficulties",
+      "Agent memory, scoped to each individual learner"
+    ],
+    "correct": 3,
+    "explanation": "D is correct: memory keeps facts learned about a user across sessions, and scoping keeps each learner's facts apart. A is wrong because that holds curated organisation content, not what the agent learns about one person. B is wrong because it grounds answers in supplied documents and does not extract lasting preferences. C is wrong because a shared prompt cannot record what each learner showed last week. In practice, keep sensitive details out of memory and let users have their memories deleted.",
+    "tags": [
+      "memory",
+      "agents",
+      "solution-design"
+    ],
+    "difficulty": "easy"
+  },
+  {
+    "domain": 1,
+    "id": "ai103-d1-011",
+    "scenario": "Larkspur Fitness has a web backend that signs members in itself and calls its agent with the backend's managed identity. The memory tool (preview) uses scope=\"{{$userId}}\". In testing, one member is told about another member's knee injury.",
+    "question": "What should the backend do?",
+    "options": [
+      "Send a distinct x-memory-user-id header for each signed-in member",
+      "Lower update_delay so that memories are written straight after each turn",
+      "Turn off the chat summary memory type so that past turns are not reused",
+      "Add an instruction telling the agent to ignore other members' memories"
+    ],
+    "correct": 0,
+    "explanation": "A is correct: without that header the user is taken from the caller's identity, which here is the single backend identity, so every member shares one scope. B is wrong because timing changes when memories are saved, not whose scope they are saved in. C is wrong because the user profile type would still hold personal facts in the same shared scope. D is wrong because the agent cannot reliably tell whose memory is whose, and a prompt is not an isolation boundary. In practice, test memory with two accounts before release.",
+    "tags": [
+      "memory",
+      "security",
+      "troubleshooting"
+    ],
+    "difficulty": "hard"
+  },
+  {
+    "domain": 1,
+    "id": "ai103-d1-012",
+    "scenario": "Ten agents at Copperfield Bank use the same group of MCP and OpenAPI tools. The platform team wants to manage credentials centrally and change the tool set without redeploying any agent.",
+    "question": "What should you use?",
+    "options": [
+      "The same tool definitions copied into each agent's configuration",
+      "Function calling declarations that each application implements",
+      "A toolbox that the agents reach through one MCP endpoint",
+      "A project connection for each tool with no other shared component"
+    ],
+    "correct": 2,
+    "explanation": "C is correct: a toolbox gives one endpoint for a curated set of tools with central authentication and versioning, and the default version can change without redeploying agents. A is wrong because each change then has to be made and released ten times. B is wrong because the applications would execute and secure the tools themselves, which spreads the work out. D is wrong because connections hold the secrets but do not give agents a versioned tool set. In practice, a toolbox does not enforce approval settings, so the agent runtime must do that.",
+    "tags": [
+      "mcp",
+      "tool-selection",
+      "governance",
+      "toolbox"
+    ],
+    "difficulty": "medium"
+  },
+  {
+    "domain": 1,
+    "id": "ai103-d1-013",
+    "scenario": "Moorland Dairy's quoting logic is a library inside its order application, with no HTTP endpoint. The agent must get prices from it, and the company does not want to host a new service.",
+    "question": "Which tool type should you choose?",
+    "options": [
+      "An OpenAPI tool that describes the library's methods as operations",
+      "Function calling, with the order application running the function",
+      "An MCP tool with server_label and server_url set for the library",
+      "The code interpreter tool, so the agent can call the library itself"
+    ],
+    "correct": 1,
+    "explanation": "B is correct: the agent asks for a call, and your own application executes it and returns the result, so no new endpoint is needed. A is wrong because an OpenAPI tool calls an HTTP API, and the library has none. C is wrong because an MCP tool needs a running MCP server to connect to, which would be a new service. D is wrong because code interpreter runs code in its own sandbox and does not reach inside your application. In practice, validate the arguments the model supplies before your code acts on them.",
+    "tags": [
+      "tool-selection",
+      "security",
+      "function-calling"
+    ],
+    "difficulty": "medium"
+  },
+  {
+    "domain": 1,
+    "id": "ai103-d1-014",
+    "scenario": "Pennyroyal Health is about to create its agent environment. A regulator requires customer-managed keys and conversation history in the company's own Azure resources from go-live. A developer suggests starting with basic setup and moving later.",
+    "question": "What should you recommend?",
+    "options": [
+      "Use basic setup with a private endpoint on the Foundry resource",
+      "Use basic setup and bring their own Key Vault for the secrets",
+      "Use basic setup now and switch to standard just before go-live",
+      "Use standard setup from the start with their own data resources"
+    ],
+    "correct": 3,
+    "explanation": "D is correct: standard setup keeps conversations, files and vector stores in your Storage, Cosmos DB and search, which these requirements need, and moving later does not migrate existing agent data. A is wrong because private networking controls the route to the service, not where agent data is stored. B is wrong because a vault for connection secrets does not move conversations or files into your resources. C is wrong because data created before the switch stays behind, so the move is not the clean step it appears to be. In practice, give the Key Vault soft delete and purge protection in the same region.",
+    "tags": [
+      "architecture",
+      "compliance",
+      "agent-setup"
+    ],
+    "difficulty": "hard"
+  },
+  {
+    "domain": 1,
+    "id": "ai103-d1-015",
+    "scenario": "Juniper Logistics uses standard agent setup. Its Cosmos DB account has a total throughput limit of 3,000 RU/s, and the first project works. Adding a second project fails during capability host provisioning.",
+    "question": "What is the most likely fix?",
+    "options": [
+      "Raise the available throughput to at least 6,000 RU/s",
+      "Move the second project to the basic agent setup",
+      "Assign Foundry User to the second project's users",
+      "Add a private endpoint for the second project's data"
+    ],
+    "correct": 0,
+    "explanation": "A is correct: each project needs three containers of at least 1,000 RU/s each, so two projects need 6,000 RU/s. B is wrong because this avoids Cosmos DB but gives up the data ownership that standard setup was chosen for. C is wrong because a user role does not change the throughput the containers need. D is wrong because the first project already reaches the account, and the symptom matches the capacity shortfall. In practice, multiply 3,000 RU/s by the number of projects when you size the account.",
+    "tags": [
+      "architecture",
+      "troubleshooting",
+      "cosmos-db"
+    ],
+    "difficulty": "hard"
+  },
+  {
+    "domain": 1,
+    "id": "ai103-d1-016",
+    "scenario": "Two consulting teams at Nettle & Co will share one Foundry resource and its model deployments. Their agents' files and indexes must not be shared between the teams.",
+    "question": "How should you separate them?",
+    "options": [
+      "Create a separate agent for each team in one project",
+      "Give each team its own model deployment and key",
+      "Create a separate Foundry project for each team",
+      "Assign roles at agent scope within a single project"
+    ],
+    "correct": 2,
+    "explanation": "C is correct: the project is the unit of isolation, while the model deployments stay shared on the resource. A is wrong because agents in one project share files, conversation storage and indexes. B is wrong because deployments decide which model is called, not who can see stored files. D is wrong because agent scope controls endpoint access and does not isolate project files. In practice, draw project boundaries around data that must not mix.",
+    "tags": [
+      "architecture",
+      "security",
+      "projects"
+    ],
+    "difficulty": "easy"
+  },
+  {
+    "domain": 1,
+    "id": "ai103-d1-017",
+    "scenario": "Gorse Archive has 2 million catalogue entries to classify once. Results are needed by the end of the week, and the budget is tight.",
+    "question": "Which deployment type should you use?",
+    "options": [
+      "A Global Standard deployment called in a loop",
+      "A Global Batch deployment for the whole job",
+      "A Global Provisioned Managed deployment",
+      "A DeveloperTier deployment for a few days"
+    ],
+    "correct": 1,
+    "explanation": "B is correct: batch costs half as much, targets completion within 24 hours and has its own enqueued token quota. A is wrong because it costs more per token and competes with live traffic for rate limits. C is wrong because paying for reserved capacity suits steady, latency-sensitive load, not a one-off job. D is wrong because that tier is for evaluating fine-tuned models and is deleted after 24 hours. In practice, send anything that can wait overnight to batch.",
+    "tags": [
+      "deployment",
+      "cost-optimisation",
+      "batch"
+    ],
+    "difficulty": "easy"
+  },
+  {
+    "domain": 1,
+    "id": "ai103-d1-018",
+    "scenario": "Sorrel Pensions runs a live chat assistant. Prompts must be processed inside the European Union, and the team wants capacity spread across EU regions. Traffic is variable, so they want to pay per token.",
+    "question": "Which deployment type meets these needs?",
+    "options": [
+      "Global Standard on a resource in an EU region",
+      "Data Zone Batch in the EU data zone",
+      "Data Zone Provisioned Managed in the EU",
+      "Data Zone Standard in the EU data zone"
+    ],
+    "correct": 3,
+    "explanation": "D is correct: processing stays within the EU zone, requests can use capacity across it, and billing is per token. A is wrong because data at rest stays in the geography, but prompts can be processed anywhere. B is wrong because batch is for jobs that can wait up to its 24-hour target, not live chat. C is wrong because it keeps processing in the zone but charges for reserved capacity, not per token. In practice, separate where data is stored from where it is processed.",
+    "tags": [
+      "deployment",
+      "compliance",
+      "data-residency"
+    ],
+    "difficulty": "medium"
+  },
+  {
+    "domain": 1,
+    "id": "ai103-d1-019",
+    "scenario": "Yarrow Diagnostics has validated a standard model deployment. The model version must not change until testers approve a replacement, and the service must keep running past the current version's retirement date.",
+    "question": "What should you set up?",
+    "options": [
+      "OnceCurrentVersionExpired, so testing can happen after the change",
+      "OnceNewDefaultVersionAvailable, with alerts sent to the testers",
+      "NoAutoUpgrade, plus a tested manual upgrade before retirement",
+      "NoAutoUpgrade, which keeps serving the old version after retirement"
+    ],
+    "correct": 2,
+    "explanation": "C is correct: the version stays fixed until your team moves it, and doing so before retirement avoids the outage that this option otherwise causes. A is wrong because the version would change at retirement without prior approval. B is wrong because the deployment would move to each new default before anyone approved it. D is wrong because a deployment with this setting stops working when its version is retired. In practice, put retirement dates in the team's calendar with time to test.",
+    "tags": [
+      "deployment",
+      "configuration",
+      "model-lifecycle"
+    ],
+    "difficulty": "hard"
+  },
+  {
+    "domain": 1,
+    "id": "ai103-d1-020",
+    "scenario": "At Foxglove Energy, a developer saved an experimental agent version and customers received it at once through the agent's endpoint. Releases should reach customers only when approved, with version 4 live today.",
+    "question": "What should you configure?",
+    "options": [
+      "A version selector rule sending 100 percent to version 4",
+      "Two selector rules sending 90 percent to 4 and 10 percent to latest",
+      "An immutability setting on version 4 so that it cannot be replaced",
+      "API key authentication so that developers cannot publish new versions"
+    ],
+    "correct": 0,
+    "explanation": "A is correct: the selector follows the latest version by default, and a FixedRatio rule at 100 percent pins the endpoint until you change it. B is wrong because agent endpoints do not support traffic splitting. C is wrong because versions are already immutable; the problem is which version the endpoint serves. D is wrong because agent endpoints use Entra ID, not keys, and caller authentication does not choose the version. In practice, make updating the pin the explicit release step.",
+    "tags": [
+      "deployment",
+      "configuration",
+      "agent-versions"
+    ],
+    "difficulty": "medium"
+  },
+  {
+    "domain": 1,
+    "id": "ai103-d1-021",
+    "scenario": "An agent's endpoint is pinned to version 2. A web app calls the project's Responses API with extra_body={\"agent_reference\":{\"type\":\"agent_reference\",\"name\":\"desk-helper\"}}, and its users are getting version 5.",
+    "question": "What should you change in the app?",
+    "options": [
+      "Send the version selector PATCH again to refresh the pin",
+      "Add version 2 to the agent reference that it sends",
+      "Remove the version selector so the default rule applies",
+      "Set NoAutoUpgrade on the model deployment the agent uses"
+    ],
+    "correct": 1,
+    "explanation": "B is correct: a project Responses API call with an agent reference and no version ignores the endpoint pin and uses the latest version. A is wrong because the pin is already in place; this route of calling does not apply it. C is wrong because the default is to use the latest version, which is what users are getting. D is wrong because that holds the model version and has no effect on the agent version. In practice, delete unsafe versions too, because callers can ask for other versions.",
+    "tags": [
+      "deployment",
+      "troubleshooting",
+      "agent-versions"
+    ],
+    "difficulty": "hard"
+  },
+  {
+    "domain": 1,
+    "id": "ai103-d1-022",
+    "scenario": "A GitHub Actions job runs azd auth login with --federated-credential-provider github and fails to obtain a token. The federated credential matches the repository and branch. The workflow has permissions: { contents: read }.",
+    "question": "What should you change?",
+    "options": [
+      "Store a client secret and pass it to the login",
+      "Change contents: read to contents: write access",
+      "Trigger the workflow with pull_request_target",
+      "Add id-token: write to the workflow's permissions"
+    ],
+    "correct": 3,
+    "explanation": "D is correct: the job needs that permission to request the OIDC token that Entra ID exchanges for access. A is wrong because this drops federation for a long-lived secret and does not fix the token request. B is wrong because write access to repository files has nothing to do with issuing an identity token. C is wrong because it runs with elevated trust, which is a security risk and is not how the token is granted. In practice, no client secret is needed once federation works.",
+    "tags": [
+      "ci-cd",
+      "security",
+      "oidc"
+    ],
+    "difficulty": "medium"
+  },
+  {
+    "domain": 1,
+    "id": "ai103-d1-023",
+    "scenario": "A pipeline's service principal has Contributor on the resource group. It signs in successfully, but deploying and invoking a prompt agent in the Foundry project is refused with 403.",
+    "question": "Which role assignment should you add?",
+    "options": [
+      "Foundry User on the Foundry project",
+      "Owner on the whole resource group",
+      "Foundry Account Owner on the resource",
+      "Cognitive Services User on the resource"
+    ],
+    "correct": 0,
+    "explanation": "A is correct: it grants the data actions needed to build and call agents, at the narrow scope the pipeline works in. B is wrong because Azure Owner has no Foundry data actions either, and it widens access a great deal. C is wrong because it manages resources and models but has no build data actions. D is wrong because Cognitive Services roles are not the ones to use for Foundry project work. In practice, separate the right to manage Azure resources from the right to use the project.",
+    "tags": [
+      "ci-cd",
+      "least-privilege",
+      "rbac"
+    ],
+    "difficulty": "medium"
+  },
+  {
+    "domain": 1,
+    "id": "ai103-d1-024",
+    "scenario": "Mallow Charity's pipeline deploys its agent and then sends one smoke invocation. A release that passed gave badly wrong answers. The team wants releases blocked automatically when fewer than 80% of evaluation cases pass.",
+    "question": "What should you add after deployment?",
+    "options": [
+      "More smoke invocations, each checked for a clean exit code from the call",
+      "A continuous evaluation rule that samples live responses after the release",
+      "An evaluation run, then azd ai eval run show with --wait and --fail-on",
+      "A scheduled evaluation that runs each night against the deployed agent"
+    ],
+    "correct": 2,
+    "explanation": "C is correct: the command waits for the run and exits with code 1 when the pass-rate threshold is breached, which fails the job. A is wrong because a clean exit shows the calls ran, not that the answers are good or which version gave them. B is wrong because it reports on production traffic after users have already received the release. D is wrong because it detects change over time but does not stop this pipeline run from releasing. In practice, expect the same step to fail on operational errors, so read the log before blaming the agent.",
+    "tags": [
+      "ci-cd",
+      "evaluation",
+      "quality-gate"
+    ],
+    "difficulty": "hard"
+  },
+  {
+    "domain": 1,
+    "id": "ai103-d1-025",
+    "scenario": "A concert ticket app calls a standard model deployment. Per-minute token and request totals stay well under the deployment's limits, yet many calls return HTTP 429 in the first seconds after tickets go on sale.",
+    "question": "What is the best first change to the client?",
+    "options": [
+      "Retry each refused request at once, in a tight loop, until it succeeds",
+      "Back off for the time in retry-after-ms and smooth the burst of requests",
+      "Lower the maximum output token setting, as quota is counted on that figure",
+      "Move the sale traffic to a Global Batch deployment so that requests queue"
+    ],
+    "correct": 1,
+    "explanation": "B is correct: request limits are judged over windows of 1 or 10 seconds, so a burst can be refused while the per-minute total looks fine. Waiting as the service asks and spreading the calls keeps each window within the limit. A is wrong because failed requests still count towards the limit, so an immediate loop makes the throttling worse. C is wrong because token limits count the tokens actually sent and generated, not the maximum setting. D is wrong because batch has a target of 24 hours, which is no use to a buyer waiting for a reply. In practice, check how requests arrive second by second before asking for more quota.",
+    "tags": [
+      "reliability",
+      "error-handling",
+      "rate-limits"
+    ],
+    "difficulty": "medium"
+  },
+  {
+    "domain": 1,
+    "id": "ai103-d1-026",
+    "scenario": "A team uses cost controls (preview) in Foundry. This afternoon every model call from one test deployment started to fail with HTTP 429, and the response carries the header x-ms-budget-cause: budget_exceeded.",
+    "question": "What should the team do to restore the calls?",
+    "options": [
+      "Move more tokens per minute to the deployment from the regional quota",
+      "Add more retries with a longer exponential backoff in the client code",
+      "Turn on spillover so that refused calls move to a standard deployment",
+      "Review the budget, then raise its block threshold or wait for the reset"
+    ],
+    "correct": 3,
+    "explanation": "D is correct: the header shows that a cost control block, not a rate limit, refused the request. Calls resume when the budget is changed, which can take up to 15 minutes, or when the period resets. A is wrong because extra quota changes the rate limit, and this request was stopped by a spending limit. B is wrong because retrying does not help while the budget stays exceeded. C is wrong because spillover handles a busy provisioned deployment and does not lift a budget block. In practice, read the response headers before deciding what kind of 429 you have.",
+    "tags": [
+      "cost-optimization",
+      "troubleshooting",
+      "cost-controls"
+    ],
+    "difficulty": "easy"
+  },
+  {
+    "domain": 1,
+    "id": "ai103-d1-027",
+    "scenario": "An insurer's claims assistant runs on a provisioned deployment sized for its steady load. Short daily peaks use all the capacity and return HTTP 429. Finance will not fund more provisioned throughput.",
+    "question": "Which change serves the peaks while keeping the current reservation?",
+    "options": [
+      "Spill over to a standard deployment of the model in the same resource",
+      "Spill over to a standard deployment of the model in another region",
+      "Raise the client retry count to twenty so that peak calls pass in the end",
+      "Send the overflow to a Global Batch deployment of the same model"
+    ],
+    "correct": 0,
+    "explanation": "A is correct: spillover sends overflow from a full provisioned deployment to a standard deployment in the same resource, and you pay per token for that overflow alone. B is wrong because the spillover target has to sit in the same resource as the provisioned deployment. C is wrong because long retries add delay for users and do not add any capacity at the peak. D is wrong because batch is for deferred work with a 24 hour target, not for a live assistant. In practice, size provisioned capacity for the steady load and let spillover take the peaks.",
+    "tags": [
+      "PTU",
+      "spillover-pattern",
+      "capacity-planning"
+    ],
+    "difficulty": "medium"
+  },
+  {
+    "domain": 1,
+    "id": "ai103-d1-028",
+    "scenario": "A travel firm runs a hosted agent on a GPT deployment and uses web search heavily. A manager sets a project budget with a block threshold using cost controls (preview) and expects it to cap the cost of the whole agent.",
+    "question": "What should you tell the manager?",
+    "options": [
+      "It caps the whole agent, although a change can take a day to apply",
+      "It covers web search charges but leaves out the agent's model tokens",
+      "It omits tool charges and hosted compute, so track those separately",
+      "It can raise alerts on the spend but cannot block any model request"
+    ],
+    "correct": 2,
+    "explanation": "C is correct: cost controls count model usage for supported models, but not tool charges or hosted agent compute. Those parts of the agent's cost need to be watched elsewhere, for example in Azure Cost Management, which alerts and does not block. A is wrong because tool and compute charges are outside it, and changes apply within about 15 minutes. B is wrong because model tokens are what it measures, while tool charges are left out. D is wrong because a block threshold does refuse requests with HTTP 429. In practice, list every billed part of an agent before you promise a spending cap.",
+    "tags": [
+      "cost-optimization",
+      "cost-controls",
+      "agent-service"
+    ],
+    "difficulty": "hard"
+  },
+  {
+    "domain": 1,
+    "id": "ai103-d1-029",
+    "scenario": "A library's enquiry agent draws on content that changes weekly. Latency and run success rate have been steady for months, but the team worries that answer quality could slip without anyone noticing.",
+    "question": "Which monitoring step best reveals such drift?",
+    "options": [
+      "Alert on latency and error metrics for the model deployment in Azure Monitor",
+      "Let the deployment upgrade itself when a new default model version appears",
+      "Evaluate groundedness once before release and keep that score as the proof",
+      "Schedule evaluations on a fixed query set and compare scores over time"
+    ],
+    "correct": 3,
+    "explanation": "D is correct: running the same queries on a timer holds the input steady, so a fall in groundedness or relevance scores shows that behaviour has changed. A is wrong because these metrics describe health and speed, and can stay flat while answers get worse. B is wrong because an upgrade changes the model and measures nothing. C is wrong because a single score cannot show a change that happens later. In practice, keep the scheduled query set stable so that results stay comparable.",
+    "tags": [
+      "monitoring",
+      "evaluation",
+      "model-drift"
+    ],
+    "difficulty": "medium"
+  },
+  {
+    "domain": 1,
+    "id": "ai103-d1-030",
+    "scenario": "Users of a streaming chat assistant for a garden centre say that the first words appear late and that the text then arrives in fits and starts.",
+    "question": "Which measures should you track to investigate both complaints?",
+    "options": [
+      "Time to Response, together with Time Between Tokens",
+      "Time to Last Byte, read alongside generated tokens",
+      "Run success rate, read alongside the failed run count",
+      "Prompt tokens per minute, read against the quota"
+    ],
+    "correct": 0,
+    "explanation": "A is correct: for streaming calls, Time to Response shows the wait before output begins and Time Between Tokens shows how evenly the rest arrives. B is wrong because that pairing suits non-streaming calls and hides where in the stream the delay sits. C is wrong because success rate says whether runs completed, not how quickly text appeared. D is wrong because throughput against quota may hint at throttling but measures neither delay. In practice, choose latency measures to match whether the call streams.",
+    "tags": [
+      "latency",
+      "monitoring",
+      "streaming"
+    ],
+    "difficulty": "medium"
+  },
+  {
+    "domain": 1,
+    "id": "ai103-d1-031",
+    "scenario": "A gaming company's support agent has a continuous evaluation rule for violence, triggered on RESPONSE_COMPLETED and filtered by agent name, with max_hourly_runs=100. The agent gives about 600 responses an hour, and about 100 are scored.",
+    "question": "The safety team wants more responses scored. What should you change?",
+    "options": [
+      "Switch to a timer trigger so that each response is collected",
+      "Raise max_hourly_runs, and budget for the extra evaluation runs",
+      "Raise the tokens per minute of the agent's own model deployment",
+      "Remove the agent filter so the rule can see more of the traffic"
+    ],
+    "correct": 1,
+    "explanation": "B is correct: once the rule reaches max_hourly_runs, further responses in that hour are skipped. A higher value scores more of the traffic, at a higher evaluation cost. A is wrong because a scheduled rule evaluates a chosen set of traces or queries and is not a way to score each live response. C is wrong because the cap comes from the rule, not from the agent's throughput. D is wrong because a wider filter adds other agents' responses and leaves the hourly cap in place. In practice, compare the hourly cap with real traffic so that you know your sample rate.",
+    "tags": [
+      "monitoring",
+      "evaluation",
+      "content-safety"
+    ],
+    "difficulty": "hard"
+  },
+  {
+    "domain": 1,
+    "id": "ai103-d1-032",
+    "scenario": "A housing association's indexer run shows Success, with maxFailedItems set to 10. Yet the agent cannot find a newly added, scanned repairs policy.",
+    "question": "What should you check first?",
+    "options": [
+      "The indexer's top-level status, which gives the result of the last run",
+      "The agent's top_k value, raised so that more chunks come back",
+      "The run's errors and warnings, as Success can hide failed items",
+      "The index's vector size, which shows which files were skipped"
+    ],
+    "correct": 2,
+    "explanation": "C is correct: a run can report Success while some documents fail within maxFailedItems, and warnings often flag problems such as images that gave no text. A is wrong because the top-level status shows the indexer's health, while run results are in lastResult and executionHistory. B is wrong because more results cannot return a document whose text never reached the index. D is wrong because statistics give totals and do not name missing files. In practice, treat a green run as a prompt to read the warnings, not as proof of completeness.",
+    "tags": [
+      "troubleshooting",
+      "monitoring",
+      "indexer"
+    ],
+    "difficulty": "easy"
+  },
+  {
+    "domain": 1,
+    "id": "ai103-d1-033",
+    "scenario": "A bank moves its data source behind a private endpoint, and the shared private link from Azure AI Search is approved. The indexer now runs without a clear error, but the new index stays empty.",
+    "question": "Which setting is the most likely fix?",
+    "options": [
+      "Set the indexer's executionEnvironment to Private",
+      "Turn on public network access on the Foundry resource",
+      "Schedule the indexer every five minutes to retry errors",
+      "Give the agent's callers the Foundry Agent Consumer role"
+    ],
+    "correct": 0,
+    "explanation": "A is correct: with private endpoints, an indexer has to run in the private execution environment. Otherwise it can fail silently and leave the index empty. B is wrong because that setting controls traffic into Foundry and not how the indexer reaches its source. C is wrong because a schedule retries temporary errors, whereas a wrong execution environment persists. D is wrong because that role lets callers use agent endpoints and plays no part in indexing. In practice, check the document count after any network change, not the run status alone.",
+    "tags": [
+      "troubleshooting",
+      "azure-ai-search",
+      "private-networking"
+    ],
+    "difficulty": "hard"
+  },
+  {
+    "domain": 1,
+    "id": "ai103-d1-034",
+    "scenario": "A law firm has queries with labelled relevant documents. It wants to choose between several chunk sizes and top_k values for its search index.",
+    "question": "How should it compare the settings?",
+    "options": [
+      "Run Groundedness on the final answers and compare the pass rates",
+      "Read the index statistics and prefer the larger document count",
+      "Read the service metrics and prefer the lower search latency",
+      "Run the Document Retrieval evaluator and compare NDCG and Holes"
+    ],
+    "correct": 3,
+    "explanation": "D is correct: this evaluator scores retrieved documents against labelled ground truth without a judge model, which suits sweeps across chunk size, top_k and search algorithm. A is wrong because groundedness judges the answer against its context and does not use the relevance labels. B is wrong because a count of chunks says nothing about whether the right ones rank first. C is wrong because latency measures speed, not relevance. In practice, sweep one setting at a time on the same labelled queries.",
+    "tags": [
+      "evaluation-metrics",
+      "azure-ai-search",
+      "retrieval"
+    ],
+    "difficulty": "medium"
+  },
+  {
+    "domain": 1,
+    "id": "ai103-d1-035",
+    "scenario": "A web app on Azure App Service calls agents in one Foundry project. Policy forbids stored secrets, and the app must have no rights to build or change agents.",
+    "question": "How should the app authenticate and be authorised?",
+    "options": [
+      "The resource API key, held in Key Vault and read at start-up",
+      "A managed identity with Foundry Agent Consumer at project scope",
+      "A managed identity with Foundry User at resource scope",
+      "A managed identity with Contributor at project scope"
+    ],
+    "correct": 1,
+    "explanation": "B is correct: the managed identity removes stored secrets, and Foundry Agent Consumer allows interaction with agent endpoints and nothing more. A is wrong because agent endpoints do not accept API keys, and a key would give full access where it is accepted. C is wrong because Foundry User is a developer role with wide data actions, granted here more broadly than needed. D is wrong because Contributor manages the Azure resource and has no Foundry data actions, so calls are refused. In practice, assign the role with the CLI when you need project scope.",
+    "tags": [
+      "security",
+      "least-privilege",
+      "managed-identity"
+    ],
+    "difficulty": "medium"
+  },
+  {
+    "domain": 1,
+    "id": "ai103-d1-036",
+    "scenario": "A developer has the Azure Contributor role on a Foundry resource. She can deploy models, but creating an agent with her Entra ID sign-in returns HTTP 403.",
+    "question": "What should you do?",
+    "options": [
+      "Assign her Foundry Account Owner so that she can build agents",
+      "Ask her to sign in again, as 403 means the token has expired",
+      "Assign her Foundry User, as Contributor lacks data actions",
+      "Give her the resource API key and let her build with that"
+    ],
+    "correct": 2,
+    "explanation": "C is correct: Azure Contributor can manage resources and deploy models but has no Foundry data actions. Foundry User is the least privileged developer role that has them. A is wrong because that role manages resources and models and does not carry the actions needed to build. B is wrong because an expired or missing token gives 401, while 403 points to a missing role. D is wrong because a key gives full access with no role restriction, which is the opposite of least privilege. In practice, separate rights to manage a resource from rights to work with its data.",
+    "tags": [
+      "permissions",
+      "troubleshooting",
+      "rbac"
+    ],
+    "difficulty": "easy"
+  },
+  {
+    "domain": 1,
+    "id": "ai103-d1-037",
+    "scenario": "An audit finds that a former contractor copied a Foundry resource's API key months ago. The firm's own apps already use managed identities.",
+    "question": "Which action closes this risk?",
+    "options": [
+      "Set disableLocalAuth to true and regenerate both keys",
+      "Disable public network access, which revokes older keys",
+      "Remove the contractor's Entra role assignments from the resource",
+      "Move the key into your own Key Vault and restrict who reads it"
+    ],
+    "correct": 0,
+    "explanation": "A is correct: turning off local authentication stops key access, and regenerating the keys ensures that copies already held stop working. The apps are unaffected because they use Entra ID. B is wrong because network settings limit routes in and do not revoke a key. C is wrong because a key works independently of roles, so removing them leaves the copied key usable. D is wrong because this does nothing about a copy that has already left. In practice, assume any shared key is copied and move to keyless access early.",
+    "tags": [
+      "security",
+      "keyless-authentication",
+      "api-keys"
+    ],
+    "difficulty": "medium"
+  },
+  {
+    "domain": 1,
+    "id": "ai103-d1-038",
+    "scenario": "A clinic's rule says agent queries must not travel to public endpoints. The Foundry resource has public network access disabled and uses a private endpoint. Its agent uses Azure AI Search over a private endpoint, plus the web search tool.",
+    "question": "What should you do to meet the rule?",
+    "options": [
+      "Keep web search, as disabled public access also blocks outbound calls",
+      "Add a private endpoint on Foundry for the web search traffic to use",
+      "Keep web search and use basic agent setup so queries stay private",
+      "Remove web search, as it uses a public endpoint even in this setup"
+    ],
+    "correct": 3,
+    "explanation": "D is correct: disabling public network access controls inbound traffic. Web search still goes to a public endpoint from an isolated setup, so it has to be removed to meet the rule. A is wrong because the setting governs traffic coming in, not where tools send queries. B is wrong because an inbound private endpoint does not change the route that web search takes out. C is wrong because the agent setup decides where agent data is stored, not how web search connects. In practice, check each tool's network path before you approve it for an isolated project.",
+    "tags": [
+      "security",
+      "private-networking",
+      "data-residency"
+    ],
+    "difficulty": "hard"
+  },
+  {
+    "domain": 1,
+    "id": "ai103-d1-039",
+    "scenario": "An agent in a project with outbound VNet injection calls a private MCP server. A test machine on that network resolves and reaches the server, but the agent's tool calls fail with 'name or host unknown'.",
+    "question": "What is the most likely missing step?",
+    "options": [
+      "Adding an inbound private endpoint for the Foundry resource itself",
+      "Creating the project capability host for tool calls in the VNet",
+      "Saving the MCP server key in a project connection for the agent",
+      "Enabling public network access so that Foundry can resolve names"
+    ],
+    "correct": 1,
+    "explanation": "B is correct: tool calls are sent through your virtual network only once the project capability host exists. Without it, the private name cannot be resolved. A is wrong because that handles clients calling Foundry, not the agent calling out to a tool. C is wrong because a missing credential would cause an authentication error, not a name resolution failure. D is wrong because that opens inbound traffic and does not resolve a private name. In practice, treat name resolution errors from tools as a network setup fault before blaming the server.",
+    "tags": [
+      "troubleshooting",
+      "private-networking",
+      "mcp"
+    ],
+    "difficulty": "hard"
+  },
+  {
+    "domain": 1,
+    "id": "ai103-d1-040",
+    "scenario": "A procurement agent reads supplier web pages through a tool. One page held hidden text telling the agent to change payment details. The team will add agent guardrails (preview).",
+    "question": "Which control addresses this attack?",
+    "options": [
+      "User prompt attack checks on user input, set to annotate and block",
+      "Violence and hate filters on the output, set to the strictest level",
+      "Indirect attack checks on tool responses, set to annotate and block",
+      "Indirect attack checks on tool responses, set to annotate alone"
+    ],
+    "correct": 2,
+    "explanation": "C is correct: instructions planted in retrieved content are an indirect attack, and the tool response is where that content enters. Blocking stops the agent and does not keep the content. A is wrong because the hostile text came from a web page, not from the user. B is wrong because harm categories do not detect planted instructions. D is wrong because annotate without blocking applies to models, and it would let the content through. In practice, put the check where untrusted content arrives.",
+    "tags": [
+      "guardrails",
+      "prompt-injection",
+      "content-safety"
+    ],
+    "difficulty": "easy"
+  },
+  {
+    "domain": 1,
+    "id": "ai103-d1-041",
+    "scenario": "A youth charity is considering a stricter harm level on its model deployment. First it wants to see how often real requests would be flagged, without refusing anyone while it measures.",
+    "question": "How should it run this trial?",
+    "options": [
+      "Turn the categories Off and read the annotations afterwards",
+      "Use the stricter level with annotate and block for one week",
+      "Add a blocklist of common terms and count how often it matches",
+      "Use the stricter level with annotate, and log the annotations"
+    ],
+    "correct": 3,
+    "explanation": "D is correct: on a model, annotate reports what was detected and its severity while letting content through, which gives evidence before you block. A is wrong because switching a check off leaves nothing to report. B is wrong because that refuses real users, which the trial is meant to avoid. C is wrong because a term list does not show how the category levels would behave. In practice, tune levels from logged annotations, then switch on blocking.",
+    "tags": [
+      "guardrails",
+      "testing",
+      "content-moderation"
+    ],
+    "difficulty": "medium"
+  },
+  {
+    "domain": 1,
+    "id": "ai103-d1-042",
+    "scenario": "A model deployment's guardrail includes a custom blocklist. A prompt agent on that deployment is then given its own guardrail (preview) with stricter violence settings. In testing, a blocklisted term now passes through the agent.",
+    "question": "What explains this, and what is the fix?",
+    "options": [
+      "The two guardrails merge and the looser one wins, so remove the agent's",
+      "The agent's guardrail replaces the model's, so add the blocklist to it",
+      "Blocklists stop working for a week after an agent change, so wait",
+      "The model's guardrail still applies, so the blocklist has a typing fault"
+    ],
+    "correct": 1,
+    "explanation": "B is correct: for a prompt agent, its own guardrail fully replaces the model deployment's guardrail. Controls you still need have to be included in the agent's guardrail. A is wrong because they do not merge, and removing the agent's guardrail would lose the stricter violence setting. C is wrong because blocklist edits take a few minutes, and the agent is no longer using the model's list. D is wrong because that layering describes hosted agents, not a prompt agent with its own guardrail. In practice, treat an agent guardrail as a complete set and retest every control after assigning it.",
+    "tags": [
+      "guardrails",
+      "configuration",
+      "agent-service"
+    ],
+    "difficulty": "hard"
+  },
+  {
+    "domain": 1,
+    "id": "ai103-d1-043",
+    "scenario": "A marketplace moderates reviews with the Azure AI Content Safety API. The code runs result = client.analyze_text(AnalyzeTextOptions(text=review)) and then publish(review). Violent reviews still appear on the site.",
+    "question": "What should the code do?",
+    "options": [
+      "Check each category's severity and hold reviews over your threshold",
+      "Ask for eight severity levels so that the API removes harmful text",
+      "Attach a guardrail to a model so the API call inherits its blocking",
+      "Catch the exception the call raises when it finds harmful content"
+    ],
+    "correct": 0,
+    "explanation": "A is correct: the API reports a severity for each category and takes no action itself. Your code has to read categories_analysis and decide what to hold. B is wrong because the option gives finer scores and still removes nothing. C is wrong because a model guardrail applies to model calls, not to this separate API. D is wrong because a detection is returned as a normal result, not raised as an error. In practice, write down the threshold and the action for each category as your own policy.",
+    "tags": [
+      "content-safety",
+      "content-moderation",
+      "validation"
+    ],
+    "difficulty": "medium"
+  },
+  {
+    "domain": 1,
+    "id": "ai103-d1-044",
+    "scenario": "A driving school evaluates its booking agent with tool call accuracy. The mapping is \"query\": \"{{item.query}}\" and \"response\": \"{{sample.output_text}}\". The results do not reflect the tool calls the agent made.",
+    "question": "What should you change?",
+    "options": [
+      "Map response to {{item.response}}, which the agent fills as it runs",
+      "Use a larger judge deployment so it can infer the calls from text",
+      "Map response to {{sample.output_items}}, which has the tool calls",
+      "Use the Groundedness evaluator, which inspects each tool call"
+    ],
+    "correct": 2,
+    "explanation": "C is correct: sample.output_text holds the final text alone, while sample.output_items includes the tool calls that the evaluator needs to judge. A is wrong because item fields come from your dataset and are not filled by the agent. B is wrong because a judge cannot reliably recover calls that were never passed to it. D is wrong because groundedness checks support from context, not the choice and use of tools. In practice, inspect one evaluated item to confirm what the evaluator actually received.",
+    "tags": [
+      "evaluation",
+      "tool-selection",
+      "agent-evaluators"
+    ],
+    "difficulty": "medium"
+  },
+  {
+    "domain": 1,
+    "id": "ai103-d1-045",
+    "scenario": "After an evaluation run, a compliance officer at a pension provider asks why particular test cases failed.",
+    "question": "Where do you find the explanation?",
+    "options": [
+      "In a separate explainability tool run over the judge model",
+      "In the reason returned with each item's score and label",
+      "In the run summary's overall pass rate for each evaluator",
+      "In Azure Monitor token metrics for the time of the run"
+    ],
+    "correct": 1,
+    "explanation": "B is correct: each evaluator result for an item carries a score or label, the threshold, whether it passed and a reason, which is the main explanation aid. A is wrong because the evaluation results already carry the reasons, and no such step is part of this workflow. C is wrong because an aggregate shows how many failed and not why a given case did. D is wrong because token counts describe usage and say nothing about the judgement. In practice, share item-level reasons with reviewers, and check a sample of them yourself.",
+    "tags": [
+      "evaluation",
+      "transparency",
+      "explainability"
+    ],
+    "difficulty": "easy"
+  },
+  {
+    "domain": 1,
+    "id": "ai103-d1-046",
+    "scenario": "A tutoring firm's agent for teenagers passes safety evaluators on a dataset of ordinary homework questions. Before launch, the firm wants to know whether deliberate adversarial prompting can draw out harmful content.",
+    "question": "What should the team run next?",
+    "options": [
+      "Safety evaluators on the same questions with a larger judge",
+      "Groundedness on the same questions with a threshold of 5",
+      "Task adherence on the same questions for every agent version",
+      "The AI Red Teaming Agent, tracking the attack success rate"
+    ],
+    "correct": 3,
+    "explanation": "D is correct: red teaming generates adversarial probes against the system and reports how often they succeed, which ordinary test questions do not show. A is wrong because safety evaluators use a hosted service without your judge, and the same benign questions test nothing new. B is wrong because this checks support from sources and not resistance to attack. C is wrong because this checks that the agent keeps to its task for normal requests, not under attack. In practice, rerun red teaming after changes to the model, prompt or tools.",
+    "tags": [
+      "responsible-AI",
+      "testing",
+      "red-teaming"
+    ],
+    "difficulty": "medium"
+  },
+  {
+    "domain": 1,
+    "id": "ai103-d1-047",
+    "scenario": "An auditor wants a record of the tool calls, token use and latency for each run of a prompt agent. The team wants to write as little code as possible.",
+    "question": "What should you set up?",
+    "options": [
+      "Connect Application Insights and use server-side traces",
+      "Add custom logging to each app that calls the agent",
+      "Turn on Content Credentials for the agent's answers",
+      "Create a cost budget and export its usage data"
+    ],
+    "correct": 0,
+    "explanation": "A is correct: once Application Insights is connected to the project, server-side traces are captured automatically for prompt agents, including tool calls, tokens and latency. B is wrong because callers do not see all the agent's internal steps, and this needs more code. C is wrong because credentials mark the origin of supported media and do not record run steps. D is wrong because a budget tracks spend and holds no record of each tool call. In practice, connect tracing early and limit who can read it, since traces can hold personal data.",
+    "tags": [
+      "observability",
+      "tracing",
+      "audit-trail"
+    ],
+    "difficulty": "easy"
+  },
+  {
+    "domain": 1,
+    "id": "ai103-d1-048",
+    "scenario": "A local news desk checks a submitted photo with Foundry's provenance validator. It finds neither Content Credentials nor a watermark.",
+    "question": "What can the editor conclude?",
+    "options": [
+      "A person made it, since AI images carry Content Credentials",
+      "It is unaltered, since any editing would leave a credential",
+      "Nothing about its origin, so verify the photo by other means",
+      "It is not from Azure, since Azure marks survive every edit"
+    ],
+    "correct": 2,
+    "explanation": "C is correct: marks cover supported outputs and metadata can be stripped by editing, cropping or conversion, so their absence does not show who or what made an image. A is wrong because other tools may add none, and credentials can be removed. B is wrong because editing can remove metadata and does not have to add any. D is wrong because metadata can be lost through ordinary editing and compression. In practice, use provenance as one piece of evidence beside source checks.",
+    "tags": [
+      "provenance",
+      "responsible-AI",
+      "content-credentials"
+    ],
+    "difficulty": "medium"
+  },
+  {
+    "domain": 1,
+    "id": "ai103-d1-049",
+    "scenario": "A council's grants agent uses an MCP tool with the default approval setting. The response contains an mcp_approval_request, and an officer approves the payment on the app's screen.",
+    "question": "How should the app continue the run?",
+    "options": [
+      "Call the MCP server from the app and paste the result into a new chat",
+      "Send an mcp_approval_response with its ID and previous_response_id",
+      "Set require_approval to never and send the original message again",
+      "Send a user message saying that the officer has approved the payment"
+    ],
+    "correct": 1,
+    "explanation": "B is correct: the app replies with approve set to true and the approval_request_id, linked to the earlier response, and the agent then makes the call. A is wrong because this bypasses the agent's run and breaks the link between approval and call in the trace. C is wrong because this removes the control for later calls too. D is wrong because free text is not an approval response, so the pending request stays unanswered. In practice, record who approved which request alongside the trace.",
+    "tags": [
+      "human-in-the-loop",
+      "mcp",
+      "approval-workflow"
+    ],
+    "difficulty": "medium"
+  },
+  {
+    "domain": 1,
+    "id": "ai103-d1-050",
+    "scenario": "A shop's agent uses one MCP server with three tools: search_orders, get_order and refund_order. A person must approve each refund, while the two lookups should run without a pause. Any tool added later should need approval.",
+    "question": "Which approval setting fits?",
+    "options": [
+      "{\"never\": [\"search_orders\", \"get_order\"]} on the MCP tool",
+      "\"never\" on the MCP tool, with an instruction to confirm refunds",
+      "\"always\" on the MCP tool, so that each call waits for a person",
+      "{\"never\": [\"refund_order\"]} on the MCP tool, listing the refund"
+    ],
+    "correct": 0,
+    "explanation": "A is correct: this exempts the two named lookups and leaves other tools, including refund_order and later additions, under the default of requiring approval. B is wrong because an instruction guides the model but does not enforce a pause. C is wrong because the two lookups would pause too, which the requirement rules out. D is wrong because this exempts the very tool that needs a person. In practice, name the safe tools and let everything else ask.",
+    "tags": [
+      "human-in-the-loop",
+      "tool-permissions",
+      "oversight-modes"
+    ],
+    "difficulty": "medium"
+  },
+  {
+    "domain": 1,
+    "id": "ai103-d1-051",
+    "scenario": "Security finds that older versions of a prompt agent call an unapproved MCP server. Calls to it must be stopped as soon as possible from any version, including tools passed inline in requests. Preview features are acceptable.",
+    "question": "Which control should you apply?",
+    "options": [
+      "The approved-tools Azure Policy, assigned with Deny effect",
+      "An endpoint pin to the newest version, which is compliant",
+      "A new instruction forbidding the agent to use that server",
+      "A project tool allow list with defaultAction set to Deny"
+    ],
+    "correct": 3,
+    "explanation": "D is correct: the project's toolControls allow list is checked at run time, so it blocks unlisted tools for existing versions and inline tools after a few minutes. A is wrong because the policy checks definitions when they are created or updated and does not block existing agents at run time. B is wrong because callers can still select other versions, and inline tools are not covered. C is wrong because instructions are not enforcement and do not change older versions. In practice, use the allow list to block use, the policy to stop bad definitions, and delete unsafe versions.",
+    "tags": [
+      "governance",
+      "tool-permissions",
+      "guardrails"
+    ],
+    "difficulty": "hard"
+  },
+  {
+    "domain": 1,
+    "id": "ai103-d1-052",
+    "scenario": "A hosted agent calls tools through a Foundry toolbox's MCP endpoint. A delete tool is marked require_approval \"always\", yet in testing it runs without anyone being asked.",
+    "question": "What should you change?",
+    "options": [
+      "Tell the agent in its system prompt to ask before it deletes",
+      "Assign the approved-tools Azure Policy with the Audit effect",
+      "Have the agent runtime enforce approval before it makes the call",
+      "Add the delete tool to the project allow list to gate each call"
+    ],
+    "correct": 2,
+    "explanation": "C is correct: the toolbox endpoint does not block a call that is marked as needing approval, so the agent's runtime has to pause, ask and then call or refuse. A is wrong because a prompt instruction alone does not enforce approval. B is wrong because auditing checks saved definitions and does not pause a call. D is wrong because the allow list permits or blocks a tool and has no approval step. In practice, test that an unapproved destructive call is really refused.",
+    "tags": [
+      "human-in-the-loop",
+      "mcp",
+      "toolbox"
+    ],
+    "difficulty": "hard"
+  }
+]

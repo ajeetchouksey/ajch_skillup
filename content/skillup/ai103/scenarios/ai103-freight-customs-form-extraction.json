@@ -1,0 +1,103 @@
+{
+  "schemaVersion": "2.0",
+  "id": "ai103-scenario-005",
+  "title": "Freight Broker Extracts Customs Form Fields",
+  "description": "A freight broker turns scanned customs forms into a search index and filed declarations. The team must choose an extraction tool, define fields, repair an enrichment pipeline, connect a duty API and decide what a person checks.",
+  "examId": "ai103",
+  "difficulty": "hard",
+  "estimatedMinutes": 18,
+  "domains": [
+    2,
+    5
+  ],
+  "taskIds": [
+    "5.6",
+    "5.7",
+    "5.3",
+    "2.8",
+    "2.4"
+  ],
+  "scenario": {
+    "background": "A wrong commodity code costs Quayline Forwarding a customs penalty of up to £2,500 and can hold a container for days. Its clerks receive about 1,200 scanned forms a day in roughly 40 layouts from shippers and carriers, new layouts appear most months and nobody has labelled a sample. The goods description is often a few lines of free text, sometimes handwritten. Older scans sit in a search index with a custom enrichment step, and a prompt agent is meant to help clerks check duty rates through the company's own API.",
+    "characters": [
+      {
+        "name": "Farah Nasser",
+        "role": "Customs Compliance Lead",
+        "concern": "Every filed value must be traceable to a place on the page, and doubtful ones must be checked by a person."
+      },
+      {
+        "name": "Luke Brennan",
+        "role": "Operations Manager",
+        "concern": "He wants same-day filing and no project that begins with weeks of labelling."
+      }
+    ]
+  },
+  "questions": [
+    {
+      "id": "ai103-scenario-005-q1",
+      "stem": "Which extraction approach should the team pilot for the 40 or so layouts?",
+      "options": [
+        "A Document Intelligence custom neural model trained separately on each form layout",
+        "The Document Intelligence layout model, reading tables and key positions",
+        "A Content Understanding custom analyzer with a field schema described in words",
+        "The Document Intelligence prebuilt invoice model applied to every form"
+      ],
+      "correct": 2,
+      "explanation": "C is correct: it copes with varied layouts and free text, needs no labelled samples to start and can return confidence and source locations. A is wrong because it needs labelled samples, and new layouts would keep adding work. B is wrong because layout returns text and structure but does not say which value is the commodity code. D is wrong because these are customs forms rather than invoices, so its fixed fields would not match. In practice, measure field accuracy on a held-out set before trusting any tool with filings."
+    },
+    {
+      "id": "ai103-scenario-005-q2",
+      "stem": "The schema needs commodityCode exactly as printed, and goodsGroup as one of electronics, textiles, food or other. Farah needs to see where each printed code came from. Which definition fits?",
+      "options": [
+        "commodityCode: extract with source and confidence; goodsGroup: classify with an enum",
+        "commodityCode: generate with a precise description; goodsGroup: extract from the form",
+        "commodityCode: classify with an enum of codes; goodsGroup: generate a free-text label",
+        "commodityCode: extract with no confidence; goodsGroup: extract with a short description"
+      ],
+      "correct": 0,
+      "explanation": "A is correct: extract copies the literal text and can be grounded to the page, while classify picks from a fixed list that includes an other option. B is wrong because generate may infer a code that is not printed, and a group that is nowhere on the page cannot be extracted. C is wrong because a code list would be unworkably large, and a free label will not stay within the four groups. D is wrong because without source and confidence Farah cannot trace values, and extract cannot choose a category. In practice, write each field description as a short, specific instruction."
+    },
+    {
+      "id": "ai103-scenario-005-q3",
+      "stem": "In the older search pipeline, a custom Web API skill validates each code. Its logs show it returning validatedCode, the indexer reports success with 0 failed items, yet validatedCode is empty in every index document. What is the likely fix?",
+      "options": [
+        "Raise the custom skill's timeout from 30 seconds towards its 230 second maximum",
+        "Add a field mapping from a source validatedCode to the index field, ahead of the skillset",
+        "Reset the indexer and run it again so the enriched values are written this time",
+        "Add an output field mapping from the enriched validatedCode node to the index field"
+      ],
+      "correct": 3,
+      "explanation": "D is correct: skill outputs live in the enriched document tree and reach the index only through output field mappings, or index projections for chunks. A is wrong because the logs show the skill returning values, so it is not timing out. B is wrong because field mappings apply to source fields before enrichment, when the value does not yet exist. C is wrong because without a mapping the values would be dropped again. In practice, check a few documents after every schema change, not just the run status."
+    },
+    {
+      "id": "ai103-scenario-005-q4",
+      "stem": "Luke's developer adds the duty-rate API to the agent as an OpenAPI tool. The specification is OpenAPI 3.0, with one path, /rates/{code}, a get operation with a summary and parameters, and no other identifiers. Creating the tool fails. What should be added?",
+      "options": [
+        "An allowed_tools list on the specification naming the rates path",
+        "An operationId on the get operation, such as getDutyRate",
+        "A require_approval value of always on the get operation in the file",
+        "A vector store holding the specification, attached through file search"
+      ],
+      "correct": 1,
+      "explanation": "B is correct: the OpenAPI tool requires every operation to have an operationId, which also names the action the model can call. A is wrong because allowed_tools is a setting of the MCP tool, not part of an OpenAPI specification. C is wrong because approval settings belong to MCP tools and do not repair the specification. D is wrong because file search would let the agent read about the API but not call it. In practice, give each operation a clear operationId and description, and authenticate through a project connection."
+    },
+    {
+      "id": "ai103-scenario-005-q5",
+      "stem": "Farah and Luke agree that forms should be filed the same day without a person reading every one. How should the pipeline decide which forms a clerk sees?",
+      "options": [
+        "Route in code any missing, ungrounded or low-confidence required value to a queue",
+        "Ask the extraction model to say in its reply whether it feels sure of each form",
+        "Lower the model temperature and file every form once the fields come back filled",
+        "Score groundedness on a weekly sample of forms after they have been filed"
+      ],
+      "correct": 0,
+      "explanation": "A is correct: confidence and grounding come with the extraction, so a fixed, tested threshold in a workflow edge sends doubtful forms to a person and lets the rest proceed. B is wrong because a model's self-assessment is not a measured score and gives no source on the page. C is wrong because a filled field can be wrong, and a low temperature does not verify it. D is wrong because a check after filing cannot stop the penalty, and a sample misses most forms. In practice, set the threshold per field from a labelled test set and review it as layouts change."
+    }
+  ],
+  "keyLearnings": [
+    "Varied layouts with no labels point to a generative analyzer rather than a trained template model.",
+    "Use extract for what is printed and classify for a choice from a list.",
+    "Skill outputs need a mapping into the index, however green the run looks.",
+    "Let confidence and grounding, checked in code, decide what a person reviews."
+  ]
+}

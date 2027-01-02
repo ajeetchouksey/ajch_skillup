@@ -1,0 +1,108 @@
+{
+  "schemaVersion": "2.0",
+  "id": "ai103-scenario-006",
+  "title": "Council Agent Moves From Laptop to Production",
+  "description": "A city council moves an enquiry agent from a developer's laptop to production. The team must choose the agent setup, fix pipeline permissions, plan private networking, diagnose a 429 and get quality monitoring working.",
+  "examId": "ai103",
+  "difficulty": "hard",
+  "estimatedMinutes": 18,
+  "domains": [
+    1,
+    2
+  ],
+  "taskIds": [
+    "1.5",
+    "1.7",
+    "1.11",
+    "1.8",
+    "2.11"
+  ],
+  "scenario": {
+    "background": "Aldermouth City Council's enquiry agent works well on one developer's laptop, and that is the only place it has ever run. Residents ask it about bins, permits and council tax, and it is expected to handle 4,000 conversations a week. Council policy says conversations and uploaded files must sit in the council's own Azure accounts with customer-managed keys, all inbound and outbound traffic must be controlled, and releases must come from GitHub Actions without stored secrets. A trial Foundry resource already exists, created with default settings.",
+    "characters": [
+      {
+        "name": "Owen Price",
+        "role": "Developer",
+        "concern": "He wants the agent live this month and would prefer to promote what already works."
+      },
+      {
+        "name": "Leila Haddad",
+        "role": "Information Security Officer",
+        "concern": "She will approve production only if the data and network rules are met from the first day."
+      },
+      {
+        "name": "Martin Cole",
+        "role": "Service Finance Manager",
+        "concern": "He wants a hard limit on spend and no surprise bills."
+      }
+    ]
+  },
+  "questions": [
+    {
+      "id": "ai103-scenario-006-q1",
+      "stem": "The trial project uses the basic agent setup. Owen suggests going live on it and moving the data into council storage later. What should the team do?",
+      "options": [
+        "Stay on basic setup now and switch to council storage once traffic has settled down",
+        "Use the standard agent setup from the start, with the council's own resources",
+        "Stay on basic setup and enable customer-managed keys on the trial resource itself",
+        "Create a second project on basic setup and reserve it for resident conversations"
+      ],
+      "correct": 1,
+      "explanation": "B is correct: standard setup keeps conversations, files and vector stores in your Storage, Cosmos DB and AI Search and supports customer-managed keys, and later moves do not migrate existing data. A is wrong because switching does not move existing agent data, and basic setup breaks the policy from day one. C is wrong because customer-managed keys and direct control of storage need the standard setup. D is wrong because a new project isolates work but still keeps the data in Microsoft-managed storage. In practice, choose the setup before any real data arrives, and size Cosmos DB throughput for it."
+    },
+    {
+      "id": "ai103-scenario-006-q2",
+      "stem": "The GitHub Actions workflow signs in with a federated credential, then fails at azd deploy with HTTP 403. Its service principal has the Contributor role on the resource group. What is the fix?",
+      "options": [
+        "Raise the service principal to Owner on the whole resource group",
+        "Add a client secret to the repository and sign in with that instead",
+        "Assign the service principal Foundry Account Owner on the resource",
+        "Assign the service principal the Foundry User role on the project"
+      ],
+      "correct": 3,
+      "explanation": "D is correct: a 403 points to a missing role, and Contributor manages Azure resources without granting Foundry data actions. A is wrong because Owner is far broader and still carries no Foundry data actions. B is wrong because sign-in already works, and a stored secret breaks the council's rule. C is wrong because that role manages resources and models and has no data actions for building agents. In practice, grant pipeline identities the smallest data role at project scope."
+    },
+    {
+      "id": "ai103-scenario-006-q3",
+      "stem": "Leila requires outbound traffic from agents to pass through a subnet the council controls. The trial resource was created without outbound network injection. What should the team plan?",
+      "options": [
+        "Disable public network access on the trial resource to close outbound routes",
+        "Add a private endpoint to the trial resource so agent traffic leaves through it",
+        "Deploy the resource again with virtual network injection into a council subnet",
+        "Switch on outbound injection in the trial resource's networking settings page"
+      ],
+      "correct": 2,
+      "explanation": "C is correct: outbound injection cannot be added to an existing deployment, so it has to be part of how the production resource is created. A is wrong because that setting controls inbound traffic only. B is wrong because a private endpoint on the resource carries inbound traffic to it, not the agents' outbound calls. D is wrong because the injection setting cannot be changed on an existing deployment. In practice, plan the subnet size, private endpoints and DNS with the network team before creating anything."
+    },
+    {
+      "id": "ai103-scenario-006-q4",
+      "stem": "In the second week, calls to the agent return 429. The response headers include x-ms-budget-cause: budget_exceeded, and tokens per minute are well below the limit. What should happen next?",
+      "options": [
+        "Review the cost control that is blocking, with Martin, and raise or reset it",
+        "Increase max_retries in the client so the calls back off and succeed",
+        "Move tokens per minute quota from the test deployment to production",
+        "Add a provisioned deployment with spillover to absorb the extra load"
+      ],
+      "correct": 0,
+      "explanation": "A is correct: that header shows a budget block from cost controls (preview), so the decision is about the budget, not capacity. B is wrong because retrying does not help while the budget is exhausted. C is wrong because the traffic is below its limit, so more quota changes nothing. D is wrong because this addresses capacity, adds cost and does not lift a budget block. In practice, set alert thresholds below the block threshold; Azure Cost Management budgets on their own only alert."
+    },
+    {
+      "id": "ai103-scenario-006-q5",
+      "stem": "Martin and Leila want answer quality watched. Application Insights is connected and traces appear. Owen creates a continuous evaluation rule with max_hourly_runs at 100, traffic is about 40 responses an hour, and no scores appear. What should he check first?",
+      "options": [
+        "That max_hourly_runs is raised well above 100 for the project",
+        "That message content capture is switched on in Owen's own client",
+        "That the project's managed identity holds the Foundry User role",
+        "That every resident has the Log Analytics Reader role assigned"
+      ],
+      "correct": 2,
+      "explanation": "C is correct: continuous evaluation runs under the project managed identity, which needs that role to score responses. A is wrong because traffic is far below the cap, so the cap is not what is stopping it. B is wrong because client-side content capture is a tracing option and does not make the service run the rule. D is wrong because residents never read logs, and their roles play no part in scoring. In practice, also confirm the rule is enabled and filtered to the right agent name, then watch scores as well as success rate."
+    }
+  ],
+  "keyLearnings": [
+    "Choose the standard agent setup before production, because existing data does not move.",
+    "Pipeline identities need a Foundry data role; Contributor and Owner are not enough.",
+    "Outbound network injection is a creation-time decision.",
+    "Read the headers of a 429 before adding retries or quota."
+  ]
+}
