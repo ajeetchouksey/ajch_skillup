@@ -32,10 +32,10 @@
       "id": "ghc-s2-q1",
       "question": "Jonas needs to write the FIRST test in the TDD cycle for `calculateLoanAmortization`. He asks Copilot: 'Generate a test for calculateLoanAmortization'. What is WRONG with this prompt?",
       "options": [
-        "The prompt is too vague — it doesn't specify input values, expected output, testing framework, or which specific behavior/scenario to test",
-        "The prompt uses the function name directly — Copilot requires only natural language descriptions",
-        "The prompt is too technical for Copilot Chat — it should use inline comments instead",
-        "Nothing is wrong — this is a valid and effective prompt for test generation"
+        "The prompt is too vague, as it gives no input values, expected output or scenario",
+        "The prompt uses the function name, but Copilot needs natural language descriptions only",
+        "The prompt is too technical for Copilot Chat and should use inline comments instead",
+        "Nothing is wrong, as this is a valid and effective prompt for test generation"
       ],
       "correct": 0,
       "explanation": "The prompt lacks: (1) specific input values (principal, rate, term), (2) expected output for those inputs, (3) testing framework (Vitest/Jest), and (4) which scenario to test (happy path, error case, edge case). Specific prompts produce accurate assertions."
@@ -44,10 +44,10 @@
       "id": "ghc-s2-q2",
       "question": "Jonas rewrites the prompt: 'Using Vitest, generate a test for calculateLoanAmortization(400000, 0.065, 360) — should return 2528.27 as monthly payment (rounded to 2dp). Test should be descriptive and follow existing test file naming conventions (describe/it structure).' What prompting technique improvements did Jonas make?",
       "options": [
-        "Role prompting and chain-of-thought prompting",
-        "Zero-shot prompting with system-level role assignment",
-        "Specificity (exact inputs/expected output), framework specification (Vitest), and format context (existing naming conventions)",
-        "Few-shot prompting with 3 examples before the main request"
+        "Role prompting, combined with chain-of-thought prompting for the calculation",
+        "Zero-shot prompting, with a system-level role assignment for the assistant",
+        "Specificity, with exact inputs and output, the framework and the format",
+        "Few-shot prompting, with 3 examples given before the main request"
       ],
       "correct": 2,
       "explanation": "Jonas improved the prompt through specificity (exact inputs: 400000, 0.065, 360), precision (exact expected output: 2528.27), framework context (Vitest), and format guidance (describe/it structure matching existing conventions) — all key prompt engineering best practices."
@@ -56,10 +56,10 @@
       "id": "ghc-s2-q3",
       "question": "Jonas's new test file and the existing test files are both open in editor tabs. He asks Copilot: 'Generate the implementation of calculateLoanAmortization that makes the test pass.' What benefit does having the test file open in a neighboring tab provide?",
       "options": [
-        "No benefit — Copilot uses only the current file and ignores all other tabs",
-        "Copilot requires files to be explicitly pinned in the IDE before using them as context",
-        "Open tabs are used only for import statement suggestions, nothing more",
-        "Neighboring tab context allows Copilot to see the exact function signature, expected behavior, and return type from the test, enabling it to generate a matching implementation"
+        "No benefit, because Copilot uses only the current file and ignores all other tabs",
+        "No benefit yet, because files have to be pinned in the IDE before Copilot uses them",
+        "Better import statements only, because open tabs are used for nothing else",
+        "Copilot can see the expected signature and behavior, and generate code that matches"
       ],
       "correct": 3,
       "explanation": "Neighboring tab context is a key Copilot feature — open tabs provide function signatures, type expectations, return value shapes, and behavioral requirements that Copilot uses to generate more accurate, context-aware implementations."
@@ -68,10 +68,10 @@
       "id": "ghc-s2-q4",
       "question": "Copilot generates the loan amortization implementation. Meera sees that the function works for Jonas's test case but notices Copilot didn't add input validation. What should she do, following responsible AI usage principles?",
       "options": [
-        "Review the generated code critically, identify missing validation (negative principal, zero term, invalid rate range), and either prompt Copilot to add it or implement it manually",
-        "Trust Copilot's judgment — since the test passes, the implementation is correct and complete",
+        "Look for missing validation, and ask Copilot to add it or write it herself",
+        "Trust Copilot's judgment, since a passing test shows the code is complete",
         "Rerun Copilot until it generates a version that includes input validation",
-        "Accept the suggestion immediately and open a separate ticket for validation to be added later"
+        "Accept the suggestion now and open a ticket to add the validation later"
       ],
       "correct": 0,
       "explanation": "Responsible AI use means reviewing generated code critically rather than accepting it at face value. A passing test doesn't guarantee completeness. Meera should identify missing validation and proactively address it — developer accountability applies to all accepted suggestions."
@@ -80,10 +80,10 @@
       "id": "ghc-s2-q5",
       "question": "Anika asks Copilot to identify edge cases for `calculateLoanAmortization`. Copilot suggests: zero principal, negative annual rate, term of 0 months, rate of exactly 0%, very large principal (>$100M), and fractional term (non-integer months). What type of testing does this represent?",
       "options": [
-        "Regression testing — preventing previously fixed bugs from reappearing",
-        "Load testing — verifying the function handles high-volume concurrent calls",
-        "Boundary value analysis and equivalence partitioning — testing at input extremes, invalid inputs, and special mathematical cases",
-        "Smoke testing — verifying basic functionality before deeper test suites run"
+        "Regression testing, which prevents previously fixed bugs from reappearing",
+        "Load testing, which verifies that the function handles many concurrent calls",
+        "Boundary value analysis, which tests at input extremes and special cases",
+        "Smoke testing, which verifies basic functionality before deeper test suites"
       ],
       "correct": 2,
       "explanation": "Copilot's edge case suggestions cover boundary values (very large principal, term=0) and equivalence classes (zero rate, negative rate, fractional term). This is boundary value analysis and equivalence partitioning — core systematic test design techniques."
@@ -92,10 +92,10 @@
       "id": "ghc-s2-q6",
       "question": "After generating tests for all edge cases, Anika asks Copilot to review the implementation for potential security issues. Copilot flags that the function doesn't validate the `annualRate` parameter and could potentially be called with adversarial inputs causing computation errors. What responsible action should the team take?",
       "options": [
-        "Dismiss the concern — financial calculation functions in an internal library don't have security surface areas",
-        "Accept all Copilot security suggestions without review, since AI is more thorough than human security review",
-        "Immediately escalate to GitHub Support as a security vulnerability in Copilot itself",
-        "Treat Copilot's security feedback as one input to evaluate — validate the concern is relevant, add appropriate bounds checking if warranted, and run through additional security review"
+        "Dismiss the concern, as calculation functions in an internal library have no security surface",
+        "Accept all Copilot security suggestions, as AI is more thorough than human security review",
+        "Escalate to GitHub Support immediately, as a security vulnerability in Copilot itself",
+        "Check whether the concern is relevant, add bounds checking if it is, and review security again"
       ],
       "correct": 3,
       "explanation": "Copilot's security suggestions should be evaluated critically as one input — not blindly accepted or dismissed. If the concern is valid, add appropriate validation. Always maintain developer judgment; Copilot can flag false positives and may miss real issues."
@@ -104,10 +104,10 @@
       "id": "ghc-s2-q7",
       "question": "Jonas wants to generate documentation for `calculateLoanAmortization` including: what it does, parameter types/constraints, return value, thrown exceptions, and a usage example. Which approach produces the MOST comprehensive documentation?",
       "options": [
-        "Select the function and ask Copilot Chat (or inline chat) for a TSDoc comment covering purpose, parameter constraints, return value, thrown exceptions and a usage example, then review and add domain notes Copilot missed",
-        "Ask Copilot: 'Add documentation to this function'",
-        "Copy-paste the function into Chat and ask for a README section",
-        "Use inline comments only — full JSDoc is too verbose for a calculation function"
+        "Ask Chat for a TSDoc comment that covers each listed element, then review it",
+        "Ask Copilot to 'Add documentation to this function' and keep the first result",
+        "Paste the function into Chat and ask for a section in the repository's README",
+        "Use inline comments only, as full JSDoc is too verbose for a calculation function"
       ],
       "correct": 0,
       "explanation": "A is correct: a specific request on the selected function produces structured TSDoc covering every element Jonas listed, and review is still essential because Copilot may omit domain constraints such as a maximum loan term or regulatory notes. (In Visual Studio the `/doc` slash command does this; GitHub's cheat sheet doesn't list `/doc` for VS Code, so there you ask in chat.) B is wrong because a vague request gives generic output. C is wrong because a README section isn't function documentation. D is wrong because inline comments can't describe parameters, return values and exceptions in a structured way."
@@ -116,10 +116,10 @@
       "id": "ghc-s2-q8",
       "question": "The team completed the TDD cycle using Copilot. Meera is writing the PR description. She asks Copilot to generate the PR summary. Which statement about the generated PR summary is TRUE?",
       "options": [
-        "Copilot's PR summary is automatically submitted — it cannot be edited before submitting",
-        "PR summaries generated by Copilot are marked with a mandatory 'AI-generated' disclaimer visible to all reviewers",
-        "The PR summary is generated as a draft that Meera should review and refine — she remains responsible for the accuracy of what's submitted",
-        "PR summaries are only available if the repository has GitHub Advanced Security enabled"
+        "It's submitted automatically, so Meera can't edit it before reviewers see it",
+        "It carries a mandatory 'AI-generated' disclaimer that's visible to all reviewers",
+        "It's a draft that Meera should review, as she stays responsible for its accuracy",
+        "It's only available if the repository has GitHub Advanced Security enabled"
       ],
       "correct": 2,
       "explanation": "Copilot PR summaries generate a draft — the developer reviews, edits, and submits. The developer is responsible for accuracy of the final PR description. Summaries are a productivity accelerator, not a hands-off automation."
