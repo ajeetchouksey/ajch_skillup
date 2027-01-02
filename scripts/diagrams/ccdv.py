@@ -1035,7 +1035,50 @@ def register(api):
         ], ("MCP server", "A live ticket system several apps share, reached through one protocol.", "data"), yes_right=True)
         return finish(D, y, [("neutral", "built in or your code"), ("focus", "procedure"), ("data", "shared live system"), ("solid", "yes"), ("dashed", "no")])
 
+    # ================================================================== exam guide v1.1 additions
+    def g3_2(f):
+        D, y = new(f, "Which Claude Code Extension?",
+                   "Oakhurst Support: one repeatable need at a time, then package what works.",
+                   "A decision chain for repeatable team workflows that leads to a hook, a Rules file, a subagent or a "
+                   "Skill, with a plugin to share the set across repositories.")
+        y = decide(D, y, [
+            ("Must it happen every time?",
+             ("Hook", "Format each file after an edit, or block a command before it runs.", "warn")),
+            ("Is it a standing convention?",
+             ("Rules file", "API style rules in .claude/rules/, loaded for matching paths only.", "neutral")),
+            ("Does it read a lot and return a little?",
+             ("Subagent", "A log reviewer with its own context and read-only tools.", "neutral")),
+        ], ("Skill", "A release checklist, loaded when a task needs it.", "focus"), yes_right=True)
+        return finish(D, y, [("warn", "enforced"), ("focus", "procedure"), ("solid", "yes"), ("dashed", "no")])
+
+    def g4_1(f):
+        D, y = new(f, "Who Should Grade It?",
+                   "Brindle Travel: 200 labelled requests, one grader per quality goal.",
+                   "A decision chain for grading a golden set: code checks exact results, a judge model calibrated "
+                   "against human labels scores tone, and people review what neither can settle.")
+        y = decide(D, y, [
+            ("Can code check the answer?",
+             ("Code grader", "The refund amount equals the labelled amount.", "good")),
+            ("Does a judge model match human labels?",
+             ("LLM judge", "Agrees with people on a labelled sample, so it can score tone at scale.", "focus")),
+        ], ("Fix the rubric first", "Read the disagreements, sharpen the rubric, then measure agreement again.", "warn"), yes_right=True)
+        return finish(D, y, [("good", "exact"), ("focus", "calibrated"), ("warn", "not ready"), ("solid", "yes"), ("dashed", "no")])
+
+    def g6_4(f):
+        D, y = new(f, "Answer, or Say Not Found",
+                   "Hollin Council: a tenant asks about parking permits.",
+                   "A decision chain for a grounded answer: check that the supplied documents hold the answer, check "
+                   "that a quoted passage supports it, and otherwise return not found.")
+        y = decide(D, y, [
+            ("Do the documents hold the answer?",
+             ("Not found", "Say the documents do not cover it, and point to the housing desk.", "warn")),
+            ("Does a word-for-word quote support it?",
+             ("Retract the claim", "No supporting passage means the sentence comes out of the answer.", "neutral")),
+        ], ("Cited answer", "Two permits per home, with the document and page.", "focus"))
+        return finish(D, y, [("focus", "grounded"), ("warn", "no answer"), ("solid", "yes"), ("dashed", "no")])
+
     names = {
+        "g3_2": "ccdv-3-2-extension-picker", "g4_1": "ccdv-4-1-eval-design", "g6_4": "ccdv-6-4-grounding",
         "t1_1": "ccdv-1-1-workflow-vs-agent", "t1_2": "ccdv-1-2-agent-construction", "t1_3": "ccdv-1-3-tool-loop-trace",
         "t2_1": "ccdv-2-1-requirements-sheet", "t2_2": "ccdv-2-2-lifecycle-loop", "t2_3": "ccdv-2-3-realtime-vs-batch",
         "t2_4": "ccdv-2-4-async-retry", "t2_5": "ccdv-2-5-instruction-boundaries", "t2_6": "ccdv-2-6-config-layers",

@@ -1,7 +1,7 @@
 {
   "schemaVersion": "1.0",
-  "contentVersion": "1.0.0",
-  "contentUpdatedAt": "2026-11-03",
+  "contentVersion": "2.0.0",
+  "contentUpdatedAt": "2027-01-02",
   "provider": "Anthropic",
   "palette": {
     "color": "#fbbf24",
@@ -12,6 +12,12 @@
   },
   "changelog": [
     {
+      "version": "2.0.0",
+      "date": "2027-01-02",
+      "type": "major",
+      "summary": "Rebuilt for the official Exam Guide v1.1 (effective 7 December 2026). Same 8 domains and weights, but 24 tasks in place of 25 skills, with new lesson titles and numbers. New lessons on evaluation design, customising Claude Code, and grounding and citations. 243 questions kept and re-sorted to the new tasks, 6 dropped as out of date or no longer on the exam, 63 added: 306 in all. The 6 case studies are mapped to the new tasks. Product facts checked against Anthropic's documentation on 2 January 2027."
+    },
+    {
       "version": "1.0.0",
       "date": "2026-11-03",
       "type": "major",
@@ -20,11 +26,12 @@
   ],
   "id": "ccdv",
   "examCode": "CCDV-F",
+  "syllabus": "1.1",
   "title": "Claude Certified Developer – Foundations",
   "shortTitle": "CCDV-F",
   "contentLevel": "201",
   "description": "For software engineers who build, integrate and ship applications, agents and workflows on Claude. Covers agent architecture, API integration, Claude Code, evals and debugging, model selection and cost, prompt and context engineering, security and guardrails, and tools and MCP servers. Python and TypeScript.",
-  "questions": 249,
+  "questions": 306,
   "duration": "120 min",
   "passScore": "720/1000",
   "passThreshold": 72,
@@ -36,64 +43,63 @@
     {
       "id": 1,
       "title": "Agents and Workflows",
-      "weight": 14.7,
+      "weight": 17,
       "color": "bg-violet-600",
       "notesFile": "content/skillup/ccdv/notes/ccdv-d1-agents-workflows.md"
     },
     {
       "id": 2,
       "title": "Applications and Integration",
-      "weight": 33.1,
+      "weight": 20,
       "color": "bg-blue-600",
       "notesFile": "content/skillup/ccdv/notes/ccdv-d2-applications-integration.md"
     },
     {
       "id": 3,
       "title": "Claude Code",
-      "weight": 3.1,
+      "weight": 8,
       "color": "bg-emerald-600",
       "notesFile": "content/skillup/ccdv/notes/ccdv-d3-claude-code.md"
     },
     {
       "id": 4,
       "title": "Eval, Testing, and Debugging",
-      "weight": 2.6,
+      "weight": 10,
       "color": "bg-amber-600",
       "notesFile": "content/skillup/ccdv/notes/ccdv-d4-eval-testing-debugging.md"
     },
     {
       "id": 5,
       "title": "Model Selection and Optimization",
-      "weight": 16.8,
+      "weight": 12,
       "color": "bg-sky-600",
       "notesFile": "content/skillup/ccdv/notes/ccdv-d5-model-selection-optimization.md"
     },
     {
       "id": 6,
       "title": "Prompt and Context Engineering",
-      "weight": 11.0,
+      "weight": 15,
       "color": "bg-rose-600",
       "notesFile": "content/skillup/ccdv/notes/ccdv-d6-prompt-context-engineering.md"
     },
     {
       "id": 7,
       "title": "Security and Safety",
-      "weight": 8.1,
+      "weight": 8,
       "color": "bg-gray-600",
       "notesFile": "content/skillup/ccdv/notes/ccdv-d7-security-safety.md"
     },
     {
       "id": 8,
-      "title": "Tools and MCPs",
-      "weight": 10.6,
+      "title": "Tools and MCP",
+      "weight": 10,
       "color": "bg-orange-600",
-      "notesFile": "content/skillup/ccdv/notes/ccdv-d8-tools-mcps.md"
+      "notesFile": "content/skillup/ccdv/notes/ccdv-d8-tools-mcp.md"
     }
   ],
   "questionFiles": [
     "content/skillup/ccdv/questions/ccdv-domain1.json",
     "content/skillup/ccdv/questions/ccdv-domain2.json",
-    "content/skillup/ccdv/questions/ccdv-domain2b.json",
     "content/skillup/ccdv/questions/ccdv-domain3.json",
     "content/skillup/ccdv/questions/ccdv-domain4.json",
     "content/skillup/ccdv/questions/ccdv-domain5.json",
@@ -111,8 +117,8 @@
   ],
   "resources": [
     {
-      "label": "Official Exam Guide",
-      "url": "https://everpath-course-content.s3-accelerate.amazonaws.com/instructor%2F6nizmqk8tpzpfjvt6qmmav7rh%2Fpublic%2F1783542875%2FClaude+Certified+Developer+%E2%80%93+Foundations+Exam+Guide.pdf"
+      "label": "Official Exam Guide, version 1.1 (7 December 2026)",
+      "url": "https://cc.sj-cdn.net/instructor/6nizmqk8tpzpfjvt6qmmav7rh/public/1794946771/Claude_Certified_Developer_-_Foundations_Exam_Guide_Updated_Dec_7.pdf"
     },
     {
       "label": "Anthropic Partner Academy certifications",
